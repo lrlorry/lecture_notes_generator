@@ -1,0 +1,53 @@
+# project_meta.yaml — hd-foundations 项目元数据
+# 最后更新：2026-04-14
+
+id: hd-foundations
+display_name: "High-Dimensional Foundations"
+type: self_authored
+status: pending_migration
+
+upstream: null  # 完全自主创作，无上游
+
+derived_latex:
+  main_file: null
+  latex_engine: pdflatex
+  num_chapters: null
+  estimated_pages: null
+
+# 在体系中的定位
+system_role:
+  tier: foundation              # foundation | application | engineering
+  description: >
+    体系基础层。retrieval-systems 等项目的高维几何基础来自此项目。
+    模板统一优先级最高。
+  downstream_dependencies:
+    - retrieval-systems         # 直接依赖此项目的理论
+
+# 预期涵盖的核心主题（迁移后核实）
+expected_topics:
+  - curse_of_dimensionality
+  - concentration_of_measure
+  - johnson_lindenstrauss_lemma
+  - random_projections
+  - covering_numbers
+  - metric_embeddings
+  - high_dimensional_geometry
+
+tags:
+  - high_dimensional_geometry
+  - concentration_inequalities
+  - random_projections
+  - johnson_lindenstrauss
+  - foundations
+
+template_unification_priority: 1   # 最高优先级
+
+migration:
+  status: pending
+  steps_completed: []
+  steps_remaining:
+    - copy_latex_files
+    - extract_chapter_outline
+    - extract_notation_list
+    - identify_style_samples
+    - template_audit

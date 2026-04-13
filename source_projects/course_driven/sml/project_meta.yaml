@@ -1,0 +1,62 @@
+# project_meta.yaml — SML 项目元数据
+# 最后更新：2026-04-14
+
+id: sml
+display_name: "Statistical Machine Learning"
+type: course_driven
+status: pending_migration
+
+# 上游课程信息
+upstream:
+  course_name: "Statistical Machine Learning"
+  institution: "待填写"        # e.g., University of Melbourne
+  semester: "待填写"            # e.g., "Semester 1, 2026"
+  lecturer: "待填写"
+  tutors: []
+  platform: "待填写"            # e.g., Canvas, Moodle
+  material_types:
+    - ppt
+    - tutor
+    - labs
+    - ipynb
+    - assignments
+  last_synced: null
+  sync_log: notes/sync_log.md   # 同步记录文件
+
+# 衍生 LaTeX 讲义信息
+derived_latex:
+  main_file: null               # 迁移后填写，e.g., main.tex
+  latex_engine: pdflatex
+  num_chapters: null
+  estimated_pages: null
+  coverage:                     # 已覆盖的课程 week/topic
+    - week: null
+      topic: null
+      status: null              # draft | complete | needs_update
+
+# 符号约定差异（与 templates/macros.tex 的已知差异）
+notation_diffs: []
+# 示例：
+# - original: "\\alpha"
+#   standard: "\\eta"
+#   meaning: "learning rate"
+#   note: "课程 PPT 用 alpha，本仓库统一用 eta"
+
+# 标签
+tags:
+  - statistics
+  - machine_learning
+  - probability
+  - bayesian
+  - supervised_learning
+
+# 迁移状态
+migration:
+  status: pending
+  steps_completed: []
+  steps_remaining:
+    - copy_latex_files_to_derived_latex
+    - copy_course_materials_to_raw_sources
+    - fill_coverage_field
+    - identify_notation_diffs
+    - first_sync_log_entry

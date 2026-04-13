@@ -1,0 +1,57 @@
+# project_meta.yaml — ai-stack 项目元数据
+# 最后更新：2026-04-14
+
+id: ai-stack
+display_name: "AI Stack"
+type: self_authored
+status: pending_migration
+
+upstream: null
+
+derived_latex:
+  main_file: null
+  latex_engine: pdflatex
+  num_chapters: null
+  estimated_pages: null
+
+system_role:
+  tier: engineering
+  description: >
+    工程层项目。覆盖 AI 工具链、推理优化、部署和 MLOps。
+    偏工程向，包含较多代码示例和系统架构图。
+  upstream_dependencies: []
+  downstream_dependencies: []
+
+expected_topics:
+  - inference_optimization
+  - quantization
+  - model_serving
+  - mlops_pipeline
+  - experiment_tracking
+  - feature_stores
+  - vector_databases
+  - llm_toolchain
+
+tags:
+  - mlops
+  - inference_optimization
+  - deployment
+  - toolchain
+  - engineering
+  - llm
+
+content_notes:
+  has_code_examples: true
+  has_architecture_diagrams: true
+  code_style: "需要在 house_style.md 中补充工程项目的代码块风格规范"
+
+template_unification_priority: 3
+
+migration:
+  status: pending
+  steps_completed: []
+  steps_remaining:
+    - copy_latex_files
+    - extract_chapter_outline
+    - audit_code_block_style
+    - template_audit

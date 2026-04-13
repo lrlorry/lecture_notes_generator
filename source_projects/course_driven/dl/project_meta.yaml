@@ -1,0 +1,67 @@
+# project_meta.yaml — DL 项目元数据
+# 最后更新：2026-04-14
+
+id: dl
+display_name: "Deep Learning"
+type: course_driven
+status: pending_migration
+
+# 上游课程信息
+upstream:
+  course_name: "Deep Learning"
+  institution: "待填写"
+  semester: "待填写"
+  lecturer: "待填写"
+  tutors: []
+  platform: "待填写"
+  material_types:
+    - ppt
+    - tutor
+    - labs
+    - ipynb
+    - assignments
+  last_synced: null
+  sync_log: notes/sync_log.md
+
+# 衍生 LaTeX 讲义信息
+derived_latex:
+  main_file: null
+  latex_engine: pdflatex
+  num_chapters: null
+  estimated_pages: null
+  coverage:
+    - week: null
+      topic: null
+      status: null
+
+# 代码环境信息（DL 项目特有）
+code_env:
+  framework: pytorch
+  framework_version: null       # 迁移后填写，e.g., "2.2.0"
+  python_version: null          # e.g., "3.10"
+  conda_env: marigold
+
+# 符号约定差异
+notation_diffs: []
+
+# 标签
+tags:
+  - deep_learning
+  - neural_networks
+  - pytorch
+  - backpropagation
+  - convolutional_networks
+  - transformers
+
+# 迁移状态
+migration:
+  status: pending
+  steps_completed: []
+  steps_remaining:
+    - copy_latex_files_to_derived_latex
+    - copy_course_materials_to_raw_sources
+    - copy_notebooks_to_raw_sources_ipynb
+    - record_pytorch_version
+    - fill_coverage_field
+    - identify_notation_diffs
+    - first_sync_log_entry

@@ -1,0 +1,56 @@
+# project_meta.yaml — research-craft 项目元数据
+# 最后更新：2026-04-14
+
+id: research-craft
+display_name: "Research Craft"
+type: self_authored
+status: pending_migration
+
+upstream: null
+
+derived_latex:
+  main_file: null
+  latex_engine: pdflatex
+  num_chapters: null
+  estimated_pages: null
+
+system_role:
+  tier: meta
+  description: >
+    元层项目。关于研究方法论和学术写作本身。
+    以文字为主，数学公式较少。
+    可作为写作风格的优质样本来源。
+  upstream_dependencies: []
+  downstream_dependencies: []
+
+expected_topics:
+  - paper_reading_strategies
+  - experiment_design
+  - writing_clarity
+  - literature_review
+  - reproducibility
+  - presentation_skills
+  - research_workflow
+
+tags:
+  - research_methodology
+  - academic_writing
+  - paper_reading
+  - experiment_design
+  - meta_skills
+
+content_notes:
+  math_heavy: false
+  text_heavy: true
+  style_sample_value: high    # 写作风格样本价值高
+
+template_unification_priority: 4
+
+migration:
+  status: pending
+  steps_completed: []
+  steps_remaining:
+    - copy_latex_files
+    - extract_chapter_outline
+    - extract_style_samples   # 优先提取写作风格样本
+    - template_audit

@@ -1,0 +1,178 @@
+# Style Rules — 风格规范配置
+# 供 agent 使用的机器可读版本
+# 人类可读版本见 reports/house_style.md
+# 最后更新：2026-04-14
+
+version: "0.1"
+
+# ============================================================
+# 数学符号规范
+# ============================================================
+
+notation:
+  scalars:
+    convention: lowercase_italic
+    examples: ["x", "\\lambda", "\\alpha", "n", "d"]
+
+  vectors:
+    convention: lowercase_bold
+    latex_command: "\\mathbf{x}"
+    examples: ["\\mathbf{x}", "\\mathbf{w}", "\\mathbf{v}"]
+    forbidden: ["\\vec{x}", "\\overrightarrow{x}"]  # 禁止使用这些形式
+
+  matrices:
+    convention: uppercase_bold
+    latex_command: "\\mathbf{A}"
+    examples: ["\\mathbf{A}", "\\mathbf{W}", "\\mathbf{\\Sigma}"]
+
+  sets:
+    convention: calligraphic_uppercase
+    latex_command: "\\mathcal{X}"
+    examples: ["\\mathcal{X}", "\\mathcal{D}", "\\mathcal{H}"]
+
+  random_variables:
+    convention: uppercase_italic
+    examples: ["X", "Y", "Z"]
+
+  special_sets:
+    reals: "\\mathbb{R}"
+    naturals: "\\mathbb{N}"
+    integers: "\\mathbb{Z}"
+    complex: "\\mathbb{C}"
+    probability_space: "\\mathbb{P}"
+    expectation: "\\mathbb{E}"
+
+  norms:
+    l2_norm: "\\|\\mathbf{x}\\|_2"
+    l1_norm: "\\|\\mathbf{x}\\|_1"
+    frobenius: "\\|\\mathbf{A}\\|_F"
+    forbidden: ["\\mid\\mathbf{x}\\mid"]  # 禁止使用单竖线
+
+  indices:
+    convention: "subscript for component, superscript for sample"
+    example_component: "x_i (i-th component of vector x)"
+    example_sample: "\\mathbf{x}^{(n)} (n-th sample)"
+
+# ============================================================
+# LaTeX 语法规范
+# ============================================================
+
+latex:
+  display_math:
+    preferred: ["equation", "align", "\\[...\\]"]
+    forbidden: ["$$...$$"]  # 使用 equation 或 \[...\] 替代
+    reason: "$$...$$在LaTeX中有间距问题"
+
+  inline_math:
+    preferred: "$...$"
+    forbidden: ["\\(...\\)"]
+
+  theorem_environments:
+    package: "thmtools"  # 配合 amsthm
+    standard_envs:
+      - definition
+      - theorem
+      - lemma
+      - proposition
+      - corollary
+      - example
+      - remark
+      - proof
+    forbidden_envs: []   # 不允许项目自创环境名（必须使用标准环境）
+
+  section_depth:
+    max_depth: 3  # chapter > section > subsection，禁止 subsubsection 以下
+    preferred_max: 3
+
+  references:
+    label_prefix:
+      figures: "fig:"
+      tables: "tab:"
+      equations: "eq:"
+      sections: "sec:"
+      theorems: "thm:"
+      definitions: "def:"
+      algorithms: "alg:"
+    citation_format: "author_year_keyword"  # e.g., bishop2006pattern
+
+# ============================================================
+# 文档结构规范
+# ============================================================
+
+structure:
+  paragraph_pattern:
+    - motivation      # 先给动机
+    - definition      # 再给定义/定理
+    - intuition       # 直觉解释
+    - example         # 具体例子
+    - significance    # 意义/应用
+
+  section_intro:
+    required: true
+    min_sentences: 1
+    max_sentences: 3
+    content: "说明本节目标和与上文的关联"
+
+  examples:
+    must_be_concrete: true  # 例子必须有具体数值或对象
+    allow_pure_abstract: false
+
+  proofs:
+    if_omitted: "必须注明'证明略'并给出参考文献"
+    allow_silent_omission: false
+
+# ============================================================
+# 图表规范
+# ============================================================
+
+figures:
+  caption_position: below
+  default_width: "0.8\\linewidth"
+  side_by_side_width: "0.45\\linewidth"
+  preferred_formats: ["pdf", "eps", "png"]
+  min_resolution_dpi: 150
+  must_be_referenced: true  # 所有图必须在正文中 \ref 引用
+
+tables:
+  caption_position: above
+  package: booktabs
+  vertical_lines: false  # 禁止竖线
+  required_rules: ["\\toprule", "\\midrule", "\\bottomrule"]
+
+algorithms:
+  package: algorithm2e
+
+# ============================================================
+# Agent 检查项（供 lint/review agent 使用）
+# ============================================================
+
+agent_checks:
+  error:  # 必须修复
+    - id: forbidden_display_math
+      description: "使用了 $$ 而非 equation 或 \\["
+      pattern: "\\$\\$"
+
+    - id: vector_not_bold
+      description: "向量未使用 \\mathbf"
+      # 此检查需要上下文感知，不能单纯靠正则
+
+    - id: figure_not_referenced
+      description: "图有 label 但正文未引用"
+
+    - id: theorem_no_proof
+      description: "theorem 环境后无 proof 环境，且无'证明略'注释"
+
+  warning:  # 建议修复
+    - id: deep_section
+      description: "使用了 \\subsubsection（超过3层）"
+      pattern: "\\\\subsubsection"
+
+    - id: abstract_example
+      description: "example 环境中无具体数值"
+
+    - id: missing_section_intro
+      description: "section 后直接跟 subsection，无引言段落"
+
+  info:  # 提示信息
+    - id: cite_style_check
+      description: "检查引用格式是否符合 author_year_keyword 规范"

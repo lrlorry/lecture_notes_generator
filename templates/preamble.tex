@@ -1,0 +1,188 @@
+% =============================================================
+% preamble.tex — Lecture Factory 统一前言
+% 版本：v0.1
+% 用法：在主文件中 \input{path/to/preamble.tex}
+%       项目特有的包在 project_local.tex 中添加（不修改本文件）
+% =============================================================
+
+% -------------------------------------------------------------
+% 1. 页面与版式
+% -------------------------------------------------------------
+\usepackage[
+  a4paper,
+  top=2.5cm,
+  bottom=2.5cm,
+  left=3cm,
+  right=3cm,
+  headheight=14pt
+]{geometry}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% -------------------------------------------------------------
+% 2. 字体与编码
+% -------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}          % 替代 CM 字体，解决 PDF 清晰度问题
+\usepackage{microtype}        % 字间距优化
+
+% -------------------------------------------------------------
+% 3. 数学
+% -------------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}        % amsmath 扩展（\coloneqq 等）
+\usepackage{bm}               % \bm{} 粗体数学符号（用于特殊情形）
+
+% -------------------------------------------------------------
+% 4. 定理环境（使用 thmtools）
+% -------------------------------------------------------------
+\usepackage{thmtools}
+
+\declaretheoremstyle[
+  spaceabove=6pt,
+  spacebelow=6pt,
+  headfont=\normalfont\bfseries,
+  bodyfont=\normalfont,
+  postheadspace=1em,
+  qed={}
+]{plain_style}
+
+\declaretheoremstyle[
+  spaceabove=6pt,
+  spacebelow=6pt,
+  headfont=\normalfont\bfseries\itshape,
+  bodyfont=\normalfont,
+  postheadspace=1em
+]{definition_style}
+
+\declaretheoremstyle[
+  spaceabove=6pt,
+  spacebelow=6pt,
+  headfont=\normalfont\itshape,
+  bodyfont=\normalfont,
+  postheadspace=1em
+]{remark_style}
+
+\declaretheorem[style=plain_style,      name=Theorem,      numberwithin=section]{theorem}
+\declaretheorem[style=plain_style,      name=Lemma,        sibling=theorem]{lemma}
+\declaretheorem[style=plain_style,      name=Proposition,  sibling=theorem]{proposition}
+\declaretheorem[style=plain_style,      name=Corollary,    sibling=theorem]{corollary}
+\declaretheorem[style=definition_style, name=Definition,   numberwithin=section]{definition}
+\declaretheorem[style=definition_style, name=Example,      numberwithin=section]{example}
+\declaretheorem[style=remark_style,     name=Remark,       numbered=no]{remark}
+\declaretheorem[style=remark_style,     name=Note,         numbered=no]{note}
+
+% proof 环境由 amsthm 提供，此处仅重定义结束符
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+% -------------------------------------------------------------
+% 5. 图表
+% -------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{booktabs}         % 专业表格（\toprule \midrule \bottomrule）
+\usepackage{multirow}
+
+% 图表说明字体
+\usepackage[
+  font=small,
+  labelfont=bf,
+  labelsep=period
+]{caption}
+
+% 默认图宽
+\setkeys{Gin}{width=0.8\linewidth}
+
+% -------------------------------------------------------------
+% 6. 算法
+% -------------------------------------------------------------
+\usepackage[
+  ruled,
+  vlined,
+  linesnumbered
+]{algorithm2e}
+\SetAlgoLined
+
+% -------------------------------------------------------------
+% 7. 代码
+% -------------------------------------------------------------
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codebg}{RGB}{248, 248, 248}
+\definecolor{codegreen}{RGB}{0, 128, 0}
+\definecolor{codepurple}{RGB}{128, 0, 128}
+\definecolor{codegray}{RGB}{128, 128, 128}
+
+\lstdefinestyle{default}{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  captionpos=b,
+  commentstyle=\color{codegreen},
+  keywordstyle=\color{codepurple}\bfseries,
+  numberstyle=\tiny\color{codegray},
+  numbers=left,
+  numbersep=8pt,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{gray!30},
+  xleftmargin=15pt,
+  tabsize=4
+}
+\lstset{style=default}
+
+\lstdefinelanguage{python_custom}{
+  language=Python,
+  morekeywords={self, True, False, None}
+}
+
+% -------------------------------------------------------------
+% 8. 超链接与引用
+% -------------------------------------------------------------
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  citecolor=green!50!black,
+  urlcolor=blue!70!black,
+  bookmarks=true,
+  bookmarksnumbered=true
+]{hyperref}
+\usepackage{cleveref}  % \cref{} 智能引用（自动加"Figure"、"Theorem"等）
+
+% cleveref 名称配置
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{definition}{Definition}{Definitions}
+\crefname{example}{Example}{Examples}
+\crefname{figure}{Figure}{Figures}
+\crefname{table}{Table}{Tables}
+\crefname{equation}{Equation}{Equations}
+\crefname{algorithm}{Algorithm}{Algorithms}
+
+% -------------------------------------------------------------
+% 9. 其他工具包
+% -------------------------------------------------------------
+\usepackage{enumitem}         % 列表格式控制
+\usepackage{xspace}           % 宏后自动空格
+\usepackage{todonotes}        % \todo{} 标注（草稿时使用）
+\usepackage{lipsum}           % 测试用占位文本（正式版删除）
+
+% 行距（草稿时可改为 \doublespacing）
+\usepackage{setspace}
+\onehalfspacing
+
+% 段落格式
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}

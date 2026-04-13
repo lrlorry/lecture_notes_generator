@@ -1,0 +1,215 @@
+# Source Registry — 项目来源注册表
+# 每个项目的来源属性、状态和路径配置
+# 最后更新：2026-04-14
+
+registry_version: "0.1"
+
+projects:
+
+  # ============================================================
+  # 课程驱动项目
+  # ============================================================
+
+  - id: sml
+    display_name: "Statistical Machine Learning"
+    type: course_driven
+    path: source_projects/course_driven/sml
+    status: pending_migration  # 待迁移
+
+    upstream:
+      course_name: "Statistical Machine Learning"
+      institution: "待填写"  # e.g., University of Melbourne
+      semester: "待填写"      # e.g., Semester 1, 2026
+      material_types:
+        - ppt
+        - tutor
+        - labs
+        - ipynb
+        - assignments
+      update_frequency: "per_week"  # 每周跟随课程进度
+      last_synced: null             # 迁移后填写
+
+    derived_latex:
+      main_file: null               # 迁移后填写，e.g., main.tex
+      num_chapters: null
+      estimated_pages: null
+      latex_engine: pdflatex        # 或 xelatex
+
+    tags:
+      - statistics
+      - machine_learning
+      - probability
+      - bayesian
+
+    notes: >
+      SML 是课程驱动项目，LaTeX 讲义为课程材料的衍生整理。
+      更新策略见 reports/course_project_update_policy.md。
+      符号约定需与 templates/macros.tex 对齐（原课程 PPT 可能有不同约定）。
+
+  # ------------------------------------------------------------
+
+  - id: dl
+    display_name: "Deep Learning"
+    type: course_driven
+    path: source_projects/course_driven/dl
+    status: pending_migration
+
+    upstream:
+      course_name: "Deep Learning"
+      institution: "待填写"
+      semester: "待填写"
+      material_types:
+        - ppt
+        - tutor
+        - labs
+        - ipynb
+        - assignments
+      update_frequency: "per_week"
+      last_synced: null
+
+    derived_latex:
+      main_file: null
+      num_chapters: null
+      estimated_pages: null
+      latex_engine: pdflatex
+
+    tags:
+      - deep_learning
+      - neural_networks
+      - pytorch
+      - backpropagation
+
+    notes: >
+      DL 项目包含大量 Jupyter Notebook 代码示例。
+      代码示例基于 PyTorch，版本待记录。
+      不使用 nbconvert 自动转换，代码片段手动整理进 derived_latex。
+
+  # ============================================================
+  # 自主主体系项目
+  # ============================================================
+
+  - id: hd-foundations
+    display_name: "High-Dimensional Foundations"
+    type: self_authored
+    path: source_projects/self_authored/hd-foundations
+    status: pending_migration
+
+    upstream: null  # 完全自主创作，无上游来源
+
+    derived_latex:
+      main_file: null
+      num_chapters: null
+      estimated_pages: null
+      latex_engine: pdflatex
+
+    tags:
+      - high_dimensional_geometry
+      - concentration_inequalities
+      - random_projections
+      - johnson_lindenstrauss
+      - curse_of_dimensionality
+
+    priority: high  # 基础性项目，其他项目可能引用
+    notes: >
+      体系基础层项目。retrieval-systems 等项目的理论基础来自此项目。
+      模板统一优先级最高。
+
+  # ------------------------------------------------------------
+
+  - id: retrieval-systems
+    display_name: "Retrieval Systems"
+    type: self_authored
+    path: source_projects/self_authored/retrieval-systems
+    status: pending_migration
+
+    upstream: null
+
+    derived_latex:
+      main_file: null
+      num_chapters: null
+      estimated_pages: null
+      latex_engine: pdflatex
+
+    dependencies:
+      - hd-foundations  # 理论基础来自此项目
+
+    tags:
+      - vector_retrieval
+      - hnsw
+      - inverted_index
+      - hybrid_retrieval
+      - approximate_nearest_neighbor
+
+    priority: high
+    notes: >
+      与 hd-foundations 关联紧密，模板统一第二优先。
+      注意与 hd-foundations 中的符号保持一致。
+
+  # ------------------------------------------------------------
+
+  - id: ai-stack
+    display_name: "AI Stack"
+    type: self_authored
+    path: source_projects/self_authored/ai-stack
+    status: pending_migration
+
+    upstream: null
+
+    derived_latex:
+      main_file: null
+      num_chapters: null
+      estimated_pages: null
+      latex_engine: pdflatex
+
+    tags:
+      - mlops
+      - inference_optimization
+      - deployment
+      - toolchain
+      - engineering
+
+    priority: medium
+    notes: >
+      偏工程向，包含较多代码示例和系统架构图。
+      代码示例风格需要在 house_style.md 中单独定义。
+
+  # ------------------------------------------------------------
+
+  - id: research-craft
+    display_name: "Research Craft"
+    type: self_authored
+    path: source_projects/self_authored/research-craft
+    status: pending_migration
+
+    upstream: null
+
+    derived_latex:
+      main_file: null
+      num_chapters: null
+      estimated_pages: null
+      latex_engine: pdflatex
+
+    tags:
+      - research_methodology
+      - academic_writing
+      - paper_reading
+      - experiment_design
+
+    priority: low
+    notes: >
+      以文字为主，数学公式较少。
+      可作为写作风格的参考样本来源。
+
+# ============================================================
+# 注册表元信息
+# ============================================================
+
+meta:
+  total_projects: 6
+  course_driven: 2
+  self_authored: 4
+  all_pending_migration: true
+  next_action: >
+    将各项目文件复制/链接进对应 path，
+    填写每个项目的 project_meta.yaml，
+    更新本文件中的 status 和 derived_latex 字段。

@@ -1,0 +1,231 @@
+% =============================================================
+% macros.tex — Lecture Factory 统一宏定义
+% 版本：v0.1
+% 规范：见 reports/house_style.md 和 configs/style_rules.yaml
+% =============================================================
+
+% -------------------------------------------------------------
+% 1. 向量与矩阵
+% -------------------------------------------------------------
+
+% 向量：小写粗体
+\newcommand{\vx}{\mathbf{x}}
+\newcommand{\vy}{\mathbf{y}}
+\newcommand{\vz}{\mathbf{z}}
+\newcommand{\vw}{\mathbf{w}}
+\newcommand{\vv}{\mathbf{v}}
+\newcommand{\vu}{\mathbf{u}}
+\newcommand{\vb}{\mathbf{b}}
+\newcommand{\ve}{\mathbf{e}}   % 单位向量或误差向量
+\newcommand{\vmu}{\boldsymbol{\mu}}
+\newcommand{\vtheta}{\boldsymbol{\theta}}
+\newcommand{\vphi}{\boldsymbol{\phi}}
+\newcommand{\vlambda}{\boldsymbol{\lambda}}
+
+% 通用向量（在文中临时使用）
+\newcommand{\va}{\mathbf{a}}
+\newcommand{\vc}{\mathbf{c}}
+\newcommand{\vf}{\mathbf{f}}
+\newcommand{\vg}{\mathbf{g}}
+\newcommand{\vh}{\mathbf{h}}
+\newcommand{\vp}{\mathbf{p}}
+\newcommand{\vq}{\mathbf{q}}
+\newcommand{\vr}{\mathbf{r}}
+\newcommand{\vs}{\mathbf{s}}
+\newcommand{\vt}{\mathbf{t}}
+
+% 矩阵：大写粗体
+\newcommand{\mA}{\mathbf{A}}
+\newcommand{\mB}{\mathbf{B}}
+\newcommand{\mC}{\mathbf{C}}
+\newcommand{\mD}{\mathbf{D}}
+\newcommand{\mI}{\mathbf{I}}   % 单位矩阵
+\newcommand{\mK}{\mathbf{K}}   % 核矩阵
+\newcommand{\mL}{\mathbf{L}}   % 拉普拉斯矩阵
+\newcommand{\mP}{\mathbf{P}}   % 投影矩阵
+\newcommand{\mQ}{\mathbf{Q}}
+\newcommand{\mR}{\mathbf{R}}
+\newcommand{\mS}{\mathbf{S}}
+\newcommand{\mU}{\mathbf{U}}
+\newcommand{\mV}{\mathbf{V}}
+\newcommand{\mW}{\mathbf{W}}
+\newcommand{\mX}{\mathbf{X}}   % 数据矩阵
+\newcommand{\mY}{\mathbf{Y}}
+\newcommand{\mZ}{\mathbf{Z}}
+
+% 希腊字母矩阵
+\newcommand{\mSigma}{\boldsymbol{\Sigma}}   % 协方差矩阵
+\newcommand{\mLambda}{\boldsymbol{\Lambda}} % 对角矩阵（特征值）
+\newcommand{\mPhi}{\boldsymbol{\Phi}}       % 特征映射矩阵
+\newcommand{\mPsi}{\boldsymbol{\Psi}}
+
+% -------------------------------------------------------------
+% 2. 集合
+% -------------------------------------------------------------
+
+\newcommand{\sX}{\mathcal{X}}  % 输入空间
+\newcommand{\sY}{\mathcal{Y}}  % 输出空间
+\newcommand{\sH}{\mathcal{H}}  % 假设空间
+\newcommand{\sD}{\mathcal{D}}  % 数据集
+\newcommand{\sN}{\mathcal{N}}  % 正态分布（或邻居集合，依上下文）
+\newcommand{\sL}{\mathcal{L}}  % 损失/拉格朗日函数
+\newcommand{\sF}{\mathcal{F}}  % 函数类
+\newcommand{\sG}{\mathcal{G}}  % 图（Graph）
+\newcommand{\sP}{\mathcal{P}}  % 概率分布族
+\newcommand{\sR}{\mathcal{R}}  % 风险
+
+% -------------------------------------------------------------
+% 3. 数域
+% -------------------------------------------------------------
+
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\QQ}{\mathbb{Q}}
+
+% d 维实数空间
+\newcommand{\Rd}{\mathbb{R}^d}
+\newcommand{\Rn}{\mathbb{R}^n}
+\newcommand{\Rnm}{\mathbb{R}^{n \times m}}
+\newcommand{\Rnd}{\mathbb{R}^{n \times d}}
+
+% -------------------------------------------------------------
+% 4. 概率与统计
+% -------------------------------------------------------------
+
+\newcommand{\E}{\mathbb{E}}          % 期望
+\newcommand{\Var}{\operatorname{Var}} % 方差
+\newcommand{\Cov}{\operatorname{Cov}} % 协方差
+\newcommand{\Prob}{\mathbb{P}}        % 概率
+
+% 常用分布
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\Bernoulli}{\operatorname{Bernoulli}}
+\newcommand{\Uniform}{\operatorname{Uniform}}
+\newcommand{\Categorical}{\operatorname{Cat}}
+
+% KL 散度
+\newcommand{\KL}[2]{D_{\mathrm{KL}}\!\left(#1 \,\|\, #2\right)}
+
+% 条件期望
+\newcommand{\EE}[2]{\mathbb{E}_{#1}\!\left[#2\right]}
+
+% -------------------------------------------------------------
+% 5. 范数与内积
+% -------------------------------------------------------------
+
+% 范数
+\newcommand{\norm}[1]{\left\| #1 \right\|}
+\newcommand{\normone}[1]{\left\| #1 \right\|_1}
+\newcommand{\normtwo}[1]{\left\| #1 \right\|_2}
+\newcommand{\norminf}[1]{\left\| #1 \right\|_\infty}
+\newcommand{\normF}[1]{\left\| #1 \right\|_F}    % Frobenius
+\newcommand{\normp}[2]{\left\| #1 \right\|_{#2}} % p-范数
+
+% 内积
+\newcommand{\inner}[2]{\left\langle #1,\, #2 \right\rangle}
+
+% 绝对值
+\newcommand{\abs}[1]{\left| #1 \right|}
+
+% -------------------------------------------------------------
+% 6. 微积分与优化
+% -------------------------------------------------------------
+
+% 梯度、散度
+\newcommand{\grad}{\nabla}
+\newcommand{\gradx}{\nabla_{\vx}}
+\newcommand{\gradw}{\nabla_{\vw}}
+\newcommand{\hessian}{\nabla^2}
+
+% 偏导
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pdd}[2]{\frac{\partial^2 #1}{\partial #2^2}}
+
+% 全导数
+\newcommand{\dd}[2]{\frac{\mathrm{d} #1}{\mathrm{d} #2}}
+
+% argmin / argmax
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+% 指示函数
+\newcommand{\Ind}[1]{\mathbf{1}\!\left[#1\right]}
+
+% -------------------------------------------------------------
+% 7. 线性代数
+% -------------------------------------------------------------
+
+\newcommand{\tr}{\operatorname{tr}}        % 迹
+\newcommand{\rank}{\operatorname{rank}}    % 秩
+\newcommand{\diag}{\operatorname{diag}}    % 对角
+\newcommand{\sign}{\operatorname{sign}}    % 符号函数
+\newcommand{\spn}{\operatorname{span}}     % 张成空间
+\newcommand{\nullsp}{\operatorname{null}}  % 零空间
+\newcommand{\im}{\operatorname{im}}        % 像
+
+% 转置与逆
+\newcommand{\T}{^{\top}}                   % 转置：\mA\T
+\newcommand{\inv}{^{-1}}                   % 逆：\mA\inv
+\newcommand{\pinv}{^{\dagger}}             % 伪逆
+
+% -------------------------------------------------------------
+% 8. 机器学习专用
+% -------------------------------------------------------------
+
+% 损失函数
+\newcommand{\loss}{\ell}
+\newcommand{\Risk}{\mathcal{R}}
+\newcommand{\EmpRisk}{\hat{\mathcal{R}}}
+
+% 假设/模型
+\newcommand{\hypothesis}{h}
+\newcommand{\predictor}{f}
+\newcommand{\params}{\theta}
+
+% 数据
+\newcommand{\nsamples}{n}           % 样本数
+\newcommand{\ndim}{d}               % 维数
+\newcommand{\nclasses}{K}           % 类别数
+
+% 学习率
+\newcommand{\lr}{\eta}
+
+% 正则化参数
+\newcommand{\reg}{\lambda}
+
+% softmax
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\sigmoid}{\sigma}
+
+% -------------------------------------------------------------
+% 9. 近似最近邻与检索（retrieval-systems 专用）
+% -------------------------------------------------------------
+
+\newcommand{\query}{\mathbf{q}}            % 查询向量
+\newcommand{\database}{\mathcal{DB}}       % 数据库
+\newcommand{\recall}{\mathrm{Recall}}
+\newcommand{\precision}{\mathrm{Precision}}
+\newcommand{\ANN}{\mathrm{ANN}}            % 近似最近邻
+\newcommand{\NN}{\mathrm{NN}}              % 精确最近邻（注意与 \mathbb{N} 区分）
+
+% -------------------------------------------------------------
+% 10. 排版辅助
+% -------------------------------------------------------------
+
+% 强调
+\newcommand{\defn}[1]{\textbf{\textit{#1}}}  % 首次定义一个术语时使用
+
+% 占位
+\newcommand{\placeholder}[1]{\textcolor{red}{[TODO: #1]}}
+
+% 来源注释（仅在草稿中显示）
+\newcommand{\source}[1]{\textcolor{gray}{\small\textit{Source: #1}}}
+
+% 重要提示框（需要 tcolorbox 或手动实现）
+\newenvironment{keyinsight}{%
+  \begin{quote}\itshape\textbf{Key Insight.}\enspace
+}{%
+  \end{quote}
+}
