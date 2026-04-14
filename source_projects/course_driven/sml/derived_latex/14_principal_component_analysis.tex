@@ -1,0 +1,293 @@
+\section{Principal Component Analysis}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}
+
+这一章标志着课程视角的一次明显切换。前面几周几乎都在讨论 supervised learning：给定输入 $x$，预测输出 $y$。而 PCA 讨论的问题完全不同：
+\[
+\text{在没有标签的情况下，怎样用更低维的结构来表示数据本身？}
+\]
+
+因此它是整门课进入 unsupervised learning 与 latent variable modelling 的入口。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}
+
+\begin{itemize}
+    \item PCA 的目标是用低维表示保留原数据中最重要的变化结构。
+    \item PCA 有两个等价表述：最大化投影后的方差；最小化重构误差。
+    \item 两个表述给出的解都是协方差矩阵的前 $M$ 个特征向量。
+    \item PCA 真正在做的是：找到一个最优低维线性子空间。
+    \item “方差大”在这里不是随便取的启发式，而是和最小重构误差严格等价。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}
+
+高维数据往往既难看、又难算、又容易过拟合。但很多高维数据并不真的“有效维度很高”，而只是嵌在高维空间里的低维结构。
+
+所以这章要解决的矛盾是：
+\[
+\text{原始数据维度很高，}
+\quad
+\text{但有用变化可能只集中在少数方向上。}
+\]
+
+PCA 的答案是：找到那些最能解释数据变化的正交方向，用它们来压缩和重构数据。
+\end{essencebox}
+
+\subsection{为什么要做降维}
+
+课件把动机说得很直接：
+
+\begin{itemize}
+    \item 数据可能有低 intrinsic dimensionality；
+    \item 需要可视化与 exploratory analysis；
+    \item 希望先压缩再学习，降低后续模型复杂度。
+\end{itemize}
+
+这其实就是把“representation”当成机器学习本身的一部分，而不是预处理的小尾巴。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week06b/slide_6.jpg}
+    \caption{降维作为数据压缩：目标不是随便降维，而是在低维表示中尽可能保留原始数据的重要结构。}
+\end{figure}
+
+\subsection{问题设定：压缩与重构}
+
+给定中心化数据集
+\[
+X=\{x_1,\dots,x_N\}, \qquad x_n\in\mathbb{R}^D,
+\]
+以及投影矩阵
+\[
+U=[u_1,\dots,u_M]\in\mathbb{R}^{D\times M},
+\qquad U^\top U = I,
+\qquad M<D,
+\]
+我们定义低维表示为
+\[
+z_n = U^\top x_n \in \mathbb{R}^M,
+\]
+重构为
+\[
+\tilde x_n = Uz_n = UU^\top x_n.
+\]
+
+所以 PCA 在做的事情，其实就是：
+
+\begin{center}
+找一个 $M$ 维正交子空间，使得投影后尽量保留信息，且从该子空间重构回来时尽量接近原始数据。
+\end{center}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week06b/slide_8.jpg}
+    \caption{PCA 的基本问题设定：原始空间 $\mathbb{R}^D$ 中的数据被压缩到 $\mathbb{R}^M$，再从低维表示重构回原空间。}
+\end{figure}
+
+\subsection{第一种表述：最大方差投影}
+
+先定义中心化数据的协方差矩阵：
+\[
+S = \frac1N \sum_{n=1}^N x_n x_n^\top.
+\]
+
+如果只找一个方向 $u_1$，投影后的方差是
+\[
+\operatorname{Var}(u_1^\top x) = u_1^\top S u_1,
+\qquad \text{s.t. } u_1^\top u_1 = 1.
+\]
+
+因此第一主成分由下面的优化问题给出：
+\[
+\max_{u_1} u_1^\top S u_1
+\qquad \text{s.t. } u_1^\top u_1 = 1.
+\]
+
+用拉格朗日乘子做驻点条件：
+\[
+Su_1 = \lambda_1 u_1.
+\]
+
+也就是说，最优方向就是协方差矩阵的特征向量，而最大方差值就是对应特征值。继续加正交约束，就得到前 $M$ 个特征向量组成的矩阵 $U_M$。
+
+这条路线的直觉很强：
+
+\begin{center}
+沿着数据最“铺开”的方向去看，最容易看见主要结构。
+\end{center}
+
+\subsection{第二种表述：最小重构误差}
+
+另一种等价表述是：选择低维子空间，使得平均重构误差最小。重构误差定义为
+\[
+J = \frac1N\sum_{n=1}^N \|x_n - \tilde x_n\|^2.
+\]
+
+PCA 的经典结论是：如果 $u_1,\dots,u_M$ 选为协方差矩阵前 $M$ 个特征向量，则
+\[
+J = \sum_{i=M+1}^D \lambda_i,
+\]
+也就是误差等于被丢掉的那些特征值之和。
+
+这一步特别关键，因为它把“方差解释率”与“信息损失”连起来了：
+
+\begin{itemize}
+    \item 保留大的特征值，意味着保留大的变化方向；
+    \item 丢掉小的特征值，意味着只牺牲较少重构信息；
+    \item 所以最大化保留方差，等价于最小化丢失的重构误差。
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week06b/slide_10.jpg}
+    \caption{PCA 的两个表述：最大方差投影与最小重构误差并不是两个不同算法，而是同一个最优子空间的两种理解方式。}
+\end{figure}
+
+\subsection{为什么这两个视角给出同一个解}
+
+这是 PCA 最容易“背会但没懂”的地方。
+
+原因其实很干净：任何样本都可以在协方差矩阵的正交特征基底中展开。把前 $M$ 个特征方向保留下来，相当于保留最大的一部分能量；而重构误差恰好就是投影到剩余方向上的能量总和。
+
+于是：
+\[
+\text{maximize kept energy}
+\Longleftrightarrow
+\text{minimize discarded energy}.
+\]
+
+从统计角度看，它在找最重要的变化方向；从几何角度看，它在找最优的近似子空间；从压缩角度看，它在做最省损失的线性编码。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week06b/slide_11.jpg}
+    \caption{PCA 的两个视角统一在同一个 principal subspace 上：analysis 视角看方差，synthesis 视角看重构。}
+\end{figure}
+
+\subsection{MNIST 例子告诉我们什么}
+
+课件用 MNIST 中所有数字“3”的样本做例子。虽然原始维度是 $D=784$，但特征值谱显示：真正显著的特征值只集中在前面少数几个方向，累计方差解释率也很快上升。
+
+这说明两件事：
+
+\begin{itemize}
+    \item 高维观测空间不等于高有效自由度；
+    \item 很多视觉数据虽然维度高，但变化结构高度冗余。
+\end{itemize}
+
+进一步看重构图像，主成分数量从少到多，数字形状会逐步变清晰。这让 PCA 的统计结论第一次变得“看得见”。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week06b/slide_13.jpg}
+    \caption{特征值谱与累计解释方差：少数主成分就能捕捉大部分数据变化。}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week06b/slide_14.jpg}
+    \caption{PCA reconstruction：保留主成分越多，重构越清晰；这直接对应“被保留的变化结构”越来越完整。}
+\end{figure}
+
+\subsection{PCA in practice}
+
+实际使用 PCA 时，通常遵循以下流程：
+
+\begin{enumerate}
+    \item 对数据做中心化；
+    \item 根据任务决定是否标准化每个维度；
+    \item 计算协方差矩阵或直接做 SVD；
+    \item 按特征值从大到小排序；
+    \item 选取前 $M$ 个主成分；
+    \item 用解释方差、重构误差、下游任务性能共同决定 $M$。
+\end{enumerate}
+
+这里最常见的错误是：把 PCA 当成“纯可视化工具”。其实它在压缩、去噪、白化、初始化、特征预处理里都很常见。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week06b/slide_15.jpg}
+    \caption{PCA in practice：主成分个数的选择应结合解释方差、重构质量与下游任务目标，而不是机械套一个固定阈值。}
+\end{figure}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}
+
+\[
+S = \frac1N\sum_{n=1}^N x_n x_n^\top.
+\]
+
+\[
+z_n = U^\top x_n,
+\qquad
+\tilde x_n = Uz_n = UU^\top x_n.
+\]
+
+\[
+\max_{u_1} u_1^\top S u_1
+\qquad \text{s.t. } u_1^\top u_1=1.
+\]
+
+\[
+Su_i = \lambda_i u_i.
+\]
+
+\[
+J = \frac1N\sum_{n=1}^N \|x_n-\tilde x_n\|^2 = \sum_{i=M+1}^D \lambda_i.
+\]
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}
+
+\begin{itemize}
+    \item 为什么最大化投影方差会导向协方差矩阵的特征值问题。
+    \item 为什么最小重构误差等价于丢弃最小的一部分特征值总和。
+    \item 为什么 PCA 的两个视角会给出同一个主子空间。
+    \item 解释特征值、解释方差、重构误差三者之间的关系。
+    \item 说明为什么 PCA 本质上是在找一个最优线性子空间，而不是做任意非线性压缩。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}
+
+\begin{itemize}
+    \item PCA 只是一种 \emph{linear} dimensionality reduction，不会发现一般的非线性流形结构。
+    \item 方差大不总是“语义重要”，它只是统计上变化最大的方向；是否对下游任务有用，还要看任务本身。
+    \item 如果数据没有中心化，PCA 的结果会被整体均值严重影响。
+    \item 是否需要标准化依赖任务：如果各维量纲差异很大，不标准化会让大尺度维度主导协方差。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}
+
+常见题型有：
+
+\begin{enumerate}
+    \item 从最大方差优化问题推出特征向量方程；
+    \item 解释为什么 PCA 的重构误差等于被舍弃的特征值之和；
+    \item 比较最大方差视角与最小误差视角；
+    \item 给一个特征值谱，要求判断应保留多少主成分并说明理由。
+\end{enumerate}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}
+
+PCA 看起来很“古典”，但它其实是现代 representation learning 的线性原型。线性 autoencoder 在许多条件下学到的就是 PCA 子空间；更一般的自编码器、VAE、diffusion latent space，本质上都在回答同一个问题：怎样用更低维、更结构化的表示来解释高维观测。
+
+所以 PCA 虽然简单，却定义了后来大量表示学习工作的基本母题。
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}
+
+PCA 的核心不是“降维”这两个字，而是：在所有低维线性子空间里，找一个最能保留数据主要变化、同时最少损失重构信息的主子空间。
+\end{essencebox}

@@ -1,0 +1,106 @@
+
+\chapter{Worked Examples：从弱稿到强稿的改写示范}
+
+\section{为什么最终版必须给出可模仿的 worked examples}
+许多讲义停在\enquote{判断原则}层面，因此读者会觉得都对，却不知道如何真正落笔。真正成熟的课程讲义，必须至少给出若干个从弱稿到强稿的\term{worked example}：不是为了提供唯一正确答案，而是为了让读者看到\enquote{问题是如何被压缩的、claim 是如何被收紧的、图和 related work 是如何被重新分工的}。
+
+\section{案例一：从“又一个方法”到“边界诊断 + 选择性干预”}
+\subsection{弱版本的核心句}
+\enquote{We propose an adaptive filtering module that improves retrieval quality under constrained latency.}
+
+这类句子的问题不在于它假，而在于它太像任何一篇方法论文：对象是模块，动作是 propose，收益是 improve，读者仍不知道真正 tension 是什么。
+
+\subsection{强版本的核心句}
+\enquote{We show that filtered retrieval under tight budgets is dominated by a narrow high-regret regime; we characterize this boundary and mitigate it through lightweight routing.}
+
+改写后的收益有三点。第一，主语从\enquote{module} 变成了\enquote{a regime and its boundary}，论文对象从 artifact 升级为 problem structure。第二，贡献从单一方法提出，变成\enquote{diagnosis + characterization + selective mitigation} 的组合。第三，主张自动带出 figure program：你必须给现象图、边界图、路由干预图。
+
+\begin{checklistbox}
+若你想判断自己的稿子是否还停在\enquote{又一个方法}层级，可以做四问：
+\begin{enumerate}
+  \item 去掉方法名后，这篇论文还剩下什么问题句？
+  \item 若方法失效，论文是否仍留下一个可命名的边界或事实？
+  \item 主图中是否至少有一张不是比较性能，而是在刻画 regime 或 mechanism？
+  \item 相关工作是否在为这个重写后的问题服务，而不是只在说明你与谁不同？
+\end{enumerate}
+\end{checklistbox}
+
+\section{案例二：从弱摘要到强摘要}
+\subsection{弱摘要}
+\begin{quote}
+Filtered retrieval is important in many applications. Existing methods often suffer from efficiency issues. We propose a new adaptive framework that balances latency and quality. Experiments on three datasets show improved performance over strong baselines. Our method is simple and effective.
+\end{quote}
+
+这段摘要几乎包含了学生稿最常见的全部问题：第一句是泛背景，第二句是无坐标的抱怨，第三句直接跳到方法，第四句只有 outperform，第五句是没有证据责任的自我评价。
+
+\subsection{强摘要}
+\begin{quote}
+Filtered retrieval is usually evaluated through average recall--latency trade-offs, yet deployment failures often concentrate in a narrow moderate-selectivity regime where budgets are tight and the average view becomes misleading. Existing indexing strategies optimize the dominant case but under-describe this failure boundary. We recast the problem as boundary diagnosis and budget-aware routing, and introduce a lightweight predictor that identifies high-regret queries before full execution. Across synthetic and real workloads, the predictor exposes a stable failure zone and selectively mitigates it without changing the dominant-case behavior. These results shift the question from building uniformly better indexes to identifying when selective intervention is necessary.
+\end{quote}
+
+强摘要并没有变得更花哨，而是更有 contract：它先重写问题，再说明方法只是服务于这个重写，最后把意义落在\enquote{问题该怎样被重新组织}上。
+
+\begin{exercisebox}
+请对你自己的摘要做一次同构改写：删掉所有 \enquote{important}、\enquote{effective}、\enquote{novel} 这类形容词，强迫每一句都承担一个明确角色：立 tension、指出默认叙事不足、给出重写后的问题、交代核心证据、收束边界与意义。
+\end{exercisebox}
+
+\section{案例三：related work 不是报菜名，而是问题地图}
+\subsection{弱写法}
+\begin{quote}
+Prior work can be divided into learning-based methods, heuristic methods, and hybrid methods. Learning-based methods improve quality but incur overhead. Heuristic methods are efficient but less flexible. Hybrid methods combine the benefits of both.
+\end{quote}
+
+这类写法的问题是：它按\enquote{方法对象}分组，而不是按\enquote{问题表述}分组。读者读完仍不知道各组到底在回答什么问题，更不知道你的 gap 在哪里。
+
+\subsection{强写法}
+\begin{quote}
+Existing work frames filtered retrieval in three incompatible ways. Average-case optimization methods focus on index efficiency and therefore suppress boundary effects; learning-based routing methods treat the problem as policy selection but often inherit the same average-case objective; recent diagnostic studies expose isolated failures yet stop short of defining a deployment-relevant boundary. Our work belongs to the third line but changes its object: rather than explaining isolated failures post hoc, we aim to define and predict the high-regret regime itself.
+\end{quote}
+
+这里的关键不是写得更长，而是每一组都明确回答：它把问题表述成什么，因此忽略了什么。到这一步，related work 才真正开始为你的 framing 服务。
+
+\section{案例四：把一段 results 写成真正推进 claim 的段落}
+\subsection{弱写法}
+\begin{quote}
+Table 2 shows that our method achieves the best average performance on most datasets. Figure 4 provides additional analysis. We also observe improvements under tighter budgets, which demonstrates the effectiveness of our design.
+\end{quote}
+
+弱点在于：结果段落没有推进结构，只是在播报表格内容，且把\enquote{有效}当结论，却没有说有效在什么坐标系下成立。
+
+\subsection{强写法}
+\begin{quote}
+Table 2 establishes that the routing policy does not harm dominant-case behavior; its average performance is statistically indistinguishable from the strongest index baseline on easy queries. Figure 4 then isolates where the gains actually originate: improvements concentrate in the moderate-selectivity, tight-budget regime, precisely where baseline regret spikes. Together, these results support a narrower but stronger claim than uniform superiority: the policy is valuable because it targets a deployment-relevant failure boundary rather than because it raises the global average.
+\end{quote}
+
+强段落做了三件事：先说明表格的角色，再说明图的角色，最后把两者合成更精确的主张。你能明显看到，这种写法会自然抑制过度承诺。
+
+\section{如何使用这些示范}
+worked examples 的正确用法，不是抄句子，而是抄\term{变换方式}。每个案例都在做同一件事：
+\begin{enumerate}
+  \item 把对象从 artifact 提升到问题结构；
+  \item 把方法贡献放回更大的 claim contract 里；
+  \item 把 related work 从目录变成坐标系；
+  \item 把结果播报改写成 claim 推进。
+\end{enumerate}
+如果你能把自己的稿子也完成这四种变换，那么这卷讲义的核心训练目标就真正内化了。
+
+\section{案例五：从 reviewer comment 到 rewrite protocol}
+\subsection{弱反应}
+\enquote{Reviewer 2 似乎没理解我们的点，所以我们在 rebuttal 里再解释一下。}
+
+这类反应最危险的地方，不是它不礼貌，而是它默认问题出在 reviewer 身上。更成熟的写法会反过来问：这条意见究竟暴露了哪一种 contract 断裂，是 framing 没立住、evidence 没接上、还是 claim 半径比证据半径更大？只要把评论重新压缩成结构性故障，改稿动作就会立刻清楚很多。
+
+\subsection{强反应}
+\enquote{This review comment reveals a contract failure: the paper asks the reader to infer a boundary that the draft never states explicitly. The fix is not another adjective in the rebuttal, but a rewrite that moves the boundary into the introduction, figure program, and discussion.}
+
+这段强反应的价值，在于它把 reviewer comment 从情绪刺激改写成 rewrite protocol。你不再问“怎么回嘴更有效”，而是问“正文哪一层 contract 没有被写出来”。一旦这样做，rebuttal、camera-ready 和下一稿的动作就能被统一成一条更干净的修订链。
+
+\begin{checklistbox}
+当一条 reviewer comment 出现时，最值得先做的不是想一句更漂亮的回应，而是顺序完成四步：
+\begin{enumerate}
+  \item 判断这条意见属于 framing、evidence、scope 还是 wording 故障；
+  \item 找到正文里本应承担这条 contract 的位置；
+  \item 决定是删句收 claim，还是补实验、补图、补边界；
+  \item 只在正文动作已经明确后，再去写 rebuttal 语句。
+\end{enumerate}
+\end{checklistbox}

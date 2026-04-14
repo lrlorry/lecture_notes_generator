@@ -1,0 +1,369 @@
+\chapter{术语表与扩展定义：LLM 系统与 RAG 工程 Glossary}
+
+\chapterabstract{这一章不是普通术语表，而是把高频词汇重新写成可研究、可工程、可教学的定义。}
+
+\chapterroadmap{每个术语都回答三件事：它在本卷中的工作定义、最容易被误用的地方、以及一个应当配套观测的指标。}
+
+\systemschapterfocus
+
+\paragraph{术语 1：prefill} 在本卷里，prefill 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 2：decode} 在本卷里，decode 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 3：KV cache} 在本卷里，KV cache 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 4：batching} 在本卷里，batching 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 5：token economics} 在本卷里，token economics 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 6：quantization} 在本卷里，quantization 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 7：speculative decoding} 在本卷里，speculative decoding 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 8：context packing} 在本卷里，context packing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 9：RAG latency} 在本卷里，RAG latency 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 10：evidence quality} 在本卷里，evidence quality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 11：tool loop} 在本卷里，tool loop 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 12：verifier} 在本卷里，verifier 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 13：planner} 在本卷里，planner 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 14：memory hierarchy} 在本卷里，memory hierarchy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 15：routing} 在本卷里，routing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 16：cache locality} 在本卷里，cache locality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 17：serving observability} 在本卷里，serving observability 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 18：fallback policy} 在本卷里，fallback policy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 19：agent trace} 在本卷里，agent trace 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 20：postmortem} 在本卷里，postmortem 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 21：prefill} 在本卷里，prefill 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 22：decode} 在本卷里，decode 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 23：KV cache} 在本卷里，KV cache 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 24：batching} 在本卷里，batching 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 25：token economics} 在本卷里，token economics 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 26：quantization} 在本卷里，quantization 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 27：speculative decoding} 在本卷里，speculative decoding 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 28：context packing} 在本卷里，context packing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 29：RAG latency} 在本卷里，RAG latency 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 30：evidence quality} 在本卷里，evidence quality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 31：tool loop} 在本卷里，tool loop 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 32：verifier} 在本卷里，verifier 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 33：planner} 在本卷里，planner 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 34：memory hierarchy} 在本卷里，memory hierarchy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 35：routing} 在本卷里，routing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 36：cache locality} 在本卷里，cache locality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 37：serving observability} 在本卷里，serving observability 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 38：fallback policy} 在本卷里，fallback policy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 39：agent trace} 在本卷里，agent trace 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 40：postmortem} 在本卷里，postmortem 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 41：prefill} 在本卷里，prefill 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 42：decode} 在本卷里，decode 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 43：KV cache} 在本卷里，KV cache 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 44：batching} 在本卷里，batching 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 45：token economics} 在本卷里，token economics 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 46：quantization} 在本卷里，quantization 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 47：speculative decoding} 在本卷里，speculative decoding 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 48：context packing} 在本卷里，context packing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 49：RAG latency} 在本卷里，RAG latency 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 50：evidence quality} 在本卷里，evidence quality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 51：tool loop} 在本卷里，tool loop 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 52：verifier} 在本卷里，verifier 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 53：planner} 在本卷里，planner 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 54：memory hierarchy} 在本卷里，memory hierarchy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 55：routing} 在本卷里，routing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 56：cache locality} 在本卷里，cache locality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 57：serving observability} 在本卷里，serving observability 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 58：fallback policy} 在本卷里，fallback policy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 59：agent trace} 在本卷里，agent trace 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 60：postmortem} 在本卷里，postmortem 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 61：prefill} 在本卷里，prefill 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 62：decode} 在本卷里，decode 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 63：KV cache} 在本卷里，KV cache 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 64：batching} 在本卷里，batching 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 65：token economics} 在本卷里，token economics 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 66：quantization} 在本卷里，quantization 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 67：speculative decoding} 在本卷里，speculative decoding 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 68：context packing} 在本卷里，context packing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 69：RAG latency} 在本卷里，RAG latency 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 70：evidence quality} 在本卷里，evidence quality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 71：tool loop} 在本卷里，tool loop 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 72：verifier} 在本卷里，verifier 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 73：planner} 在本卷里，planner 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 74：memory hierarchy} 在本卷里，memory hierarchy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 75：routing} 在本卷里，routing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 76：cache locality} 在本卷里，cache locality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 77：serving observability} 在本卷里，serving observability 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 78：fallback policy} 在本卷里，fallback policy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 79：agent trace} 在本卷里，agent trace 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 80：postmortem} 在本卷里，postmortem 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 81：prefill} 在本卷里，prefill 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 82：decode} 在本卷里，decode 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 83：KV cache} 在本卷里，KV cache 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 84：batching} 在本卷里，batching 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 85：token economics} 在本卷里，token economics 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 86：quantization} 在本卷里，quantization 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 87：speculative decoding} 在本卷里，speculative decoding 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 88：context packing} 在本卷里，context packing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 89：RAG latency} 在本卷里，RAG latency 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 90：evidence quality} 在本卷里，evidence quality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 91：tool loop} 在本卷里，tool loop 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 92：verifier} 在本卷里，verifier 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 93：planner} 在本卷里，planner 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 94：memory hierarchy} 在本卷里，memory hierarchy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 95：routing} 在本卷里，routing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 96：cache locality} 在本卷里，cache locality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 97：serving observability} 在本卷里，serving observability 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 98：fallback policy} 在本卷里，fallback policy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 99：agent trace} 在本卷里，agent trace 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 100：postmortem} 在本卷里，postmortem 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 101：prefill} 在本卷里，prefill 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 102：decode} 在本卷里，decode 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 103：KV cache} 在本卷里，KV cache 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 104：batching} 在本卷里，batching 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 105：token economics} 在本卷里，token economics 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 106：quantization} 在本卷里，quantization 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 107：speculative decoding} 在本卷里，speculative decoding 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 108：context packing} 在本卷里，context packing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 109：RAG latency} 在本卷里，RAG latency 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 110：evidence quality} 在本卷里，evidence quality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 111：tool loop} 在本卷里，tool loop 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 112：verifier} 在本卷里，verifier 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 113：planner} 在本卷里，planner 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 114：memory hierarchy} 在本卷里，memory hierarchy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 115：routing} 在本卷里，routing 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 116：cache locality} 在本卷里，cache locality 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 117：serving observability} 在本卷里，serving observability 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 118：fallback policy} 在本卷里，fallback policy 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 119：agent trace} 在本卷里，agent trace 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\paragraph{术语 120：postmortem} 在本卷里，postmortem 不是装饰性名词，而是一个必须连着指标、对照和系统后果来理解的对象。若你只能给出教科书式定义，却说不出它应对应哪类 trace、哪种成本或哪条 evidence chain，那么你其实还没有真正掌握它。
+
+
+\keytakeaways{Glossary 最重要的功能，是强迫读者把词汇和可观测量绑定，而不是停留在抽象术语层。}

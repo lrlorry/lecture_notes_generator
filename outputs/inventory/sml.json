@@ -1,0 +1,156 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_course_driven_inventory",
+    "role_set_description": "Phase-one board for course-driven projects.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "provenance_reviewer",
+      "production_editor",
+      "theorem_referee",
+      "pedagogy_reviewer",
+      "example_designer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "provenance_reviewer": {
+        "label": "Provenance Reviewer",
+        "focus": "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection.",
+        "severity_default": "very_high"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "theorem_referee": {
+        "label": "Theorem Referee",
+        "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+        "severity_default": "very_high"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      },
+      "example_designer": {
+        "label": "Example Designer",
+        "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Course-driven projects should be reviewed mainly for mapping quality, pedagogical reorganization, notation normalization, and update safety. They should not define repo-wide house style by default.\n",
+      "Treat as a course-driven learning manuscript for mathematical machine learning. Keep provenance review active, but also evaluate derivation rigor, teachability, and example quality.\n"
+    ]
+  },
+  "analysis": {
+    "strengths": [
+      "Substantial manuscript surface already exists (19 tex files).",
+      "Figures and visual anchors are already integrated into the manuscript.",
+      "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
+      "Course-shaped progression makes this project a reliable knowledge and structure source."
+    ],
+    "weaknesses": [
+      "Explicit example-style environments are sparse, which reduces reusable teaching assets.",
+      "Formal theorem/definition density is light for a board that includes theorem-level scrutiny.",
+      "Pedagogical scaffolding is thin relative to the desired top-tier teaching bar."
+    ],
+    "reusable_sections": [
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 863 lines."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 704 lines."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex",
+        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 663 lines."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 553 lines."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
+        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 548 lines."
+      }
+    ],
+    "reusable_derivations": [
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+        "reason": "Filename/topic strongly suggests derivation-heavy content."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+        "reason": "Filename/topic strongly suggests derivation-heavy content."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+        "reason": "Filename/topic strongly suggests derivation-heavy content."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/11_gaussian_process_regression.tex",
+        "reason": "Filename/topic strongly suggests derivation-heavy content."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/12_laplace_approximation_and_bayesian_logistic_regression.tex",
+        "reason": "Filename/topic strongly suggests derivation-heavy content."
+      }
+    ],
+    "reusable_examples": [],
+    "notation_issues": [],
+    "template_like_writing": {
+      "level": "low",
+      "reason": "Statistical Machine Learning is useful as knowledge/structure, but its current voice is too course-shaped for default house-style reuse."
+    },
+    "ann_or_system_linkage_quality": {
+      "level": "not_applicable",
+      "reason": "ANN or systems linkage is not a central evaluation axis for this project."
+    },
+    "recommended_actions": [
+      "Mark example-rich chapters manually during phase-one extraction.",
+      "Flag which sections are intended to carry theorem-proof rigor and which are expository only.",
+      "Prioritize extraction of motivation-first and example-rich passages for later pedagogy review.",
+      "Extract example candidates manually because file-level heuristics found few obvious example blocks."
+    ]
+  }
+}

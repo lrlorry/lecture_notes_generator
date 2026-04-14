@@ -1,0 +1,40 @@
+{
+  "project": {
+    "project_name": "AI Stack",
+    "project_type": "self_authored",
+    "editorial_role": {
+      "primary_function": [
+        "learning_oriented_knowledge_source",
+        "multivolume_structure_source"
+      ],
+      "strongest_for": [
+        "topic_clustered_knowledge_map",
+        "volume_level_learning_arc_design",
+        "topic_coverage_planning",
+        "engineering_facing_learning_sequences"
+      ],
+      "avoid_as_default": [
+        "fully_mature_house_style_authority"
+      ],
+      "extraction_bias": {
+        "prefer": [
+          "chapter_openings",
+          "volume_level_framing",
+          "knowledge_map_sections"
+        ],
+        "avoid_by_default": [
+          "assuming_current_chapters_are_content_complete"
+        ]
+      }
+    }
+  },
+  "advisory_only": false,
+  "triage": {
+    "must_fix": [],
+    "should_fix": [],
+    "style_only": [],
+    "rewrite_readiness": "ready_for_targeted_pilot",
+    "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
+    "triage_summary": "AI Stack currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as learning_oriented_knowledge_source, multivolume_structure_source while the backlog is burned down."
+  }
+}

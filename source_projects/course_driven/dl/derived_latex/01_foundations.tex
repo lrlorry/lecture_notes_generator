@@ -1,0 +1,288 @@
+
+% Slides used:
+% - figs/week01/slide_21.jpg
+% - figs/week01/slide_22.jpg
+% - figs/week01/slide_24.jpg
+% - figs/week01/slide_35.jpg
+% - figs/week01/slide_38.jpg
+
+\section{Deep Learning Foundations}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}\par
+这一章是整门课的共同母语。前一章回答“为什么会有 Deep Learning”，这一章回答“后面所有章节究竟在什么统一框架里展开”。无论后面学 MLP、CNN、RNN、Transformer 还是 diffusion，本质上都离不开这里的四个基础：\textbf{参数化模型、目标函数、张量表示、线性代数运算。}
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}\par
+第一，要把机器学习问题统一看成 \(f(x;\theta)\) 与 loss 的组合，而不是把每个模型看成孤立算法。\par
+第二，要理解张量为什么是 Deep Learning 的自然语言：图像、序列、batch、feature map，本质上都只是不同 shape 的 tensor。\par
+第三，要把矩阵乘法、内积、broadcasting、reshape 这些“基础操作”看成后面所有模型的底层算子，而不是线代附录。\par
+第四，要理解工程实现里 shape、memory layout、batch 组织方式，和理论公式一样重要。
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}\par
+这一章想解决的核心矛盾是：\textbf{我们希望把复杂学习问题写成统一而简洁的数学形式，但真实数据又是高维、异构、结构化的。}\par
+因此需要一套足够抽象的语言，把“模型”“数据”“损失”“计算图”“代码实现”统一起来。Deep Learning 的这套统一语言就是：\textbf{tensor + linear algebra + differentiable programming}。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{必须理解}\par
+\begin{enumerate}
+    \item \textbf{Machine Learning from 10,000 ft 的三件套：模型、目标、优化。}  
+    任何学习系统都至少有一个参数化映射 \(f(x;\theta)\)、一个评价好坏的损失函数 \(\ell\)，以及一个更新参数的优化过程。
+
+    \item \textbf{Encoder--decoder 不是某个特定架构，而是一种普遍视角。}  
+    很多系统都能看成：先把输入编码成有用表示，再把表示解码成任务输出。MLP 如此，CNN 如此，Transformer 也如此。
+
+    \item \textbf{Tensor 不是“高维矩阵”这么简单。}  
+    它更重要的含义是：深度学习中的对象都要被组织成可批处理、可并行、可自动求导的数值数组。
+
+    \item \textbf{Shape 是语义的一部分。}  
+    一个 tensor 的数值内容重要，但 shape 同样重要。因为 shape 决定了这个对象在模型里扮演什么角色：是 batch 维、channel 维、sequence length，还是 feature dimension。
+
+    \item \textbf{矩阵乘法是深度学习的基础运算，不只是数学练习。}  
+    全连接层、卷积的 im2col 视角、attention 的相似度计算，本质上都绕不开矩阵乘法。
+\end{enumerate}
+\end{mustknowbox}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}\par
+这一章最重要的还是统一模板：
+\[
+\hat{y}=f(x;\theta),\qquad
+\mathcal{L}(\theta)=\frac{1}{N}\sum_{i=1}^{N}\ell(\hat{y}^{(i)},y^{(i)}).
+\]
+
+\textbf{浅层解释}\par
+模型负责做预测，损失负责评价预测，训练负责让损失下降。
+
+\textbf{中层解释}\par
+\(x \in \R^d\) 可能只是向量，也可能是图像 tensor、序列 tensor 或更高维对象；\(\hat{y}\) 可以是标量、类别分布、边界框集合或像素级标签图。
+
+\textbf{高层解释}\par
+这条式子说明：所有不同任务，最后都要压缩成一个能在数据集上计算、能对参数求导、能被优化器最小化的标量目标。
+
+还要记住线性层的核心写法：
+\[
+z = Wx + b.
+\]
+
+\textbf{浅层解释}\par
+先做线性变换，再加偏置。
+
+\textbf{中层解释}\par
+若 \(x\in\R^{d_{\text{in}}}\)，则 \(W\in\R^{d_{\text{out}}\times d_{\text{in}}}\)，\(b\in\R^{d_{\text{out}}}\)，输出 \(z\in\R^{d_{\text{out}}}\)。
+
+\textbf{高层解释}\par
+它的意义不是“神奇公式”，而是所有可学习层的骨架：先做仿射变换，再接非线性，网络由此得以表达复杂函数。
+
+最后要记住 batch 形式：
+\[
+Z = XW^\top + \mathbf{1}b^\top.
+\]
+
+\textbf{浅层解释}\par
+不是一条样本一条样本地算，而是整个 batch 一起算。
+
+\textbf{中层解释}\par
+\(X\in\R^{B\times d_{\text{in}}}\) 是 batch 输入，\(Z\in\R^{B\times d_{\text{out}}}\) 是 batch 输出。
+
+\textbf{高层解释}\par
+这体现了深度学习工程的核心：\textbf{把单样本公式矢量化，变成适合 GPU 并行的批处理运算。}
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}\par
+\begin{itemize}
+    \item 会解释为什么后面几乎所有模型都可以被统一成“encoder + task head”的视角。
+    \item 会解释为什么张量的 shape 不是注释，而是模型语义的一部分。
+    \item 会解释矩阵乘法与内积在深度学习里扮演的角色：相似度、投影、特征混合、批处理并行。
+    \item 会解释为什么 batch computation 不是实现细节，而是现代深度学习能跑起来的计算前提。
+    \item 会解释 broadcasting、reshape、flatten 虽然看起来只是代码操作，但直接影响你对模型信息流的理解。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}\par
+\begin{itemize}
+    \item \textbf{误区 1：foundation 章节就是线代复习。}  
+    错。这一章不是为了考试背矩阵定义，而是为了建立后面所有模型共用的计算语言。
+    \item \textbf{误区 2：tensor 只是数组。}  
+    不完整。tensor 当然是数组，但在 DL 里它还是“数据语义 + 计算组织 + 并行接口”的统一容器。
+    \item \textbf{误区 3：shape 搞错只是代码 bug。}  
+    不是。shape 错误往往暴露的是你对模型结构和信息流本身理解不清。
+    \item \textbf{误区 4：PyTorch 操作比公式低级。}  
+    正相反。很多时候正是 `view`、`reshape`、`permute`、broadcasting 帮你看清公式在工程里真正意味着什么。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}\par
+\begin{itemize}
+    \item 给一个任务，要求你写出对应的 \(f(x;\theta)\) 与 loss 形式，并解释输入输出的 tensor shape。
+    \item 给一个 batch 形式的线性层公式，要求你说明每个维度代表什么。
+    \item 给一个 PyTorch 片段，要求你解释 reshape / flatten / broadcasting 后 tensor 的语义是否改变。
+    \item 问：为什么现代深度学习必须依赖 batch 计算与自动求导框架？
+    \item 问：encoder--decoder 视角为什么比“模型名字列表”更重要？
+\end{itemize}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}\par
+今天再大的 foundation model，也仍然建立在这一章的底层语言上。Transformer 的 QKV 投影是线性层，attention score 是矩阵乘法，自回归训练是 batch tensor 上的损失求和，多模态融合仍然是在统一 tensor 接口上做信息交换。\par
+模型越来越大，但底层并没有脱离这里：\textbf{数值 tensor、矩阵算子、批处理并行、自动求导。} 如果这些看不清，再高级的模型也会停留在“会调用”而不是“会理解”。
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}\par
+这一章真正建立的是 Deep Learning 的共同语言：把世界写成 tensor，把模型写成可微分映射，把训练写成可批处理的线性代数与优化问题。
+\end{essencebox}
+
+\subsection{为什么课程在这里插入“Machine Learning from 10,000 ft”}
+
+很多学生觉得这部分“太虚”，但其实它非常重要。因为在真正进入具体模型之前，必须先有一个统一框架，否则你后面学到的所有网络都像独立插件。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week01/slide_21.jpg}
+    \caption{从高空视角看机器学习：模型、目标、优化先统一，后面的结构变化才有共同坐标系。}
+\end{figure}
+
+高空视角有两个价值。第一，它强迫你把任何问题都写成“输入、输出、参数、目标”的形式。第二，它防止你把课程学成术语表。一个真正成熟的学习者，看到新模型时脑中先冒出的不是名字，而是：
+
+\begin{itemize}
+    \item 它的输入输出是什么？
+    \item 它的表征在哪里发生变化？
+    \item 它优化的目标是什么？
+    \item 它修复了上一代方法的什么问题？
+\end{itemize}
+
+\subsection{模型、损失、优化：机器学习的三层骨架}
+
+这三层骨架贯穿整门课。
+
+\paragraph{模型层}
+模型层回答的是：\textbf{你允许用什么样的函数去拟合世界？}  
+线性模型只能给出线性决策边界；MLP 允许非线性组合；CNN 引入局部性与平移相关归纳偏置；Transformer 把输入看成可全局交互的 token 集合。
+
+\paragraph{损失层}
+损失层回答的是：\textbf{什么叫做“学得好”？}  
+分类里可能是 cross-entropy，回归里可能是 MSE，检测里变成分类损失与定位损失的加权和，分割里又会出现像素级 loss 或 IoU 相关目标。
+
+\paragraph{优化层}
+优化层回答的是：\textbf{参数如何真的被学出来？}  
+你有了再好的模型，如果 loss 不能高效求导、优化过程不稳定、batch 组织不好，模型也不会真的 work。
+
+这就是为什么课程不是“模型课”，而是“模型 + 目标 + 学习动力学”的课。
+
+\subsection{Encoder--decoder 视角为什么重要}
+
+表面上看，encoder--decoder 好像只是某些任务里的专门架构，例如机器翻译或 U-Net。但更深层的理解是：它是一种非常普遍的建模视角。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week01/slide_22.jpg}
+    \caption{Encoder--decoder 视角的价值，在于把“表示学习”和“任务输出”分成两个层面来思考。}
+\end{figure}
+
+所谓 encoder，就是把原始输入变成更适合后续处理的内部表示；所谓 decoder，就是从内部表示恢复出任务需要的输出。这个视角之所以强，是因为它把“表征学习”单独凸显了出来。传统机器学习往往只盯住 decoder；深度学习真正厉害的地方，是 encoder 本身也变成了可学习对象。
+
+后面你会在不同地方反复看到这个模式：
+
+\begin{itemize}
+    \item MLP：前面几层是 encoder，最后输出层是 task head。
+    \item CNN：卷积堆叠是 encoder，分类头是 decoder。
+    \item 分割网络：下采样是 encoder，上采样是 decoder。
+    \item Transformer：多层 self-attention 是 encoder / backbone，语言建模头或检测头是 decoder / predictor。
+\end{itemize}
+
+\subsection{为什么 tensor 是深度学习的自然语言}
+
+深度学习处理的对象不再只是“一个 \(d\)-维向量”。它处理的是图像、序列、视频、feature map、mask、batch of samples。这些对象形式多样，但工程上必须被统一表示，否则就无法高效并行，也无法接入自动微分系统。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week01/slide_24.jpg}
+    \caption{图像、序列、特征图、本质上都只是不同 shape 的 tensor。}
+\end{figure}
+
+比如一张 RGB 图像，常见 shape 可以写成 \((H,W,C)\) 或 \((C,H,W)\)；一个 batch 的图像则变成 \((B,C,H,W)\)；序列模型里的 token embedding 则可能是 \((B,T,D)\)。看似只是维度顺序不同，但这正是模型语义的体现：
+
+\begin{itemize}
+    \item \(B\)：batch size，多少条样本一起算；
+    \item \(C\)：channels，不同特征通道；
+    \item \(H,W\)：空间结构；
+    \item \(T\)：序列长度；
+    \item \(D\)：每个位置上的特征维度。
+\end{itemize}
+
+所以，学 tensor 不是背定义，而是学会把“现实对象”翻译成“可计算对象”。
+
+\subsection{线性代数不是背景知识，而是算子语言}
+
+Deep Learning 前几周有一个很容易被低估的点：矩阵乘法和向量操作并不是背景知识，而是后面几乎所有模型的底层骨架。
+
+一个线性层之所以重要，不是因为它简单，而是因为它做了最通用的事情：\textbf{把输入特征混合、投影到另一个表征空间。}
+
+\[
+z = Wx + b
+\]
+
+这在几何上可以理解为：先做线性变换，再做平移；在工程上可以理解为：一个可学习的特征混合器；在系统上可以理解为：一个极度适合 GPU 的 dense matrix computation。
+
+\subsection{batch 与 broadcasting：你是在写代码，还是在组织计算}
+
+很多初学者一开始对 batch 没有感觉，觉得“就是多条样本一起喂进去”。这不够。batch 之所以关键，是因为它决定了：
+
+\begin{itemize}
+    \item 梯度估计是否稳定；
+    \item GPU 并行是否高效；
+    \item 内存布局是否合理；
+    \item 你的公式能否矢量化实现。
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week01/slide_35.jpg}
+    \caption{单样本公式与 batch 公式之间的差距，不是符号变化，而是整个计算组织方式的变化。}
+\end{figure}
+
+broadcasting 也是一样。它看起来只是“自动扩展维度”，但本质上是在告诉框架：哪些维度应该共享参数或共享计算，哪些维度应该被独立处理。这和模型语义直接相连。
+
+\subsection{PyTorch 基础为什么值得认真学}
+
+课程把一部分时间放在 PyTorch tensor 与基础操作上，并不是为了教大家 API，而是为了让你把理论公式翻译成工程现实。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figs/week01/slide_38.jpg}
+    \caption{PyTorch 基础操作的意义，在于帮助你把抽象公式落到真实 tensor 与 memory 上。}
+\end{figure}
+
+`reshape`、`flatten`、`unsqueeze`、`permute` 这些操作之所以重要，是因为它们迫使你正视一个事实：\textbf{深度学习的每一步都在操作具体张量，而不是抽象名词。}
+
+真正强的学习方式不是“记一个层的定义”，而是能同时回答：
+
+\begin{itemize}
+    \item 输入 shape 是什么？
+    \item 输出 shape 是什么？
+    \item 哪个维度表示 batch？哪个维度表示 channels？
+    \item 这一层做的是特征混合、空间聚合，还是维度重排？
+\end{itemize}
+
+\subsection{这一章为什么看起来基础，却决定了后面学得有多顺}
+
+这章表面上没有最酷的模型，没有最炸裂的 benchmark，但它决定了你后面学得是“结构图鉴”还是“系统认知”。
+
+如果这里没打稳，后面你会在每一章里反复遇到同样的问题：
+
+\begin{itemize}
+    \item 看不懂 shape；
+    \item 分不清参数和中间表示；
+    \item 公式知道名字，但不知道它在 tensor 上怎么落地；
+    \item 代码能跑，但不知道为什么这么写。
+\end{itemize}
+
+所以这章真正的价值不是“打基础”这几个字，而是给你一套长期有效的翻译器：\textbf{把现实问题翻译成 tensor，把模型翻译成算子，把学习翻译成优化。}

@@ -1,0 +1,863 @@
+\section{Linear Regression Core}
+
+\subsection{这一块在整门课中的位置}
+
+这一块是从“curve fitting 的直觉”正式升级到“线性回归的标准数学语言”。
+
+前两章我们已经知道：
+\begin{itemize}
+  \item 机器学习要在拟合能力与泛化能力之间做权衡；
+  \item 概率、Gaussian、MLE 能把“拟合”改写成概率推断问题。
+\end{itemize}
+
+这一章开始，我们把这些东西真正接起来：
+
+\begin{quote}
+选一个对参数线性的函数族，假设观测目标是在函数输出上叠加 Gaussian noise，
+于是 maximum likelihood 就变成 least squares，
+再进一步得到 normal equation、regularisation、bias-variance 这些整套线性回归核心结构。
+\end{quote}
+
+\subsection{本章必须带走什么}
+
+学完这一章，至少要带走下面这些：
+
+\begin{enumerate}
+  \item 知道什么叫 \textbf{linear in parameters}，以及为什么这点极其重要。
+  \item 会写线性回归模型
+  \[
+  y(x,\mathbf{w}) = \mathbf{w}^\top \boldsymbol{\phi}(x).
+  \]
+  \item 知道 basis function 是把输入映射到特征空间，而不是改变“对参数线性”这件事。
+  \item 知道 Gaussian noise 假设下，
+  \textbf{MLE 等价于最小二乘}。
+  \item 会写平方误差、矩阵形式、design matrix、normal equation。
+  \item 知道 normal equation 的几何意义：\textbf{正交投影}。
+  \item 知道为什么 $\Phi^\top \Phi$ 可能 ill-conditioned，以及 regularisation / SVD 为什么能缓解。
+  \item 知道 regularised least squares 与 MAP 的关系。
+  \item 知道这一章里的 bias-variance 是 \textbf{模型预测误差分解}，不是上一章 estimator bias 的那个语境。
+\end{enumerate}
+
+\subsection{为什么叫 linear regression：线性的到底是什么}
+
+线性回归最容易误解的一点是：
+它不要求输入 $x$ 和输出 $t$ 的关系在原始输入空间里是直线。
+
+真正要求的是：
+\begin{quote}
+模型对参数 $\mathbf{w}$ 是线性的。
+\end{quote}
+
+一般写成
+\[
+y(x,\mathbf{w}) = \sum_{j=0}^{M-1} w_j \phi_j(x)
+= \mathbf{w}^\top \boldsymbol{\phi}(x),
+\]
+其中
+\[
+\boldsymbol{\phi}(x)=\big(\phi_0(x),\phi_1(x),\dots,\phi_{M-1}(x)\big)^\top.
+\]
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item $\phi_j(x)$ 可以是 polynomial、RBF、sigmoid 等各种非线性函数；
+  \item 只要模型仍然是参数 $w_j$ 的线性组合，它就是线性模型；
+  \item 所以“linear model” 和 “input-output relationship looks like a straight line” 不是一回事。
+\end{itemize}
+
+\paragraph{必须记住的公式}
+\[
+y(x,\mathbf{w}) = \mathbf{w}^\top \boldsymbol{\phi}(x)
+\]
+
+\paragraph{易混点}
+\begin{itemize}
+  \item 对 $x$ 非线性，不妨碍它仍然是线性回归；
+  \item 关键不是特征长什么样，而是参数怎么进模型。
+\end{itemize}
+
+% 建议插图：Review linear models on 1D input
+% p6
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week02a/linear_models_1d_review.jpg}
+  \caption{线性回归的关键：对参数线性，而不要求对输入看起来是直线。}
+\end{figure}
+
+% 建议插图：basis functions
+% p8
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figs/week02a/basis_functions_examples.jpg}
+  \caption{Basis functions：polynomial、RBF、sigmoid 都可以进入线性回归。}
+\end{figure}
+
+\subsection{从单点预测到概率模型：Gaussian noise 假设}
+
+线性回归不只是写一个函数 $y(x,\mathbf{w})$，
+还要说明观测值 $t$ 是怎么来的。
+
+标准假设是：
+\[
+t = y(x,\mathbf{w}) + \epsilon,
+\qquad
+\epsilon \sim \mathcal{N}(0,\beta^{-1}).
+\]
+
+于是条件分布为
+\[
+p(t\mid x,\mathbf{w},\beta)
+=
+\mathcal{N}\big(t \mid \mathbf{w}^\top \boldsymbol{\phi}(x), \beta^{-1}\big).
+\]
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item $\mathbf{w}^\top \boldsymbol{\phi}(x)$ 是均值；
+  \item $\beta^{-1}$ 是噪声方差；
+  \item 这相当于说：真实目标围绕模型输出做 Gaussian 波动。
+\end{itemize}
+
+\paragraph{一句话抓本质}
+平方误差之所以自然，不是拍脑袋选的；
+它来自一个明确的概率假设：\textbf{Gaussian observation noise}。
+
+\paragraph{必须记住的公式}
+\[
+p(t\mid x,\mathbf{w},\beta)
+=
+\mathcal{N}\big(t \mid \mathbf{w}^\top \boldsymbol{\phi}(x), \beta^{-1}\big)
+\]
+
+% 建议插图：linear models and likelihood
+% p9
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week02a/linear_model_and_likelihood.jpg}
+  \caption{线性模型加 Gaussian noise，得到回归的 likelihood 形式。}
+\end{figure}
+
+\subsection{训练集上的 likelihood}
+
+设数据集为
+\[
+\mathcal{D}=\{(x_n,t_n)\}_{n=1}^{N},
+\]
+并假设样本独立同分布。
+
+则整个数据集的 likelihood 为
+\[
+p(\mathbf{t}\mid \mathbf{X},\mathbf{w},\beta)
+=
+\prod_{n=1}^{N}
+\mathcal{N}\big(t_n \mid \mathbf{w}^\top \boldsymbol{\phi}(x_n), \beta^{-1}\big).
+\]
+
+取对数可得
+\[
+\ln p(\mathbf{t}\mid \mathbf{w},\beta)
+=
+\frac{N}{2}\ln \beta
+-
+\frac{N}{2}\ln(2\pi)
+-
+\beta E_D(\mathbf{w}),
+\]
+其中
+\[
+E_D(\mathbf{w})
+=
+\frac12 \sum_{n=1}^{N}
+\big(t_n-\mathbf{w}^\top \boldsymbol{\phi}(x_n)\big)^2.
+\]
+
+\paragraph{关键结论}
+\[
+\arg\max_{\mathbf{w}}\ln p(\mathbf{t}\mid \mathbf{w},\beta)
+\quad \Longleftrightarrow \quad
+\arg\min_{\mathbf{w}} E_D(\mathbf{w}).
+\]
+
+这就是：
+\begin{quote}
+\textbf{MLE = least squares}（在 Gaussian noise 假设下）。
+\end{quote}
+
+\paragraph{必须会解释}
+为什么两者等价？  
+因为对固定的 $\beta$，对数似然里与 $\mathbf{w}$ 有关的核心项只有
+\[
+-\beta E_D(\mathbf{w}),
+\]
+所以最大化 log-likelihood 就等价于最小化平方误差。
+
+\paragraph{必须记住的公式}
+\[
+E_D(\mathbf{w})
+=
+\frac12 \sum_{n=1}^{N}
+\big(t_n-\mathbf{w}^\top \boldsymbol{\phi}(x_n)\big)^2
+\]
+
+\[
+\ln p(\mathbf{t}\mid \mathbf{w},\beta)
+=
+\frac{N}{2}\ln \beta
+-
+\frac{N}{2}\ln(2\pi)
+-
+\beta E_D(\mathbf{w})
+\]
+
+% 建议插图：computing likelihood
+% figs/week02a/computing_likelihood.jpg
+
+% 建议插图：MLE equals least squares claim
+% p11
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week02a/mle_equals_least_squares.jpg}
+  \caption{Gaussian likelihood 下，maximum likelihood 等价于 least squares。}
+\end{figure}
+
+\subsection{矩阵写法：design matrix 是真正的工作语言}
+
+定义目标向量
+\[
+\mathbf{t} = (t_1,\dots,t_N)^\top
+\]
+以及 design matrix
+\[
+\Phi
+=
+\begin{pmatrix}
+\phi_0(x_1) & \phi_1(x_1) & \cdots & \phi_{M-1}(x_1) \\
+\phi_0(x_2) & \phi_1(x_2) & \cdots & \phi_{M-1}(x_2) \\
+\vdots & \vdots & \ddots & \vdots \\
+\phi_0(x_N) & \phi_1(x_N) & \cdots & \phi_{M-1}(x_N)
+\end{pmatrix}.
+\]
+
+则
+\[
+\Phi \mathbf{w}
+=
+\begin{pmatrix}
+\mathbf{w}^\top \boldsymbol{\phi}(x_1) \\
+\mathbf{w}^\top \boldsymbol{\phi}(x_2) \\
+\vdots \\
+\mathbf{w}^\top \boldsymbol{\phi}(x_N)
+\end{pmatrix}
+\]
+表示所有训练样本上的预测。
+
+平方误差可写成
+\[
+E_D(\mathbf{w})
+=
+\frac12(\mathbf{t}-\Phi\mathbf{w})^\top(\mathbf{t}-\Phi\mathbf{w}).
+\]
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item $\Phi$ 的每一行对应一个样本；
+  \item $\Phi$ 的每一列对应一个 basis function；
+  \item 一旦进入矩阵语言，推导 normal equation、几何解释、数值分析都会变得统一。
+\end{itemize}
+
+\paragraph{必须记住的公式}
+\[
+E_D(\mathbf{w})
+=
+\frac12(\mathbf{t}-\Phi\mathbf{w})^\top(\mathbf{t}-\Phi\mathbf{w})
+\]
+
+\paragraph{易混点}
+\begin{itemize}
+  \item $\Phi$ 不是参数矩阵，而是由数据和 basis function 决定的设计矩阵；
+  \item $\Phi\mathbf{w}$ 是长度为 $N$ 的预测向量，不是单个标量。
+\end{itemize}
+
+% 建议插图：rewrite error function + design matrix
+% p12
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week02a/design_matrix_and_error.jpg}
+  \caption{把平方误差写成矩阵形式，并引入 design matrix。}
+\end{figure}
+
+\subsection{Normal equation：闭式解从哪里来}
+
+把
+\[
+E_D(\mathbf{w})
+=
+\frac12(\mathbf{t}-\Phi\mathbf{w})^\top(\mathbf{t}-\Phi\mathbf{w})
+\]
+对 $\mathbf{w}$ 求导并令其为 0，可得
+\[
+\Phi^\top \Phi \mathbf{w}
+=
+\Phi^\top \mathbf{t}.
+\]
+
+如果 $\Phi^\top \Phi$ 可逆，则
+\[
+\mathbf{w}_{ML}
+=
+(\Phi^\top \Phi)^{-1}\Phi^\top \mathbf{t}.
+\]
+
+这就是 \textbf{normal equation}。
+
+\paragraph{必须会推}
+这一章最核心的推导就是这一步。  
+至少要能从矩阵平方误差一路推到 normal equation。
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item 闭式解成立的关键，是目标函数对 $\mathbf{w}$ 是二次函数；
+  \item 这就是“linear in parameters”给我们的巨大红利。
+\end{itemize}
+
+\paragraph{必须记住的公式}
+\[
+\Phi^\top \Phi \mathbf{w}
+=
+\Phi^\top \mathbf{t}
+\]
+
+\[
+\mathbf{w}_{ML}
+=
+(\Phi^\top \Phi)^{-1}\Phi^\top \mathbf{t}
+\]
+
+% 建议插图：stationary point and normal equation
+% p13
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week02a/normal_equation_derivation.jpg}
+  \caption{从误差函数到 stationary point，再到 normal equation。}
+\end{figure}
+
+\subsection{噪声精度参数 \texorpdfstring{$\beta$}{beta} 的 MLE}
+
+在求出 $\mathbf{w}_{ML}$ 之后，还可以对噪声精度参数继续做 MLE。
+
+结果是
+\[
+\frac{1}{\beta_{ML}}
+=
+\frac{1}{N}
+\sum_{n=1}^{N}
+\big(t_n-\mathbf{w}_{ML}^\top \boldsymbol{\phi}(x_n)\big)^2.
+\]
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item $\beta^{-1}$ 本质上就是残差方差的估计；
+  \item 拟合越好，残差越小，对应噪声估计越小。
+\end{itemize}
+
+\paragraph{易混点}
+\begin{itemize}
+  \item 这里除的是 $N$，因为这是 MLE 语境；
+  \item 它和一些统计教材里写的无偏估计除以 $N-M$ 或 $N-1$ 不是同一个问题设置。
+\end{itemize}
+
+% 建议插图：obtaining and interpreting MLE results
+% p14
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week02a/beta_mle_from_residuals.jpg}
+  \caption{由残差平方和得到噪声精度参数 $\beta$ 的 maximum likelihood 估计。}
+\end{figure}
+
+\subsection{Bias term 的解释}
+
+如果把
+\[
+\phi_0(x)=1
+\]
+固定为常数基函数，那么 $w_0$ 就是 bias term。
+
+进一步可以整理出
+\[
+w_0
+=
+\bar t
+-
+\sum_{j=1}^{M-1} w_j \bar \phi_j,
+\]
+其中
+\[
+\bar t = \frac{1}{N}\sum_{n=1}^{N} t_n,
+\qquad
+\bar \phi_j = \frac{1}{N}\sum_{n=1}^{N}\phi_j(x_n).
+\]
+
+\paragraph{必须理解}
+bias term 不是“随便多加的常数项”，而是在吸收整体均值偏移。
+
+\paragraph{一句话直觉}
+如果其余特征负责解释相对变化，
+那 $w_0$ 负责把整体基线位置摆正。
+
+% 建议插图：interpreting the bias term
+% p15
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week02a/interpreting_bias_term.jpg}
+  \caption{Bias term 的作用：吸收整体均值偏移。}
+\end{figure}
+
+\subsection{几何直觉：least squares 是正交投影}
+
+linear regression 最值得理解的图之一，就是几何图。
+
+在训练样本空间里：
+\begin{itemize}
+  \item 目标向量 $\mathbf{t}$ 是一个点；
+  \item design matrix 的列向量张成一个子空间；
+  \item 最优预测 $\Phi \mathbf{w}_{ML}$ 是把 $\mathbf{t}$ 正交投影到这个子空间上的结果。
+\end{itemize}
+
+也就是说：
+\[
+\mathbf{t} - \Phi \mathbf{w}_{ML}
+\]
+与该子空间正交。
+
+\paragraph{必须理解}
+这不是另一种“额外理论”，而是 normal equation 的几何翻译。
+
+\paragraph{一句话抓本质}
+least squares 的本质是：
+\begin{quote}
+在模型能表达的那个子空间里，找离真实目标向量最近的点。
+\end{quote}
+
+% 建议插图：geometric interpretation of least squares
+% figs/week02a/geometric_interpretation_least_squares.jpg
+
+\subsection{数值问题：为什么 normal equation 不一定好算}
+
+理论上有闭式解，不代表数值上总是稳定。
+
+如果
+\[
+\Phi^\top \Phi
+\]
+接近奇异或 condition number 很差，
+那么直接求逆会非常不稳定。
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item 问题不在公式本身，而在矩阵条件数；
+  \item 特征高度相关、维度高、样本少，都可能导致 ill-conditioning。
+\end{itemize}
+
+\paragraph{课程想让你知道的处理思路}
+\begin{itemize}
+  \item 用 \textbf{SVD}；
+  \item 用 \textbf{regularisation}；
+  \item 或直接使用更稳健的数值线性代数实现，而不是手写逆矩阵。
+\end{itemize}
+
+\paragraph{易混点}
+\begin{itemize}
+  \item 闭式解不等于工程上就该显式求逆；
+  \item 实际实现里常常是 solve / lstsq / SVD，而不是 naive inverse。
+\end{itemize}
+
+% 建议插图：normal equation + ill-conditioned
+% p17
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figs/week02a/normal_equation_geometry_and_ill_conditioning.jpg}
+  \caption{Least squares 的几何解释，以及 $\Phi^\top \Phi$ ill-conditioned 的数值问题。}
+\end{figure}
+
+\subsection{从 batch 到 sequential：为什么会出现 SGD}
+
+前面都是 batch 视角：一次看完整个数据集。
+
+但如果数据很大，或者是在线到达，就会希望逐步更新参数。
+于是有
+\[
+\mathbf{w}^{(\tau+1)}
+=
+\mathbf{w}^{(\tau)} - \eta \nabla E_n,
+\]
+即每次基于单个样本或小批量更新。
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item SGD 不是因为 closed-form 错了；
+  \item 而是因为 closed-form 可能在数据规模、内存或在线场景下不合适。
+\end{itemize}
+
+\paragraph{这一节在本章的位置}
+这里只需要知道它是计算视角的自然延伸，不需要在这章展开优化理论。
+
+% 建议插图：sequential learning via SGD
+% p19
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week02a/sequential_learning_sgd.jpg}
+  \caption{Sequential learning / SGD：大数据与在线场景下的自然延伸。}
+\end{figure}
+
+\subsection{Regularised least squares：复杂度惩罚如何进入目标函数}
+
+为了防止参数过大、模型过于敏感，引入 regularisation：
+\[
+\widetilde{E}(\mathbf{w})
+=
+\frac12 \sum_{n=1}^{N}
+\big(t_n-\mathbf{w}^\top \boldsymbol{\phi}(x_n)\big)^2
++
+\frac{\lambda}{2}\|\mathbf{w}\|_2^2.
+\]
+
+对应解为
+\[
+\mathbf{w}
+=
+(\lambda I + \Phi^\top \Phi)^{-1}\Phi^\top \mathbf{t}.
+\]
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item 第一项要求拟合数据；
+  \item 第二项惩罚过大的参数；
+  \item regularisation 的本质是显式加入偏好：偏好更平滑、更稳定的解。
+\end{itemize}
+
+\paragraph{必须记住的公式}
+\[
+\widetilde{E}(\mathbf{w})
+=
+\frac12 \sum_{n=1}^{N}
+\big(t_n-\mathbf{w}^\top \boldsymbol{\phi}(x_n)\big)^2
++
+\frac{\lambda}{2}\|\mathbf{w}\|_2^2
+\]
+
+\[
+\mathbf{w}
+=
+(\lambda I + \Phi^\top \Phi)^{-1}\Phi^\top \mathbf{t}
+\]
+
+\paragraph{易混点}
+\begin{itemize}
+  \item regularisation 不是“把数压小”这么简单；
+  \item 它是在改变最优解的偏好结构。
+\end{itemize}
+
+% 建议插图：regularised least squares
+% p23
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week02a/regularised_least_squares.jpg}
+  \caption{Regularised least squares：数据拟合项与参数惩罚项的权衡。}
+\end{figure}
+
+\subsection{MAP 视角：为什么说 Regularisation \texorpdfstring{$\approx$}{≈} prior on \texorpdfstring{$w$}{w}}
+
+如果给参数加一个零均值各向同性 Gaussian prior：
+\[
+p(\mathbf{w}) = \mathcal{N}(\mathbf{w}\mid \mathbf{0}, \alpha^{-1}I),
+\]
+那么最大后验估计（MAP）会变成：
+
+\begin{quote}
+在 least squares 目标上加一个 L2 penalty。
+\end{quote}
+
+也就是说：
+\[
+\text{MAP with Gaussian prior}
+\quad \Longleftrightarrow \quad
+\text{regularised least squares}.
+\]
+
+\paragraph{这章讲到什么程度就够了}
+这一章只需要把这件事作为\textbf{桥}搭起来。  
+完整 posterior、predictive distribution、Bayesian update 留到 	exttt{04\_bayesian\_linear\_regression.tex}。
+
+\paragraph{一句话抓主线}
+\[
+\text{Least-squares} \approx \text{MLE},
+\qquad
+\text{Regularisation} \approx \text{prior on } \mathbf{w}.
+\]
+
+% 建议插图：linear regression with prior
+% p21
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week02a/linear_regression_with_prior.jpg}
+  \caption{从 MLE 走向 prior：线性回归的概率视角进一步扩展。}
+\end{figure}
+
+
+
+% 建议插图：linear regression with prior on w
+% p22
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week02a/linear_regression_prior_on_w.jpg}
+  \caption{给参数 $w$ 加 prior，为 MAP 与 Bayesian regression 铺路。}
+\end{figure}
+
+\subsection{q-norm regularisation：为什么 \texorpdfstring{$q=1$}{q=1} 会产生稀疏}
+
+课程还轻触了更一般的 q-norm regularisation。
+
+特别是：
+\begin{itemize}
+  \item $q=2$：对应熟悉的 L2 regularisation；
+  \item $q=1$：更容易得到 sparse solution。
+\end{itemize}
+
+\paragraph{必须理解}
+L1 稀疏性的直觉不是“魔法”，而是几何上约束区域更容易在角点与损失等高线相交。
+
+\paragraph{这一节怎么放}
+建议在本章写成“扩展视角 / 预告”，不要展开过多优化细节。
+
+% 建议插图：regularisation by q-norm
+% p25
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week02a/q_norm_regularisation.jpg}
+  \caption{用 q-norm 看 regularisation：L2 只是其中一种特殊情形。}
+\end{figure}
+
+% 建议插图：q=1 leads to sparse solutions
+% p26
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week02a/l1_sparse_geometry.jpg}
+  \caption{$q=1$ 更容易得到 sparse solution 的几何直觉。}
+\end{figure}
+
+\subsection{Bias-variance decomposition：这一章的统计收尾}
+
+这一章最后的重要升级是：
+我们不再只看训练误差，而是看 \textbf{expected square loss}。
+
+核心结论是
+\[
+\mathbb{E}[L]
+=
+\text{bias}^2 + \text{variance} + \text{noise}.
+\]
+
+更具体地，
+模型预测误差可以分解为：
+
+\begin{itemize}
+  \item \textbf{bias}$^2$：模型平均预测与真实函数之间的系统偏差；
+  \item \textbf{variance}：模型对训练集扰动的敏感性；
+  \item \textbf{noise}：数据本身不可约的不确定性。
+\end{itemize}
+
+\paragraph{必须理解}
+这里的 bias/variance 是：
+\begin{quote}
+\textbf{预测函数层面}的 bias-variance decomposition，
+不是上一章“某个参数估计器是否无偏”的那个语境。
+\end{quote}
+
+\paragraph{教授会很爱问}
+为什么 regularisation 增大时，通常 bias 上升、variance 下降？  
+标准答案是：模型被约束得更强，灵活性下降，所以更稳定但也更容易系统偏离真函数。
+
+\paragraph{一句话抓本质}
+这部分是在给你一个统一坐标系：
+\begin{quote}
+为什么简单模型会欠拟合，复杂模型会高方差，以及 regularisation 为什么能起作用。
+\end{quote}
+
+% 建议插图：bias-variance cartoon
+% p28
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week02a/bias_variance_cartoon.jpg}
+  \caption{Bias-variance 的直观图：表达能力与数据敏感性的张力。}
+\end{figure}
+
+% 建议插图：bias-variance decomposition formula
+% p44
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week02a/bias_variance_decomposition_formula.jpg}
+  \caption{Expected square loss 的 bias-variance-noise 分解公式。}
+\end{figure}
+
+% 建议插图：dependence on lambda
+% p45
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figs/week02a/bias_variance_vs_lambda.jpg}
+  \caption{随着 regularisation 强度变化，bias 与 variance 的典型变化。}
+\end{figure}
+
+\subsection{这一章必须记住的公式总表}
+
+\[
+y(x,\mathbf{w}) = \mathbf{w}^\top \boldsymbol{\phi}(x)
+\]
+
+\[
+t = \mathbf{w}^\top \boldsymbol{\phi}(x) + \epsilon,
+\qquad
+\epsilon \sim \mathcal{N}(0,\beta^{-1})
+\]
+
+\[
+p(t\mid x,\mathbf{w},\beta)
+=
+\mathcal{N}\big(t \mid \mathbf{w}^\top \boldsymbol{\phi}(x), \beta^{-1}\big)
+\]
+
+\[
+E_D(\mathbf{w})
+=
+\frac12 \sum_{n=1}^{N}
+\big(t_n-\mathbf{w}^\top \boldsymbol{\phi}(x_n)\big)^2
+\]
+
+\[
+E_D(\mathbf{w})
+=
+\frac12(\mathbf{t}-\Phi\mathbf{w})^\top(\mathbf{t}-\Phi\mathbf{w})
+\]
+
+\[
+\ln p(\mathbf{t}\mid \mathbf{w},\beta)
+=
+\frac{N}{2}\ln \beta
+-
+\frac{N}{2}\ln(2\pi)
+-
+\beta E_D(\mathbf{w})
+\]
+
+\[
+\mathbf{w}_{ML}
+=
+(\Phi^\top \Phi)^{-1}\Phi^\top \mathbf{t}
+\]
+
+\[
+\frac{1}{\beta_{ML}}
+=
+\frac{1}{N}
+\sum_{n=1}^{N}
+\big(t_n-\mathbf{w}_{ML}^\top \boldsymbol{\phi}(x_n)\big)^2
+\]
+
+\[
+\widetilde{E}(\mathbf{w})
+=
+\frac12 \sum_{n=1}^{N}
+\big(t_n-\mathbf{w}^\top \boldsymbol{\phi}(x_n)\big)^2
++
+\frac{\lambda}{2}\|\mathbf{w}\|_2^2
+\]
+
+\[
+\mathbf{w}
+=
+(\lambda I + \Phi^\top \Phi)^{-1}\Phi^\top \mathbf{t}
+\]
+
+\[
+\mathbb{E}[L]
+=
+\text{bias}^2 + \text{variance} + \text{noise}
+\]
+
+\subsection{这一章必须会推的内容}
+
+建议你至少能独立推下面这些：
+
+\begin{enumerate}
+  \item 从 Gaussian likelihood 推到 sum-of-squares error。
+  \item 从
+  \[
+  E_D(\mathbf{w})
+  =
+  \frac12(\mathbf{t}-\Phi\mathbf{w})^\top(\mathbf{t}-\Phi\mathbf{w})
+  \]
+  推到 normal equation。
+  \item 解释为什么 normal equation 的几何意义是正交投影。
+  \item 解释为什么 L2 regularisation 对应 Gaussian prior 下的 MAP。
+  \item 解释 regularisation 增大时 bias 和 variance 如何变化。
+\end{enumerate}
+
+\subsection{这一章最容易混淆的点}
+
+\subsubsection*{混淆 1：linear model 就是画直线}
+不是。linear 说的是对参数线性，不是对输入长得像直线。
+
+\subsubsection*{混淆 2：basis function 一非线性，就不是 linear regression}
+不是。只要参数是线性进入模型，仍然是 linear regression。
+
+\subsubsection*{混淆 3：least squares 只是经验公式}
+不是。在 Gaussian noise 假设下，它正是 MLE。
+
+\subsubsection*{混淆 4：有闭式解就一定应该直接求逆}
+不是。数值上常常更稳健的是 solve / SVD / regularisation。
+
+\subsubsection*{混淆 5：regularisation 只是防止过拟合}
+不止。它也是一种先验偏好，等价于对参数空间加入结构性约束。
+
+\subsubsection*{混淆 6：这里的 bias-variance 和 estimator bias 是一回事}
+不是。这里讲的是模型预测误差分解。
+
+\subsection{教授会怎么出题}
+
+\begin{enumerate}
+  \item 问：为什么它叫 linear regression，线性的到底是什么？
+  \item 给出
+  \[
+  p(t\mid x,\mathbf{w},\beta)
+  =
+  \mathcal{N}(t\mid \mathbf{w}^\top\phi(x),\beta^{-1})
+  \]
+  让你推到 least squares。
+  \item 让你写 design matrix，并解释每一行、每一列分别代表什么。
+  \item 让你从矩阵形式推 normal equation。
+  \item 问：为什么 least squares 的解可看成正交投影？
+  \item 问：$\Phi^\top\Phi$ ill-conditioned 会带来什么问题？
+  \item 问：为什么 L2 regularisation 能缓解不稳定？
+  \item 问：为什么说 regularisation \(\approx\) prior on \(w\)？
+  \item 问：bias term 的作用是什么？
+  \item 问：bias-variance-noise 三项分别是什么意思？
+\end{enumerate}
+
+\subsection{与后续章节的衔接}
+
+这一章结束后，后面自然分成两条线：
+
+\begin{enumerate}
+  \item \texttt{04\_bayesian\_linear\_regression.tex}  
+  从 point estimate 走向 posterior distribution、predictive distribution。
+
+  \item \texttt{05/06\_classification\_*.tex}  
+  把“线性于参数 + 概率建模”的思想迁移到分类，
+  只是 likelihood 不再是 Gaussian，而会变成 Bernoulli / categorical 等。
+\end{enumerate}
+
+\subsection{本章一句话总结}
+
+\begin{quote}
+线性回归真正重要的，不是“能拟合一条线”，而是：
+\textbf{它把函数拟合、概率建模、闭式优化、几何直觉与泛化分析第一次完整连成了一条线。}
+\end{quote}

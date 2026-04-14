@@ -1,0 +1,56 @@
+
+\section{并发与并行：多线程搜索、锁、false sharing、thread affinity}
+
+\begin{logicbox}
+并发不是“线程数翻倍，QPS 就翻倍”。如果线程之间争 cache line、抢锁、抢 NUMA、抢带宽，你加的不是并行度，而是互相干扰。
+\end{logicbox}
+
+\subsection{ANN 并行的两种基本思路}
+对 ANN 来说，并行大体有两条路。第一是 \textbf{query 间并行}：不同查询由不同线程独立搜索。这是最自然、最稳妥的方式，因为 query 之间几乎天然独立，线程只需共享只读索引。第二是 \textbf{query 内并行}：一个查询的簇扫描、距离计算、图扩展由多个线程协同完成。这条路理论上能降低单 query latency，但同步、共享状态和局部性管理更难。
+
+\subsection{query 间并行：为什么它常常是默认选择}
+query 间并行最大的优点是共享状态少。每个线程保有自己的候选队列、visited、top-$k$ 缓冲，索引主体则只读。这样锁几乎不需要，false sharing 容易避免，NUMA 也更容易做本地分片。缺点则是单 query latency 不一定降得多，而且如果单个 query 已经 memory-bound，线程数继续增加可能只是更快地把内存带宽打满。
+
+\subsection{query 内并行：什么时候值得做}
+query 内并行更适合两类场景。第一类是大 batch 不足、但单 query latency 极端重要的场景，此时必须让一个 query 占多个核。第二类是内核本身包含明显可切分的子任务，比如大簇内扫描、多个分片并行访问、SSD 批量发起 I/O。对于图搜索，query 内并行尤其难，因为候选队列和终止条件都是共享动态状态，过多同步会吞掉收益。
+
+\subsection{锁与无锁数据结构}
+当 ANN 涉及在线更新、并发图维护或共享缓存时，锁就会出现。锁的基本问题不是“语法麻烦”，而是它把并行线程重新串行化，还可能导致 cache line 在核间反复 bouncing。无锁或少锁设计的价值在于：让读路径几乎不被写路径打断，或者让线程主要操作线程私有数据，最后再合并。
+
+对于大多数读多写少的 ANN 系统，常见策略是：读路径无锁，写路径批量化；或者采用 copy-on-write/epoch-based 方案，让索引更新和查询读取尽量解耦。真正需要细粒度并发图更新时，才会考虑更复杂的无锁/RCU/版本化设计。
+
+\subsection{False sharing：多线程最隐蔽的坑之一}
+false sharing 的本质是：两个线程虽然逻辑上更新不同变量，但这些变量恰好落在同一个 cache line 里。由于 cache coherence 协议按 line 跟踪，一方写会让另一方的 line 失效，结果双方不停打架。ANN 中很容易中招的地方包括：线程统计计数器数组、共享 visited 数组的不同槽位、候选缓冲区头尾指针、批处理结果写回区域。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\foreach \i in {0,...,7} {
+  \node[draw, minimum width=0.95cm, minimum height=0.8cm, fill=blue!6] (c\i) at (\i*1.0,0) {};
+}
+\node at (1.5,0) {Thread 0 写};
+\node at (5.5,0) {Thread 1 写};
+\draw[rounded corners, red!70, thick] (-0.5,-0.55) rectangle (7.5,0.55);
+\node[red!70] at (3.5,1.0) {同一条 cache line，产生 false sharing};
+\end{tikzpicture}
+\caption{即便线程写的是不同变量，只要它们共用一条 cache line，就可能相互失效。}
+\end{figure}
+
+\subsection{如何避免 false sharing}
+最直接的方式是 padding：让每个线程的热点写入区域独占一个 cache line。第二种是改成线程私有缓冲，最后汇总。第三种是把“频繁写”和“频繁读”解耦，避免一个共享 line 同时承担两种功能。对于 query 间并行，尽量让每个线程的工作区、统计区、输出区都独立；对于 query 内并行，则要特别审查共享队列和全局阈值变量。
+
+\subsection{thread affinity：为什么要绑核}
+线程绑核的目标是减少调度迁移带来的 cache/TLB 冷启动和 NUMA 漂移。一个线程如果在核心间跳来跳去，即使代码本身不变，L1/L2 私有缓存和分支历史也都要重新热起来。对于高吞吐 ANN 服务，线程池通常会绑到固定核心上，再配合 NUMA 分片让本地性更强。这个技巧听起来非常“系统”，但收益往往很实际。
+
+\subsection{多线程下的内存带宽上限}
+做 query 间并行时，常见现象是：线程数加到某个点后 QPS 不再涨，甚至下降。这不一定是锁，也可能只是内存带宽打满了。你可以把每个线程想成一根吸管，一开始多加几根当然吸得更快；但桶口总带宽有限，后面再加只是互相抢。此时真正应该做的不是继续加线程，而是提升单线程局部性、提高 arithmetic intensity、或者把访问重组得更顺序。
+
+\subsection{并行搜索里的负载均衡}
+并行还面临负载均衡问题。ANN query 的难度分布通常不均，有的 query 很快收敛，有的要走很长路径。如果线程池调度不当，一些核心会先空闲，另一些还在处理 hard query。常见改法包括：动态任务队列、work stealing、按估计难度分层批处理、把超慢 query 单独隔离。系统优化不只是“让每个 query 更快”，还包括“让整批 query 更均匀”。
+
+\subsection{并发 profiling 看什么}
+并发层重点看：锁竞争时间、context switch、cache coherence 相关 stall、NUMA 远端访问、带宽饱和曲线、线程迁移次数。如果你把线程加倍后 QPS 没涨，而 perf 显示 LLC miss 飙升、remote access 增多、线程迁移频繁，那么瓶颈不是算法，而是并行模型本身。
+
+\begin{takeawaybox}
+并发优化的核心不是“线程更多”，而是 \textbf{每个线程尽可能独立、热点写入尽可能私有、线程尽可能不漂移、共享资源尽可能少争抢}。对 ANN，这通常意味着：默认优先 query 间并行；只有在单 query latency 或 I/O 并行度真正需要时，再谨慎引入 query 内并行。
+\end{takeawaybox}

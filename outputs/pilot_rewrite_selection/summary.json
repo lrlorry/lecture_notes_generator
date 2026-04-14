@@ -1,0 +1,243 @@
+{
+  "ai-stack": {
+    "project": {
+      "project_name": "AI Stack",
+      "project_type": "self_authored",
+      "editorial_role": {
+        "primary_function": [
+          "learning_oriented_knowledge_source",
+          "multivolume_structure_source"
+        ],
+        "strongest_for": [
+          "topic_clustered_knowledge_map",
+          "volume_level_learning_arc_design",
+          "topic_coverage_planning",
+          "engineering_facing_learning_sequences"
+        ],
+        "avoid_as_default": [
+          "fully_mature_house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "chapter_openings",
+            "volume_level_framing",
+            "knowledge_map_sections"
+          ],
+          "avoid_by_default": [
+            "assuming_current_chapters_are_content_complete"
+          ]
+        }
+      }
+    },
+    "selection": {
+      "pilot_status": "ready_after_blockers",
+      "selected_pilot": {
+        "file": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+        "pilot_mode": "after_blockers",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+        "rewrite_goal": "Use this chapter to test content thickening: examples, local recaps, and clearer motivation flow.",
+        "focus_points": [
+          "chapter opening and motivation",
+          "worked examples or example obligations",
+          "local recap and transition sentences"
+        ],
+        "success_signal": "The chapter becomes learnable without relying on unstated inferential jumps.",
+        "allowed_after": [
+          "notation_map"
+        ]
+      },
+      "backup_pilots": [
+        {
+          "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+          "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+        },
+        {
+          "file": "source_projects/self_authored/ai-stack/llm_rag_systems/casebook/09_systems_casebook.tex",
+          "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+        }
+      ],
+      "prerequisite_tasks": [
+        {
+          "task_id": "must_fix-notation_map-01",
+          "priority": "P0",
+          "workstream": "notation_map",
+          "title": "Notation consistency is not yet stable enough for cross-project inheritance",
+          "objective": "Create a project-local notation map and resolve the highest-impact macro collisions before content-level cleanup.",
+          "target_files": [],
+          "depends_on": [],
+          "success_signal": "symbol ownership and macro conventions are explicit and stable across the project."
+        },
+        {
+          "task_id": "must_fix-notation_map-02",
+          "priority": "P0",
+          "workstream": "notation_map",
+          "title": "Notation pressure may undermine proof readability",
+          "objective": "Stabilize symbol ownership before deeper theorem-level review so derivations do not silently change meaning across sections.",
+          "target_files": [],
+          "depends_on": [],
+          "success_signal": "symbol ownership and macro conventions are explicit and stable across the project."
+        }
+      ],
+      "first_rewrite_tasks": [
+        {
+          "title": "Rewrite the chapter opening around a clearer problem statement",
+          "objective": "Make the first screen tell the reader what problem the chapter solves and why it matters now.",
+          "scope": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+          "success_signal": "The opening exposes motivation, scope, and downstream payoff in a few paragraphs."
+        },
+        {
+          "title": "Insert at least one worked example or explicit example obligation",
+          "objective": "Turn abstract discussion into a concrete learning anchor.",
+          "scope": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+          "success_signal": "A reader can point to a concrete example path rather than only conceptual exposition."
+        },
+        {
+          "title": "Add local recap and transition sentences between dense sections",
+          "objective": "Reduce inferential jumps and make section boundaries easier to follow.",
+          "scope": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+          "success_signal": "Each dense section has a visible entry and exit ramp."
+        }
+      ],
+      "defer_for_now": [
+        "Defer `Teachability lags behind content density` until after prerequisite blocker workstreams are complete.",
+        "Defer `Project still sits on unresolved template drift` until after prerequisite blocker workstreams are complete.",
+        "Defer `Too few passages currently model top-tier explanatory rhythm` until after prerequisite blocker workstreams are complete."
+      ],
+      "selector_summary": "AI Stack is best treated as a learning_oriented_knowledge_source, multivolume_structure_source. The selected pilot is source_projects/self_authored/ai-stack/representation_geometry.tex, with status `ready_after_blockers`. Current style sample count is 1, so this pilot should be interpreted as a targeted rewrite experiment rather than a final house-style proof."
+    }
+  },
+  "research-craft": {
+    "project": {
+      "project_name": "Research Craft",
+      "project_type": "self_authored",
+      "editorial_role": {
+        "primary_function": [
+          "prose_style_source",
+          "framing_and_transition_reference"
+        ],
+        "strongest_for": [
+          "chapter_openings",
+          "section_transitions",
+          "argument_flow_and_claim_discipline"
+        ],
+        "avoid_as_default": [
+          "standalone_template_for_high_density_technical_content"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "introduction_fragments",
+            "framing_passages",
+            "transition_sections"
+          ],
+          "avoid_by_default": [
+            "using_prose_strength_as_a_proxy_for_technical_depth"
+          ]
+        }
+      }
+    },
+    "selection": {
+      "pilot_status": "structure_only_after_blockers",
+      "selected_pilot": {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+        "pilot_mode": "structure_only",
+        "reason": "High structural density with 21 sections, 0 theorem-like blocks, and 116 lines.",
+        "rewrite_goal": "Use this chapter to test stronger framing, transitions, and claim discipline without over-expanding scope.",
+        "focus_points": [
+          "opening framing paragraph",
+          "section-to-section transitions",
+          "claim-evidence discipline"
+        ],
+        "success_signal": "The chapter reads as a coherent argument with cleaner openings and transitions.",
+        "allowed_after": [
+          "notation_map",
+          "rigor_scaffold",
+          "template_and_entrypoint_cleanup"
+        ]
+      },
+      "backup_pilots": [
+        {
+          "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex",
+          "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 204 lines."
+        },
+        {
+          "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch06_uncertainty_bootstrap.tex",
+          "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 170 lines."
+        }
+      ],
+      "prerequisite_tasks": [
+        {
+          "task_id": "must_fix-template_and_entrypoint_cleanup-01",
+          "priority": "P0",
+          "workstream": "template_and_entrypoint_cleanup",
+          "title": "Canonical entrypoint ambiguity",
+          "objective": "Make the canonical build path explicit and ensure review scripts target the authoritative manuscript only.",
+          "target_files": [
+            "source_projects/self_authored/research-craft/evidence_and_evaluation.tex"
+          ],
+          "depends_on": [],
+          "success_signal": "canonical entrypoints and local template responsibilities are explicit and stable."
+        },
+        {
+          "task_id": "must_fix-rigor_scaffold-02",
+          "priority": "P0",
+          "workstream": "rigor_scaffold",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "objective": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "target_files": [
+            "source_projects/self_authored/research-craft/evidence_and_evaluation.tex"
+          ],
+          "depends_on": [],
+          "success_signal": "derivation-heavy sections are clearly split into formal results versus expository narrative."
+        },
+        {
+          "task_id": "must_fix-notation_map-03",
+          "priority": "P0",
+          "workstream": "notation_map",
+          "title": "Notation consistency is not yet stable enough for cross-project inheritance",
+          "objective": "Create a project-local notation map and resolve the highest-impact macro collisions before content-level cleanup.",
+          "target_files": [],
+          "depends_on": [],
+          "success_signal": "symbol ownership and macro conventions are explicit and stable across the project."
+        },
+        {
+          "task_id": "must_fix-notation_map-04",
+          "priority": "P0",
+          "workstream": "notation_map",
+          "title": "Notation pressure may undermine proof readability",
+          "objective": "Stabilize symbol ownership before deeper theorem-level review so derivations do not silently change meaning across sections.",
+          "target_files": [],
+          "depends_on": [],
+          "success_signal": "symbol ownership and macro conventions are explicit and stable across the project."
+        }
+      ],
+      "first_rewrite_tasks": [
+        {
+          "title": "Rewrite the opening paragraph to foreground the chapter's governing question",
+          "objective": "Anchor the chapter in a single framing problem rather than letting sections accumulate loosely.",
+          "scope": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+          "success_signal": "The opening states the chapter's claim, stakes, and organizing lens."
+        },
+        {
+          "title": "Tighten section transitions and signposting",
+          "objective": "Make the prose move intentionally from one idea to the next.",
+          "scope": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+          "success_signal": "A reader can follow the chapter's argument without losing the causal thread."
+        },
+        {
+          "title": "Clarify claim-evidence discipline in the most important sections",
+          "objective": "Ensure assertions are framed with enough local support and scope control.",
+          "scope": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+          "success_signal": "Major claims are paired with explicit support or bounded language."
+        }
+      ],
+      "defer_for_now": [
+        "Do not use this pilot as proof of house-style maturity; treat it as a structure or framing experiment first.",
+        "Defer `Too few passages currently model top-tier explanatory rhythm` until after prerequisite blocker workstreams are complete.",
+        "Defer `House-style sample pool is still too noisy` until after prerequisite blocker workstreams are complete.",
+        "Defer `Transferable style signal is thinner than the manuscript surface suggests` until after prerequisite blocker workstreams are complete.",
+        "Do not try to solve full technical-depth coverage in the same pilot as prose-framing cleanup."
+      ],
+      "selector_summary": "Research Craft is best treated as a prose_style_source, framing_and_transition_reference. The selected pilot is source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex, with status `structure_only_after_blockers`. Current style sample count is 0, so this pilot should be interpreted as a targeted rewrite experiment rather than a final house-style proof."
+    }
+  }
+}

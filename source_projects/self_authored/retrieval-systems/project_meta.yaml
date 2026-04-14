@@ -1,56 +1,74 @@
-# project_meta.yaml — retrieval-systems 项目元数据
-# 最后更新：2026-04-14
-
-id: retrieval-systems
-display_name: "Retrieval Systems"
-type: self_authored
-status: pending_migration
-
-upstream: null
-
-derived_latex:
-  main_file: null
-  latex_engine: pdflatex
-  num_chapters: null
-  estimated_pages: null
-
-system_role:
-  tier: application
-  description: >
-    应用层项目。建立在 hd-foundations 的高维几何基础之上，
-    专注于检索系统的算法与实现（ANN、HNSW、倒排索引、混合检索）。
-  upstream_dependencies:
-    - hd-foundations
-  downstream_dependencies: []
-
-expected_topics:
-  - exact_nearest_neighbor
-  - approximate_nearest_neighbor
-  - lsh
-  - hnsw
-  - ivf_index
-  - product_quantization
-  - inverted_index
-  - bm25
-  - hybrid_retrieval
-  - reranking
-
-tags:
-  - vector_retrieval
-  - hnsw
-  - inverted_index
-  - hybrid_retrieval
-  - approximate_nearest_neighbor
-  - information_retrieval
-
-template_unification_priority: 2
-
-migration:
-  status: pending
-  steps_completed: []
-  steps_remaining:
-    - copy_latex_files
-    - extract_chapter_outline
-    - extract_notation_list
-    - check_consistency_with_hd_foundations
-    - template_audit
+schema_version: "0.2"
+project_id: retrieval-systems
+project_name: "Retrieval Systems"
+project_type: self_authored
+source_type: self_authored_manuscript
+authorship_status: self_authored_original
+canonical_entrypoints:
+  - source_projects/self_authored/retrieval-systems/main.tex
+origin:
+  summary: >
+    A self-authored systems manuscript covering retrieval, ANN execution paths,
+    profiling, benchmarking, and serving-oriented performance analysis. The
+    project is organized as a book with core system chapters, casebooks, and
+    methodology appendices.
+  provenance_risk: low
+  current_state_note: >
+    The manuscript is internally authored; provenance work here is mainly about
+    making future external benchmarks, diagrams, or citations explicit rather
+    than reconstructing an upstream course chain.
+upstream_materials:
+  tracking_state: no_external_upstream
+  items: []
+needs_upstream_tracking: false
+style_representativeness: medium
+reusable_as_knowledge_source: primary
+reusable_as_structure_source: primary
+reusable_as_house_style_source: candidate
+update_frequency_guess: iterative_manual_revision
+editorial_role:
+  primary_function:
+    - systems_knowledge_source
+    - engineering_casebook_source
+  strongest_for:
+    - retrieval_and_ann_system_linkage
+    - diagnostic_appendix_patterns
+    - performance_oriented_chapter_scaffolds
+  weaker_for:
+    - notation_authority_for_math_heavy_manuscripts
+    - sole_global_house_style_authority
+  extraction_bias:
+    prefer:
+      - system_explanation_sections
+      - execution_casebooks
+      - checklist_or_appendix_patterns
+    avoid_by_default:
+      - highly_domain_specific_profiling_language_for_global_style
+usage_boundary:
+  allowed:
+    - systems_knowledge_source
+    - book_level_structure
+    - engineering_checklist_and_appendix_patterns
+  caution:
+    - Use this project for systems framing and diagnostic scaffolds, but let hd-foundations lead when math notation or theorem wording overlaps.
+    - Casebook and profiling language is highly domain-specific and should be sampled selectively when defining universal house style.
+  required_when_reused:
+    - Mark any future imported benchmark tables or reproduced figures with exact provenance.
+    - Keep retrieval-engine examples separated from general theoretical claims when extracting reusable sections.
+source_evidence:
+  - file: source_projects/self_authored/retrieval-systems/main.tex
+    lines: "25-63"
+    reason: "Shows the project-local style vocabulary, box types, and systems-oriented layout."
+  - file: source_projects/self_authored/retrieval-systems/main.tex
+    lines: "65-99"
+    reason: "Shows the three-part structure: systems base, execution casebooks, and methodology appendices."
+  - file: reports/house_style.md
+    lines: "87-123"
+    reason: "Shows the repo-wide expectations for figures, tables, algorithms, and references that this project can help refine."
+notes: >
+  Retrieval Systems is a high-value source for systems explanation patterns,
+  appendix organization, and diagnostic checklists. It should remain a house
+  style candidate, but only as the engineering-side complement to
+  hd-foundations rather than as the sole global style authority. Treat it
+  primarily as a systems knowledge source, not as the main prose template for
+  unrelated foundational material.

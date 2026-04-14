@@ -1,0 +1,663 @@
+% =========================
+% 06_probabilistic_classification.tex
+% =========================
+
+\section{Probabilistic Classification}
+
+\subsection{这一块在整门课中的位置}
+
+上一章已经搭好了 classification 的地基：
+\begin{itemize}
+  \item classification task 是什么
+  \item decision theory 在干什么
+  \item discriminant function 与 perceptron 的局限
+\end{itemize}
+
+这一章开始，主角变成：
+
+\begin{quote}
+不要只给一个硬标签，而是直接建模类别概率。
+\end{quote}
+
+这章的核心主线是两条：
+
+\begin{enumerate}
+  \item \textbf{Probabilistic generative models}：先建模 $p(x\mid C_k)$ 与 $p(C_k)$，再由 Bayes 得到 posterior
+  \item \textbf{Probabilistic discriminative models}：直接建模 $p(C_k\mid x)$
+\end{enumerate}
+
+并最终收束到 logistic regression 与 Bayesian logistic regression。
+
+\subsection{本章必须带走什么}
+
+\begin{enumerate}
+  \item 知道 generative 与 discriminative 的本质区别。
+  \item 知道 logistic sigmoid 如何从二类 Gaussian generative model 中出现。
+  \item 知道 shared covariance $\Rightarrow$ linear boundary，different covariance $\Rightarrow$ quadratic boundary。
+  \item 会写 logistic regression 的基本形式。
+  \item 知道 logistic regression 的 MLE 没有 closed-form，通常靠 gradient-based optimisation。
+  \item 知道 logistic loss 的梯度形式。
+  \item 知道 convexity 在这里为什么重要。
+  \item 知道线性可分数据会让 logistic weights 发散。
+  \item 知道 Laplace approximation 在 Bayesian logistic regression 里扮演什么角色。
+\end{enumerate}
+
+\subsection{从 generative 路线重新出发：Bayes theorem, again}
+
+二类 generative classification 的思路是：
+
+\begin{itemize}
+  \item 先建模 $p(x\mid C_1)$ 和 $p(x\mid C_2)$
+  \item 再结合 prior $p(C_1), p(C_2)$
+  \item 最后用 Bayes theorem 得到 posterior
+\end{itemize}
+
+\[
+p(C_1\mid x)=\frac{p(x\mid C_1)p(C_1)}{p(x)}.
+\]
+
+\paragraph{必须理解}
+这条路线的魅力是：
+\begin{quote}
+先解释数据怎么生成，再反推出类别。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week03/slide_27.jpg}
+  \caption{Bayes theorem, again：从 likelihood 和 prior 走向 posterior。}
+\end{figure}
+
+\subsection{log odds：为什么 sigmoid 会自然出现}
+
+对于二分类，posterior odds 常被写成
+\[
+\frac{p(C_1\mid x)}{p(C_2\mid x)}.
+\]
+
+取对数得到 log odds：
+\[
+a(x)=\ln \frac{p(C_1\mid x)}{p(C_2\mid x)}.
+\]
+
+于是
+\[
+p(C_1\mid x)=\sigma(a(x))
+=
+\frac{1}{1+\exp(-a(x))}.
+\]
+
+\paragraph{必须理解}
+sigmoid 不是拍脑袋发明的激活函数。
+在二类概率推断里，它是 posterior ratio 的自然结果。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.70\textwidth]{figs/week03/slide_28.jpg}
+  \caption{a.k.a. log odds：sigmoid 来自 posterior odds 的重参数化。}
+\end{figure}
+
+\subsection{多分类 generative：softmax 的来源}
+
+当类别数从 2 变成 $K$ 时，
+二类里的 sigmoid 会自然升级成 softmax：
+
+\[
+p(C_k\mid x)
+=
+\frac{\exp(a_k(x))}{\sum_j \exp(a_j(x))}.
+\]
+
+\paragraph{必须理解}
+softmax 不是“神经网络专属层”，
+它首先是多分类 posterior 归一化的自然形式。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week03/slide_29.jpg}
+  \caption{Probabilistic Generative Models -- Multiclass：二类 sigmoid 到多类 softmax。}
+\end{figure}
+
+\subsection{Gaussian generative model：为什么 logistic function 会出现}
+
+若每一类的 class-conditional distribution 都是 Gaussian，
+并且二类共享同一个 covariance，
+那么 posterior 可以写成：
+\[
+p(C_1\mid x)=\sigma(\mathbf{w}^\top x + w_0).
+\]
+
+\paragraph{必须理解}
+这条结论特别重要，因为它说明：
+
+\begin{quote}
+logistic function 并不是凭空来的，
+它可以从 Gaussian generative assumptions 中被推出来。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week03/slide_30.jpg}
+  \caption{Class-conditional Gaussians with shared covariance：后验变成 logistic of a linear function。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figs/week03/slide_31.jpg}
+  \caption{二类 Gaussian generative model 对应的 posterior：sigmoid of a linear function。}
+\end{figure}
+
+\subsection{什么时候边界是线性的，什么时候是二次的}
+
+如果不同类别共享 covariance，
+二次项会抵消，边界是线性的。
+
+如果 covariance 不同，
+二次项不会抵消，就得到 quadratic discriminant。
+
+\paragraph{必须理解}
+这个结论非常爱考，因为它直接把“概率建模假设”翻译成“几何边界形状”。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figs/week03/slide_32.jpg}
+  \caption{Different covariance $\Rightarrow$ quadratic discriminant；shared covariance $\Rightarrow$ linear boundary。}
+\end{figure}
+
+\subsection{Maximum likelihood estimates for Gaussian generative classification}
+
+在 generative 路线里，需要估计：
+\begin{itemize}
+  \item class prior
+  \item class mean
+  \item covariance
+\end{itemize}
+
+这些参数通常可以用 MLE 求出。
+
+\paragraph{必须理解}
+generative model 的一个优势是：
+很多时候参数有 closed-form 或比较直接的估计方法。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.70\textwidth]{figs/week03/slide_33.jpg}
+  \caption{Maximum likelihood estimates：Gaussian generative classification 的参数估计。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week03/slide_35.jpg}
+  \caption{MLE solution for means and covariance：generative model 的参数数量与代价。}
+\end{figure}
+
+\subsection{Naive Bayes：离散特征时的简化 generative model}
+
+如果特征是离散的，
+常见 generative 路线就是 Naive Bayes。
+
+其核心假设是：
+\begin{quote}
+给定类别后，各特征条件独立。
+\end{quote}
+
+\paragraph{必须理解}
+这个假设通常不真实，但常常 surprisingly useful。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.68\textwidth]{figs/week03/slide_37.jpg}
+  \caption{Naive Bayes classifier：条件独立假设下的 generative 分类器。}
+\end{figure}
+
+\subsection{从 generative 到 discriminative：为什么还要 Logistic Regression}
+
+既然 Gaussian generative model 已经能导出 sigmoid，
+为什么还需要 logistic regression？
+
+因为 logistic regression 选择的是另一条路线：
+
+\begin{quote}
+直接建模 posterior $p(C_1\mid x)$，
+而不是先建 class-conditional distributions。
+\end{quote}
+
+这样做的典型好处是：
+\begin{itemize}
+  \item 参数更少
+  \item 不必完整建模输入分布
+  \item 更专注于分类边界本身
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week03/slide_39.jpg}
+  \caption{Probabilistic Discriminative Models: Logistic regression。}
+\end{figure}
+
+\subsection{Logistic regression 的模型形式}
+
+对于二分类，令
+\[
+y(x)=p(C_1\mid x,\mathbf{w})=\sigma(\mathbf{w}^\top \phi(x)).
+\]
+
+于是
+\[
+p(t\mid x,\mathbf{w})
+=
+y(x)^t(1-y(x))^{1-t},
+\qquad t\in\{0,1\}.
+\]
+
+\paragraph{必须理解}
+这里输出的是概率，不再只是一个分数。
+因此 logistic regression 是概率分类模型，不是回归模型。
+
+\subsection{Logistic regression 的优点与代价}
+
+它的优点是：
+\begin{itemize}
+  \item 直接建 posterior
+  \item 参数数量通常更省
+  \item 输出可解释为概率
+\end{itemize}
+
+它的代价是：
+\begin{itemize}
+  \item 不再有 closed-form 解
+  \item 需要数值优化
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week03/slide_40.jpg}
+  \caption{Probabilistic Discriminative Models -- pros and cons。}
+\end{figure}
+
+\subsection{Maximum likelihood for logistic regression}
+
+对数据集
+\[
+\mathcal{D}=\{(x_n,t_n)\}_{n=1}^N
+\]
+，likelihood 为
+\[
+p(\mathbf{t}\mid \mathbf{w})
+=
+\prod_{n=1}^N y_n^{t_n}(1-y_n)^{1-t_n},
+\qquad
+y_n=\sigma(\mathbf{w}^\top \phi_n).
+\]
+
+负对数似然可写成 cross-entropy 形式：
+\[
+E(\mathbf{w})
+=
+-\sum_{n=1}^N
+\left[
+t_n\ln y_n + (1-t_n)\ln(1-y_n)
+\right].
+\]
+
+\paragraph{必须记住的公式}
+\[
+E(\mathbf{w})
+=
+-\sum_{n=1}^N
+\left[
+t_n\ln y_n + (1-t_n)\ln(1-y_n)
+\right]
+\]
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week03/slide_41.jpg}
+  \caption{Maximum likelihood estimates for logistic regression。}
+\end{figure}
+
+\subsection{Gradient：为什么它看起来像“预测减标签”}
+
+对上式求梯度，可得
+\[
+\nabla E(\mathbf{w})
+=
+\sum_{n=1}^N (y_n-t_n)\phi_n.
+\]
+
+\paragraph{必须理解}
+这个式子极其经典，本质上是：
+\begin{quote}
+预测减标签，再乘特征。
+\end{quote}
+
+这也是后来很多神经网络反向传播梯度形式的祖先。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week03/slide_42.jpg}
+  \caption{Gradient of MLE for logistic regression model。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week03/slide_43.jpg}
+  \caption{Logistic gradient 的展开：本质上是 error $\times$ feature。}
+\end{figure}
+
+\subsection{为什么没有 closed-form：但好消息是 objective 是 convex 的}
+
+与 linear regression 不同，
+logistic regression 的 MLE 一般没有解析解。
+
+但好消息是：在适当条件下，负对数似然是 convex 的。
+
+\paragraph{必须理解}
+convex 的好处是：
+\begin{itemize}
+  \item 没有一堆坏局部最优
+  \item 梯度法更有全局收敛保障
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.70\textwidth]{figs/week03/slide_45.jpg}
+  \caption{Logistic regression 的优化性质：无 closed-form，但目标函数 convex。}
+\end{figure}
+
+\subsection{Logistic regression 的一个著名坑：线性可分时权重会发散}
+
+如果训练数据在线性特征空间里完全可分，
+那么 logistic likelihood 会不断推动权重范数变大。
+
+\paragraph{必须理解}
+这说明：
+\begin{quote}
+logistic regression 虽然目标函数 nice，
+但并不意味着参数总会有一个良好的有限 MLE。
+\end{quote}
+
+这也正是 regularisation / prior 有价值的地方。
+
+\subsection{Basis functions：非线性边界从哪里来}
+
+如果改用非线性 feature map $\phi(x)$，
+那么 logistic regression 仍然是：
+
+\[
+p(C_1\mid x)=\sigma(\mathbf{w}^\top \phi(x)),
+\]
+
+只是：
+\begin{itemize}
+  \item 在 feature space 里仍然是线性边界
+  \item 映回 input space 时可能变成非线性边界
+\end{itemize}
+
+\paragraph{必须理解}
+非线性 feature 能让原本线性不可分的数据变得可分，
+但如果类别本身重叠，它并不能神奇消除重叠。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week03/slide_46.jpg}
+  \caption{Intuition on basis functions：feature space 线性，input space 可非线性。}
+\end{figure}
+
+\subsection{A critique of logistic regression}
+
+logistic regression 很强，但它也不是银弹。
+
+局限通常包括：
+\begin{itemize}
+  \item 线性决策结构仍然有限
+  \item 对复杂分布表达能力不足
+  \item 概率输出未必天然校准得很好
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week03/slide_47.jpg}
+  \caption{A critique of logistic regression：简单强大，但表达能力有限。}
+\end{figure}
+
+\subsection{从 Logistic Regression 走向 Bayesian Logistic Regression}
+
+下一步自然是：
+\begin{itemize}
+  \item likelihood 仍然来自 logistic regression
+  \item 但对参数加 Gaussian prior
+\end{itemize}
+
+于是目标变成后验：
+\[
+p(\mathbf{w}\mid \mathbf{t})
+\propto
+p(\mathbf{t}\mid \mathbf{w})p(\mathbf{w}).
+\]
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week03/slide_50.jpg}
+  \caption{Next step: Bayesian Logistic Regression。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week03/slide_51.jpg}
+  \caption{The model -- two ingredients：logistic likelihood + Gaussian prior。}
+\end{figure}
+
+\subsection{为什么 Bayesian logistic regression 没有像 Bayesian linear regression 那样干净}
+
+问题在于：
+
+\begin{itemize}
+  \item likelihood 不是 Gaussian
+  \item prior 是 Gaussian
+  \item posterior 不再是 Gaussian closed-form
+\end{itemize}
+
+所以不能像 Bayesian linear regression 那样直接写出精确 posterior。
+
+这就需要 approximation。
+
+\subsection{Laplace approximation：用局部 Gaussian 近似复杂 posterior}
+
+Laplace approximation 的核心思想是：
+
+\begin{enumerate}
+  \item 先找到 posterior mode
+  \item 在 mode 附近做二阶 Taylor 展开
+  \item 用一个 Gaussian 来近似这个局部形状
+\end{enumerate}
+
+\paragraph{必须理解}
+这本质上是在说：
+\begin{quote}
+虽然真实 posterior 不容易算，但在峰值附近，我们可以拿 Gaussian 去“贴”它。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week03/slide_52.jpg}
+  \caption{Laplace approximation -- general idea。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week03/slide_53.jpg}
+  \caption{Laplace approximation -- how to do this：先找 mode，再做二阶近似。}
+\end{figure}
+
+\subsection{为什么可以对 $\ln p(w)$ 做二阶展开}
+
+因为 mode 位置在 $p(w)$ 与 $\ln p(w)$ 下是相同的，
+而对 log 做展开往往更容易。
+
+\paragraph{必须理解}
+这是 Laplace approximation 最容易被问到的一个细节：
+我们不是随便换函数，而是在利用 log-preserving stationary points 这个性质。
+
+\subsection{向量形式的 Laplace approximation}
+
+在多维参数下，
+posterior mode 附近的 Hessian 决定近似 Gaussian 的 precision matrix。
+
+\paragraph{必须理解}
+这说明：
+\begin{itemize}
+  \item mode 决定中心
+  \item curvature 决定不确定性的形状
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week03/slide_55.jpg}
+  \caption{Laplace approximation with vector $z$：多维情形下由 Hessian 给出局部曲率。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week03/slide_56.jpg}
+  \caption{Using Laplace approximation on logistic regression。}
+\end{figure}
+
+\subsection{Laplace approximation 的优点与局限}
+
+优点：
+\begin{itemize}
+  \item tractable
+  \item 常能给出不错的局部近似
+\end{itemize}
+
+局限：
+\begin{itemize}
+  \item 强依赖 mode 附近的局部二阶形状
+  \item 多峰分布会被近似得不好
+  \item Gaussian 近似本身有限
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week03/slide_57.jpg}
+  \caption{Laplace approximation -- remarks：局部 Gaussian 近似的优势与限制。}
+\end{figure}
+
+\subsection{为什么 Gaussian approximation 又一次出现：CLT 与 Bernstein--von Mises}
+
+后面课程又把视角抬高了一层：
+
+\begin{itemize}
+  \item CLT 解释了 Gaussian 为什么经常是大样本下的自然极限
+  \item Bernstein--von Mises 给出 Bayesian posterior 近似 Gaussian 的更深层理由
+\end{itemize}
+
+\paragraph{必须理解}
+这不是说“一切都真是 Gaussian”，
+而是说：
+\begin{quote}
+在大样本、平滑、固定有限维参数等条件下，Gaussian 常常是很自然的近似极限。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week03/slide_58.jpg}
+  \caption{CLT：为什么 Gaussian approximation 在统计学习里总会反复出现。}
+\end{figure}
+
+\subsection{这一章必须记住的公式总表}
+
+\[
+p(C_1\mid x)=\sigma(a(x))
+\]
+
+\[
+a(x)=\ln \frac{p(C_1\mid x)}{p(C_2\mid x)}
+\]
+
+\[
+p(C_k\mid x)
+=
+\frac{\exp(a_k(x))}{\sum_j \exp(a_j(x))}
+\]
+
+\[
+y(x)=\sigma(\mathbf{w}^\top \phi(x))
+\]
+
+\[
+p(t\mid x,\mathbf{w})
+=
+y(x)^t(1-y(x))^{1-t}
+\]
+
+\[
+E(\mathbf{w})
+=
+-\sum_{n=1}^N
+\left[
+t_n\ln y_n + (1-t_n)\ln(1-y_n)
+\right]
+\]
+
+\[
+\nabla E(\mathbf{w})
+=
+\sum_{n=1}^N (y_n-t_n)\phi_n
+\]
+
+\[
+p(\mathbf{w}\mid \mathbf{t})
+\propto
+p(\mathbf{t}\mid \mathbf{w})p(\mathbf{w})
+\]
+
+\subsection{这一章必须会推 / 会解释的内容}
+
+\begin{enumerate}
+  \item 为什么二类 posterior 可以写成 sigmoid。
+  \item 为什么 shared covariance 导致 linear discriminant，而不同 covariance 会产生 quadratic discriminant。
+  \item logistic regression 的 negative log-likelihood 为什么是 cross-entropy。
+  \item 为什么其梯度长成 $(y_n-t_n)\phi_n$。
+  \item 为什么 logistic regression 没有 closed-form，但 optimisation 仍然相对友好。
+  \item Laplace approximation 的三步法到底在做什么。
+\end{enumerate}
+
+\subsection{这一章最容易混淆的点}
+
+\subsubsection*{混淆 1：logistic regression 的 sigmoid 是拍脑袋选的}
+不是。它可以从 generative 二类 Gaussian 模型推出来。
+
+\subsubsection*{混淆 2：generative 和 discriminative 只是两个名字}
+不是。它们建模对象不同：一个建输入分布，一个直接建 posterior。
+
+\subsubsection*{混淆 3：logistic regression 是回归}
+不是。名字来自统计传统，但它做的是分类。
+
+\subsubsection*{混淆 4：convex 就意味着一切都简单}
+不是。没有 closed-form、线性可分发散、数值实现细节都还在。
+
+\subsubsection*{混淆 5：Bayesian logistic regression 可以像 Bayesian linear regression 一样精确写 posterior}
+不行。通常需要近似，比如 Laplace。
+
+\subsection{教授会怎么出题}
+
+\begin{enumerate}
+  \item 问：logistic sigmoid 从哪里来？
+  \item 问：什么时候 decision boundary 是线性的，什么时候是二次的？
+  \item 问：generative model 与 discriminative model 的本质区别。
+  \item 让你写 logistic regression 的 likelihood 和 negative log-likelihood。
+  \item 让你写 gradient，并解释为什么是“预测减标签”。
+  \item 问：为什么 logistic regression 没有 closed-form？
+  \item 问：为什么线性可分数据会导致权重发散？
+  \item 问：Laplace approximation 在 Bayesian logistic regression 中扮演什么角色？
+\end{enumerate}
+
+\subsection{本章一句话总结}
+
+\begin{quote}
+Probabilistic classification 真正完成的升级是：
+从“硬分类规则”走向“对类别概率本身建模”，
+并进一步让不确定性也进入分类模型。
+\end{quote}

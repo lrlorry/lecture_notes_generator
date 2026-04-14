@@ -1,0 +1,64 @@
+\chapter{Batching, Queueing, 多租户与 Tail：服务系统真正的压力测试}
+
+\begin{intuitbox}
+很多 AI 系统离线 benchmark 很漂亮，线上却不稳，根源通常不在 kernel，而在 batching、queueing、多租户共享和 tail 放大。本章的目标，是把这些 ``看似杂项'' 的问题上升为主线：它们不是部署细节，而是决定系统是否真的可用的核心机制。
+\end{intuitbox}
+
+\section{为什么 batch 总是又爱又恨}
+
+Batching 最大的系统价值，在于把很多零碎工作变成设备喜欢的大块工作：GPU 更容易吃满，CPU 上下文切换和函数调用开销也被摊薄。然而 batch 的代价同样明显：请求需要等待凑批；长短不一的请求会互相拖累；局部吞吐最优点常与单请求延迟最优点不一致。于是 ``batch 越大越好'' 在服务里几乎从不成立。
+
+对 retrieval 而言，batch 会改变内存局部性、top-$k$ 维护和 merge 方式；对 generation 而言，batch 会改变 prefill 利用率、decode 调度和 KV cache 占用。你必须始终问两个问题：当前系统想优化的是吞吐还是 latency？以及，这个 batch 策略是否在 tail 上留了雷。
+
+\section{Queueing：为什么平均时间常常在排队里蒸发}
+
+端到端时间可写为
+\[
+T = T_{\mathrm{wait}} + T_{\mathrm{service}},
+\]
+其中 $T_{\mathrm{service}}$ 再拆成模型与检索阶段的执行时间。很多项目只盯服务时间，却忽略等待时间会随着到达模式、批量形成与优先级策略被急剧放大。尤其在 burst 场景下，哪怕服务时间本身没变，等待时间也足以把 p95/p99 拉得很难看。
+
+这就是为什么任何严肃的系统报告都不该只写 ``平均耗时''。如果你看不见等待，很多所谓的优化都会被误解。例如，增大 batch 可能改善单位请求成本，却让低负载时的等待时间急升；反之，过度追求低等待，又可能让设备利用率过低。
+
+\section{多租户：共享资源会改写所有局部结论}
+
+一旦系统承载多种请求类型，或同时跑 retrieval、rerank、generation，多租户效应就会迅速出现。共享资源包括：CPU 核、GPU 显存、PCIe、网络带宽、page cache、SSD 队列以及调度器注意力本身。系统上最重要的变化是：单 workload 下得到的最优点往往不再稳定。
+
+例如：
+\begin{itemize}
+    \item retrieval 的 burst 可能抢走 GPU 上原本属于 rerank 的时间片；
+    \item 某个长上下文生成请求会挤占大量 KV cache，拖慢同卡上的短请求；
+    \item 后台索引构建或 compaction 会污染 page cache，反噬线上检索 tail。
+\end{itemize}
+真正的系统设计，因此必须引入隔离、优先级、admission control 或 workload-aware scheduling，而不是默认所有请求平等竞争。
+
+\section{Tail 为什么会被放大}
+
+Tail 放大通常来自四类机制：
+\begin{enumerate}
+    \item \textbf{长度异质性：} 长 query、长 list、长上下文、长 decode 会拖累短请求；
+    \item \textbf{资源切换：} 冷 cache、远端 NUMA、页迁移、GPU context 切换；
+    \item \textbf{同步与边界：} merge、barrier、队列等待、微服务串联；
+    \item \textbf{热点与偏斜：} 热 shard、热文档、热模型、副本不均衡。
+\end{enumerate}
+系统最怕的，不是这些因素分别存在，而是它们在同一次请求上叠加。于是 tail 分析必须天然是跨层的：仅看某个 kernel 从来不够。
+
+\section{什么 batching 策略值得报告}
+
+高质量系统工作不应该只报告 ``batch size = 32'' 这种点状参数，而应说明：
+\begin{itemize}
+    \item batch 的形成规则是什么；
+    \item 最大等待窗口是多少；
+    \item 长短请求是否混批；
+    \item 在不同到达率下，策略是否切换；
+    \item 该策略是吞吐优先、tail 优先，还是做了折中。
+\end{itemize}
+只有这样，读者才能判断你的结论是否能迁移到真实线上环境。
+
+\section{研究者视角：把服务系统当成动态系统}
+
+如果你把 retrieval 或 model serving 看成静态 benchmark，很多现象都会显得 ``随机''。一旦把它看成动态系统，很多事就清楚了：batching 在调度未来请求；queueing 在放大当前波动；多租户在改写最优点；tail 在暴露最脆弱的边界。于是系统研究最值得做的，并不是再找一个固定参数最优点，而是找到\textbf{在不同到达率、不同长度分布、不同共享条件下仍然稳的策略。}
+
+\begin{takeawaybox}
+服务系统真正的压力测试不是单次 kernel，而是 batching、queueing、多租户和 tail。\textbf{如果这四件事没有被写进你的模型和实验，离线最优点往往很难在线上成立。}
+\end{takeawaybox}

@@ -1,0 +1,94 @@
+\chapter{Late Interaction 与 Multi-vector Retrieval：在效率与细粒度之间找平衡}
+\chapterabstract{late interaction 介于 dual-encoder 与 cross-encoder 之间：它保留了 token-level 匹配的细粒度，又避免完全成对编码的高昂代价。本章系统讨论 multi-vector retrieval 的数学直觉、索引实现与适用边界。}
+\chapterroadmap{先说明为什么单向量不够，再写 late interaction 的打分形式，讨论索引与压缩，最后比较它与 cross-encoder 及 ANN 的关系。}
+\retrievalchapterfocus
+\section{什么时候需要 token-level interaction}
+当 query 与答案证据的对齐发生在 token 或短 span 层面时，单向量表示会不可避免地丢信息。late interaction 正是为了解决这个问题：不要求把整段文档平均成一个点，而是让多个局部向量在检索时分别贡献匹配。
+
+这类模型对问答、长文、专业术语和 multi-aspect query 特别有吸引力，因为它们能表达“文档某一部分非常相关，其他部分无所谓”的结构。
+
+\section{MaxSim 打分与局部证据汇聚}
+
+令查询 token 向量为 $\{q_i\}_{i=1}^{m}$，文档 token 向量为 $\{d_j\}_{j=1}^{n}$，
+late interaction 常写成
+\[
+s(q,d)=\sum_{i=1}^{m}\max_{1\le j\le n}\langle q_i,d_j\rangle.
+\]
+它意味着：每个 query token 只需在文档里找到一个最强局部匹配，再将这些局部证据累加。
+
+
+这个形式的威力在于，它显式允许 query 的不同部分在文档不同位置找到证据，因此特别适合组合型 query。与 cross-encoder 相比，它牺牲了一部分复杂交互能力，但保留了关键的 token-level 对齐。
+
+同时它也带来新挑战：索引对象从每个文档一个向量，变成每个文档许多向量；高频 token、模板片段和噪声匹配都可能显著增加候选规模。
+
+\retrievallocalrecap
+
+\begin{definition}[Token evidence budget]
+对一个 multi-vector retriever 而言，\emph{token evidence budget} 指系统愿意为单个文档保留多少个可索引 token 向量，以及这些向量被分配到标题、正文、表格或代码片段的比例。它决定了模型到底是在保存局部证据，还是在保存噪声。
+\end{definition}
+
+\begin{examplebox}[一个双 facet query 的 MaxSim 账本]
+设 query 为“\emph{federated retrieval latency tail mitigation}”。一篇系统论文可能把 \emph{federated retrieval} 写在方法段，把 \emph{tail mitigation} 写在实验段。single-vector pooling 往往只保留总体主题相近性，而 MaxSim 可以让两个 facet 分别在文档不同局部找到证据。若 token evidence budget 过小，只保留标题与摘要，第二个 facet 就会消失；若 budget 合理，多向量才会真正转化为 recall 改善。
+\end{examplebox}
+
+\begin{proposition}[Late interaction 的价值窗口]
+当 query 的关键信息由多个局部 facet 组成，而且相关证据分散在长文不同位置时，late interaction 相比 single-vector retrieval 的收益最大；若任务只需要粗主题匹配，额外的 token evidence budget 往往只带来成本膨胀。
+\end{proposition}
+
+\begin{proof}
+single-vector 表示必须把多个 facet 压缩到一个全局向量里，因此局部但关键的证据更容易在 pooling 时被稀释。MaxSim 把“每个 query token 至少找到一个可信 witness”显式写进打分形式，因此在组合式 query 与长文局部证据场景中更稳。反过来，若 query 只关心总体主题，局部 witness 并不提供额外判别力，却会增加索引对象数量和噪声匹配机会。
+\end{proof}
+
+\section{成本、索引形态与候选深度}
+工程上 multi-vector retrieval 需要 token pruning、residual compression、document grouping 与两级索引等技术，才能把成本压到可接受范围。一个关键思想是：不是所有 token 都值得被索引，很多停用词、模板词或低信息 token 应该在表示或索引阶段被抑制。
+
+与 cross-encoder 的关系也要说清：late interaction 不是便宜版 reranker，而是一种更强的一阶段召回器。它的价值往往在于提高 first-stage coverage，而不是只提升前几名重排。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 报告 token 数量、pruning 比例和实际索引膨胀倍数。
+  \item 分析高频 token 是否造成大量无效匹配。
+  \item 比较 late interaction 增益来自 recall 提升还是排序修正。
+  \item 在 large-$k$ 与长文任务上单独评测。
+  \item 明确 multi-vector 是一阶段还是二阶段使用。
+\end{itemize}
+\end{conceptbox}
+
+\section{两类投入产出失衡}
+\subsection{局部匹配太多，噪声也被放大}
+MaxSim 会奖励任何局部强匹配，因此高频但低信息 token 若没处理好，就会制造大量虚假证据。文档可能因为若干局部短语碰巧相似而得高分，却不是真的整体相关。
+
+这说明 multi-vector 模型非常依赖 token 选择与压缩设计，不能只把 encoder 换成 token 输出就完事。
+
+\subsection{成本升了，收益却没有对准任务}
+某些任务本身不需要 token-level 细粒度，例如主题聚类或粗召回。此时 multi-vector 的额外成本可能并不划算。研究者必须根据任务的 evidence granularity 决定是否值得上多向量。
+
+真正好的论文会告诉你 late interaction 在什么任务上值回票价，而不是笼统说它更强。
+
+\section{它和 cross-encoder、多向量的边界}
+对 RAG 来说，late interaction 往往能显著提高 evidence coverage，尤其当答案藏在长文局部片段里时。它让系统在生成前就更可能把关键 span 放进候选。
+
+对 ANN 研究者而言，多向量检索则提醒我们：并非所有问题都该靠优化 single-vector 图搜索来解决。有些 failure boundary 本质上来自表示粒度不足。
+
+\section*{实验与 Profiling 提示}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 比较 single-vector 与 multi-vector 在 long-document QA 上的 evidence hit rate。
+  \item 评估 token pruning 前后质量/成本曲线。
+  \item 记录索引膨胀、延迟和吞吐变化。
+  \item 在组合式 query 上比较 MaxSim 与 cross-encoder 的差距。
+  \item 分析 late interaction 对 large-$k$ coverage 的改善。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 解释 MaxSim 为什么适合组合型 query。
+  \item 为什么 multi-vector 更像强化的一阶段召回，而不是简化版 reranker？
+  \item 设计一个 token pruning 策略，减少高频噪声匹配。
+  \item 在什么任务上你不会使用 late interaction？为什么？
+  \item 比较 multi-vector 与 cross-encoder 的信息保留差异。
+\end{enumerate}
+
+\keytakeaways{late interaction 通过 token-level 局部证据恢复单向量损失，但代价是更高索引成本与噪声匹配风险；它最适合需要细粒度证据覆盖的任务。}
+
+\researchprompt{值得研究的问题是如何让 multi-vector 的索引与 query-aware budget 结合，根据 query 复杂度动态决定使用多少 token 表示。}

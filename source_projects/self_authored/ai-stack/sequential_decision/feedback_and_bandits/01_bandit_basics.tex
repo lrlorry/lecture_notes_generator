@@ -1,0 +1,103 @@
+\chapter{Bandits、探索利用与 Regret 语言}
+\chapterabstract{bandit 是理解 query-aware 检索决策最好的入口：你每次只能尝试一个动作，回报有噪声，长期目标不是单次最优，而是累计 regret 最小。这个语言天然适合讲 planner 选择、融合选择和预算分配。}
+\chapterroadmap{先讲 multi-armed bandit 的问题设定，再解释 regret 与经典算法，接着说明为什么这套语言比“拍一个 heuristic”更适合系统优化。}
+\decisionchapterfocus
+\section{为什么 bandit 是系统决策的第一语言}
+bandit 的重要性在于它给了我们一个统一的语言来描述“试错但不能乱试”的问题。很多系统决策——例如选 lexical 还是 dense、选小 ef 还是大 ef、选浅 rerank 还是深 rerank——本质上都符合 bandit：动作有限、反馈延迟有限、每次只能看到被选动作的回报。
+
+与监督学习不同，bandit 关心的是在线累计损失。你不需要一开始就知道最优动作，但你必须在不断尝试中尽快逼近最优，否则累计代价会越来越大。
+
+\section{Regret 与经典策略}
+
+在 $K$ 臂 bandit 中，每轮选择动作 $a_t\in\{1,\dots,K\}$，得到随机回报 $r_t(a_t)$。
+伪 regret 定义为
+\[
+R_T = T\mu^\star - \sum_{t=1}^{T}\E[r_t(a_t)],
+\]
+其中 $\mu^\star=\max_a \E[r(a)]$。
+常见策略包括 UCB：
+\[
+a_t=\argmax_a \left(\hat\mu_a + c\sqrt{\frac{\log t}{N_a}}\right),
+\]
+以及 Thompson Sampling，通过后验采样平衡探索与利用。
+
+
+regret 比平均准确率更适合作为在线系统目标，因为它直接量化“由于不知道最优动作而多付出的总代价”。在 query-aware 系统里，这种代价可能是额外延迟、更多 token、错误答案或更高 rerank 成本。
+
+UCB 的直觉是“高均值加高不确定性优先”，而 Thompson Sampling 的直觉是“按相信程度随机试”。它们并不是互相替代，而是代表了两种非常重要的在线控制哲学。
+
+\decisionlocalrecap
+
+\begin{definition}[Cost-aware reward]
+若系统把单轮收益写成“答案质量减去预算成本”，例如
+\[
+r_t = \mathrm{quality}_t - \lambda\,\mathrm{cost}_t,
+\]
+则我们称该回报为 \emph{cost-aware reward}。它比只看点击或只看准确率更适合 retrieval 系统，因为它承认更好答案可能伴随更高延迟和算力消耗。
+\end{definition}
+
+\begin{examplebox}[用 bandit 选 ANN 预算档位]
+设系统每次只能在三档预算里选一档：\texttt{cheap}、\texttt{balanced}、\texttt{deep}。对 easy query，\texttt{cheap} 已足够；对 hard query，\texttt{deep} 才能把关键证据找回来。若始终固定用 \texttt{balanced}，平均表现或许可接受，但累计下来会在 easy query 上浪费预算、在 hard query 上错失质量。bandit 的价值在于，它允许系统通过在线反馈逐步把预算分配得更接近 query 真实难度。
+\end{examplebox}
+
+\begin{proposition}[当动作代价不同且 query 异质时 固定默认策略会积累 regret]
+若动作集合中存在明显不同的质量-成本曲线，而且 query 难度分布异质，则长期固定一个默认动作通常会产生可观的累计 regret。
+\end{proposition}
+
+\begin{proof}
+固定默认动作等于假设所有 query 共享同一最优成本档位。但当 easy query 与 hard query 对预算的边际收益不同，任何单一默认值都会在至少一类 query 上持续亏损。随着轮数增加，这种每轮小亏损会累积成显著 regret。
+\end{proof}
+
+\section{Query-Aware Planner 的 Bandit 化}
+bandit 之所以比拍脑袋 heuristic 强，是因为它把不确定性显式建模。很多系统规则看似合理，但一旦 workload 漂移就失灵；bandit 至少承认自己会错，并允许通过交互数据持续修正。
+
+在检索系统里，一个典型 bandit 动作可以是：选择某种候选生成策略、选择某个 fusion gate、选择一个预算层级。奖励则可以设计成质量减去成本。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 定义动作前先定义回报；没有明确回报就谈不上 bandit。
+  \item 区分单次最优与累计最优；online 系统更关心后者。
+  \item 在系统场景里把延迟、token 和错误代价写入奖励函数。
+  \item 检查反馈是否及时可得；有些回报可能延迟到用户点击或人工标注。
+  \item 始终准备一个保守基线，避免探索损害体验。
+\end{itemize}
+\end{conceptbox}
+
+\section{两个最常见的 Reward 错误}
+\subsection{把 bandit 当成万能自动调参器}
+bandit 很强，但前提是动作空间相对有限、回报可观测且环境变化不过快。若动作空间巨大、反馈极慢或用户分布急速漂移，简单 bandit 就会非常吃力。
+
+所以 bandit 不是“上了就智能”，而是一种有适用边界的在线决策工具。
+
+\subsection{奖励定义错误}
+如果奖励只看点击，不看延迟或错误答案代价，系统可能学到追求刺激性结果而非真正有用结果；如果只看延迟，不看质量，又会学到永远用最便宜策略。
+
+bandit 的成败，很大程度上取决于你是否把真正业务目标写进 reward。
+
+\section{Bandit 适合接在哪些 Retrieval 决策点}
+对 retrieval 来说，bandit 语言最自然的接口是策略选择：BM25、dense、hybrid、deep rerank、light rerank、不同 ef 档位都可以是动作。它比静态 heuristic 更能处理 query 多样性与成本约束。
+
+对你的研究方向来说，regret 特别有用，因为你本来就在关心“相对最优默认策略亏了多少”。
+
+\section*{实验与离线模拟}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 先从离散动作集开始，而不是一上来做连续控制。
+  \item 把 reward 写成质量减成本，并做敏感性分析。
+  \item 模拟 workload drift，比较静态策略与 bandit 的累计 regret。
+  \item 对 head 与 tail query 分别计算 regret。
+  \item 检查探索策略是否对某一类用户或 query 不公平。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么在线系统更应该关注 regret 而不是单轮精度？
+  \item 设计一个 retrieval planner bandit，动作和奖励分别是什么？
+  \item UCB 与 Thompson Sampling 的探索方式有什么不同？
+  \item 如果奖励有延迟，bandit 会遇到什么问题？
+  \item 如何把延迟成本写进检索系统的 reward？
+\end{enumerate}
+
+\keytakeaways{bandit 提供了探索--利用与累计 regret 的语言，非常适合描述 query-aware 机制选择；但它依赖清晰的动作空间和合理奖励设计。}
+
+\researchprompt{可以把默认 planner 与 query-aware planner 的差异直接用 regret 衡量，从而让系统工作更有决策论语言。}

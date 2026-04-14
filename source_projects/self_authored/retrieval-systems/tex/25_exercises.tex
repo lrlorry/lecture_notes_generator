@@ -1,0 +1,51 @@
+
+\section{附录册 L：自测题、思考题与实验题}
+
+\subsection{自测题 1}
+为什么说 cache line 是“数据访问的最小付费单位”，而不是“实现细节”？请结合 ANN 图遍历说明如果每次只使用 line 中一个小字段，会发生什么。
+
+\subsection{自测题 2}
+如果一个距离核已经完全向量化，但端到端 QPS 仍然很低，你会优先怀疑哪三类系统原因？
+
+\subsection{自测题 3}
+AoS 和 SoA 并无绝对优劣。请给出一个更适合 AoS 的 ANN 子问题和一个更适合 SoA 的 ANN 子问题，并解释原因。
+
+\subsection{自测题 4}
+为什么 HNSW 的性能瓶颈经常不能仅靠“更快的距离计算”解决？
+
+\subsection{自测题 5}
+在多线程查询中，如果 QPS 先升后平台，而 IPC 同时下降、带宽接近峰值，这说明了什么？
+
+\subsection{自测题 6}
+请解释 false sharing 和真实共享的区别，并说明如何在 ANN 线程私有工作区设计里避免它。
+
+\subsection{自测题 7}
+SSD 场景下，为什么“减少逻辑访问次数”和“减少物理页访问次数”不是同一回事？
+
+\subsection{自测题 8}
+为什么 GPU 喜欢 batching，而图搜索类 ANN 往往不天然适合 GPU？
+
+\subsection{自测题 9}
+解释 arithmetic intensity 在 ANN 里的意义。为什么它会影响你更该优化“算”还是“搬”？
+
+\subsection{自测题 10}
+如果一个 ANN 方法宣称“我们用了 query-aware seeds，因此更快”，系统论文里最少还需要补哪些 profiling 或分析图，才能让这个结论更可信？
+
+\subsection{实验题 1}
+对一个距离核写三个版本：标量、自动向量化、手写 intrinsic。记录 cycles/op、IPC、cache miss，并解释差异。\par
+\textbf{提示：} 不要只报告 wall-clock，要报告与硬件层相对应的计数器。
+
+\subsection{实验题 2}
+保持 ANN 搜索逻辑不变，只修改 visited 结构的实现：hash set、bool array、generation counter。比较速度、内存占用和 reset 成本。
+
+\subsection{实验题 3}
+对 HNSW 实现分别做：不绑核、绑核、绑核+本地内存分配。观察 QPS、p99、remote access。这个实验通常会强迫你第一次真正看 NUMA。
+
+\subsection{实验题 4}
+对 IVF list 做不同 batch 大小的扫描，测 CPU 版和 GPU 版吞吐。尝试解释为什么“最优 batch”不是越大越好。
+
+\subsection{实验题 5}
+在外存 ANN 原型上比较 mmap、Direct I/O、不同 queue depth，并画 p50/p99。你会看到 page fault、异步请求和队列并行度如何改变延迟分布。
+
+\subsection{结语}
+系统知识学到最后，真正重要的不是把答案背出来，而是你能不能自己设计出这种实验。因为只要你会设计，新的机器、新的索引、新的框架出现时，你也能迅速重新定位瓶颈。

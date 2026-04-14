@@ -1,0 +1,38 @@
+{
+  "project": {
+    "project_name": "Retrieval Systems",
+    "project_type": "self_authored",
+    "editorial_role": {
+      "primary_function": [
+        "systems_knowledge_source",
+        "engineering_casebook_source"
+      ],
+      "strongest_for": [
+        "retrieval_and_ann_system_linkage",
+        "diagnostic_appendix_patterns",
+        "performance_oriented_chapter_scaffolds"
+      ],
+      "avoid_as_default": [
+        "sole_global_house_style_authority"
+      ],
+      "extraction_bias": {
+        "prefer": [
+          "systems_explanation_sections",
+          "execution_casebooks"
+        ],
+        "avoid_by_default": [
+          "highly_domain_specific_profiling_language_for_global_style"
+        ]
+      }
+    }
+  },
+  "advisory_only": false,
+  "triage": {
+    "must_fix": [],
+    "should_fix": [],
+    "style_only": [],
+    "rewrite_readiness": "ready_for_targeted_pilot",
+    "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
+    "triage_summary": "Retrieval Systems currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as systems_knowledge_source, engineering_casebook_source while the backlog is burned down."
+  }
+}

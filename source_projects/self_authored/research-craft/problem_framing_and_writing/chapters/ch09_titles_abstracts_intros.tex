@@ -1,0 +1,121 @@
+\chapter{标题、摘要与引言：论文第一层 framing 的硬度}
+
+\section{标题不是标签，而是问题压缩器}
+一个强标题通常不只是说“我们做了什么”，而是暗示问题、张力与知识增量。最弱的标题是“某某方法用于某某任务”；更强的标题会揭示 tension、boundary 或 re-framing，例如“何时以及为何默认策略失效”“面向某类边界的自适应规划”。
+
+\subsection{标题的三种常见结构}
+\begin{enumerate}
+  \item \term{问题型标题}：直接提出需要回答的问题；
+  \item \term{边界型标题}：揭示失效条件或 regime；
+  \item \term{双句式标题}：前句给现象或 tension，后句给解法或 framing。
+\end{enumerate}
+标题越能暴露真正的问题，整篇论文越不容易滑回“又一个方法”。
+
+\section{摘要的五句骨架}
+一个硬摘要通常能压成五句：
+\begin{enumerate}
+  \item 现实或学术 tension 是什么；
+  \item 现有做法为什么不够；
+  \item 我们把问题如何重新定义；
+  \item 我们的核心方法或分析是什么；
+  \item 我们建立了什么边界或证据。
+\end{enumerate}
+弱摘要常见问题是第 3 句没有真正 reframe，直接从背景跳到“我们提出了”。
+
+\section{引言不是背景综述，而是论证起跑线}
+高质量 introduction 的任务，是让读者在进入技术细节之前，已经接受：这个问题真实存在、现有叙事不够、你的 re-framing 合理、你的贡献值得看。它不是背景知识堆砌，更不是把 related work 提前一遍。
+
+\subsection{引言的张力结构}
+成熟引言常有如下顺序：现象或 tension、现有默认叙事、为什么不够、你的 re-framing、新的核心对象、贡献与证据路线。若你的 introduction 没有张力，只剩“这个领域很重要，所以我们也做了一个”，那再强的实验也很难在第一轮评审获得好感。
+
+\begin{writingbox}
+试着把引言第一页压成一个问题推进链：
+\begin{quote}
+默认实践很流行 $\rightarrow$ 但在某些 regime 出现稳定失效 $\rightarrow$ 现有解释无法说明这种失效 $\rightarrow$ 因此问题应被重写为边界识别或机制判别 $\rightarrow$ 我们围绕这个重写后的问题建立证据。
+\end{quote}
+\end{writingbox}
+
+\begin{exercisebox}
+把你当前稿子的标题、摘要、引言第一页单独拿出来，检查三者是否都在讲同一个问题。若标题讲方法、摘要讲现象、引言讲系统痛点，这篇稿子在 framing 上已经裂开了。
+\end{exercisebox}
+
+
+\section{标题首先要暴露 tension，而不是暴露方法名}
+学生最常犯的标题错误，是把方法名写得很大，把问题张力写得很小。顶级标题往往先暴露 tension、边界或 insight，再让方法作为解决路径出现。因为标题首先是在卖问题，而不是卖命名。
+
+\section{摘要的五句结构}
+一个非常稳健的 abstract 模板是：
+\begin{enumerate}
+  \item 背景与问题张力；
+  \item 现有方法为何不够；
+  \item 本文核心 framing / approach；
+  \item 关键证据与发现；
+  \item 边界与意义。
+\end{enumerate}
+许多摘要之所以弱，是因为第四句只有“we outperform baselines”，却没有告诉读者到底建立了什么事实。
+
+\section{引言第一页的结构决定审稿人后续是否愿意借你信用}
+第一页最重要的不是信息量，而是信用建立。你要让 reviewer 感到：这个作者知道自己在问什么，知道现有叙事哪里不够，知道接下来将如何用证据推进。没有这种第一页信用，后续所有复杂技术细节都更容易被视作噪音。
+
+\section{一句好 claim sentence 的结构}
+强 claim sentence 往往包含：对象、反常、边界或代价。例如：“我们发现默认 filtered ANN 策略在中高 selectivity 且预算受限区间出现系统性 regret，这一现象可由轻量特征近似预测。” 它不是更长，而是更有坐标。
+
+
+\section{标题、摘要与引言第一页应该共享同一个主句}
+很多稿子之所以第一页就裂开，不是因为任何一部分单看不好，而是三者没有共享同一个主句。更准确地说，你应该能把标题、摘要和 introduction opening 同时还原到同一个问题模板：我们到底在说哪个 tension、哪个边界、哪个 re-framing。如果标题卖方法名、摘要卖结果、引言卖愿景，那么 reviewer 读到第一页末往往只会留下“作者做了很多，但我还不知道核心 claim 是什么”。
+
+\begin{writingbox}
+一个很硬的测试是：请把标题改写成一句完整 claim，再看摘要首两句和引言首段是否都能自然接在这句 claim 后面。若做不到，说明你的第一层 framing 还没有对齐。
+\end{writingbox}
+\begin{definition}[Opening contract]
+若标题、摘要 opening 与 introduction 第一页能够共享同一个 tension，并且三者对问题边界、默认叙事缺口与重写后的对象保持一致，我们称这篇稿子的第一页满足 \emph{opening contract}。这里真正被检查的，不是语言是否优美，而是作者是否已经把问题压缩到一个可以被 reviewer 在一分钟内复述的主句。
+\end{definition}
+\begin{proposition}[第一页信用首先来自 opening contract]
+若一篇稿子的标题、摘要与引言第一页没有共享同一个主句，那么即便正文后续实验很强，reviewer 也更容易在进入技术部分之前先失去信用感；反过来，只要 opening contract 立住，后续复杂方法与图表就更容易被视作在推进同一条论证链，而不是在堆砌材料。
+\end{proposition}
+\begin{proof}
+reviewer 的第一层判断通常发生在真正进入技术细节之前。若前三个入口分别在售卖方法名、背景重要性与结果列表，读者无法迅速判断这篇工作究竟在纠正哪条默认叙事，也就难以为后续技术细节分配解释信用。相反，若 opening contract 已经把 tension、边界与 re-framing 对齐，那么后续贡献、图表与 related work 都有了统一落点，复杂性就不再被感知为噪声，而会被感知为在服务同一个问题。
+\end{proof}
+
+\section{第一页信用来自顺序，而不只来自措辞}
+第一页最重要的是信用建立顺序，而不是辞藻。常见的稳妥顺序是：先立 tension，再指出现有默认叙事为何不够，再提出重写后的问题，最后才说你的方法或分析。很多摘要和引言之所以显得轻，是因为作者急于展示自己做了什么，却没有先证明“为什么这个问题应被这样重写”。顶级 opening 的力量，恰恰来自这种克制的推进次序。
+
+
+\section{一个完整的第一页改写示范}
+下面给一个极简但足够说明问题的 before/after。假设研究对象是一个面向过滤查询的检索系统。
+
+\begin{casebox}
+\textbf{弱版本。}
+标题：\enquote{Fast Retrieval with Adaptive Filtering}。
+
+摘要 opening：\enquote{Filtered retrieval is important in many applications. We propose an adaptive filtering framework that improves retrieval performance across several datasets.}
+
+引言 opening：先讲应用很重要，再讲数据量增长很快，第三段才说现有方法在某些 selectivity regime 下退化。
+
+\medskip
+\textbf{问题。} 标题暴露的是方法名，不是 tension；摘要第一句只有一般性背景，没有指出现有默认叙事错在哪里；引言把真正的冲突推迟到第三段，导致 reviewer 在第一页结束前仍不知道作者究竟要纠正什么。
+\end{casebox}
+
+\begin{casebox}
+\textbf{强版本。}
+标题：\enquote{When Filtered Retrieval Breaks: Predicting High-Regret Regimes Under Tight Budgets}。
+
+摘要 opening：\enquote{Filtered retrieval systems are usually evaluated by average recall--latency trade-offs, yet in deployment the dominant failure often appears in a narrow high-regret regime where selectivity is moderate and latency budgets are tight. Existing indexes optimize the average case and therefore under-describe this boundary. We recast the problem as regime diagnosis and budget-aware routing...}
+
+引言 opening：第一段直接立 tension；第二段解释为什么默认平均指标掩盖了高 regret 区间；第三段给出重写后的问题与 paper contract；第四段才进入方法与贡献。
+
+\medskip
+\textbf{收益。} 三个入口共享同一个主句：关键不是又一个更快索引，而是\enquote{哪些 regime 会系统性失效，以及能否在低成本下预测并规避这些失效}。这样 reviewer 在第一页结束前已经知道你在纠正哪套语言。
+\end{casebox}
+
+\begin{protocolbox}
+对标题、摘要与引言做最后一轮整形时，可执行一个 45 分钟 protocol：
+\begin{enumerate}
+  \item 用一句完整 claim 写下这篇论文最值得记住的话；
+  \item 把标题改写到能尽量暴露这句 claim 的 tension 或边界；
+  \item 把摘要前两句改写成\enquote{默认叙事为何不够 + 你如何重写问题}；
+  \item 检查引言第一页是否在第三段之前就出现同一个 tension；
+  \item 删除任何只是在扩写背景、却没有推进问题定义的句子。
+\end{enumerate}
+若做完后你仍然无法把三者还原成同一主句，说明问题定义还没压实，不应急着抛光措辞。
+\end{protocolbox}

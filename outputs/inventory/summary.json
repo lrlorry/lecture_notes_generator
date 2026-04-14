@@ -1,0 +1,1703 @@
+{
+  "inventory": {
+    "sml": {
+      "reviewer_context": {
+        "role_set_id": "phase1_course_driven_inventory",
+        "role_set_description": "Phase-one board for course-driven projects.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "provenance_reviewer",
+          "production_editor",
+          "theorem_referee",
+          "pedagogy_reviewer",
+          "example_designer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "provenance_reviewer": {
+            "label": "Provenance Reviewer",
+            "focus": "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection.",
+            "severity_default": "very_high"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "theorem_referee": {
+            "label": "Theorem Referee",
+            "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+            "severity_default": "very_high"
+          },
+          "pedagogy_reviewer": {
+            "label": "Pedagogy Reviewer",
+            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+            "severity_default": "high"
+          },
+          "example_designer": {
+            "label": "Example Designer",
+            "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Course-driven projects should be reviewed mainly for mapping quality, pedagogical reorganization, notation normalization, and update safety. They should not define repo-wide house style by default.\n",
+          "Treat as a course-driven learning manuscript for mathematical machine learning. Keep provenance review active, but also evaluate derivation rigor, teachability, and example quality.\n"
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (19 tex files).",
+          "Figures and visual anchors are already integrated into the manuscript.",
+          "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
+          "Course-shaped progression makes this project a reliable knowledge and structure source."
+        ],
+        "weaknesses": [
+          "Explicit example-style environments are sparse, which reduces reusable teaching assets.",
+          "Formal theorem/definition density is light for a board that includes theorem-level scrutiny.",
+          "Pedagogical scaffolding is thin relative to the desired top-tier teaching bar."
+        ],
+        "reusable_sections": [
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 863 lines."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 704 lines."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 663 lines."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 553 lines."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 548 lines."
+          }
+        ],
+        "reusable_derivations": [
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/11_gaussian_process_regression.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/12_laplace_approximation_and_bayesian_logistic_regression.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          }
+        ],
+        "reusable_examples": [],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "low",
+          "reason": "Statistical Machine Learning is useful as knowledge/structure, but its current voice is too course-shaped for default house-style reuse."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "not_applicable",
+          "reason": "ANN or systems linkage is not a central evaluation axis for this project."
+        },
+        "recommended_actions": [
+          "Mark example-rich chapters manually during phase-one extraction.",
+          "Flag which sections are intended to carry theorem-proof rigor and which are expository only.",
+          "Prioritize extraction of motivation-first and example-rich passages for later pedagogy review.",
+          "Extract example candidates manually because file-level heuristics found few obvious example blocks."
+        ]
+      }
+    },
+    "dl": {
+      "reviewer_context": {
+        "role_set_id": "phase1_course_driven_inventory",
+        "role_set_description": "Phase-one board for course-driven projects.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "provenance_reviewer",
+          "production_editor",
+          "pedagogy_reviewer",
+          "example_designer",
+          "systems_bridge_reviewer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "provenance_reviewer": {
+            "label": "Provenance Reviewer",
+            "focus": "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection.",
+            "severity_default": "very_high"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "pedagogy_reviewer": {
+            "label": "Pedagogy Reviewer",
+            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+            "severity_default": "high"
+          },
+          "example_designer": {
+            "label": "Example Designer",
+            "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+            "severity_default": "medium"
+          },
+          "systems_bridge_reviewer": {
+            "label": "Systems Bridge Reviewer",
+            "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+            "severity_default": "high"
+          }
+        },
+        "project_override_notes": [
+          "Course-driven projects should be reviewed mainly for mapping quality, pedagogical reorganization, notation normalization, and update safety. They should not define repo-wide house style by default.\n",
+          "Treat as a course-driven learning manuscript for deep learning. Keep provenance review active, while also evaluating explanation quality, example design, and theory-to-systems linkage.\n"
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (12 tex files).",
+          "Figures and visual anchors are already integrated into the manuscript.",
+          "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
+          "Course-shaped progression makes this project a reliable knowledge and structure source."
+        ],
+        "weaknesses": [
+          "Explicit example-style environments are sparse, which reduces reusable teaching assets.",
+          "Pedagogical scaffolding is thin relative to the desired top-tier teaching bar."
+        ],
+        "reusable_sections": [
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 406 lines."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/09_attention_and_transformers.tex",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 381 lines."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 363 lines."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/08_training_debugging_and_diagnostics.tex",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 358 lines."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/00_worldview.tex",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 290 lines."
+          }
+        ],
+        "reusable_derivations": [
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/03_backprop_and_optimization.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          }
+        ],
+        "reusable_examples": [],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "low",
+          "reason": "Deep Learning is useful as knowledge/structure, but its current voice is too course-shaped for default house-style reuse."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "not_applicable",
+          "reason": "ANN or systems linkage is not a central evaluation axis for this project."
+        },
+        "recommended_actions": [
+          "Mark example-rich chapters manually during phase-one extraction.",
+          "Prioritize extraction of motivation-first and example-rich passages for later pedagogy review.",
+          "Extract example candidates manually because file-level heuristics found few obvious example blocks.",
+          "Audit whether theory-to-systems bridges are explicit enough for later reuse in ANN or engineering notes."
+        ]
+      }
+    },
+    "hd-foundations": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor",
+          "theorem_referee",
+          "pedagogy_reviewer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "theorem_referee": {
+            "label": "Theorem Referee",
+            "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+            "severity_default": "very_high"
+          },
+          "pedagogy_reviewer": {
+            "label": "Pedagogy Reviewer",
+            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+            "severity_default": "high"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+          "Use as a leading candidate for math-heavy house style and notation discipline."
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (31 tex files).",
+          "The project already contains strong theorem/definition scaffolding.",
+          "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
+            "reason": "High structural density with 6 sections, 0 theorem-like blocks, and 314 lines."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/detailed_tex/00_preliminaries.tex",
+            "reason": "High structural density with 1 sections, 7 theorem-like blocks, and 151 lines."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/main_detailed.tex",
+            "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 129 lines."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/main.tex",
+            "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 125 lines."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/detailed_tex/07_information_limits_detailed.tex",
+            "reason": "High structural density with 1 sections, 3 theorem-like blocks, and 311 lines."
+          }
+        ],
+        "reusable_derivations": [
+          {
+            "file": "source_projects/self_authored/hd-foundations/detailed_tex/02_probability_detailed.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/detailed_tex/06_optimization_detailed.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/03_probability.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/07_optimization.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/probability_visual.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          }
+        ],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/hd-foundations/main.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/main_detailed.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/06_statistics.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "high",
+          "reason": "High-Dimensional Foundations already reads like a reusable style source and is metadata-marked as a house-style candidate."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "high",
+          "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+        },
+        "recommended_actions": [
+          "Isolate project-local style logic into explicit shared files before template unification.",
+          "Proceed to structured extraction of outlines, notation, and style samples."
+        ]
+      }
+    },
+    "retrieval-systems": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor",
+          "systems_bridge_reviewer",
+          "example_designer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "systems_bridge_reviewer": {
+            "label": "Systems Bridge Reviewer",
+            "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+            "severity_default": "high"
+          },
+          "example_designer": {
+            "label": "Example Designer",
+            "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+          "Strong source for engineering diagnostics and systems exposition."
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (67 tex files).",
+          "The project already contains strong theorem/definition scaffolding.",
+          "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex",
+            "reason": "High structural density with 10 sections, 2 theorem-like blocks, and 113 lines."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/19_cross_engine_atlas.tex",
+            "reason": "High structural density with 10 sections, 0 theorem-like blocks, and 120 lines."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex",
+            "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 630 lines."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/10f_workloads_evaluation.tex",
+            "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 110 lines."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/10b_llm_serving.tex",
+            "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 95 lines."
+          }
+        ],
+        "reusable_derivations": [],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/00_preface.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/01_overview.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/12_case_studies.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/14_cpu_playbook.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "medium",
+          "reason": "Retrieval Systems has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "high",
+          "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+        },
+        "recommended_actions": [
+          "Tag derivation-heavy sections explicitly so they do not get lost in later refactors.",
+          "Proceed to structured extraction of outlines, notation, and style samples."
+        ]
+      }
+    },
+    "ai-stack": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor",
+          "systems_bridge_reviewer",
+          "pedagogy_reviewer",
+          "example_designer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "systems_bridge_reviewer": {
+            "label": "Systems Bridge Reviewer",
+            "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+            "severity_default": "high"
+          },
+          "pedagogy_reviewer": {
+            "label": "Pedagogy Reviewer",
+            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+            "severity_default": "high"
+          },
+          "example_designer": {
+            "label": "Example Designer",
+            "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+          "Treat primarily as a knowledge-learning manuscript rather than only an engineering reference. Review for teachability, example quality, and concept transfer, while still preserving systems realism.\n"
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (137 tex files).",
+          "The project already contains strong theorem/definition scaffolding.",
+          "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/finalpush/28_project_blueprints.tex",
+            "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/finalpush/30_annotated_negative_results.tex",
+            "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/modern_retrieval/finalpush/28_project_blueprints.tex",
+            "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/modern_retrieval/finalpush/30_annotated_negative_results.tex",
+            "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/representation_geometry/finalpush/28_project_blueprints.tex",
+            "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+          }
+        ],
+        "reusable_derivations": [
+          {
+            "file": "source_projects/self_authored/ai-stack/sequential_decision/dynamic_control/03_bellman_control.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/sequential_decision/dynamic_control/04_policy_optimization.tex",
+            "reason": "Filename/topic strongly suggests derivation-heavy content."
+          }
+        ],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/casebook/09_systems_casebook.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/casebook/10_systems_exercises.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/20_case_seminars_and_postmortems.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "medium",
+          "reason": "AI Stack has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "high",
+          "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+        },
+        "recommended_actions": [
+          "Proceed to structured extraction of outlines, notation, and style samples."
+        ]
+      }
+    },
+    "research-craft": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor",
+          "pedagogy_reviewer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "pedagogy_reviewer": {
+            "label": "Pedagogy Reviewer",
+            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+            "severity_default": "high"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+          "Strong source for framing, introductions, transitions, and claim discipline."
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (39 tex files).",
+          "The project already contains strong theorem/definition scaffolding.",
+          "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+            "reason": "High structural density with 25 sections, 3 theorem-like blocks, and 176 lines."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex",
+            "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 204 lines."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch06_uncertainty_bootstrap.tex",
+            "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 170 lines."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
+            "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 167 lines."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch08_systems_measurement.tex",
+            "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 149 lines."
+          }
+        ],
+        "reusable_derivations": [],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/appendices/appa_evidence_workbench.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/appendices/appc_worked_examples.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch01_evidence_chain.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch04_ablation_interventions.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "high",
+          "reason": "Research Craft already reads like a reusable style source and is metadata-marked as a house-style candidate."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "high",
+          "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+        },
+        "recommended_actions": [
+          "Tag derivation-heavy sections explicitly so they do not get lost in later refactors.",
+          "Proceed to structured extraction of outlines, notation, and style samples."
+        ]
+      }
+    }
+  },
+  "style_extraction": {
+    "sml": {
+      "reviewer_context": {
+        "role_set_id": "phase1_course_driven_inventory",
+        "role_set_description": "Phase-one board for course-driven projects.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "provenance_reviewer",
+          "production_editor",
+          "theorem_referee",
+          "pedagogy_reviewer",
+          "example_designer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "provenance_reviewer": {
+            "label": "Provenance Reviewer",
+            "focus": "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection.",
+            "severity_default": "very_high"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "theorem_referee": {
+            "label": "Theorem Referee",
+            "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+            "severity_default": "very_high"
+          },
+          "pedagogy_reviewer": {
+            "label": "Pedagogy Reviewer",
+            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+            "severity_default": "high"
+          },
+          "example_designer": {
+            "label": "Example Designer",
+            "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Course-driven projects should be reviewed mainly for mapping quality, pedagogical reorganization, notation normalization, and update safety. They should not define repo-wide house style by default.\n",
+          "Treat as a course-driven learning manuscript for mathematical machine learning. Keep provenance review active, but also evaluate derivation rigor, teachability, and example quality.\n"
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+            "lines": "156-167",
+            "reason": "Shows motivation-first or contrastive framing.",
+            "excerpt_preview": "\\begin{memorizebox} Bayesian linear regression 的核心结构要会背： \\begin{align*} p(\\mathbf w\\mid \\mathcal D) &= \\mathcal N(\\mathbf w\\mid \\mathbf m_N, \\mathbf S_N),\\\\ ..."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+            "lines": "313-320",
+            "reason": "Shows motivation-first or contrastive framing.",
+            "excerpt_preview": "\\begin{mustknowbox} GP regression 最值得带走的不是公式本身，而是两个视角的统一： \\begin{itemize} \\item \\textbf{weight-space view:} 它等价于某类 Bayesian linear regression 的 kernelised 版本..."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/13_gaussian_process_classification.tex",
+            "lines": "110-110",
+            "reason": "Shows motivation-first or contrastive framing.",
+            "excerpt_preview": "在 GP regression 中，训练目标本身就是连续高斯变量；在 GP classification 中，训练目标是离散标签，latent function $f$ 只是中间变量。于是 regression 是直接 conditioning on a Gaussian variable，而 classific..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+            "lines": "32-34",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+            "excerpt_preview": "SML 处在一个很关键的位置：它不像纯入门课那样只讲直觉，也不像专门的深度学习课那样把重点放在大规模神经网络工程上。 它更像“机器学习理论语言”的主干课程：后面很多内容——无论是 Bayesian regression、 classification、kernel methods、Gaussian process..."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/15_probabilistic_pca_and_latent_variable_models.tex",
+            "lines": "133-144",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+            "excerpt_preview": "PPCA 最精彩的结论之一，是它的极大似然解会恢复与 PCA 相同的 principal subspace。若协方差矩阵的特征分解写成 \\[ S = U\\Lambda U^\\top, \\] 取前 $M$ 个特征向量 $U_M$ 与对应特征值 $\\Lambda_M$，则 PPCA 的一组 MLE 解可写成 \\[ W..."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+            "lines": "358-364",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+            "excerpt_preview": "\\begin{figure}[htbp] \\centering \\includegraphics[width=0.74\\textwidth]{figs/week01/mle_univariate_gaussian.jpg} \\caption{Univariate Gaussian 的 maximum likeli..."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+            "lines": "183-195",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+            "excerpt_preview": "若 \\[ p(\\mathbf{x})=\\mathcal{N}(\\mathbf{x}\\mid \\boldsymbol{\\mu}, \\Lambda^{-1}), \\qquad p(\\mathbf{y}\\mid \\mathbf{x}) = \\mathcal{N}(\\mathbf{y}\\mid A\\mathbf{x}+\\..."
+          },
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/13_gaussian_process_classification.tex",
+            "lines": "307-307",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+            "excerpt_preview": "GP classification 今天仍然是 small-data classification、active learning、Bayesian decision making 的重要基线；而它背后的 approximate inference 思想，则和现代 probabilistic deep learn..."
+          }
+        ]
+      }
+    },
+    "dl": {
+      "reviewer_context": {
+        "role_set_id": "phase1_course_driven_inventory",
+        "role_set_description": "Phase-one board for course-driven projects.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "provenance_reviewer",
+          "production_editor",
+          "pedagogy_reviewer",
+          "example_designer",
+          "systems_bridge_reviewer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "provenance_reviewer": {
+            "label": "Provenance Reviewer",
+            "focus": "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection.",
+            "severity_default": "very_high"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "pedagogy_reviewer": {
+            "label": "Pedagogy Reviewer",
+            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+            "severity_default": "high"
+          },
+          "example_designer": {
+            "label": "Example Designer",
+            "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+            "severity_default": "medium"
+          },
+          "systems_bridge_reviewer": {
+            "label": "Systems Bridge Reviewer",
+            "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+            "severity_default": "high"
+          }
+        },
+        "project_override_notes": [
+          "Course-driven projects should be reviewed mainly for mapping quality, pedagogical reorganization, notation normalization, and update safety. They should not define repo-wide house style by default.\n",
+          "Treat as a course-driven learning manuscript for deep learning. Keep provenance review active, while also evaluating explanation quality, example design, and theory-to-systems linkage.\n"
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+            "lines": "17-24",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，前八周不是若干平行知识点，而是一条连续演化链：\\textbf{世界观 $\\rightarrow$ 基础母语 $\\rightarrow$ 线性到 MLP $\\rightarrow$ backprop 与优化 $\\rightar..."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/09_attention_and_transformers.tex",
+            "lines": "23-32",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，tokenization 和 embedding 把离散符号变成连续向量，但\\textbf{顺序信息不会自动存在}，必须额外注入 positional encoding。\\par 第二，attention 的本质不是“注意力..."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+            "lines": "229-233",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{essencebox} \\textbf{和现代 Deep Learning / SOTA 的关系}\\par 前八周看起来像“从经典到现代的过渡”，但它们仍然是今天所有 foundation models 的地基。MLP 告诉你模型为何需要非线性表征；backprop 告诉你大模型为何能端到端训练；C..."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+            "lines": "20-29",
+            "reason": "Shows motivation-first or contrastive framing.",
+            "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，sequence model 处理的核心对象不是一个固定长度样本，而是一个\\textbf{按时间或顺序展开的 token / frame / step 序列}。\\par 第二，RNN 的本质不是“多了个环”，而是\\textb..."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/00_worldview.tex",
+            "lines": "134-145",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{essencebox} \\textbf{和现代 Deep Learning / SOTA 的关系}\\par 今天的 SOTA 看起来离 Week 1 很远，实际上并没有跳出这章的框架。\\par LLM 仍然是在学一个参数化函数，只不过输入输出从图像标签变成了 token sequence；Visio..."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+            "lines": "200-204",
+            "reason": "Shows motivation-first or contrastive framing.",
+            "excerpt_preview": "\\begin{essencebox} \\textbf{和现代 Deep Learning / SOTA 的关系}\\par 从今天回看，RNN 在很多主流 NLP 任务上已经被 Transformer 压制，但本章并没有过时。原因有三层。第一，\\textbf{问题设定没有变}：language modeling 依..."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/05_object_detection.tex",
+            "lines": "33-47",
+            "reason": "Shows motivation-first or contrastive framing.",
+            "excerpt_preview": "\\begin{mustknowbox} \\textbf{必须理解}\\par \\begin{enumerate} \\item \\textbf{检测的输出是集合，而不是单标签。} 一张图可能有多个对象、多个类别、不同位置和不同尺度。 \\item \\textbf{IoU 连接了几何与评价。} 一个框是否“够准”，通常不..."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/08_training_debugging_and_diagnostics.tex",
+            "lines": "20-28",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，深度学习失败的原因非常多，\\textbf{远不止“模型太弱”这一种}。\\par 第二，很多训练崩溃首先是\\textbf{数值问题}：overflow、underflow、NaN、Inf、精度不足，而不是“理论不对”。\\par..."
+          }
+        ],
+        "anti_patterns": []
+      }
+    },
+    "hd-foundations": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor",
+          "theorem_referee",
+          "pedagogy_reviewer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "theorem_referee": {
+            "label": "Theorem Referee",
+            "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+            "severity_default": "very_high"
+          },
+          "pedagogy_reviewer": {
+            "label": "Pedagogy Reviewer",
+            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+            "severity_default": "high"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+          "Use as a leading candidate for math-heavy house style and notation discipline."
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/06_statistics.tex",
+            "lines": "50-52",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Matches the project's preferred compact rigor source for reusable sampling.; Aligns with the project's theorem-first extraction bias.",
+            "excerpt_preview": "\\begin{example}[把统一骨架落到一篇稀疏回归论文上] 若你正在读一篇高维回归论文，可以强迫自己只回答四个问题：作者的结构先验是什么，随机扰动靠什么量级被压住，误差为什么会落进某个锥，最后用的是 RE、RSC 还是别的 restricted 曲率完成收口。只要这四步能被快速定位，这篇论文在方法名字和技..."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
+            "lines": "72-72",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "从叙事上看，这像一部层层推进的电影。第一幕，高维几何打碎你的低维直觉：球和立方体不再像一个世界，边界变成主角，随机方向几乎正交。第二幕，高维概率告诉你虽然直觉坏了，但随机性并没有让系统彻底失控，反而让许多全局量集中到典型值附近。第三幕，随机矩阵把这些集中现象升级成算子级结论：大随机线性变换在谱意义上是否保距，是否..."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
+            "lines": "42-44",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Matches the project's preferred compact rigor source for reusable sampling.; Aligns with the project's theorem-first extraction bias.",
+            "excerpt_preview": "\\begin{example}[两种读法的差别] 若你一开始就把统计、优化、信息下界和现代专题混在一起读，很容易把每一章都记成一串术语。相反，若先借导航层把它们压成“空间如何变、随机性如何稳、结构如何可恢复、边界如何变锋利”四个问题，再进入正文，很多概念会自动找到位置。这个例子想说明，导航层不是礼貌性开场，而是降..."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
+            "lines": "23-24",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\subsection{尺度、分布与 query family：复杂度从来不是全局常数} 如果把复杂度当成一个固定数字，就会立刻误判很多现代问题。检索是最典型的例子：同一套向量库，对不同 query 的难度可能相差极大。有的 query 落在密集簇中心，近邻结构非常稳定；有的 query 靠近簇间边界；还有的 q..."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/09_canonical_models.tex",
+            "lines": "25-27",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.; Matches the project's preferred compact rigor source for reusable sampling.; Aligns with the project's theorem-first extraction bias.",
+            "excerpt_preview": "\\begin{example}[如何把一篇新论文投影回原型] 假设你遇到一篇关于 filtered retrieval 的新论文，声称通过 query-aware routing 改善中等 selectivity 区间的高 regret 现象。更稳的读法不是先背方法名，而是先把它压回原型：它究竟更像“条件化局部复..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
+            "lines": "285-286",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+            "excerpt_preview": "\\subsection{几个典型翻译例子} 例子一：若怀疑某类 hard query 具有更高局部维度，那么算法层预期是需要更大候选覆盖范围、beam 更不容易早收敛；资源层预期则是每个 query 的距离计算数、候选维护次数和随机访问数会显著增大，并且 recall--budget 曲线更平。例子二：若怀疑各向..."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/09_canonical_models.tex",
+            "lines": "78-83",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\subsubsection{从最小二乘到 Lasso：到底改变了什么} 当 $p\\le n$ 且设计良好时，最小二乘往往就足够；当 $p\\gg n$ 时，最小二乘解甚至可能不唯一。Lasso 把这个局面改写为 \\[ \\hat\\beta \\in \\arg\\min_{\\beta\\in\\R^p}\\Bigl\\{\\fra..."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/tex/06_statistics.tex",
+            "lines": "34-39",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\subsection{正则化 M-估计：统计目标与几何偏好的统一形式} 大量高维估计器都可以写成 \\[ \\hat\\theta \\in \\arg\\min_{\\theta}\\bigl\\{\\mathcal L_n(\\theta)+\\lambda \\mathcal R(\\theta)\\bigr\\}. \\] 其中 $\\m..."
+          }
+        ]
+      }
+    },
+    "retrieval-systems": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor",
+          "systems_bridge_reviewer",
+          "example_designer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "systems_bridge_reviewer": {
+            "label": "Systems Bridge Reviewer",
+            "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+            "severity_default": "high"
+          },
+          "example_designer": {
+            "label": "Example Designer",
+            "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+          "Strong source for engineering diagnostics and systems exposition."
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/00_preface.tex",
+            "lines": "77-79",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{example}[为什么 rerank 提速经常没有传导到端到端] 设一个检索系统把 rerank 阶段从 24ms 降到 15ms，但 upstream candidate generation 仍经常卡在 35ms 的随机访问和 queueing 上，同时 packing 阶段又新增了 8ms ..."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex",
+            "lines": "13-15",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{definition}[Cross-stage budget] 若一个系统把同一份端到端目标同时分配给 retrieval、rerank、packing、generation 与 coordination 等多个阶段，并要求任何局部优化都必须在这份共享预算下解释自己的价值，我们称它遵守 \\emph{..."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex",
+            "lines": "182-182",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "因此它比图索引更容易吃到 SIMD、batching、LUT 复用、prefetch 和 GPU coalescing 的好处，但 nprobe 拉高后也会迅速进入带宽受限区。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad s..."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/01_cpu.tex",
+            "lines": "250-250",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "ANN 索引常常很大，构建、加载、查询线程又可能由调度器自由迁移。如果数据落在 socket A，线程跑在 socket B，remote DRAM 比例就会直接拉高。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad specu..."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/05_storage.tex",
+            "lines": "386-386",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "ANN 的磁盘访问若想真正榨出 NVMe，必须理解 queue depth、submission/completion queue、block size 和请求合并。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad specul..."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/09_perf_models.tex",
+            "lines": "182-182",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "在 ANN 中，它可能提升 SIMD/GPU 利用率、改善预取、共享 centroid/LUT/graph hot nodes，但也可能拉高单 query 延迟。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculat..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/11_hnsw_execution_compact.tex",
+            "lines": "28-35",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+            "excerpt_preview": "在 steady-state 下，热点节点、热门 query 路径、visited bitmap 的 warm cache 效应都可能让 HNSW 看起来比理论直觉更友好；但一到 tail-state，问题会迅速放大。典型场景包括： \\begin{itemize} \\item query 落在局部几何更难的区域，..."
+          },
+          {
+            "file": "source_projects/self_authored/retrieval-systems/tex/00_preface.tex",
+            "lines": "1-12",
+            "reason": "The fragment is useful for systems knowledge, but too domain-shaped for global style rules.",
+            "excerpt_preview": "\\frontmatter \\begin{titlepage} \\thispagestyle{empty} \\begin{center} {\\fontsize{24}{30}\\bfseries AI Systems / Hardware / Performance\\\\ for Retrieval and Model..."
+          }
+        ]
+      }
+    },
+    "ai-stack": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor",
+          "systems_bridge_reviewer",
+          "pedagogy_reviewer",
+          "example_designer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "systems_bridge_reviewer": {
+            "label": "Systems Bridge Reviewer",
+            "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+            "severity_default": "high"
+          },
+          "pedagogy_reviewer": {
+            "label": "Pedagogy Reviewer",
+            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+            "severity_default": "high"
+          },
+          "example_designer": {
+            "label": "Example Designer",
+            "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+          "Treat primarily as a knowledge-learning manuscript rather than only an engineering reference. Review for teachability, example quality, and concept transfer, while still preserving systems realism.\n"
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/ai-stack/sequential_decision.tex",
+            "lines": "2-12",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+            "excerpt_preview": "\\frontmatter \\volumefrontmatter {Sequential Decision for AI Systems} {序列决策：Bandits、RL 与系统控制} {Sequential Decision for AI Systems: Bandits, RL, and Control} {..."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/modern_retrieval.tex",
+            "lines": "2-12",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+            "excerpt_preview": "\\frontmatter \\volumefrontmatter {Modern Retrieval Systems} {现代检索系统：从经典 IR 到 RAG} {Modern Retrieval Systems: From Classical IR to RAG} {覆盖候选生成、混合检索、重排、评测与证据组装..."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems.tex",
+            "lines": "2-12",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+            "excerpt_preview": "\\frontmatter \\volumefrontmatter {LLM Systems and RAG Engineering} {LLM 系统与 RAG 工程} {LLM Systems and RAG Engineering} {聚焦推理成本、KV cache、检索接口与 agent control} \\t..."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+            "lines": "62-64",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.; Matches the project's role as a knowledge-map source.",
+            "excerpt_preview": "\\begin{example}[同一个 top-$k$ 为什么会同时过度和不足] 设客服知识库里存在两类 query。第一类是“退款政策第 7 条是什么”这类 easy factual query，正确证据往往集中在极少数 anchor-heavy 文档里；第二类是“这个故障是否可能由索引刷新、权限过滤和缓存过期..."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/modern_retrieval/retrieval_primitives/01_lexical_retrieval.tex",
+            "lines": "47-49",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{example}[Lexical anchor 决定 rerank 的起跑线] 设企业知识库里同时存在 \\texttt{index-backfill-v2} 与 \\texttt{index-backfill-v3} 两套运维文档，而 query 是“v3 backfill 卡在 compaction..."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/representation_geometry/primitives/02_contrastive_objectives.tex",
+            "lines": "62-64",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{example}[批内更容易，不代表全库更容易] 设训练时每个 batch 都由同一产品域的 query 组成，hard negatives 主要来自措辞相近但答案不同的文档，因此模型很快学会在这一小块分布上把细粒度语义拉开。上线后，query 却要在跨产品、跨版本、跨文档粒度的全库里检索。此时 e..."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/representation_geometry/primitives/01_representation_priors.tex",
+            "lines": "30-49",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.",
+            "excerpt_preview": "设查询为 $q$，文档为 $x$，编码器为 $f_\\theta(\\cdot)$，相似度为 \\[ s_\\theta(q,x)=\\langle f_\\theta(q),f_\\theta(x)\\rangle \\quad\\text{或}\\quad -\\|f_\\theta(q)-f_\\theta(x)\\|_2^2. \\] ..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/ai-stack/representation_geometry/primitives/02_contrastive_objectives.tex",
+            "lines": "14-29",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "对一对正样本 $(q,p)$ 与负样本集合 $\\mathcal N(q)$，InfoNCE 常写为 \\[ \\mathcal L_{\\text{NCE}} = - \\log \\frac{\\exp(s(q,p)/\\tau)} {\\exp(s(q,p)/\\tau) + \\sum_{n\\in \\mathcal N(q)}..."
+          }
+        ]
+      }
+    },
+    "research-craft": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor",
+          "pedagogy_reviewer"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          },
+          "pedagogy_reviewer": {
+            "label": "Pedagogy Reviewer",
+            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+            "severity_default": "high"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+          "Strong source for framing, introductions, transitions, and claim discipline."
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+            "lines": "104-122",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.; Fits the project's transition-oriented editorial role.",
+            "excerpt_preview": "\\section{evaluation contracts：让读者知道你的分数代表什么} 建议为每个关键评测任务写一个 evaluation contract，至少包含： \\begin{enumerate} \\item 评价目标是什么； \\item 指标奖励什么、忽略什么； \\item 模型开发看过哪些数据； \\..."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/problem_framing_and_writing/chapters/ch09_titles_abstracts_intros.tex",
+            "lines": "67-78",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.",
+            "excerpt_preview": "\\begin{writingbox} 一个很硬的测试是：请把标题改写成一句完整 claim，再看摘要首两句和引言首段是否都能自然接在这句 claim 后面。若做不到，说明你的第一层 framing 还没有对齐。 \\end{writingbox} \\begin{definition}[Opening contrac..."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/problem_framing_and_writing/chapters/ch10_figures_style_and_positioning.tex",
+            "lines": "80-88",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.",
+            "excerpt_preview": "\\begin{definition}[Figure program contract] 若作者在正文成稿前，已经能为每一张主图明确写出“它负责哪一层证据、最关键观察是什么、以及它最终支撑哪条 claim”，我们称这篇稿子具备 \\emph{figure program contract}。它的价值不在于增加图的数量..."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex",
+            "lines": "163-170",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Fits the project's framing-oriented editorial role.",
+            "excerpt_preview": "\\section{配对、分层与匹配：处理 query-level 混杂的三件套} 在 retrieval、ANN、ranking、serving 研究中，最危险的混杂往往不是宏观环境差异，而是\\term{query mix} 变化。若方法 A 恰好在较容易的 query 批次上评测，而方法 B 在较难的批次上评测..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
+            "lines": "130-137",
+            "reason": "Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.",
+            "excerpt_preview": "一个实用框架是把变化轴分成四类： \\begin{enumerate} \\item \\term{problem axes}：数据分布、query 难度、目标质量、过滤强度； \\item \\term{resource axes}：内存、时间、算力、带宽； \\item \\term{implementation axes..."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex",
+            "lines": "186-193",
+            "reason": "Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.",
+            "excerpt_preview": "\\section{控制不是越多越好，而是越对越好} 许多初学者在意识到混杂后，会走向另一个极端：试图控制一切。结果往往是： \\begin{enumerate} \\item 协议过于僵硬，外部效度被掐死； \\item 中介量被错误固定，反而洗掉真实效应； \\item 分析复杂度大幅上升，却没有提高关键主张的可信度。..."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+            "lines": "113-120",
+            "reason": "Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.",
+            "excerpt_preview": "\\section{离线--在线断裂通常来自三个缺口} Offline/online gap 往往不是一句“分布变了”就能解释。更具体地，它通常来自三类缺口： \\begin{enumerate} \\item \\term{目标缺口}：离线指标与在线业务目标不一致； \\item \\term{交互缺口}：用户反馈会改变未..."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch14_casebook_failures.tex",
+            "lines": "66-73",
+            "reason": "Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.",
+            "excerpt_preview": "\\section{一份 casebook 阅读方法} 阅读 failure casebook 时，不要只把它当成“别人犯过的错”。更有价值的用法是每读完一个案例就问自己三件事： \\begin{enumerate} \\item 我的当前项目里有没有同类征兆； \\item 若 reviewer 用一句话指出这个问题，..."
+          }
+        ]
+      }
+    }
+  }
+}

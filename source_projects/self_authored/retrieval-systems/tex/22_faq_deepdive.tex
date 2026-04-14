@@ -1,0 +1,61 @@
+
+\section{附录册 I：研究者 FAQ 深讲}
+
+\subsection{FAQ 1：为什么 ANN 系统里经常是 memory-bound 而不是 compute-bound？}
+因为许多 ANN 内核每做一小段算术，就要搬很多字节，而且这些字节未必是连续的。图搜索尤其如此：几步算术被一次 LLC miss 就能抵消。判断是不是 memory-bound 的关键不是想象中“算了很多次”，而是看 arithmetic intensity 和 profiling 指标。
+\clearpage
+
+\subsection{FAQ 2：SIMD 已经很快了，为什么整体还是不快？}
+因为 SIMD 只能加速那部分已经拿到手的数据计算。如果向量核只占总时间的一部分，或者向量核外面包着大量分支、随机访问和队列维护，那么单独把 SIMD 拉满未必能带来成比例收益。系统优化经常是“先算快，再让快的那部分占比上升”。
+\clearpage
+
+\subsection{FAQ 3：为什么 HNSW 很吃 cache 和 branch？}
+因为 HNSW 的搜索路径和 query 高度相关，下一跳地址不规则，且每步都伴随多种条件判断：visited、阈值、候选更新、终止条件。它的导航性很强，但系统上正好是 CPU 最不喜欢的不规则模式之一。
+\clearpage
+
+\subsection{FAQ 4：AoS 和 SoA 到底怎么选？}
+不要按抽象美感选，要按热循环选。如果热循环主要是“对同一字段做批处理”，更偏 SoA；如果热循环主要是“拿一个对象的多字段一起看”，更偏 AoS；若两者都要，就做混合布局，把热点字段拆出来。
+\clearpage
+
+\subsection{FAQ 5：为什么 batching 经常同时提升吞吐和硬件利用率？}
+因为 batching 不只是合并请求，还会让访问更规则，让 query 或 LUT 等数据被复用，让 SSD/NVMe/GPU/网络都吃到并行度。很多系统甜点区正是 batch 大小带来的，而不是算法公式变化。
+\clearpage
+
+\subsection{FAQ 6：为什么加线程到一定程度后 QPS 会平台甚至下降？}
+常见原因有三个：带宽打满、false sharing/锁竞争、NUMA 漂移。不同机器和索引类型主因不同，所以必须测，而不是靠经验猜。
+\clearpage
+
+\subsection{FAQ 7：为什么 GPU 不是所有 ANN 都适合？}
+因为 GPU 擅长规则大批量，而不是高度 query-specific 的细粒度随机图遍历。如果 batch 小、访问散、分支多、PCIe 代价大，GPU 不一定赢。适合 GPU 的关键不只是“算法并行”，而是“并行得规整”。
+\clearpage
+
+\subsection{FAQ 8：SSD 场景最容易犯什么错？}
+最容易犯的错是把 SSD 当慢一点的 DRAM，一步一跳一等。真正高性能的 SSD ANN 必须按页和队列深度思考，尽量异步、尽量批量、尽量重排请求。
+\clearpage
+
+\subsection{FAQ 9：为什么 page fault 会拉高尾延迟？}
+因为它不是普通 load miss，而是一条完整的内核路径，涉及页表、缓存、I/O 等多个环节。对尾延迟敏感系统，偶发 fault 的破坏性远比平均吞吐上看起来严重。
+\clearpage
+
+\subsection{FAQ 10：NUMA 问题为什么这么隐蔽？}
+因为它往往不改变功能，也不一定让平均时间明显恶化，但会悄悄拉高波动、破坏 scaling。只有在绑核、first-touch 和 remote access 计数一起看时，问题才会浮出来。
+\clearpage
+
+\subsection{FAQ 11：为什么 profiling 比“看代码感觉”重要？}
+因为现代处理器复杂到肉眼几乎不可能准确判断瓶颈。你以为 if 慢，可能其实是 LLC miss；你以为是 SIMD 不够，可能其实是 NUMA；你以为是算法问题，可能只是 page cache 干扰。profiling 的作用就是剪断这种错觉链。
+\clearpage
+
+\subsection{FAQ 12：系统优化会不会掩盖算法贡献？}
+不会，前提是你把两者关系说清楚。真正好的系统论文，恰恰会把算法选择怎样改变访问模式、从而命中硬件优势，讲得比纯算法论文更完整。
+\clearpage
+
+\subsection{FAQ 13：研究里应该先改算法还是先做 profiling？}
+若你已经有一个工作原型，通常先 profiling。因为你需要知道当前最大瓶颈在哪一层。很多时候算法想法本身没错，只是实现方式让它没发挥出来。
+\clearpage
+
+\subsection{FAQ 14：为什么系统优化经常是“重写访问模式”而不是“写更聪明的代码”？}
+因为访问模式决定硬件愿不愿意帮你。连续、分块、批量、局部、私有，这些词听起来很朴素，但正是现代硬件最买账的模式。系统优化的艺术，很大程度上就是把原问题重写到这些模式上。
+\clearpage
+
+\subsection{FAQ 15：如果我要做 ANN 研究，系统知识最先该学哪几块？}
+最优先的是 CPU + 内存 + 数据布局 + profiling。因为不管你后面走向 GPU、SSD 还是分布式，这四块都是底层共通语言。把这四块吃透后，很多更高层的系统现象会自动变得不玄学。

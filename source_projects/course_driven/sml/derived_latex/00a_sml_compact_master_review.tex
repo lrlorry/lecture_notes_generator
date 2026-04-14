@@ -1,0 +1,491 @@
+\section{精炼版本：SML 主线压缩稿}
+
+\begin{roadmapbox}
+\textbf{这份精炼稿的定位}
+
+这不是替代前面完整版章节，而是把 Weeks 1--6 压缩成一条可以反复回看的主线：
+\[
+\begin{aligned}
+&\text{function class / assumptions}
+\rightarrow
+\text{loss or likelihood}
+\rightarrow
+\text{regularisation or prior}\\
+&\rightarrow
+\text{inference / optimisation}
+\rightarrow
+\text{prediction / decision / generalisation}
+\end{aligned}
+\]
+
+真正要掌握的不是一堆孤立公式，而是：\textbf{每一个模型到底在假设什么、优化什么、牺牲了什么、又为什么能泛化。}
+\end{roadmapbox}
+
+\subsection{一、整门课的全局地图}
+
+\begin{essencebox}
+SML 的核心不是“模型大全”，而是同一个问题在不同建模层次上的展开：
+\begin{itemize}
+  \item 先从 \textbf{curve fitting} 看到拟合与泛化的矛盾；
+  \item 再用 \textbf{probability} 把“误差”升级成“数据生成假设”；
+  \item 用 \textbf{MLE / MAP / Bayesian} 区分点估计与分布推断；
+  \item 用 \textbf{classification} 理清 inference 与 decision 不同；
+  \item 用 \textbf{kernels / SVM} 解决“线性方法如何获得非线性能力”；
+  \item 再进一步用 \textbf{Gaussian Process} 直接对函数建模；
+  \item 用 \textbf{Laplace approximation} 进入后验不可解析时的近似推断；
+  \item 最后在 \textbf{PCA / PPCA} 中把视角从监督预测转向潜变量表示。
+\end{itemize}
+\end{essencebox}
+
+\begin{mustknowbox}
+从授课老师视角，前六周其实在反复训练你回答五个问题：
+\begin{enumerate}
+  \item 数据背后你做了什么假设？
+  \item 这个假设如何写成 loss、likelihood 或 posterior？
+  \item 参数是靠 optimisation 学出来，还是靠 inference 更新出来？
+  \item 输出的是一个数、一个概率、还是一个分布？
+  \item 最终关心的是拟合、预测，还是决策风险？
+\end{enumerate}
+只要这五问能回答清楚，大多数模型都不会再是碎片知识。
+\end{mustknowbox}
+
+\subsection{二、从 Curve Fitting 到 Generalisation：机器学习的第一性矛盾}
+
+\begin{essencebox}
+课程从 toy polynomial curve fitting 开始，不是因为它简单，而是因为它把机器学习最根本的矛盾暴露得最透明：
+\textbf{训练集上拟合得好，不等于未见样本上泛化得好。}
+\end{essencebox}
+
+令
+\[
+y(x,\mathbf w)=\sum_{j=0}^{M} w_j x^j,
+\qquad
+E(\mathbf w)=\frac12\sum_{n=1}^{N}\bigl(y(x_n,\mathbf w)-t_n\bigr)^2.
+\]
+这里有三层角色必须分清：
+\begin{itemize}
+  \item $M$ 决定函数族的容量；
+  \item $\mathbf w$ 是要从数据里学出来的参数；
+  \item $E(\mathbf w)$ 是你声明“什么叫好模型”的方式。
+\end{itemize}
+
+\begin{memorizebox}
+正则化把“只看拟合”升级成“拟合 + 复杂度控制” ：
+\[
+\widetilde E(\mathbf w)=\frac12\sum_{n=1}^{N}\bigl(y(x_n,\mathbf w)-t_n\bigr)^2 + \frac{\lambda}{2}\lVert \mathbf w\rVert^2.
+\]
+要会解释：
+\begin{itemize}
+  \item 第一项逼模型解释数据；
+  \item 第二项惩罚过于剧烈、过于脆弱的参数配置；
+  \item $\lambda$ 越大，越偏向简单模型。
+\end{itemize}
+\end{memorizebox}
+
+\begin{pitfallbox}
+最容易学偏的一点，是把“模型复杂”理解成“参数越多越高级”。课程真正强调的是：
+\textbf{更强的拟合能力如果没有复杂度约束，通常只是更强的记忆能力。}
+这也是为什么 train / validation / test 的分工必须严格：
+train 用来学参数，validation 用来选模型与超参数，test 只在最后做一次真正评估。
+\end{pitfallbox}
+
+\subsection{三、概率语言的进入：从误差函数到数据生成过程}
+
+\begin{essencebox}
+一旦你开始写概率分布，模型就不再只是“找一条最贴近的数据曲线”，而是在回答：
+\textbf{这些数据像是由什么随机过程生成出来的？}
+\end{essencebox}
+
+如果我们假设
+\[
+t = y(x,\mathbf w) + \varepsilon,
+\qquad
+\varepsilon \sim \mathcal N(0,\beta^{-1}),
+\]
+那么就得到
+\[
+p(t\mid x,\mathbf w,\beta)=\mathcal N\bigl(t\mid y(x,\mathbf w),\beta^{-1}\bigr).
+\]
+对整个数据集写 likelihood，并取负对数，就会回到平方误差目标。这说明：
+
+\begin{mustknowbox}
+\textbf{least squares 不是凭空来的技巧，而是 Gaussian noise 假设下的最大似然结果。}
+
+这句话是整门课一条非常关键的桥：
+\[
+\text{probabilistic assumption} \Longleftrightarrow \text{optimisation objective}.
+\]
+\end{mustknowbox}
+
+\begin{memorizebox}
+三个估计范式要放在同一张图里理解：
+\begin{align*}
+\text{MLE: } & \hat{\mathbf w}_{\text{ML}} = \argmax_{\mathbf w} \, p(\mathcal D \mid \mathbf w),\\
+\text{MAP: } & \hat{\mathbf w}_{\text{MAP}} = \argmax_{\mathbf w} \, p(\mathcal D \mid \mathbf w)p(\mathbf w),\\
+\text{Bayesian: } & p(\mathbf w\mid \mathcal D) \propto p(\mathcal D\mid \mathbf w)p(\mathbf w).
+\end{align*}
+\end{memorizebox}
+
+\begin{pitfallbox}
+最常见混淆是：
+\begin{itemize}
+  \item MLE / MAP 给你的仍然是一个参数点；
+  \item Bayesian 给的是参数的不确定性分布；
+  \item regularisation 和 prior 不是两套互不相干的话术，它们在很多模型里其实是同一件事的 optimisation view 与 probabilistic view。
+\end{itemize}
+\end{pitfallbox}
+
+\subsection{四、线性回归、正则化与 Bayesian 回归：从点估计走向不确定性建模}
+
+\begin{essencebox}
+Week 2 真正的升级，不是又学了一个“回归算法”，而是把“求一个最好参数”推进到“维护对参数与预测的不确定性认知”。
+\end{essencebox}
+
+在线性基函数模型里，写成矩阵形式：
+\[
+\mathbf y = \Phi \mathbf w,
+\qquad
+\hat{\mathbf w}_{\text{ML}}=(\Phi^\top \Phi)^{-1}\Phi^\top \mathbf t.
+\]
+如果再加各向同性 Gaussian prior：
+\[
+p(\mathbf w)=\mathcal N(\mathbf w\mid \mathbf 0,\alpha^{-1}\mathbf I),
+\]
+则 MAP 会对应 ridge / $L_2$ regularisation。
+
+\begin{memorizebox}
+Bayesian linear regression 的核心结构要会背：
+\begin{align*}
+p(\mathbf w\mid \mathcal D) &= \mathcal N(\mathbf w\mid \mathbf m_N, \mathbf S_N),\\
+\mathbf S_N^{-1} &= \alpha \mathbf I + \beta \Phi^\top \Phi,\\
+\mathbf m_N &= \beta \mathbf S_N \Phi^\top \mathbf t.
+\end{align*}
+预测分布不是一个点，而是：
+\[
+p(t_*\mid x_*,\mathcal D)=\mathcal N\bigl(t_*\mid \mathbf m_N^\top \phi(x_*),\; \beta^{-1}+\phi(x_*)^\top \mathbf S_N \phi(x_*)\bigr).
+\]
+\end{memorizebox}
+
+\begin{mustknowbox}
+从顶级工程视角，这一章的价值不在于你以后天天手推共轭高斯，而在于你开始真正区分：
+\begin{itemize}
+  \item \textbf{aleatoric uncertainty}：数据噪声本身；
+  \item \textbf{epistemic uncertainty}：模型还不知道、数据还不够覆盖的部分。
+\end{itemize}
+现代 AI 里的 calibration、uncertainty-aware decision、Bayesian deep learning、active learning，本质上都和这里的思想相通。
+\end{mustknowbox}
+
+\subsection{五、分类不是回归：inference 与 decision 必须拆开}
+
+\begin{essencebox}
+分类的核心不是“把标签当数字回归出来”，而是：
+\textbf{先估计类别相关的信息，再依据任务目标做决策。}
+\end{essencebox}
+
+对于分类，课程最重要的世界观有三层：
+\begin{enumerate}
+  \item 输出应该和类别结构匹配，例如 binary label、one-hot label、posterior probability；
+  \item inference 是估计 $p(C_k\mid x)$ 或某种 discriminant；
+  \item decision 是在给定 loss 下选动作，而不一定只是取 argmax。
+\end{enumerate}
+
+\begin{memorizebox}
+最小分类错误率对应的 Bayes decision rule：
+\[
+\text{choose } C_k \text{ if } p(C_k\mid x) > p(C_j\mid x),\; \forall j\neq k.
+\]
+更一般地，若有 loss matrix $L_{kj}$，则应最小化 conditional risk：
+\[
+R(a_k\mid x)=\sum_j L_{kj}p(C_j\mid x).
+\]
+\end{memorizebox}
+
+\begin{pitfallbox}
+很多人把“预测概率”和“最终决策”混成一件事，这是分类里最致命的概念错误之一。
+
+模型输出高概率类别，不代表业务上就一定该选它；一旦不同错误代价不对称、样本不均衡、或者允许 reject option，最优决策就会改变。
+\end{pitfallbox}
+
+\subsection{六、生成式 vs 判别式：分类模型的两条哲学路线}
+
+\begin{essencebox}
+课程并不是在列举模型家族，而是在展示两种根本不同的建模哲学：
+\begin{itemize}
+  \item \textbf{Generative:} 先建 $p(x\mid C_k)$ 与 $p(C_k)$，再由 Bayes rule 得到 $p(C_k\mid x)$；
+  \item \textbf{Discriminative:} 直接建 $p(C_k\mid x)$ 或 decision boundary。
+\end{itemize}
+\end{essencebox}
+
+为什么 least squares 不适合作为分类主角？因为它没有真正尊重类别输出的概率结构，也没有自然对应分类的损失与边界几何。于是课程自然推进到 perceptron、logistic regression、再到后面的 margin 方法。
+
+\begin{mustknowbox}
+logistic regression 的关键不在“sigmoid 长什么样”，而在于：
+\begin{itemize}
+  \item 它把线性打分映射成合法概率；
+  \item 它的目标函数来自 Bernoulli / categorical likelihood；
+  \item 它学的是条件分布，因此是典型 discriminative model。
+\end{itemize}
+\end{mustknowbox}
+
+\subsection{七、Kernel 的真正升级：从参数化权重到相似性计算}
+
+\begin{essencebox}
+kernel 方法最值得理解的不是“技巧性升维”，而是一次表示方式的转换：
+\textbf{从显式学参数 $\mathbf w$，转向通过样本间相似性来表达函数。}
+\end{essencebox}
+
+在线性回归、分类、最大间隔方法里，很多解都可以写成训练样本的线性组合：
+\[
+y(x)=\sum_{n=1}^{N} a_n \, \mathbf x_n^\top \mathbf x.
+\]
+一旦把内积替换成 kernel：
+\[
+k(x,z)=\phi(x)^\top\phi(z),
+\]
+就得到
+\[
+y(x)=\sum_{n=1}^{N} a_n \, k(x, x_n).
+\]
+
+\begin{mustknowbox}
+Kernel trick 的本质是：
+\begin{itemize}
+  \item 不显式进入高维特征空间；
+  \item 直接在输入空间计算“等价于高维内积”的量；
+  \item 于是线性算法可以获得非线性表达能力。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+“kernel 就是升维”这句话不算错，但太浅。更深一层是：
+\textbf{你并不是为了升维而升维，而是在换一种几何：原空间里弯曲复杂的结构，在新特征空间里也许就是线性的。}
+
+这和现代 AI 中 representation learning 的想法是同源的，只不过 kernel 是手工指定相似性，深度学习是数据驱动地学习表示。
+\end{pitfallbox}
+
+\subsection{八、SVM 与 Maximum Margin：分类边界不只要分开，还要分得稳}
+
+\begin{essencebox}
+SVM 解决的不是“能不能分开”，而是“在能分开的前提下，哪条边界最稳、最抗扰动、最有泛化希望”。
+\end{essencebox}
+
+若二分类标签 $t_n\in\{-1,+1\}$，硬间隔 SVM 的核心约束写成：
+\[
+t_n(\mathbf w^\top \phi(x_n)+b) \ge 1.
+\]
+在这个规范下，几何 margin 为 $2/\lVert \mathbf w\rVert$，于是最大化 margin 等价于最小化
+\[
+\frac12\lVert \mathbf w\rVert^2.
+\]
+软间隔进一步引入 slack variables $\xi_n$：
+\begin{align*}
+\min_{\mathbf w,b,\xi} \quad & \frac12\lVert \mathbf w\rVert^2 + C\sum_{n=1}^{N}\xi_n \\
+\text{s.t.} \quad & t_n(\mathbf w^\top \phi(x_n)+b) \ge 1-\xi_n,\quad \xi_n\ge 0.
+\end{align*}
+
+\begin{memorizebox}
+SVM 复习时必须抓住四件事：
+\begin{itemize}
+  \item margin 最大化对应更稳健的边界；
+  \item 只有 support vectors 决定最终解；
+  \item dual 形式让 kernel 自然进入；
+  \item $C$ 控制“大间隔”与“少训练误差”之间的权衡。
+\end{itemize}
+\end{memorizebox}
+
+\subsection{九、Gaussian Process：从权重分布走到函数分布}
+
+\begin{essencebox}
+Week 5 真正完成的升级，是把 “Bayesian linear regression + kernel trick” 继续往前推：
+\textbf{不再只是对参数 $w$ 赋予高斯先验，而是直接对函数 $f(\cdot)$ 赋予高斯过程先验。}
+\end{essencebox}
+
+Week 2 的 Bayesian linear regression 维护的是 $p(\mathbf w\mid \mathcal D)$；Week 4 的 kernel 方法告诉你，预测可以完全写成样本间的相似性计算。把这两条线合起来，就得到 Gaussian Process regression：
+\[
+p(y_*\mid x_*,X,\mathbf y)=\mathcal N\bigl(y_*\mid m(x_*),\sigma^2(x_*)\bigr),
+\]
+其中
+\begin{align*}
+m(x_*) &= k(x_*,X)\bigl(K(X,X)+\sigma^2 I\bigr)^{-1}\mathbf y,\\
+\sigma^2(x_*) &= k(x_*,x_*) - k(x_*,X)\bigl(K(X,X)+\sigma^2 I\bigr)^{-1}k(X,x_*).
+\end{align*}
+
+\begin{mustknowbox}
+GP regression 最值得带走的不是公式本身，而是两个视角的统一：
+\begin{itemize}
+  \item \textbf{weight-space view:} 它等价于某类 Bayesian linear regression 的 kernelised 版本；
+  \item \textbf{function-space view:} 它直接把有限个输入点上的函数值看成联合高斯随机变量，再用条件高斯公式做预测。
+\end{itemize}
+换句话说，GP 不是“另一个孤立模型”，而是 Week 2 和 Week 4 的自然合流。
+\end{mustknowbox}
+
+\begin{memorizebox}
+关于 GP regression，有三句话必须非常清楚：
+\begin{itemize}
+  \item kernel 决定的是你对函数平滑性、相关性、尺度的先验假设；
+  \item 预测均值 $m(x_*)$ 依赖观测值 $\mathbf y$，预测方差 $\sigma^2(x_*)$ 主要依赖输入位置与 kernel；
+  \item learning hyperparameters 本质上是在最大化 marginal likelihood，而不是只靠 validation 硬试。
+\end{itemize}
+\end{memorizebox}
+
+\begin{pitfallbox}
+最容易误解的一点，是把 GP 的“不确定性”当成一种自动赠送的神奇能力。其实它非常依赖：
+\begin{itemize}
+  \item 你选的 kernel 是否合理；
+  \item 数据是否真的支持那种平滑 / 相似性结构；
+  \item 数值实现是否稳定，例如 Cholesky 分解、噪声项、矩阵条件数。
+\end{itemize}
+所以 GP 的 uncertainty 不是“天生正确”，而是“在给定先验与数据下自洽”。
+\end{pitfallbox}
+
+\subsection{十、近似推断真正登场：从 Bayesian Logistic Regression 到 GP Classification}
+
+\begin{essencebox}
+前面几周大多停留在“高斯世界”里：Gaussian likelihood、Gaussian prior、Gaussian posterior，于是很多结果都能闭式写出。
+Week 6 的关键转折是：
+\textbf{一旦 likelihood 不再与 prior 共轭，后验就不再好看，近似推断必须真正登场。}
+\end{essencebox}
+
+在 Bayesian logistic regression 里，
+\[
+p(y_*=1\mid x_*,X,\mathbf y)=\int p(y_*=1\mid x_*,\mathbf w)\, p(\mathbf w\mid X,\mathbf y)\, d\mathbf w
+\]
+不再能像 Bayesian linear regression 那样直接做出闭式解。于是课程引入 Laplace approximation：先找到 posterior mode，再在该点附近做二阶展开。
+
+\begin{memorizebox}
+Laplace approximation 的核心模板是：
+\[
+q(z)=\mathcal N\bigl(z\mid z_0, A^{-1}\bigr),
+\qquad
+A=-\nabla\nabla \log p(z)\big|_{z=z_0},
+\]
+其中 $z_0$ 是 posterior mode，也就是 MAP 点。
+\end{memorizebox}
+
+\begin{mustknowbox}
+这一章真正重要的不是“记住 Hessian”，而是理解一个非常大的课程转折：
+\begin{itemize}
+  \item 前面你主要在学 \textbf{exact inference}；
+  \item 从这里开始，你要接受 \textbf{approximate inference} 是统计机器学习的常态，而不是例外。
+\end{itemize}
+Bayesian logistic regression 是第一个明确告诉你：模型很合理，不代表后验就一定好算。
+\end{mustknowbox}
+
+同样的矛盾在 GP classification 里会再来一次。此时我们不是对有限维权重做 logistic link，而是先令 latent function 满足 GP prior，再通过 sigmoid 或 probit 把 $f(x)$ 压到类别概率：
+\[
+p(y_n=1\mid f_n)=\sigma(f_n),
+\qquad
+p(\mathbf f\mid X)=\mathcal N(\mathbf f\mid 0,K).
+\]
+由于 likelihood 非高斯，$p(\mathbf f\mid X,\mathbf y)$ 也不再是高斯，所以仍需 Laplace approximation 或其他近似方法。
+
+\begin{pitfallbox}
+这部分最容易断裂的地方在于：
+\begin{itemize}
+  \item 不要把 Laplace 当作“只服务于 logistic regression 的小技巧”；
+  \item 也不要把 GP classification 当作“又一个新模型”。
+\end{itemize}
+更好的理解是：\textbf{GP classification = 函数空间 Bayesian classification；Laplace = 让这个模型可算的第一种系统近似。}
+\end{pitfallbox}
+
+\subsection{十一、从监督预测到潜变量表示：PCA 与 Probabilistic PCA}
+
+\begin{essencebox}
+Week 6b 的真正转向，是课程第一次明显从“给定 $x$ 预测 $y$”切到“高维观测背后是否存在更低维的结构化表示”。
+\textbf{也就是说，主线从 supervised prediction 扩展到了 latent representation。}
+\end{essencebox}
+
+PCA 的基本思想是：在尽量保留主要变化方向的前提下，把高维数据压到低维子空间。写成线性映射：
+\[
+\mathbf z_n = U^\top \mathbf x_n,
+\qquad
+\widetilde{\mathbf x}_n = U\mathbf z_n,
+\]
+其中 $U$ 的列向量是 principal directions。
+
+\begin{mustknowbox}
+PCA 这章最值得带走的是它的两个等价视角：
+\begin{itemize}
+  \item \textbf{maximum variance:} 找到投影后方差最大的方向；
+  \item \textbf{minimum reconstruction error:} 找到重建误差最小的低维子空间。
+\end{itemize}
+这两种表述看起来完全不同，但给出同一个 principal subspace。
+\end{mustknowbox}
+
+\begin{memorizebox}
+PCA 不是“随便做个投影”，而是在协方差矩阵的特征结构上做选择：
+\begin{itemize}
+  \item 最大特征值对应的特征向量，是数据最主要变化方向；
+  \item 前 $M$ 个主成分张成最优的 $M$ 维线性子空间；
+  \item explained variance ratio 告诉你压缩后还保留了多少整体变化信息。
+\end{itemize}
+\end{memorizebox}
+
+PPCA 则把 PCA 从“线代算法”升级为“概率生成模型”：
+\[
+\mathbf z \sim \mathcal N(\mathbf 0,I),
+\qquad
+\mathbf x\mid \mathbf z \sim \mathcal N(W\mathbf z+\boldsymbol\mu,\sigma^2 I).
+\]
+于是你不再只是得到一个投影矩阵，而是得到 latent variable、likelihood、posterior、MLE 这整套概率语言。
+
+\begin{pitfallbox}
+PCA 与 PPCA 最容易混的点是：
+\begin{itemize}
+  \item PCA 首先是一个几何 / 代数上的最优低维子空间问题；
+  \item PPCA 首先是一个线性高斯潜变量模型；
+  \item 它们得到同一个 principal subspace，但解释语言不同，能扩展的方向也不同。
+\end{itemize}
+顺着这条线，再往后走就会自然接到 factor analysis、latent Gaussian models、甚至更复杂的 representation learning。
+\end{pitfallbox}
+
+\subsection{十二、把前六周收束成一张更完整的认知表}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{p{0.16\linewidth} p{0.24\linewidth} p{0.24\linewidth} p{0.26\linewidth}}
+\toprule
+\textbf{主题} & \textbf{核心问题} & \textbf{数学对象} & \textbf{真正要带走的思想} \\
+\midrule
+Curve fitting & 如何拟合同时避免过拟合 & loss, model complexity & 泛化比训练拟合更重要 \\
+Probability / MLE & 数据像由什么随机过程生成 & likelihood, Gaussian & 目标函数背后有统计假设 \\
+MAP / Bayesian & 如何表达先验与不确定性 & prior, posterior, predictive & 从点估计走向分布推断 \\
+Classification & 如何从概率到动作 & posterior, risk, decision rule & inference 与 decision 必须分开 \\
+Kernel & 如何让线性方法表达非线性 & inner product, Gram matrix, kernel & 用相似性重写函数表示 \\
+SVM & 如何学到更稳的分类边界 & margin, constraints, dual & 好边界不只分开，还要留安全余量 \\
+Gaussian Process & 如何直接对函数做 Bayesian learning & kernel prior, joint Gaussian, predictive distribution & kernel 与 Bayesian 在函数空间里合流 \\
+Laplace / Approximate Inference & 后验不可解析时怎么办 & mode, Hessian, Gaussian approximation & 近似推断是 SML 的常态能力 \\
+PCA / PPCA & 高维数据能否由低维结构解释 & covariance eigendecomposition, latent Gaussian model & 从监督预测走向潜变量表示 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{十三、从现代 AI / 工程系统角度回看前六周}
+
+\begin{mustknowbox}
+如果你站在架构师或顶级 AI 工程师视角，这门课并不过时，反而像一套底层操作系统：
+\begin{itemize}
+  \item regularisation, prior, calibration 决定模型在真实世界是否稳；
+  \item generative vs discriminative 决定你在建模时是走“解释数据生成”还是“直接逼近决策边界”；
+  \item kernel 与 similarity 思想在 retrieval、metric learning、ANN、RAG 中仍然非常活跃；
+  \item Bayesian 的不确定性视角在 active learning、OOD detection、risk-sensitive routing、agent decision 中一直重要；
+  \item GP 的 function-space view 今天仍然深刻影响贝叶斯优化、样本高效建模、代理模型与不确定性控制；
+  \item Laplace、variational inference、sampling 这些近似推断思想，在现代 probabilistic deep learning 与 foundation model posterior approximation 里依旧是底层语言；
+  \item PCA / PPCA 这条潜变量主线，则是 representation learning、autoencoder、factor model、multimodal latent space 的经典起点。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{exambox}
+真正高水平复习，不是把每页 PPT 背下来，而是反复问自己：
+\begin{enumerate}
+  \item 这个模型的假设是什么？
+  \item 为什么这个目标函数长这样？
+  \item regularisation / prior 在这里分别扮演什么角色？
+  \item 输出的是 point estimate、probability，还是 distribution？
+  \item 这个模型是在做参数学习、函数学习，还是潜变量表示学习？
+  \item 现在用的是 exact inference，还是 approximate inference？
+  \item 最后优化的是 predictive accuracy、decision risk，还是 margin robustness / representation quality？
+\end{enumerate}
+
+如果这几问你能对 Weeks 1--6 的核心模型都答出来，这门课前半程就真的进入你的脑子里了。
+\end{exambox}

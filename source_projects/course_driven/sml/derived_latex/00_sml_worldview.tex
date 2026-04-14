@@ -1,0 +1,303 @@
+\section{SML课程世界观}
+
+\subsection{这门课到底在教什么}
+
+\begin{essencebox}
+SML 不是背一堆算法名字，而是学习：如何提出模型假设、如何把问题写成目标函数或概率分布、如何做推断与优化、以及如何判断模型在什么条件下会失败。
+\end{essencebox}
+
+这门课的定位不是“快速上手几个热门模型”，而是对 statistical machine learning 的
+\emph{methods and practice} 做一个 broad but thorough 的介绍。
+它特别强调四件事：
+
+\begin{itemize}
+  \item 数学化地思考机器学习问题；
+  \item 理解模型背后的 rationale；
+  \item 看懂 derivation 与 implementation；
+  \item 对模型设计保持批判性理解。
+\end{itemize}
+
+\begin{mustknowbox}
+复习这门课时，要始终问自己四个问题：
+\begin{enumerate}
+  \item 我现在学的模型，\textbf{假设}是什么？
+  \item 它的\textbf{目标函数 / 概率分布}是什么？
+  \item 它的参数是怎么\textbf{学出来}的？
+  \item 它在什么情况下会\textbf{泛化失败或推断失效}？
+\end{enumerate}
+\end{mustknowbox}
+
+\subsection{这门课在整个 ML 课程体系中的位置}
+
+SML 处在一个很关键的位置：它不像纯入门课那样只讲直觉，也不像专门的深度学习课那样把重点放在大规模神经网络工程上。  
+它更像“机器学习理论语言”的主干课程：后面很多内容——无论是 Bayesian regression、
+classification、kernel methods、Gaussian processes、EM、sampling 还是 graphical models——都要靠这里建立的统一视角来理解。
+
+\begin{mustknowbox}
+你可以把这门课理解成：
+
+\[
+\text{Intro to ML} \;\rightarrow\; \textbf{SML} \;\rightarrow\; \text{Advanced ML / Deep Learning / Probabilistic Modelling}
+\]
+
+其中 SML 负责把“会用模型”提升为“理解模型为什么这样设计”。
+\end{mustknowbox}
+
+\subsection{先修要求与课程预期}
+
+这门课默认你已经具备一些基础语言，否则后面的推导会非常吃力：
+
+\begin{itemize}
+  \item Python / Jupyter notebook / functions / scripts
+  \item 概率与分布：Bayes theorem, Gaussian, expectation
+  \item 线性代数：矩阵乘法、求逆、线性方程组
+  \item 向量微积分：偏导、梯度、驻点
+  \item 基本 ML 概念：train/validation/test, loss, hyperparameter tuning
+  \item 基本模型：linear regression, logistic classification
+\end{itemize}
+
+\begin{pitfallbox}
+这里的“先修要求”不是在列 checklist，而是在提醒你：
+后面这门课的主要难点，不是记住结论，而是\textbf{跟得上推导和建模语言}。
+\end{pitfallbox}
+
+% TODO: 可插入 prerequisite 那页截图（建议页 10-11）
+
+\subsection{什么是机器学习}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week01/tom_mitchell_definition.jpg}
+  \caption{Tom Mitchell 对机器学习的经典定义：学习由任务 $T$、经验 $E$ 和性能指标 $P$ 三部分构成。}
+  \label{fig:tom-mitchell-definition}
+\end{figure}
+
+Arthur Samuel 的经典说法强调：机器学习让计算机获得“无需被显式编程也能学习”的能力。  
+Tom Mitchell 的定义更适合拿来做课程主模板：
+
+\begin{memorizebox}
+一个程序如果在某类任务 \(T\) 上、以性能度量 \(P\) 衡量时，随着经验 \(E\) 增加而表现提升，那么我们说它从经验 \(E\) 中学习。
+\end{memorizebox}
+
+这一定义非常重要，因为它把“学习”拆成了三个明确对象：
+
+\begin{itemize}
+  \item \(E\): experience，通常就是数据；
+  \item \(T\): task，要完成的任务；
+  \item \(P\): performance measure，如何评价做得好不好。
+\end{itemize}
+
+\begin{mustknowbox}
+以后看到任何模型，都可以先套这个框架：
+\begin{itemize}
+  \item 任务是什么？
+  \item 经验来自哪里？
+  \item 最后用什么指标来判断它真的学到了？
+\end{itemize}
+\end{mustknowbox}
+
+% TODO: 可插入 Tom Mitchell definition 截图（建议页 19）
+
+\subsection{为什么叫 Statistical Machine Learning}
+
+“Statistical” 不是说它更老派，而是说：  
+我们不只想得到一个预测器，还想用\textbf{概率语言}去描述数据、参数和不确定性。
+
+这门课里，很多问题最后都会落成下面这条统一主线：
+
+\begin{memorizebox}
+\[
+\text{Model assumptions}
+\;\rightarrow\;
+\text{Objective / Likelihood / Posterior}
+\;\rightarrow\;
+\text{Optimisation / Inference}
+\;\rightarrow\;
+\text{Prediction / Decision}
+\]
+\end{memorizebox}
+
+前半学期你会看到它先在回归和分类里出现；  
+后半学期它会继续扩展到 latent variable models、sampling 和 graphical models。
+
+\begin{mustknowbox}
+SML 的核心升级有三层：
+\begin{enumerate}
+  \item 用概率语言表达数据生成过程；
+  \item 用优化或推断学习参数 / 后验；
+  \item 用泛化与不确定性，而不是只用训练误差，来评价模型。
+\end{enumerate}
+\end{mustknowbox}
+
+\subsection{机器学习不是只有模型：ML 是社会--技术系统}
+
+这门课一开始就强调：现实里的 ML 系统，不是“一个模型 + 一点代码”这么简单。  
+真实系统周围还包着数据收集、验证、资源管理、分析工具、流程管理、服务基础设施、监控等很多层。
+
+\begin{essencebox}
+真实世界里的 ML code 往往只占系统的一小块；外层基础设施巨大而复杂。
+\end{essencebox}
+
+这也是为什么课程会特别提 interpretable ML、data cascades、technical debt、AI safety、human cost 这些问题。  
+机器学习如果只盯着 benchmark 分数，很容易忽略真正高成本的部分：数据、部署、监控、维护、责任归属、以及错误修复。
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figs/week01/ml_socio_technical.jpg}
+  \caption{真实世界中的机器学习系统：模型代码通常只占很小一部分，外围还包含数据、验证、资源管理、服务与监控等复杂基础设施。}
+  \label{fig:ml-socio-technical}
+\end{figure}
+\begin{mustknowbox}
+不要把“模型效果不错”误认为“系统已经可靠”。
+一个模型进入现实环境后，还要面对：
+\begin{itemize}
+  \item 数据分布变化
+  \item 标注成本
+  \item 数值错误与 bug
+  \item 软件依赖升级
+  \item 硬件与算力约束
+  \item 监控与反馈闭环
+  \item 公平性、可解释性、风险控制
+\end{itemize}
+\end{mustknowbox}
+
+% TODO: 强烈建议插入 “ML Systems are Socio-Technical themselves” 截图（建议页 26）
+
+\subsection{整体地思考 ML：关键问题清单}
+
+课程里有一页非常值得反复看：\textbf{Think about ML Holistically, ask Critical Questions}。  
+它的意思是：学一个算法，不应该只问“公式是什么”，而应该系统地追问它在现实中会不会出问题。
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figs/week01/ml_holistic_questions.jpg}
+  \caption{从整体系统角度审视机器学习：不仅要问模型公式，还要问数据、收敛、评估、软件依赖、硬件部署与上线后的监控问题。}
+  \label{fig:ml-holistic-questions}
+\end{figure}
+\begin{exambox}
+一套值得长期保留的提问框架：
+\begin{enumerate}
+  \item 数据层：理想数据与真实可获得数据差多少？
+  \item 学习层：算法会不会收敛？有限样本下学得如何？
+  \item 评估层：train-test split 怎么做？benchmark 够不够？
+  \item 工程层：依赖什么库？升级后会不会坏？数值问题如何排查？
+  \item 部署层：谁来监控输出？出现错误怎么修？
+  \item 系统层：它能否跑在现有硬件与基础设施上？
+\end{enumerate}
+\end{exambox}
+
+\begin{pitfallbox}
+很多学生会默认“训练好了一个模型”就等于完成了任务。  
+这门课从第一周就在提醒你：那通常只是开始，不是结束。
+\end{pitfallbox}
+
+% TODO: 强烈建议插入 “Think about ML Holistically, ask Critical Questions” 截图（建议页 27）
+
+\subsection{机器学习的大类：一个极简 taxonomy}
+
+从最粗的角度看，机器学习可以先分成三大类：
+
+\begin{itemize}
+  \item Supervised learning
+  \item Unsupervised learning
+  \item Reinforcement learning
+\end{itemize}
+
+这个分类非常粗糙，但足够建立地图感。  
+对这门课来说，前半学期最重要的是 supervised learning 中的 regression 和 classification；
+后半学期会进一步碰到 unsupervised learning 里的 PCA、mixture models，以及更广泛的 probabilistic modelling。
+
+\begin{mustknowbox}
+这页 taxonomy 的重点不是背分类本身，而是：
+\begin{itemize}
+  \item 把算法看成 tools / methods
+  \item 在具体语境中批判性地选择工具
+\end{itemize}
+\end{mustknowbox}
+
+% TODO: 可插入 “A Drastically Simplified Machine Learning Taxonomy” 截图（建议页 28）
+
+\subsection{这门课不覆盖什么}
+
+为了让主线更清晰，这门课不会把所有 ML 子领域都细讲。  
+课程明确提到一些不作为主线展开的方向，例如：
+
+\begin{itemize}
+  \item recommender systems
+  \item models for time series or graphs
+  \item ML systems
+  \item recent deep nets
+\end{itemize}
+
+这不是说它们不重要，而是说本课的目标不是“覆盖全部现代 AI”，而是先把 statistical machine learning 的主语言打扎实。
+
+\subsection{为什么 Bayes 会反复出现}
+
+这门课后面 Bayes 会频繁回来，不是偶然。  
+因为 Bayes 给了我们一个最自然的更新逻辑：
+
+\[
+\text{prior belief} + \text{data evidence} \;\longrightarrow\; \text{posterior belief}
+\]
+
+这会在后面的 Bayesian linear regression、Bayesian logistic regression、graphical models 里反复出现。  
+现在不用展开推导，但要先接受一个事实：
+
+\begin{essencebox}
+Bayes 不是一章内容，而是整门课的一条底层语言。
+\end{essencebox}
+
+\subsection{课程路线图}
+
+从全学期看，这门课大致分成两段：
+
+\begin{mustknowbox}
+\textbf{Weeks 1--6}
+\begin{itemize}
+  \item curve fitting, regression, Bayesian regression
+  \item classification
+  \item kernels and Gaussian processes
+  \item PCA and probabilistic PCA
+\end{itemize}
+
+\textbf{Weeks 7--12}
+\begin{itemize}
+  \item mixture models and EM
+  \item neural networks
+  \item sampling
+  \item graphical models
+  \item inference in graphical models
+\end{itemize}
+\end{mustknowbox}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figs/week01/sml_roadmap.jpg}
+  \caption{SML 课程路线图：前半学期建立回归、分类与概率建模主线，后半学期扩展到潜变量模型、采样与图模型。}
+  \label{fig:sml-roadmap}
+\end{figure}
+所以你后面不要把每一周当成孤立算法。  
+更好的看法是：
+
+\begin{enumerate}
+  \item 先学如何拟合与泛化；
+  \item 再学如何用概率和 Bayes 表达不确定性；
+  \item 再学如何处理非线性、隐变量和复杂推断。
+\end{enumerate}
+
+% TODO: 可插入 Roadmap of SML 截图（建议页 33）
+
+\subsection{这份 worldview 文档最后要带走什么}
+
+\begin{exambox}
+你复习完这份文档，至少要能回答下面五个问题：
+\begin{enumerate}
+  \item 什么是 machine learning？什么是 statistical machine learning？
+  \item 这门课为什么强调 mathematical thinking 与 derivation？
+  \item 为什么说 ML 是 socio-technical system？
+  \item 为什么 benchmark 分数高，不等于系统一定好？
+  \item 这门课后面的回归、分类、Bayesian 方法、图模型之间，到底靠什么统一起来？
+\end{enumerate}
+\end{exambox}
+
+\begin{essencebox}
+一句话总结：
+
+SML 研究的是：在有限数据下，如何用概率建模、优化与推断学习可泛化的模型，并在真实系统语境中批判性地理解它们。
+\end{essencebox}

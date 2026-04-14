@@ -1,0 +1,50 @@
+
+\section{存储 I/O 层：页、顺序读 vs 随机读、mmap、Direct I/O、NVMe}
+
+\begin{logicbox}
+当 ANN 不再完全驻留内存时，优化对象就从“cache line”扩展到了“页”和“I/O 队列”。这时算法设计必须同时理解磁盘/SSD 的并行度和页粒度。
+\end{logicbox}
+
+\subsection{为什么 SSD 场景和内存内场景是两个世界}
+内存内 ANN 的主要痛点是 cache、TLB 和主存延迟；SSD 场景则多了一层巨大的外部存储延迟与页粒度 I/O。你不能再假设“想读哪个节点就立刻读哪个节点”，因为真正发生的是：发起 I/O、等待页到达、再从页中解析目标块。因此，SSD 上的 ANN 往往追求两件事：一是减少随机读次数，二是把随机读重组成更大的批次和更高的并行队列深度。
+
+\subsection{页 page 的意义}
+操作系统和存储路径常按页管理数据。经典页大小是 4KB，huge page 则可能是 2MB。对 SSD 索引来说，页不仅是虚拟内存单元，也是 I/O 合理的读取粒度。也就是说，你真正支付的成本常常不是“读一个节点”，而是“读出包含该节点的一整页”。因此，索引布局是否按页友好，直接影响随机 I/O 数量。
+
+\subsection{顺序读 vs 随机读}
+顺序读吞吐高，是因为设备和内核都能提前安排读请求，并把多个请求合并；随机读则更受单次延迟和队列组织影响。对 ANN 来说，扫描式方案更容易利用顺序吞吐，而图式和跳转式方案更可能落入随机读地狱。DiskANN 类方法之所以在系统层做大量工程，就是为了让逻辑上的随机访问，在物理上尽量变成“批量的、可并发的页访问”。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[draw, rounded corners, fill=green!8, minimum width=4cm, minimum height=1cm] (seq) at (0,0) {顺序读：页 10,11,12,13};
+\node[draw, rounded corners, fill=red!8, minimum width=4cm, minimum height=1cm] (rnd) at (6,0) {随机读：页 10,103,7,88};
+\end{tikzpicture}
+\caption{顺序读和随机读的差别不只是“地址不同”，而是底层可并行和可预取程度完全不同。}
+\end{figure}
+
+\subsection{mmap、Direct I/O、io\_uring}
+\subsubsection{mmap}
+内存映射文件的好处是：编程模型简单，把文件当内存用，OS 帮你做 page cache 和 fault 处理。问题在于，page fault 发生时你是在请求路径上被动等待，控制力较弱，且 fault 行为可能不如显式异步 I/O 稳定。对于原型系统，mmap 很方便；对极致性能和稳定延迟，往往需要更可控的方法。
+
+\subsubsection{Direct I/O}
+Direct I/O 绕过页缓存，减少额外拷贝和 cache 污染，适合自己管理缓冲和 I/O 调度的场景。代价是编程复杂度上升，对对齐和缓冲管理要求更高。ANN 做大规模 SSD 读取时，Direct I/O 常用于避免 OS page cache 干扰真正的访问模式。
+
+\subsubsection{io\_uring}
+它提供更低开销、更现代的异步 I/O 接口，能让你以更高队列深度发起请求，并减少系统调用开销。对批量页读取和 overlapped I/O 特别有用。如果你的 ANN 需要同时挂起很多未完成 I/O，再在结果回来后批量处理候选，io\_uring 非常契合。
+
+\subsection{NVMe SSD 的并行度与队列深度}
+NVMe SSD 不是“单线程一读一等”的设备，而是擅长大量并行请求。它的性能很大程度上取决于队列深度：如果只挂一个请求，设备并行度被浪费；如果挂一批，吞吐会高得多。这意味着 SSD ANN 的系统设计必须具备“先收集多个潜在访问，再一口气发一批”的能力，而不是像内存内图搜索那样一步一等。
+
+\subsection{页布局与 ANN 索引布局的关系}
+如果你知道 I/O 是按页发生，那么索引布局就应尽量页友好：常一起访问的邻接表、向量块、重排候选，应尽量同页或相邻页；频繁访问的上层导航结构应尽量常驻内存；冷数据则可放在 SSD。设计上可以把索引分成热层与冷层，或者把 entry/medoid/path hint 留在内存，把大块向量放磁盘。
+
+\subsection{page fault 的真实代价}
+page fault 并不只是“一次读取”，它会触发地址翻译异常、内核路径、页表更新、页缓存管理以及可能的调度等待。对 ANN 这种延迟敏感服务来说，偶发 page fault 会造成尾延迟放大。因此很多工程实现宁愿显式预热、预拉页或用 Direct I/O，也不想把关键路径押给 page fault 的不可控行为。
+
+\subsection{SSD 场景中的 batching}
+批处理在 SSD 场景下尤其重要。把多个 query 或一个 query 的多个候选页请求积攒成一批，能够同时提升设备并行度、减少单请求固定开销、让返回页在 CPU 端也更容易批量处理。系统论文里常见的 trick，不是改变 ANN 数学定义，而是重写 I/O 组织方式：何时收集请求、何时发起、何时回填、何时继续搜索。
+
+\begin{takeawaybox}
+进入存储层后，ANN 优化的单位从“节点”和“向量”升级成了“页”和“请求批次”。真正高性能的 SSD ANN，重点不是少一次乘法，而是少一次随机页访问、多一层 I/O 并行、多一点对页布局的控制。
+\end{takeawaybox}

@@ -1,0 +1,120 @@
+\chapter{Hubness、Anisotropy 与高维空间的伪近邻现象}
+\chapterabstract{高维检索里最麻烦的往往不是"没有近邻"，而是"总有一些点看起来像很多查询的近邻"。hubness 与 anisotropy 描述的正是这种伪近邻集中化现象：少数向量因范数、主方向或密度优势而成为过度频繁的 top-$k$ 命中。理解这两个概念需要把统计分布、谱结构和邻域几何同时纳入视野。}
+\chapterroadmap{先解释 hubness 与 anisotropy 的统计定义与量化方式，再说明它们为什么在 contrastive/language embedding 中自然出现，接着分析对 dense retrieval、ANN 和 hybrid 的影响，最后给出诊断与缓解手段的决策流程。}
+\representationchapterfocus
+\section{为什么 hubness 不是“热门文档更好”}
+在高维空间里，距离集中会削弱"远近差异"的可解释性；与此同时，少数方向若吸收了过多方差，很多查询会沿这些方向投影出相似排序。这就产生 hubness：同一个文档反复出现在很多查询的近邻里。工程上它常被误当成"模型学到了高质量通用文档"，但多数时候它混合了流行度、模板化语言、长度偏置与表示各向异性。
+
+hubness 的危险不只在结果质量，还在系统代价。若大量查询都被吸向少数 hub，图索引会反复访问相似区域，缓存命中可能提高，但真正有用的多样性会下降；reranker 会在相似但证据贫乏的候选之间浪费打分；RAG 则更容易重复取回背景性 chunk，而不是具体回答所需的证据片段。
+
+hubness 还有一个更隐蔽的影响：在评测时，hub 文档会被很多查询反复正确召回（因为它们本身确实覆盖宽泛话题），导致平均 recall 偏高，掩盖了尾部查询（需要具体证据但 hub 帮不了）的真实困境。因此单纯靠 average recall@10 很难发现 hubness 问题，必须拆分 head/tail query、比较候选多样性与证据覆盖率。
+
+\section{统计刻画：$N_k$ 分布、谱结构与中心化偏置}
+
+给定数据集 $\mathcal D$，记某个点 $x$ 出现在其他样本 top-$k$ 邻域中的次数为
+\[
+N_k(x)=\sum_{q\in\mathcal Q}\mathbf 1\{x\in \mathcal N_k(q)\}.
+\]
+若 $N_k(x)$ 的分布呈现长尾，少数点拥有异常高的出现次数，则存在 hubness。hubness 的一个标量度量是 $N_k$ 分布的偏度（skewness）
+\[
+S_k = \frac{\E[(N_k - \mu_k)^3]}{\sigma_k^3},
+\]
+$S_k > 1.2$ 通常被认为是显著 hubness 的经验阈值。在 BERT-style embedding 上，$S_k$ 常超过 2，说明少数文档在全库中扮演了极度集中的近邻角色。
+
+另一方面，若 embedding 协方差为 $\Sigma = \E[(z-\mu)(z-\mu)^\top]$，且少数特征值占据了大部分能量，则空间呈现强 anisotropy。谱塌缩越明显，许多查询越可能在少数主方向上做出相似排序。一个常用的量化指标是 stable rank：
+\[
+\text{SR}(\Sigma) = \frac{\|\Sigma\|_F^2}{\|\Sigma\|_{\rm op}^2} = \frac{\sum_i \lambda_i^2}{\lambda_{\max}^2}.
+\]
+stable rank 越接近 $d$（嵌入维数），方向越均匀；越接近 1，越说明所有方差集中在一条主方向上。
+
+\begin{definition}[Candidate concentration ratio]
+给定查询集合 $\mathcal Q$ 与候选深度 $k$，定义 top-$k$ 候选集中最常出现的 $\alpha$ 比例文档所承担的曝光份额为
+\[
+\mathrm{CCR}_{k,\alpha}
+=
+\frac{\sum_{x \in H_{\alpha}} N_k(x)}
+{\sum_{x \in \mathcal D} N_k(x)},
+\]
+其中 $H_{\alpha}$ 是按 $N_k(x)$ 从大到小排序后前 $\alpha |\mathcal D|$ 个文档组成的集合。$\mathrm{CCR}_{k,\alpha}$ 越高，说明候选曝光越集中在少数 hub 上。
+\end{definition}
+
+\begin{proposition}[谱集中会放大候选曝光集中]
+若查询与文档向量在少数主方向上具有显著能量集中，且相似度主要由这些主方向决定，则 $\mathrm{CCR}_{k,\alpha}$ 会随谱集中程度上升而增大；换言之，hubness 不只表现为个别文档出现频繁，也会表现为候选曝光整体向少数文档族群集中。
+\end{proposition}
+
+\begin{proof}
+当排序主要由前几条主方向决定时，不同查询在这些方向上的投影差异会被压缩，导致 top-$k$ 邻域之间高度重叠。于是高投影、靠近中心或带有范数优势的文档会被大量查询反复命中，$N_k(x)$ 分布更长尾，前 $\alpha$ 比例文档承担的总曝光自然上升。若再叠加范数偏置或模板化文本，这种集中会进一步增强。
+\end{proof}
+
+这两个现象密切相关但并不完全等价。anisotropy 描述的是整体方向结构，hubness 描述的是近邻出现频次。一个空间可以不算极端各向异性，却因范数分布和局部密度偏斜产生 hub；也可以在谱上很尖，却通过归一化和局部校正减轻 hubness。因此诊断时必须同时看 $N_k$ 分布（包括偏度和长尾点的内容特征）、范数分布和特征值谱。
+
+\begin{examplebox}
+\textbf{anisotropy 对排序的影响：二维示意}
+
+设 $d=2$，$\Sigma = \begin{pmatrix}9 & 0 \\ 0 & 1\end{pmatrix}$，所有向量都归一化到单位球面。主方向 $e_1$ 吸收了 $9/(9+1) = 90\%$ 的方差。
+
+对 query $q = [1, 0]^\top$，所有文档的余弦分数都近似等于其 $x_1$ 坐标，差异主要由 $x_1$ 决定，$x_2$ 方向几乎不起作用。若某文档因主题宽泛而在 $x_1$ 方向有较大投影，则它对几乎所有 query 的分数都会较高，从而成为 hub。
+
+扩展到 $d=768$：若前 10 个特征值占总能量的 $80\%$，则 $768-10=758$ 个方向对排序贡献甚微，检索退化为近 10 维问题，很多查询在这 10 维上的排序会高度相关，hub 从而出现。
+\end{examplebox}
+
+\representationlocalrecap
+
+\section{去中心化、白化与局部修正}
+造成 hubness 的来源通常有四类：范数偏置、模板化语言、数据密度不均与训练目标的全局主方向偏好。比如语言模型 embedding 往往天然带有频率和句法方向；再加上对比学习常在批内优化平均排序，更容易把常见模式压成中心方向。结果是"看起来很一般的文档"因为占据中心位置而频繁入榜。
+
+缓解方法同样要分层处理。向量归一化、中心化（减去语料中心 $\mu$）、whitening（$z \leftarrow \Sigma^{-1/2}(z - \mu)$）或 spectral reweighting 可以缓解全局各向异性；local scaling（每个点的相似度除以其邻域平均距离）、mutual proximity（把相似度转化为两点互为对方近邻的概率）、query-side normalization 可以缓解局部 hubness；而在训练层，重新平衡负样本与频次、控制范数自由度、加入 anti-hub regularizer（如对 $N_k$ 方差的显式惩罚），则能从源头减少伪近邻。
+
+不同方法的代价不同：whitening 会抹去范数信息（可能影响 inner-product 任务），local scaling 增加推理时的计算量，mutual proximity 需要对全库做额外统计。在工程中，通常建议先做 L2 归一化（代价最低），再分析 hub 残余量，按需选择更强手段。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 计算并报告 $N_k$ 的偏度 $S_k$（推荐 $k=10$），若 $S_k > 1.2$ 则应深入分析。
+  \item 区分 cosine space 与 raw inner-product space 的 hub 程度；很多 hub 其实主要来自范数不均匀。
+  \item 把高频文档、长文档、模板文档与高 hub 文档做交叉分析，找出 hub 的内容规律。
+  \item 计算 stable rank，与 $S_k$ 一起画散点图：若两者都高，说明 anisotropy 是 hubness 主因；若 $S_k$ 高但 stable rank 正常，则 hubness 来自局部密度或范数。
+  \item 在 filtered retrieval 里单独测 hubness，因为属性过滤常会放大中心化偏置——子空间里 hub 问题通常比全库更严重。
+  \item 用 whitening 或 mean-centering 后重测 $S_k$，评估几何干预的实际效果，而不是只在论文里声称"做了归一化"。
+\end{itemize}
+\end{conceptbox}
+
+\section{两种最容易做错的修复}
+\subsection{把 hub 当成"高质量文档"}
+某些文档确实因为信息全面而应该对很多查询相关，但真正的问题是：它们是否在不该出现的查询上也频繁出现。只看总曝光次数会把"有用通用文档"和"几何伪近邻"混在一起。更稳妥的做法是检查每个 hub 文档对应的 query family，看看它的高出现率是否伴随高精度，还是仅仅伴随高可见度（precision@1 vs 出现频率的比值）。
+
+在企业检索、FAQ、政策文档等场景里，模板页面最容易形成这种假 hub：它们覆盖许多表面词汇，但对具体问题缺乏决定性证据。RAG 如果经常取回这些页面，生成模型会给出看似流畅却证据不足的回答。诊断方法：抽取 top-20 高 hub 文档，对其出现的查询做 precision 分析，若 precision < 0.4 则基本确认是伪 hub。
+
+\subsection{用单一归一化粗暴修复}
+很多实践中一发现 hubness 就立刻把所有向量 L2 归一化，这有时有效，但也可能把有意义的置信度与强度信息一起抹掉。更糟的是，如果 hub 的根源在局部密度偏斜或 filtered 子空间塌缩，单纯归一化只能缓解表面症状。
+
+更好的流程是：先判定 hub 主要来自范数（归一化前后 $S_k$ 差异大）、方向（stable rank 低）还是密度（局部 LID 偏斜）；再按根因选 normalization、whitening、local scaling 或训练重构。这个顺序很重要，因为不同来源对应的系统后果并不相同：范数 hub 靠归一化能解决，方向 hub 需要 whitening 或重训练，密度 hub 可能需要 local scaling 或改变负样本分布。
+
+\section{各向异性怎样扭曲 ANN 路径}
+对 ANN 图搜索而言，hub 节点常常会变成高访问度中转站。适度的 hub 可以提供导航性（图索引里高度连通的节点有助于全局到达），但过强的 hub 会造成候选队列被少数节点支配，beam 多样性下降，进而在 hard query 上更难跳出错误 basin。这也是为什么一些空间看似连通很好，fixed-ef recall 却不稳定。
+
+在 HNSW 中，hub 节点的 degree 会远超正常节点，导致 graph 构建时其他节点的 reverse edge 被挤出（HNSW 的每节点最大度数 $M$ 限制了 edge 数量），进而使普通节点的连通性变差。可以通过监控 construction 阶段的 degree 分布来早期发现这一问题。
+
+对 hybrid 与 reranking 而言，hubness 会放大第一阶段的曝光偏置。lexical 分数本可提供稀有词的纠偏，但若 dense 分数已把少数中心文档推到候选前列，融合时就容易出现"明明 query 很具体，却总看到通用背景文档"的现象。最稳健的诊断是：在 hybrid 融合分数上计算高分文档的 $N_k$，若 hub 集合与 dense-only hub 高度重叠（Jaccard $> 0.7$），说明 hybrid 没有解决 hubness，只是换了个分数尺度。
+
+\section*{实验与诊断清单}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 画出 $N_k$ 直方图或分位数曲线（$k=10,50,100$），并分别在 cosine 与 inner product 下比较偏度。
+  \item 对 top-50 hub 文档做内容审查：是否为模板页面、FAQ、长文或高频主题文章？
+  \item 比较 whitening、mean-centering、norm clipping 与 local scaling 对 recall、NDCG 和 $S_k$ 的影响，报告帕累托前沿而不只是单一最优设置。
+  \item 在 HNSW 图上记录节点 degree 分布，检查 hub 节点的 degree 是否远超均值（$> 3\times$ mean）。
+  \item 在 RAG 场景中比较去 hub 前后的证据覆盖率（unique 信息来源数）与回答 groundedness。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么高维空间里的距离集中会让 hubness 更容易出现？请用排序而不是仅用欧式几何直觉解释，并讨论维数对 $N_k$ 方差的影响。
+  \item 设计一个区分"有用通用文档"和"几何伪 hub"的评测方案：至少包含 3 个可操作的统计量，并说明阈值如何确定。
+  \item 讨论 anisotropy 与 hubness 的关系：为什么 stable rank 低不必然意味着 $S_k$ 高，反之亦然？
+  \item 如果一个系统在 cosine 下 hubness 明显减轻，但 filtered retrieval 仍很差，你会怀疑什么原因？给出至少两个假设及对应的诊断实验。
+  \item 从 ANN 图搜索角度解释：为什么适度 hub 有导航价值，而过强 hub 会伤害 hard query？结合 HNSW 的 degree 限制和 beam 多样性回答。
+\end{enumerate}
+
+\keytakeaways{hubness 是近邻频次的长尾集中（用 $N_k$ 偏度量化），anisotropy 是方向能量的集中（用 stable rank 量化）；二者会共同制造伪近邻、候选曝光偏置与 ANN 路径脆弱性；诊断时必须联合看范数分布、特征值谱与局部邻域统计，再按根因选择分层缓解策略。}
+
+\researchprompt{可以研究以 search trace 为监督的 anti-hub learning：不是只压低高频节点，而是压低那些在搜索轨迹里高访问但低边际增益（marginal recall per visit）的伪中心节点，并把这个信号直接融入 contrastive training 的负样本权重。}

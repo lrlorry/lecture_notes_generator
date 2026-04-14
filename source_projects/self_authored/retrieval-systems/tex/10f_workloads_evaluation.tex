@@ -1,0 +1,110 @@
+\chapter{Workload、Regime 与评测哲学：为什么系统结论几乎总是有条件的}
+
+\begin{intuitbox}
+同一个 ANN 索引、同一个 reranker、同一个 serving 策略，在不同 workload 下会呈现完全不同的系统行为。\textbf{顶级课程与普通资料最大的差别之一，就是前者不断提醒你：任何系统结论都应该带着 regime 标签。}
+\end{intuitbox}
+
+\section{Workload 不是一个变量，而是一组分布}
+
+很多实验把 workload 简化成“某个数据集 + 某个查询集合”。这对系统判断远远不够。一个真实 workload 至少包含以下分布：
+\begin{itemize}
+    \item query 长度、selectivity、hardness、候选密度；
+    \item 文档长度、chunk 粒度、metadata 分布、热冷分层；
+    \item 到达率、burst、时段波动、多租户混合；
+    \item cache 状态、page cache 温度、GPU residency、KV cache 占用；
+    \item 网络拓扑、分片偏斜、故障与重试。
+\end{itemize}
+
+把 workload 写成一个固定文件，最大的风险就是误以为“在这个文件上成立”的结论具有普适性。系统研究更需要的是\textbf{distributional thinking}：你要知道自己究竟在报告哪个分布下的行为。
+
+\section{四类 regime，决定四种不同结论}
+
+对 retrieval and model serving 来说，最常见的 regime 可以粗分为四类：
+\begin{enumerate}
+    \item \textbf{数据几何 regime：} 例如局部密度、维度、filter selectivity、chunk 长度分布；
+    \item \textbf{执行资源 regime：} 例如 CPU 核数、GPU 类型、DRAM / 显存容量、SSD 队列深度；
+    \item \textbf{服务流量 regime：} 例如请求到达率、burst、长短混合比例、多租户负载；
+    \item \textbf{系统状态 regime：} 例如 cache 热/冷、后台 compaction、有无 page cache 抖动、模型是否已热身。
+\end{enumerate}
+
+系统结论如果不写清 regime，很容易出现“本地实验正确，上线后失效”的情况。因为线上变化最剧烈的往往不是算法，而是 regime。
+
+\section{为什么 benchmark 往往高估局部优化}
+
+基准测试最大的诱惑，是给你一种“控制良好”的感觉。但也正因为太干净，它常常高估局部优化的价值。典型高估方式包括：
+\begin{itemize}
+    \item 只在热 cache 下测 retrieval，忽略冷启动和 page fault；
+    \item 只在固定 batch 下测 LLM serving，忽略在线请求 churn；
+    \item 只测单阶段 latency，不测跨 stage 协调成本；
+    \item 只测平均值，不测 p95/p99 和 tail amplification；
+    \item 只在单一 query mixture 下测，不测 hard/easy query 比例变化。
+\end{itemize}
+
+这并不是说 benchmark 没用。相反，benchmark 非常重要，但你必须知道它回答的是哪一类问题：机制本体？stage 行为？还是端到端服务行为？如果你不先分类，就会把本该属于 microbenchmark 的结论，误当成部署级结论。
+
+\section{一套更像样的评测分层}
+
+本书建议把系统评测分成四层，而不只是三层：
+\begin{enumerate}
+    \item \textbf{Kernel / operator 层：} 测某个计算核、数据结构或分页策略本身；
+    \item \textbf{Stage 层：} 测 ANN、rerank、generation、merge 等单阶段在真实输入分布下的表现；
+    \item \textbf{Pipeline 层：} 测 retrieval + rerank + packing + generation 的传导关系；
+    \item \textbf{Service 层：} 测 queueing、多租户、burst、失败重试、资源抖动等上线因素。
+\end{enumerate}
+
+为什么要多出第四层？因为现代 AI 系统里，service-level 问题越来越无法被 pipeline 层替代。只要你有在线请求、有共享设备、有 tail SLO，就必须把 service dynamics 当成一等对象。
+
+\section{什么叫“好 workload 切分”}
+
+一个成熟的实验不应只给总体平均结果，而应给出对 workload 的有信息量切分。好的切分方式通常包括：
+\begin{itemize}
+    \item 按 query hardness 或 selectivity 分桶；
+    \item 按文档长度或 chunk 长度分桶；
+    \item 按输入长度和输出长度分桶；
+    \item 按热/冷状态分桶；
+    \item 按 traffic pressure 分桶。
+\end{itemize}
+
+这些切分不是为了画更多图，而是为了避免 Simpson 式错觉：总体平均看起来有收益，但某个关键子群体其实更差。系统研究里，这类错觉尤其容易发生在 tail、hard query、长上下文请求和远端分片上。
+
+\section{Retrieval 指标、系统指标、答案指标：三者不能混}
+
+在 retrieval and model serving 系统中，至少有三类不同指标：
+\begin{enumerate}
+    \item \textbf{retrieval 指标：} recall@k、MRR、NDCG、coverage、candidate diversity；
+    \item \textbf{系统指标：} mean/p95/p99 latency、throughput、GPU/CPU time、内存占用、成本；
+    \item \textbf{答案指标：} groundedness、answer accuracy、hallucination rate、task success。
+\end{enumerate}
+
+成熟课程必须反复强调：这三类指标之间既相关，又不等价。更高 recall@k 未必转化为更好答案；更快 ANN 未必转化为更快端到端；更好的答案也未必值得其额外成本。真正高水平的系统思考，恰恰来自你能把三类指标放到同一张预算表里讨论。
+
+\section{服务轨迹比静态 benchmark 更有信息量}
+
+如果条件允许，最有价值的材料往往不是静态 benchmark，而是服务轨迹：请求到达时间、长度分布、候选数、GPU residency、queue time、page cache 命中、重试与失败。因为这些轨迹能揭示系统的真实动态行为，尤其是状态切换和 tail 放大路径。
+
+当然，轨迹也有问题：难复现、含噪、难共享。因此一个成熟的课程或论文会同时做两件事：
+\begin{enumerate}
+    \item 用静态 benchmark 建立机制解释；
+    \item 用服务轨迹或 trace-driven evaluation 验证结论是否能在动态环境中存活。
+\end{enumerate}
+
+\section{Negative result 为什么在系统研究里特别值钱}
+
+系统研究与纯算法研究的一个重要差别，是 negative result 经常非常有价值。因为你真正想知道的，不仅是“什么能提速”，还包括“什么在某种 regime 下根本不值得做”。例如：
+\begin{itemize}
+    \item 某种更复杂的 scheduler 只在极高压力下有价值；
+    \item 某种 query-aware planner 在 easy-query 主导 workload 下收益很小；
+    \item 某种更高 recall 的 retrieval 在 RAG 中被 rerank 和 context packing 完全抵消。
+\end{itemize}
+
+这些结论如果写得好，不是失败，而是边界知识。顶级课程之所以显得成熟，很大程度上因为它愿意系统地讨论边界，而不是只讨论“最好的时候有多好”。
+
+\section{把实验写成 regime map}
+
+比起只给一张总表，更成熟的做法是给出 regime map：横轴是 workload / pressure / selectivity / length，纵轴是系统行为或最优策略。这样读者能一眼看出：哪种方法在什么区域占优，哪些区域差异不大，哪些区域会失稳。
+
+这类表达非常适合 retrieval and model serving，因为它们本来就是多阶段、多资源、多状态系统。把结论写成 regime map，远比写成“一种方法全面更好”更诚实，也更接近真实部署。
+
+\begin{takeawaybox}
+\textbf{系统结论几乎总是有条件的。} 真正成熟的评测哲学不是追求一个普适最优点，而是明确：在什么 workload、什么服务状态、什么资源条件下，哪种设计更值得采用。
+\end{takeawaybox}

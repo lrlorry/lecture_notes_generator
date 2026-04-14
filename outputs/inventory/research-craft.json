@@ -1,0 +1,138 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor",
+      "pedagogy_reviewer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+      "Strong source for framing, introductions, transitions, and claim discipline."
+    ]
+  },
+  "analysis": {
+    "strengths": [
+      "Substantial manuscript surface already exists (39 tex files).",
+      "The project already contains strong theorem/definition scaffolding.",
+      "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
+      "Metadata already marks the project as a plausible house-style candidate."
+    ],
+    "weaknesses": [],
+    "reusable_sections": [
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+        "reason": "High structural density with 25 sections, 3 theorem-like blocks, and 176 lines."
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex",
+        "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 204 lines."
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch06_uncertainty_bootstrap.tex",
+        "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 170 lines."
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
+        "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 167 lines."
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch08_systems_measurement.tex",
+        "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 149 lines."
+      }
+    ],
+    "reusable_derivations": [],
+    "reusable_examples": [
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/appendices/appa_evidence_workbench.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/appendices/appc_worked_examples.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch01_evidence_chain.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch04_ablation_interventions.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      }
+    ],
+    "notation_issues": [],
+    "template_like_writing": {
+      "level": "high",
+      "reason": "Research Craft already reads like a reusable style source and is metadata-marked as a house-style candidate."
+    },
+    "ann_or_system_linkage_quality": {
+      "level": "high",
+      "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+    },
+    "recommended_actions": [
+      "Tag derivation-heavy sections explicitly so they do not get lost in later refactors.",
+      "Proceed to structured extraction of outlines, notation, and style samples."
+    ]
+  }
+}

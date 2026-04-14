@@ -1,0 +1,319 @@
+\section{Gaussian Process Classification}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}
+
+如果说 Week 5 的 GP regression 是“核方法 + 贝叶斯回归”的最终合流，那么这一章就是分类版本的对应物。它把三条线真正并到一起：
+\[
+\text{classification} + \text{kernel} + \text{Bayesian}.
+\]
+
+但它又比 GP regression 更难，因为一旦输出通过 sigmoid / probit 这样的 response function 映射到类别概率，后验就不再是高斯，于是整个问题从 \emph{exact inference} 进入 \emph{approximate inference}。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}
+
+\begin{itemize}
+    \item GP classification 的核心结构是：先对 latent function $f(x)$ 放 GP prior，再通过 sigmoid 把它压到 $[0,1]$ 概率空间。
+    \item 训练标签是离散的，所以 likelihood 不是 Gaussian；因此 posterior over $f$ 不再是 Gaussian。
+    \item Laplace approximation 在这里不再近似参数 $w$，而是直接近似训练点上的 latent values $f$。
+    \item 预测时先得到 $f_*$ 的高斯近似分布，再把它通过 sigmoid / probit 近似转成类别概率。
+    \item GP classification 说明：从 regression 换到 classification，看起来只是把输出改成离散，但统计推断难度会陡增。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}
+
+GP regression 的好处是：
+\[
+\text{Gaussian prior on } f \; + \; \text{Gaussian observation model}
+\Longrightarrow
+\text{everything stays Gaussian.}
+\]
+
+但分类问题里，观察到的是 $y_n\in\{0,1\}$，不是连续的高斯噪声输出。于是新的矛盾是：
+\[
+\text{我想保留 GP 对函数不确定性的表达，}
+\quad
+\text{但标签的离散 likelihood 破坏了高斯闭包。}
+\]
+
+GP classification 就是在这个矛盾下建立起来的。
+\end{essencebox}
+
+\subsection{从 logistic regression 到 GP classification}
+
+在普通 logistic regression 里，
+\[
+g(x)=\sigma(\theta^\top\phi(x)).
+\]
+
+这意味着：先用线性函数生成一个实值 score，再用 sigmoid 把它挤压成概率。GP classification 只是把这个 score 的来源从有限维线性模型，升级成随机函数：
+\[
+f(x) \sim \mathcal{GP}(0,k(x,x')).
+\]
+
+于是分类概率写成
+\[
+p(y_n=1\mid f(x_n)) = \sigma(f(x_n)).
+\]
+
+所以它的结构可以分成三层：
+
+\begin{enumerate}
+    \item 输入变量 $x$；
+    \item latent Gaussian process $f$；
+    \item response function，把 $f$ 映射到类别概率。
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week06a/slide_15.jpg}
+    \caption{GP classification 的三层结构：输入 $x$ 先经过 Gaussian Process 生成 latent function value，再经 response function 映射成分类概率。}
+\end{figure}
+
+\subsection{模型写法}
+
+给定训练输入 $X=[x_1,\dots,x_N]$，记
+\[
+f = [f_1,\dots,f_N]^\top,
+\qquad f_n=f(x_n).
+\]
+
+GP prior 是
+\[
+p(f\mid X)=\mathcal{N}(f\mid 0,K),
+\qquad K_{nm}=k(x_n,x_m\mid \theta).
+\]
+
+Bernoulli likelihood 则是
+\[
+p(y\mid f)=\prod_{n=1}^N \sigma(f_n)^{y_n}\bigl(1-\sigma(f_n)\bigr)^{1-y_n}.
+\]
+
+于是 posterior 为
+\[
+p(f\mid X,y) \propto p(y\mid f)\,p(f\mid X).
+\]
+
+这就是难点所在：
+\[
+\text{Gaussian} \times \text{sigmoid-likelihood} \neq \text{Gaussian}.
+\]
+
+\subsection{为什么 regression 可以精确、classification 却不行}
+
+这章最值得真正想明白的，就是 regression 与 classification 在推断难度上的巨大差异。
+
+在 GP regression 中，训练目标本身就是连续高斯变量；在 GP classification 中，训练目标是离散标签，latent function $f$ 只是中间变量。于是 regression 是直接 conditioning on a Gaussian variable，而 classification 是 conditioning through a nonlinear likelihood。
+
+因此 regression 只要做一次条件高斯就够了；classification 则必须先近似 posterior over $f$，再去算 predictive。这也是为什么课件在这一章反复强调 Laplace。
+
+\subsection{训练阶段：对训练点上的 \texorpdfstring{$f$}{f} 做 Laplace 近似}
+
+先写后验对数：
+\[
+\log p(f\mid X,y) = \log p(y\mid f) + \log p(f\mid X) + C.
+\]
+
+其中
+\[
+\log p(y\mid f) = y^\top f - \sum_{n=1}^N \log(1+e^{f_n}),
+\]
+\[
+\log p(f\mid X) = -\frac12 f^\top K^{-1}f - \frac12\log|K| - \frac N2\log(2\pi).
+\]
+
+于是梯度条件为
+\[
+\nabla_f \log p(f\mid X,y) = y - \sigma(f) - K^{-1}f = 0.
+\]
+
+这给出 MAP 方程：
+\[
+f_{\mathrm{MAP}} = K\bigl(y-\sigma(f_{\mathrm{MAP}})\bigr).
+\]
+
+这个方程是隐式的，一般用 Newton 法求解。然后再取 Hessian：
+\[
+H = -\nabla\nabla \log p(f\mid X,y)\big|_{f=f_{\mathrm{MAP}}}
+= W + K^{-1},
+\]
+其中
+\[
+W = \operatorname{diag}\bigl\{\sigma(f_{\mathrm{MAP}})(1-\sigma(f_{\mathrm{MAP}}))\bigr\}.
+\]
+
+于是
+\[
+p(f\mid X,y) \approx q(f)=\mathcal{N}(f\mid f_{\mathrm{MAP}}, H^{-1}).
+\]
+
+这里特别漂亮的一点是：$W$ 来自 Bernoulli likelihood 的局部曲率，$K^{-1}$ 来自 GP prior 的曲率；两者相加正好构成近似 posterior 的 precision。
+
+\subsection{测试阶段：先预测 \texorpdfstring{$f_*$}{f*}，再压到概率空间}
+
+对测试点 $x_*$，先考虑 latent variable $f_*$. 在 Laplace 近似下，它的后验预测分布可近似写成
+\[
+p(f_*\mid x_*,X,y) \approx \mathcal{N}(f_*\mid c,d^2),
+\]
+其中均值与方差由课件给出为
+\[
+c = k(x_*,X)\bigl(y-\sigma(f_{\mathrm{MAP}})\bigr),
+\]
+\[
+d^2 = k(x_*,x_*) - k(x_*,X)\Bigl(W^{-1}+K(X,X)\Bigr)^{-1}k(X,x_*).
+\]
+
+但我们最终真正想要的是分类概率：
+\[
+p(y_*=1\mid x_*,X,y)=\int \sigma(f_*)\,p(f_*\mid x_*,X,y)\,df_*.
+\]
+
+这个积分仍然没有精确 closed form，于是再一次用上一章的 probit trick：
+\[
+p(y_*=1\mid x_*,X,y)
+\approx
+\sigma\!\left(\left(1+\frac{\pi d^2}{8}\right)^{-1/2}c\right).
+\]
+
+所以 GP classification 的预测，是“两层近似”叠在一起：
+
+\begin{enumerate}
+    \item 用 Laplace 近似训练点上的 posterior over $f$；
+    \item 用 sigmoid-probit approximation 近似测试点上的 predictive probability。
+\end{enumerate}
+
+\subsection{这一步和 Bayesian logistic regression 的关系}
+
+这章最好的理解方式，不是把 GP classification 当一个完全独立的新模型，而是把它看成 Bayesian logistic regression 的函数空间版本：
+
+\begin{center}
+Bayesian logistic regression: 对参数 $w$ 做 Gaussian approximation.
+
+GP classification: 对训练点上的 latent function values $f$ 做 Gaussian approximation.
+\end{center}
+
+所以两者共享同一种 inference logic：
+\[
+\text{non-Gaussian posterior} \Longrightarrow \text{Laplace around MAP} \Longrightarrow \text{approximate predictive}.
+\]
+
+区别只在于，前者工作在参数空间，后者工作在函数空间。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figs/week06a/slide_14.jpg}
+    \caption{GP classification 的直觉图：先用 GP 对 latent score 建模，再通过 sigmoid 得到类别概率。}
+\end{figure}
+
+\subsection{大图景：从 exact GP 到 approximate GP}
+
+课件后面专门给了一个“approximate GP” 的大图景。它传达的核心很重要：
+
+\begin{itemize}
+    \item GP regression 是 exact 的，但代价是 $\mathcal{O}(N^3)$；
+    \item GP classification 连 exact posterior 都拿不到，所以除了计算复杂度，还有 inference complexity；
+    \item sparse GP、variational inference、EP、sampling 等方法，都是在这两层困难上继续做近似与扩展。
+\end{itemize}
+
+所以 GP classification 其实站在一个研究分叉点上：它既连向 probabilistic inference，也连向 scalable GP。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week06a/slide_23.jpg}
+    \caption{Approximate GP 的大图景：从 exact GP regression，到 GP classification 的 Laplace/VI/EP，再到 sparse GP 与大规模近似。}
+\end{figure}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}
+
+\[
+p(f\mid X)=\mathcal{N}(f\mid 0,K).
+\]
+
+\[
+p(y\mid f)=\prod_{n=1}^N \sigma(f_n)^{y_n}\bigl(1-\sigma(f_n)\bigr)^{1-y_n}.
+\]
+
+\[
+\nabla_f\log p(f\mid X,y)= y-\sigma(f)-K^{-1}f.
+\]
+
+\[
+f_{\mathrm{MAP}} = K\bigl(y-\sigma(f_{\mathrm{MAP}})\bigr).
+\]
+
+\[
+H = W + K^{-1},
+\qquad
+W=\operatorname{diag}\{\sigma(f_{\mathrm{MAP}})(1-\sigma(f_{\mathrm{MAP}}))\}.
+\]
+
+\[
+p(f\mid X,y) \approx \mathcal{N}(f\mid f_{\mathrm{MAP}},H^{-1}).
+\]
+
+\[
+p(y_*=1\mid x_*,X,y)
+\approx
+\sigma\!\left(\left(1+\frac{\pi d^2}{8}\right)^{-1/2}c\right).
+\]
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}
+
+\begin{itemize}
+    \item 解释 GP classification 的模型结构：为什么要引入 latent function $f$。
+    \item 解释为什么 posterior over $f$ 不再是 Gaussian，以及难点到底出在哪里。
+    \item 从 log posterior 出发，写出 gradient、MAP 条件、Hessian 的结构。
+    \item 解释 $W$ 的统计意义：它是 likelihood 局部曲率形成的权重矩阵。
+    \item 解释为什么预测时要先对 $f_*$ 做高斯近似，再把它压到类别概率空间。
+    \item 解释 GP classification 与 Bayesian logistic regression 的关系：两者共享同一个 approximate inference pattern。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}
+
+\begin{itemize}
+    \item GP classification 里的高斯对象不是标签 $y$，而是 latent function $f$。
+    \item 不能把 GP regression 的预测公式直接照搬到分类上；分类里 likelihood 已经变了。
+    \item $f_{\mathrm{MAP}}$ 不是训练标签本身，而是最可能的 latent score vector。
+    \item 近似 predictive probability 不是“把 $c$ 直接代进 sigmoid”就完了；$d^2$ 会通过校正因子把概率拉回中间。
+    \item 这章的重点不是记住 Newton 法实现细节，而是看清 posterior、Hessian 与 predictive 的统计结构。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}
+
+高概率会考以下几类：
+
+\begin{enumerate}
+    \item 结构解释题：说明 GP classification 模型如何由 GP regression 修改而来。
+    \item 推导题：从 $\log p(f\mid X,y)$ 写出梯度与 Hessian，解释各项来源。
+    \item 对比题：比较 Bayesian logistic regression 与 GP classification 的相同点和不同点。
+    \item 直觉题：解释为什么 predictive probability 需要把 latent Gaussian uncertainty 再 through a sigmoid/probit 校正。
+\end{enumerate}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}
+
+GP classification 今天仍然是 small-data classification、active learning、Bayesian decision making 的重要基线；而它背后的 approximate inference 思想，则和现代 probabilistic deep learning 完全同源。更大规模时，人们会转向 sparse GP、SVGP、deep kernel learning、deep Gaussian processes，甚至把神经网络作为 feature extractor 再接 GP head。
+
+所以这章真正保留下来的价值，不只是一个老模型，而是一种范式：
+\[
+\text{latent function modelling} + \text{non-Gaussian likelihood} + \text{approximate Bayesian inference}.
+\]
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}
+
+Gaussian Process classification 把分类问题提升为“对 latent function 做 GP 贝叶斯建模”，但也因此失去了解析后验；它的核心贡献不是 closed-form，而是清楚地展示了函数空间中的近似推断是怎样工作的。
+\end{essencebox}

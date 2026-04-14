@@ -1,0 +1,56 @@
+{
+  "project": {
+    "project_name": "High-Dimensional Foundations",
+    "project_type": "self_authored",
+    "editorial_role": {
+      "primary_function": [
+        "mathematical_rigor_source",
+        "theorem_and_derivation_reference"
+      ],
+      "strongest_for": [
+        "definitions_and_theorem_skeletons",
+        "proof_shaped_exposition",
+        "notation_decisions_for_math_heavy_projects"
+      ],
+      "avoid_as_default": [
+        "sole_house_style_authority"
+      ],
+      "extraction_bias": {
+        "prefer": [
+          "compact_edition_core_sections",
+          "high_signal_theorem_runs"
+        ],
+        "avoid_by_default": [
+          "repetitive_detailed_expansion_sections"
+        ]
+      }
+    }
+  },
+  "advisory_only": false,
+  "backlog": {
+    "gating_status": "targeted_pilot_after_blockers",
+    "recommended_rewrite_mode": "Run a rigor-first rewrite pass: notation map, theorem scaffolding, then pedagogy cleanup.",
+    "immediate_backlog": [],
+    "deferred_backlog": [],
+    "pilot_candidates": [
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/06_statistics.tex",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Matches the project's preferred compact rigor source for reusable sampling.; Aligns with the project's theorem-first extraction bias.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      }
+    ],
+    "sequencing_notes": [
+      "Burn down P0 items before starting any broad rewrite pass.",
+      "Keep theorem and notation cleanup ahead of pedagogy and style cleanup.",
+      "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+    ],
+    "backlog_summary": "High-Dimensional Foundations is currently in `targeted_pilot_after_blockers` mode. Its primary value remains mathematical_rigor_source, theorem_and_derivation_reference. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+  }
+}

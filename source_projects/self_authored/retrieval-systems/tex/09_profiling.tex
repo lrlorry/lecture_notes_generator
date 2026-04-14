@@ -1,0 +1,40 @@
+
+\section{性能分析工具：perf、VTune、likwid、Nsight、Flamegraph}
+
+\begin{logicbox}
+没有 profiling 的系统优化，很容易变成一种高技术含量的迷信。你必须能回答“慢在什么地方”而不是只说“我感觉这里应该慢”。
+\end{logicbox}
+
+\subsection{perf：Linux 上最常用的第一把刀}
+\code{perf} 适合先做热点定位和基础硬件计数器分析。你可以用它看 CPU cycles、instructions、IPC、cache misses、branch misses、TLB misses，并生成调用栈热点。做 ANN 时，perf 常常是第一步：先确认热点在距离核、堆维护、图扩展、mmap fault、还是锁竞争上。
+
+\subsection{VTune：更细的微架构视角}
+VTune 对 x86 CPU 微架构分析更强，尤其擅长回答：前端受阻、后端受阻、内存 bound、core bound、branch mispredict、uops 发射限制等问题。如果你已经知道热点函数，但还不清楚为什么热，VTune 往往比 perf 更系统。
+
+\subsection{likwid：测带宽与 NUMA}
+likwid 对带宽、NUMA、线程绑核实验很方便。做 ANN 时，它特别适合回答两个问题：一是多线程把带宽打到哪里了，二是绑核和本地分配是否真的改善了吞吐。
+
+\subsection{Nsight：GPU profiling}
+当 GPU 加速加入后，Nsight 能帮你看 kernel 时间、occupancy、warp divergence、global memory throughput、shared memory 利用、PCIe 传输时间。没有它，你很难判断 GPU 慢是因为 kernel 本身、访存模式，还是 CPU-GPU 传输。
+
+\subsection{Flamegraph：把调用栈热度画出来}
+Flamegraph 对“系统全景感”非常有帮助。它不直接告诉你微架构原因，但能迅速显示时间花在什么调用路径上。对于复杂 ANN 系统，例如 query 路由 + 索引查找 + I/O + 合并，它能避免你只盯着一个局部函数，而忽略上层 orchestrator 开销。
+
+\subsection{如何设计 profiling 实验}
+第一，固定输入和负载，减少抖动。第二，分层测：先单线程、后多线程；先内存内、后 I/O；先计算核、后端到端。第三，优化前后一定要对照同一指标。第四，关注热点迁移：很多优化不是让程序整体“没热点”，而是把瓶颈从一个层转到另一个层。
+
+\begin{engineerbox}
+做 ANN profiling 时，最有价值的一种报告格式是：
+\begin{enumerate}
+  \item 当前场景（单 query / batch / QPS / 数据规模 / 索引参数）；
+  \item Top 3 热点函数；
+  \item Top 3 硬件瓶颈指标；
+  \item 你要做的优化假设；
+  \item 优化后热点和指标如何迁移。
+\end{enumerate}
+这会让实验结论非常干净。
+\end{engineerbox}
+
+\begin{takeawaybox}
+profiling 的终极作用，不是证明你会用工具，而是把系统优化从“凭经验拍脑袋”升级成“有因果闭环的工程推理”。这对做研究也很重要，因为你要向审稿人解释为什么方法快，而不是只展示一条 QPS 曲线。
+\end{takeawaybox}

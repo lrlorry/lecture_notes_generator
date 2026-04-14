@@ -1,0 +1,20 @@
+
+\section{附录册 K：按索引类型排障的系统手册}
+
+\subsection{如果你做 HNSW，先查什么}
+先查单线程热点：距离核、候选堆、visited、邻接表扫描谁最热。再查 branch miss 与 LLC miss，判断主要是控制流不规则还是访存不规则。然后查多线程扩展：QPS 曲线何时平台，是否出现 NUMA 漂移。最后再看是否值得做 query-aware warm start，因为它不只是算法层，也会改变数据路径。
+
+\subsection{如果你做 IVF-Flat，先查什么}
+先看 coarse quantizer 是否热，list 内扫描是否顺序、是否适合 batch。若 CPU 上跑，查 SIMD 利用率和带宽；若 GPU 上跑，查 batch 大小和 coalesced access。IVF-Flat 的排障通常比 HNSW 规则，因为它更接近块式计算。
+
+\subsection{如果你做 IVF-PQ，先查什么}
+重点看 LUT 构建和 LUT 使用。若 LUT 不常驻、code 布局乱、子空间访问不连续，性能会掉。CPU 上看 cache 与 SIMD，GPU 上看 shared memory 与 global memory 事务。PQ 的排障核心是“查表能否比搬原向量便宜很多”。
+
+\subsection{如果你做 DiskANN，先查什么}
+先分离内存热层与外存冷层开销。查 page fault 或显式 I/O 的比例，查 queue depth 是否足够，查是否存在一步一等的串行化。再看页布局是否让一次 I/O 值得：读回来这一页后是否真的能在页内做足够多工作。
+
+\subsection{如果你做 GPU ANN，先查什么}
+先确认 batch 是否足够大，数据是否常驻 GPU，kernel 是否规则。然后看 occupancy、warp efficiency、memory throughput、PCIe 开销。很多 GPU 实现不快，不是 kernel 不努力，而是传输和分支发散把收益吞了。
+
+\subsection{如果你做分布式 ANN，先查什么}
+先看扇出：每个 query 打到多少 shard。再看每 shard 返回多少候选，合并是否重。再看尾延迟由网络、远端存储还是局部搜索主导。最后考虑缓存和 query locality 是否能减少广播范围。

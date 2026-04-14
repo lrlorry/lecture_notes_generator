@@ -1,0 +1,111 @@
+\chapter{Stopping Problem、Anytime Algorithms 与预算分配}
+\chapterabstract{很多系统真正要学的不是“选哪个动作”，而是“何时停止、何时继续、多给谁预算”。这类问题横跨 optimal stopping、budget allocation 和 anytime algorithm，本章直接把它们连接到 early stop、dynamic ef 与 rerank depth。}
+\chapterroadmap{先讲 stopping 与 anytime 思维，再形式化预算分配，随后讨论在检索中的实例，最后说明为什么这比一次性静态预算更有价值。}
+\decisionchapterfocus
+\section{什么时候该停，什么时候继续搜}
+在许多真实系统里，最重要的决策是：当前结果已经够好吗？要不要再花一点计算换可能很小的收益？这就是 stopping problem。若系统还能随时返回当前最好结果，并在更多时间下逐步改进，则它是 anytime algorithm。
+
+ANN 搜索、reranking、multi-stage retrieval 和 agentic tool use 都有这个性质：多花预算通常会提升质量，但边际收益递减，而且不同 query 的收益曲线很不一样。
+
+\section{边际收益、停止规则与预算约束}
+
+设在步骤 $t$ 的状态为 $s_t$，继续计算的期望边际收益为
+\[
+\Delta_t = \E[V(s_{t+1})-V(s_t)\mid s_t,\text{continue}],
+\]
+继续的代价为 $c_t$。一个理想停止规则可写为
+\[
+\text{stop if }\Delta_t < c_t.
+\]
+若总预算为 $B$，还需满足
+\[
+\sum_{q} b(q)\le B,
+\]
+其中 $b(q)$ 是分配给 query 的预算。
+
+
+这个规则看起来朴素，却概括了很多系统启发式：progress/patience、收益递减判据、动态 rerank 深度、本质上都在比较未来可能收益与当前成本。难点在于 $\Delta_t$ 不可直接知道，只能靠状态特征近似。
+
+预算分配则更进一步：不是每个 query 都该拿同样预算。easy query 继续算常常纯浪费，hard query 却可能值得追加更多计算。
+
+\begin{examplebox}
+\textbf{一个最小 dynamic ef 心像}
+
+设 ANN 搜索一开始用较小的 ef 打开局面，然后边搜边观察三个信号：
+\begin{itemize}[leftmargin=2em]
+  \item 最近几步新近邻发现率是否还高；
+  \item frontier 分数是否还在明显改善；
+  \item 当前候选是否已经覆盖多个语义簇，还是仍然很单一。
+\end{itemize}
+若这三个信号都显示“还在挖到新东西”，继续扩 ef 往往是值的；若它们都开始停滞，再继续搜通常只是把成本堆高。这就是 dynamic ef 的核心直觉：\textbf{不是所有 query 都值得同样深搜。}
+\end{examplebox}
+
+\decisionlocalrecap
+
+\section{Stopping Rule、Cascade 与 Anytime Retrieval}
+在检索中，状态信号可以来自 frontier 分数变化、新近邻发现率、候选多样性、query hardness 预测或 reranker 前后增益。一个成熟的 stopping policy 应同时看过程信号和 query 先验，而不是只看固定步数。
+
+这类方法之所以重要，是因为它们把平均预算变成可变预算。固定 ef 或固定 rerank depth 在 easy queries 上过搜，在 hard queries 上不够搜；动态策略才有机会同时改善平均延迟和 worst-group 质量。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 明确当前 stopping policy 依据什么信号。
+  \item 把 early stop 的误停代价单独分析。
+  \item 报告平均收益，也报告 worst-group 或 tail 影响。
+  \item 比较静态预算与动态预算在相同平均成本下的质量。
+  \item 确保 stopping 信号在运行时可得且开销低。
+\end{itemize}
+\end{conceptbox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+现象 & 更像哪类问题 & 最该查什么信号 \\
+平均 latency 很低但 hard query 质量明显差 & 过早停止 & hard bucket 的 frontier 增益、停止前候选覆盖、误停率 \\
+质量只涨一点但成本飙升 & 过度搜索 & candidate waste、新增有效近邻率、长尾 query 的边际收益 \\
+平均表现不错但少数 filter/query 类别非常差 & 预算分配不均 & query hardness 估计、filtered trace、worst-group cost allocation \\
+\end{tabularx}
+\end{center}
+
+\section{过早与过晚停止}
+\subsection{过早停止}
+这是最直接的风险：系统误以为已经足够好，实际上关键候选还没被发现。常见诱因包括 frontier 分数短暂平稳、head query 偏见、或 stopping policy 训练数据里 hard queries 太少。
+
+过早停止通常会伤害 tail queries 和 filtered queries，因为这两类本来就更需要额外预算。
+
+\subsection{过度搜索}
+另一个极端是系统几乎从不愿停，导致平均延迟飙升，却只换来很小质量提升。很多固定大预算系统就是这个问题：不是质量最好，只是没学会什么时候该停。
+
+对真实产品而言，过度搜索和低效一样是缺陷，因为它占用了本可分配给其他请求的资源。
+
+\begin{insightbox}
+\textbf{Stopping policy 的成熟度，不体现在它“会不会停”，而体现在它是否把预算真的挪到了值得的 query 上。} 一个只降低平均延迟、却持续伤害 hard bucket 的策略，不算真正学会预算分配。
+\end{insightbox}
+
+\section{Budgeted Retrieval 怎样节省 Rerank 与 Generation Cost}
+这章与你的 dynamic ef 设想几乎一一对应。ef 不是一开始拍个数字，而是搜索过程中可随状态调整的预算。关键问题就是：哪些过程特征能预测继续扩展是否还值。
+
+同样的思路也适用于 rerank 深度、tool call 次数和上下文扩展。
+
+\section*{实验与线上阈值校准}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 画收益-成本曲线，而不是只给单点结果。
+  \item 分析 early stop 在 hard query 上的行为。
+  \item 比较不同 stopping signal 的预测力。
+  \item 在相同平均成本下比较静态预算与动态预算。
+  \item 报告 candidate waste 或新增有效近邻率。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 stopping problem 在 retrieval 里如此核心？
+  \item 给出一个 ANN 搜索中的 stopping signal 集合。
+  \item 如何判断某个 stopping 策略是在过早停止还是在过度搜索？
+  \item 为什么动态预算可能同时改善平均延迟和 tail 质量？
+  \item 设计一个实验比较 progress/patience 与固定 ef。
+\end{enumerate}
+
+\keytakeaways{stopping 与预算分配是系统优化的核心问题；边际收益递减思想天然适用于 ANN、rerank 和 tool use；动态预算的价值在于让计算集中到真正值得的 query 上。}
+
+\researchprompt{一个很有潜力的方向是用 search trace 学习边际收益预测器，直接驱动 dynamic ef / dynamic rerank depth。}

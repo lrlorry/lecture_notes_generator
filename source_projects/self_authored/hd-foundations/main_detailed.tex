@@ -1,0 +1,129 @@
+
+\documentclass[12pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=1.25in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,longtable,multirow,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing,mindmap,shapes.geometric,shapes.symbols,patterns,trees,decorations.markings}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  urlcolor=blue!60!black,
+  citecolor=blue!50!black,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  bookmarksnumbered=true,
+  bookmarksdepth=2,
+  pdftitle={高维理论详细讲义}
+}
+\setstretch{1.55}
+\setlength{\parskip}{0.72em}
+\setlength{\parindent}{2em}
+\setcounter{tocdepth}{2}
+\setlist[itemize]{leftmargin=2.2em}
+\setlist[enumerate]{leftmargin=2.4em}
+\pagestyle{fancy}
+\setlength{\headheight}{15pt}
+\fancyhf{}
+\fancyhead[L]{高维理论详细讲义}
+\fancyhead[R]{\thepage}
+\titleformat{\section}{\LARGE\bfseries}{第\thesection 章}{0.7em}{}
+\titleformat{\subsection}{\Large\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.6em}{}
+
+\newtcolorbox{logicbox}{colback=blue!3,colframe=blue!45!black,title=Logic in one line,fonttitle=\bfseries,breakable}
+\newtcolorbox{intuitbox}{colback=orange!3,colframe=orange!55!black,title=直觉,fonttitle=\bfseries,breakable}
+\newtcolorbox{takeawaybox}{colback=green!3,colframe=green!40!black,title=Key takeaway,fonttitle=\bfseries,breakable}
+\newtcolorbox{warningbox}{colback=red!3,colframe=red!50!black,title=常见误解,fonttitle=\bfseries,breakable}
+\newtcolorbox{questionbox}{colback=purple!3,colframe=purple!50!black,title=本节要回答的问题,fonttitle=\bfseries,breakable}
+\newtcolorbox{connectionbox}{colback=gray!5,colframe=black!45,title=与全局主线的连接,fonttitle=\bfseries,breakable}
+\newtcolorbox{examplebox}{colback=cyan!3,colframe=cyan!45!black,title=例子,fonttitle=\bfseries,breakable}
+\newtcolorbox{proofbox}{colback=yellow!3,colframe=yellow!50!black,title=证明骨架,fonttitle=\bfseries,breakable}
+\newtcolorbox{readingbox}{colback=teal!3,colframe=teal!45!black,title=延伸阅读,fonttitle=\bfseries,breakable}
+\newtcolorbox{editorialbox}{colback=yellow!4,colframe=blue!45!black,title=编辑说明,fonttitle=\bfseries,breakable}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+\newtheorem{example}[theorem]{例}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cO}{\mathcal{O}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\argmin}{\mathop{\mathrm{argmin}}}
+\newcommand{\argmax}{\mathop{\mathrm{argmax}}}
+\newcommand{\cone}{\mathrm{cone}}
+\newcommand{\sign}{\mathrm{sign}}
+\DeclareMathOperator{\diam}{diam}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\title{高维理论详细讲义\\[0.4em]\large 按主讲义项目扩展，严格对齐 md 蓝图的详细版本}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+\section*{如何使用详细版}
+\begin{editorialbox}
+这份 detailed companion 不再与主讲义竞争目录主线，而是专门承担三件事：\textbf{theorem referee} 关心的证明骨架与条件边界，\textbf{pedagogy reviewer} 关心的难点拆解与 worked example，\textbf{chief editor} 允许保留的必要扩展阅读。凡是补充展开、深讲、问答回顾与图解补充，默认都属于 companion layer，而不是课堂主线本身。
+\end{editorialbox}
+\begin{takeawaybox}
+读法上先过主讲义，再按需切详细版对应章节。详细版现在有意把扩展层从目录主线里退后，因此你应该先读编号小节，再决定是否进入后面的扩展节。
+\end{takeawaybox}
+
+这份 detailed companion 的存在，不是为了把主讲义显得更短，而是为了把不同层级的学习任务真正分开。主讲义负责搭起世界观与统一骨架；详细版负责把“为什么这一步成立”“常见误解卡在哪”“如果换一个模型会怎样”这些问题拆开讲透。你应该把 detailed 版当成 theorem referee 与 pedagogy reviewer 共用的工作台，而不是一份更长、也因此更权威的主稿。
+
+\begin{definition}[Companion layer]
+若一份材料的职责是补充证明骨架、条件边界、worked example 与扩展问答，而不再承担课程主线本身的第一次呈现，我们称它属于 \emph{companion layer}。
+\end{definition}
+
+\begin{proposition}[Companion layer 的成功标准不是更长，而是更会拆难点]
+若详细版只是把同一主线重复拉长，而没有明确承担证明骨架、概念拆解与难点定位，那么它虽然更厚，却不会显著提升可学性。
+\end{proposition}
+
+\begin{proof}
+学习困难通常来自两类负担：一类是主线未成型，另一类是关键步骤无法拆开。若详细版只增加篇幅，却不把条件边界、证明桥梁与典型误解显式分层，读者面对的仍是同一种负担，只是材料更多。因此，真正有价值的 companion layer 必须把“哪里值得停、为什么会卡、补哪一块最值”写清楚。
+\end{proof}
+
+\begin{example}[怎样配合主稿阅读统计详细版]
+先在主讲义里把“basic inequality $\to$ cone condition $\to$ RSC/RE $\to$ error bound”这条骨架记住，再回到详细版补每一步的量级、条件区分和反例。这样你读证明时看到的是被放大的主线，而不是第一次见到的一大堆局部技巧。
+\end{example}
+\input{detailed_tex/00_preliminaries}
+\input{detailed_tex/01_geometry_detailed}
+\input{detailed_tex/02_probability_detailed}
+\input{detailed_tex/03_random_matrices_detailed}
+\input{detailed_tex/04_dimension_reduction_detailed}
+\input{detailed_tex/05_statistics_detailed}
+\input{detailed_tex/06_optimization_detailed}
+\input{detailed_tex/07_information_limits_detailed}
+\input{detailed_tex/08_modern_topics_detailed}
+\input{detailed_tex/09_canonical_models_detailed}
+\input{detailed_tex/10_toolkits_detailed}
+\end{document}

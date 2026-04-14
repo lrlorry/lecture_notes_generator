@@ -1,0 +1,119 @@
+\chapter{研究议程：把序列决策真正服务于 Retrieval 与 ANN}
+\chapterabstract{本章总结本卷：RL/bandit 对你有用，不是因为它们时髦，而是因为 retrieval 系统天然存在机制选择、预算分配和终止决策。关键是把问题定义清楚，而不是盲目套算法。}
+\chapterroadmap{先收束全卷核心判断，再提出几条最值得做的方向：query-aware budget、contextual planner、drift-aware control 和 retrieval 模拟环境。}
+\decisionchapterfocus
+\section{这卷真正的决策主线是什么}
+对 retrieval/ANN 研究者而言，RL 最容易犯的错误是直接从算法出发，而不是从问题结构出发。真正应该先问的是：这是单步选择还是多步控制？动作是离散还是连续？反馈是否及时？环境是否漂移？只有这些问题答清楚，算法选择才有意义。
+
+我认为最值得做的不是泛泛的 PPO 检索，而是几条更窄但更扎实的方向：query-aware planner selection、dynamic budget allocation、stopping policy、以及 drift-aware recalibration。
+
+\section{从问题结构到算法选择}
+
+一个实用的映射是：
+\[
+\text{single-step choice} \rightarrow \text{bandit/contextual bandit},
+\]
+\[
+\text{multi-step adaptive control} \rightarrow \text{MDP/stopping/RL},
+\]
+\[
+\text{drifting environment} \rightarrow \text{online recalibration / non-stationary decision}.
+\]
+目标统一写成
+\[
+\max \E[\text{quality} - \lambda\cdot \text{cost}].
+\]
+
+
+这个映射并不花哨，但非常实用。它迫使你把算法和问题结构一一对应，而不是看到 RL 就想套到所有地方。
+
+对大多数 retrieval 系统，最先落地的通常不是深度 RL，而是 contextual bandit 与 stopping。因为它们更可解释、更稳、更容易做 oracle 对比。
+
+\begin{definition}[Oracle heterogeneity ratio]
+设 $\pi^\star(q)$ 是按 query 选择的 oracle 策略，$\pi_{\mathrm{fix}}^\star$ 是全局最优固定策略，定义 oracle 异质性比为
+\[
+\mathrm{OHR}
+=
+\frac{\E_q[U(q,\pi^\star(q))]-\E_q[U(q,\pi_{\mathrm{fix}}^\star)]}
+{\left|\E_q[U(q,\pi_{\mathrm{fix}}^\star)]\right|+\varepsilon}.
+\]
+它衡量的是：如果允许 query-aware 决策，相对于最佳统一默认策略究竟还能多赚多少效用。
+\end{definition}
+
+\begin{proposition}[没有明显 oracle 异质性时 不值得把问题硬做成复杂决策]
+若 $\mathrm{OHR}$ 很小，说明不同 query 间的最优动作差异有限，此时把系统改造成复杂 controller 往往只会增加维护成本；反之，若 $\mathrm{OHR}$ 明显为正且主要来自 tail 或 hard-query 子群，query-aware 决策才真正值得做。
+\end{proposition}
+
+\begin{proof}
+decision layer 的存在价值来自“不同输入应走不同动作”。若 oracle 与最佳固定策略几乎一样，说明 query 间的策略差异没有形成真实的效用空间，复杂 controller 难以获得稳定边际收益。只有当不同 query 的最优预算、路径或终止时机确实分化时，控制器才可能把这种异质性兑现为系统收益。
+\end{proof}
+
+\decisionlocalrecap
+
+\section{三条值得做的 Decision-Systems 研究线}
+如果要写出有说服力的工作，我建议按如下顺序：先构造 oracle，证明 query 之间确实存在策略/预算异质性；再用简单可解释模型逼近 oracle；只有当简单方法遇到明显天花板，才考虑更复杂 RL。
+
+另一条非常关键的线是构建模拟环境或离线重放平台。没有这个基础，序列决策研究很容易停留在一次性实验，不可复现也不可扩展。
+
+\begin{examplebox}[三种 retrieval workload 的决策价值并不一样]
+对一个 FAQ 检索系统，所有 query 长度、目标文档数和流量模式都相对稳定，$\mathrm{OHR}$ 往往很小，固定阈值策略就够用；对企业 RAG，query 长短、权限过滤和证据链长度高度异质，$\mathrm{OHR}$ 往往主要来自 tail workload，此时 stopping 与 planner routing 更值得研究；对 ANN serving，若 easy/hard query 的 oracle budget 曲线差异很大，则动态 ef 才真正能带来端到端收益。
+\end{examplebox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+研究问题 & 先证明什么 & 再考虑什么方法 \\
+query-aware budget & 不同 query 的 oracle budget curve 是否显著分叉 & stopping / contextual budget allocator \\
+planner selection & 不同 filter/selectivity 下默认 planner regret 是否显著 & routing bandit / lightweight controller \\
+drift-aware control & 工作负载漂移是否会让固定策略持续退化 & recalibration / non-stationary bandit \\
+\end{tabularx}
+\end{center}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 从 oracle 和 problem definition 开始，而不是从算法名字开始。
+  \item 优先用 regret、utility 和成本曲线说话。
+  \item 对比简单基线，证明复杂方法必要。
+  \item 在漂移环境下做评测，而不是只在静态 benchmark。
+  \item 保留可解释特征和可审计日志。
+\end{itemize}
+\end{conceptbox}
+
+\section{哪些 Decision 研究会被工具名带偏}
+\subsection{算法堆得很重，问题却没定义清楚}
+这是 RL for systems 最常见的问题：方法复杂、实验漂亮，但没人知道它到底在解决什么结构问题。
+
+如果没有 oracle、没有动作/状态定义、没有 regret 语言，工作会显得很虚。
+
+\subsection{忽视上线可维护性}
+系统策略最终要上线运行，因此可解释性、回滚能力、监控与漂移检测都很关键。只在离线实验里好用的复杂策略，实际价值往往有限。
+
+这也是为什么 lightweight controller 在系统场景里常常更有生命力。
+
+\section{从 Retrieval 出发怎样选决策语言}
+对你未来的 filtered ANN / query-aware ANN 研究，这一卷给的是语言和方法论：先证明默认策略在不同 query 上亏多少，再研究如何更聪明地分配预算与选择路径。
+
+这样你就不是在做“某个 heuristic 比另一个 heuristic 高一点”，而是在做一个清晰的 decision problem。
+
+\section*{做题方向与论文口味}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 构造 oracle planner / oracle budget 作为上界。
+  \item 比较 bandit、contextual bandit 与 stopping policy 的边际收益。
+  \item 报告 drift 场景下的策略退化与再校准收益。
+  \item 维护完整搜索日志，支持离线重放。
+  \item 量化控制本身的计算开销。
+\end{itemize}
+
+\section*{收束问题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 retrieval 里的很多问题更适合 bandit/stopping 而不是重型 RL？
+  \item 给出一个从 oracle 到 lightweight controller 的研究流程。
+  \item 如何构建一个 ANN decision benchmark？
+  \item 为什么 drift-aware control 对线上系统很重要？
+  \item 讨论可解释性在系统策略中的价值。
+\end{enumerate}
+
+\keytakeaways{RL/bandit 的真正价值在于给 retrieval/ANN 提供问题定义与优化语言；最值得做的是小而硬的 decision problem，而不是大而虚的端到端 RL。}
+
+\researchprompt{强烈建议围绕 oracle regret、dynamic budget 和 filtered workload 构建一个系统性研究框架。}

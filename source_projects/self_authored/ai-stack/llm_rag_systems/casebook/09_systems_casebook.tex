@@ -1,0 +1,40 @@
+\chapter{Casebook：成本链、证据链与控制链如何缠在一起}
+\chapterabstract{LLM 系统讲义最容易犯的错误，是把推理、RAG 和 agent 各讲一遍，却不解释它们如何通过成本链、证据链和控制链相互作用。本章专门把这三条链缠在一起讲。}
+\chapterroadmap{先看 prefill/decode 与缓存瓶颈，再看 RAG 的证据链如何改写上下文成本，最后看 agent control 为什么会把前两条链联动起来。}
+\systemschapterfocus
+
+\section{案例一：TTFT 不是唯一瓶颈，Decode 也不是唯一真相}
+很多团队会把所有延迟问题都归结为“模型太大”或“decode 太慢”。但对真实系统来说，prefill、queueing、KV cache、batching 和 retrieval 前置延迟可能轮流成为主导瓶颈。
+
+\begin{examplebox}[同一个产品的两种延迟画像]
+短问答流量以 prefill 和排队为主，用户最敏感的是 TTFT；长上下文 RAG 则常常在 decode 与 cache 管理上更痛。若教学上只讲一个统一的 latency 故事，学生会以为所有优化都该朝同一方向发力。
+\end{examplebox}
+
+\section{案例二：RAG 不是“多拿点文档”，而是重写成本结构}
+一旦引入 retrieval，系统成本不再只由模型 token 决定，还由 chunk 粒度、packing 冗余、证据多样性和 rerank 深度决定。
+
+\begin{definition}[End-to-end token budget]
+对一个 RAG 请求而言，检索前置文本、最终上下文、工具返回以及模型生成共同占用的总 token 与系统时间预算，称为 end-to-end token budget。它比单纯的 context length 更贴近真实成本。
+\end{definition}
+
+\begin{proposition}[高质量 retrieval 可以替代一部分长上下文]
+若更强的检索与 packing 能显著提高 evidence coverage，则在固定回答质量目标下，系统往往可以用更短上下文替代盲目拉长输入窗口。
+\end{proposition}
+
+\begin{proof}
+长上下文的价值在于提高关键证据进入模型的概率。若 retrieval 已经把关键证据高质量地聚焦到少量 chunk 中，那么额外增加大量背景 token 的边际收益会下降，而成本会继续上升，因此高质量 retrieval 可以替代一部分“暴力堆上下文”的做法。
+\end{proof}
+
+\section{案例三：Agent 会把成本链和证据链再变成控制链}
+工具调用与 agent 把“检索一次还是多次、是否继续搜索、是否切换工具”都变成显式动作。于是系统不仅要问“证据够不够”，还要问“下一步行动值不值”。
+
+\begin{examplebox}[一个受控代理与一个过度代理]
+受控代理只允许三种动作：补检索、调用结构化数据库、结束回答；它在每步都检查是否已有充分证据。过度代理则允许无限重试和随意切换工具，结果是 token 爆炸、轨迹难解释、错误更难复盘。这个例子说明，agent 的问题首先是控制问题，而不是花哨推理问题。
+\end{examplebox}
+
+\section{为什么这卷一定要有 casebook}
+若没有这些跨章案例，学生很容易把量化、RAG 和 agent 分别记成“模型优化”“检索模块”“工具增强”。真正的系统讲义应该让他们看到：这三者共享的是同一套成本-证据-控制语言。
+
+\keytakeaways{顶级系统讲义不能只堆模块知识，必须反复把 TTFT、KV cache、retrieval coverage、packing 与 agent action 放回同一张预算图里。}
+
+\researchprompt{可以继续扩写 retrieval-conditioned scheduler：让检索质量预测后续 decode 负载，再反向决定调度与 agent budget。}

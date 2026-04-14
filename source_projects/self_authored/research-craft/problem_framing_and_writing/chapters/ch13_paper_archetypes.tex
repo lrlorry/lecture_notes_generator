@@ -1,0 +1,72 @@
+\chapter{论文原型：Systems、ML、Diagnosis、Benchmark、Design}
+
+\section{为什么要学习论文原型}
+很多学生写作时最大的困难，不是句子不会写，而是不知道自己的稿子到底属于什么原型。不同原型的论文，应该优先回答不同问题，组织不同证据。若原型判断错了，后续所有写作都会错位。
+
+\section{原型判断本质上是在分配证据预算}
+论文原型不是给自己贴一个好听标签，而是在决定你该把最稀缺的篇幅和证据预算花在哪里。Systems design paper 若把大量空间花在微小模型技巧上，就会忽视真实约束；diagnosis paper 若花太多篇幅包装成“新方法”，就会稀释它真正的澄清价值。判断原型的核心问题只有一个：\term{读者最终要靠什么证据相信你最重要的那句话。}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.16\textwidth} p{0.22\textwidth} p{0.23\textwidth} X}
+\toprule
+原型 & 核心 claim & 必须最强的证据 & 最常见错配 \\ \midrule
+Systems design & 在真实约束下实现了更好 trade-off & 资源结算、tail behavior、部署边界 & 把局部实验写成普适方法论 \\ \midrule
+ML / method & 某种机制带来稳定增益或更好泛化 & 协议严谨的比较、机制分析、泛化切片 & 用系统背景掩盖学习主线偏弱 \\ \midrule
+Diagnosis & 澄清了现象、病理或默认叙事的局限 & 边界图、失败模式、反例与审计实验 & 硬包装成“提出新方法” \\ \midrule
+Benchmark / protocol & 改变了社区比较方式或构念测量 & 覆盖面、有效性、使用说明、误判示例 & 只展示规模，不解释为何更合理 \\ \midrule
+Design principle & 提炼出跨 setting 也成立的原则 & 跨实例证据、边界条件、抽象层稳定性 & 把单一实现误写成普遍原则 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Systems design paper}
+Systems design paper 的核心是：真实约束、关键瓶颈、设计取舍、测量纪律、部署意义。它不需要假装自己是学习理论论文，但必须把成本、边界、failure mode 写清。主图通常包括 operating point、资源结算、tail behavior 和 ablation on bottlenecks。
+
+\section{ML / method paper}
+ML paper 的核心是：问题设定、学习机制、泛化、evaluation protocol、与现有方法的结构差异。它可以包含系统动机，但不应让系统描述盖过学习主线。主图通常包括总体效果、泛化切片、训练/推理代价以及关键机制分析。
+
+\section{Diagnosis paper}
+Diagnosis paper 的价值不在于提出一个更强方法，而在于澄清现象、边界、失败模式、评价病理或默认叙事的局限。它最需要的是证据清洁度与语言克制。很多顶级工作其实更接近 diagnosis，而不是 method。
+
+\section{Benchmark / protocol paper}
+这类工作最容易被低估，也最容易写虚。真正好的 benchmark paper 不是“我们收集了一个更大数据集”，而是“我们改变了社区比较方式，并说明为什么原比较方式会导致系统性误判”。它必须回答构念有效性、覆盖面、可比性与使用说明。
+
+\section{Design principle paper}
+这类论文介于方法与概念之间。它提出的不是某个固定实现，而是一条在多个 setting 下都值得采纳的设计原则。难点在于：若证据不够，很容易把 method 误写成 principle。要站住，通常需要更强边界分析与跨实例证据。
+
+\section{最常见的原型错位}
+学生稿里最常见的错位，大致有三种：
+\begin{itemize}
+  \item 把 diagnosis paper 写成 method paper，于是不断道歉“方法不够新”，却忽略了自己真正的价值是澄清边界；
+  \item 把 systems design paper 写成 benchmark paper，于是只展示结果表，却没有把真实约束与 trade-off 讲清楚；
+  \item 把单一技巧写成 design principle，于是在没有跨 setting 证据时就过早上升到原则语言。
+\end{itemize}
+一旦原型错位，最明显的症状就是：标题、摘要、图表、贡献句彼此不在同一层上说话。读者会感觉“内容不少，但不知道论文到底想成为什么”。
+
+\begin{writingbox}
+如果你不确定自己的论文原型，先别急着改句子。先写三行：
+\begin{enumerate}
+  \item 这篇论文最想改变社区哪一种默认做法或默认看法；
+  \item 若只能保留两张图，必须是哪两张；
+  \item reviewer 最应该因为哪类证据而信你。
+\end{enumerate}
+这三行通常足以逼出真正原型。
+\end{writingbox}
+
+\section{用前三张图检验原型是否稳定}
+一个很实用的经验规则是：只看标题、摘要和前三张图，就应能大致判断论文原型。若前三张图分别在讲三个不同层级的故事，例如图一在讲 systems trade-off，图二在讲 learning mechanism，图三又在讲 benchmark coverage，那么这往往说明论文原型尚未收束。顶级稿子的前三张图，通常都在为同一种 claim service。
+
+\begin{exercisebox}
+请给你当前的稿子判一个原型，并写出两个最不该模仿的原型。若你无法判断自己的论文属于哪一类，那么写作错位几乎是必然的。
+\end{exercisebox}
+
+
+\section{原型选择是一种早期承诺，而不是投稿前标签}
+论文原型越晚决定，后期返工成本越高。因为原型一旦不同，连你该优先收集什么证据、该让哪张图当前三张、该如何写贡献句，都会不同。许多学生直到投稿前才问“这更像 systems 还是 diagnosis”，其实为时已晚。更成熟的做法是在项目中期就初判原型，然后让实验与写作共同朝那个方向收束；若后续发现原型判断错了，就尽早整体改写，而不是局部修句。
+
+\begin{warningbox}
+最危险的状态不是原型选错，而是原型漂移：标题像 method，前三张图像 diagnosis，discussion 又像 design principle。原型漂移会让 reviewer 很难形成稳定预期，因此同样的边界，在他眼里会显得比实际更严重。
+\end{warningbox}
+
+\section{混合型论文也应有“主原型”和“辅原型”}
+有些工作天然跨原型，例如既有 diagnosis 成分，又给出 method；既涉及 systems trade-off，又提出 protocol critique。此时不要强行假装自己只有一种身份，而应明确主原型和辅原型：主原型决定证据预算和论文节奏，辅原型决定哪些支撑材料必须补到位。这样既能保留工作的复合价值，又不会让全文失去中心。

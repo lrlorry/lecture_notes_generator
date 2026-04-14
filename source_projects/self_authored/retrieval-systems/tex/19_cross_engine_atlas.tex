@@ -1,0 +1,120 @@
+\chapter{Cross-Engine Atlas：把 HNSW、IVF/PQ、DiskANN、GPU 与服务链放进同一张系统地图}
+
+\begin{intuitbox}
+前面的案例章告诉你每条执行路径怎么长，\textbf{这一章则把所有路径放到一张总地图上比较。} 目标不是选出“最好的引擎”，而是训练这样一种判断：给定数据几何、资源预算、服务目标和 workload 结构，哪类引擎更自然，哪类引擎会逆天而行，第一批 profiling 该看什么，哪些优化最可能有迁移性。
+\end{intuitbox}
+
+\section{为什么必须做跨引擎对照}
+
+如果你只盯着 HNSW，会很容易把所有问题都解释成 graph navigation；如果你只盯着 IVF/PQ，会把很多问题解释成扫描、量化与 LUT；如果你只盯着 LLM serving，又会把所有瓶颈归结为 GPU 和 KV cache。\textbf{跨引擎 atlas 的价值，在于它逼你承认：不同系统并不是“同一个问题的不同代码”，而是站在不同资源假设上的设计点。}
+
+成熟的课程不应让学生只会说“某个系统快”，而要让他会说：
+\begin{itemize}
+    \item 这个系统把成本押在了哪些资源上；
+    \item 它依赖哪类 workload 结构才能显得自然；
+    \item 它最怕哪类失配；
+    \item 它的优化空间主要在 kernel、layout、调度、I/O、网络还是服务边界。
+\end{itemize}
+
+\section{五类 archetype}
+
+\begin{longtable}{p{2.6cm}p{3.2cm}p{3.5cm}p{4.2cm}}
+\toprule
+类型 & 主导执行风格 & 最敏感资源 & 最典型的失败方式 \\
+\midrule
+HNSW / graph ANN & pointer chasing + heap/top-$k$ + 条件分支 & cache/DRAM、branch、NUMA、tail & 随机访存、长 query、visited / candidate 膨胀 \\
+IVF / PQ / Flat & 扫描、查表、重排、压缩解码 & 字节流、cache line、SIMD、带宽 & probe 过多、LUT 开销、字节优势被协调成本抵消 \\
+DiskANN / 外存 ANN & 页访问、异步 I/O、队列深度 & SSD、page cache、queue depth、merge & 队列不满、随机读失控、冷启动和 tail 爆炸 \\
+GPU ANN / dense inference & 批量张量化、规则访存、kernel 调度 & 显存带宽、合并访存、PCIe、warp 效率 & 不规则性太强、batch 太小、copy 抵消 kernel 收益 \\
+RAG / LLM serving & 多阶段队列、prefill/decode、cache 管理 & GPU memory、调度、上下文、service coordination & 阶段互相争资源、queueing 放大、端到端预算失衡 \\
+\bottomrule
+\end{longtable}
+
+这张表最重要的不是内容记忆，而是训练一种习惯：面对一个系统，先问它属于哪类 archetype，再决定该用哪套 profiling 语言。
+
+\section{什么时候 HNSW 自然，什么时候不自然}
+
+HNSW 自然的场景，是你愿意用内存空间换灵活导航，希望在内存内获得较高 recall，并且 workload 中 query 的局部路径长度不会经常失控。它的美感来自：在很多中等规模、高内存、较稳定 workload 下，图导航能给出很好的 latency/quality 折中。
+
+HNSW 不自然的场景，则包括：过滤强、条件子集几何与全局图结构严重错配、长尾 query 很多、数据已大到必须依赖外存、以及多租户环境下 tail 特别敏感。此时你若还坚持把所有问题都写成 graph 优化，往往是在逆着系统边界做设计。
+
+\section{什么时候 IVF/PQ 自然，什么时候不自然}
+
+IVF/PQ 自然的地方在于：它能把一部分“智能”前移到布局与压缩上，从而让执行路径更接近连续扫描和查表。这让它更容易吃到 SIMD、batching、cache 友好布局和字节节省带来的好处。对大规模检索、成本敏感部署、以及你愿意接受近似与压缩的场景，它常常是非常系统化的选择。
+
+但 IVF/PQ 也有自己的失配：当 probe 数大幅增加、过滤让 list 访问失去规律、或者你必须为非常小的延迟预算频繁重建 lookup table 时，它的字节优势可能会被 coordination 与重排代价冲掉。很多人只看“压缩比”，却忽略“压缩后如何被执行”，这是理解 IVF/PQ 时最常见的偏差。
+
+\section{外存和 GPU 为什么不是“更快版本”}
+
+DiskANN 不是 HNSW 的“SSD 加强版”，GPU ANN 也不是 IVF 的“显卡加速版”。它们本质上是换了一套系统假设。外存路径要求你尊重页、队列深度、异步 I/O 和冷热状态；GPU 路径要求你尊重规则性、批量、合并访存和 host-device 边界。\textbf{一旦你的问题结构不匹配这些假设，再强的设备也只能放大失配。}
+
+这也是为什么很多方法在 CPU 上不值，在 GPU 上突然值钱；或者反过来，在单机内存里合理，一到 SSD 或分布式上就彻底崩掉。跨引擎 atlas 的意义，正是帮助你看到“什么变了”。
+
+\section{把 profiling 问题也做成 atlas}
+
+不同 archetype 的第一批 profiling 关注点应该完全不同：
+\begin{itemize}
+    \item HNSW：先看 LLC miss、branch miss、长 query 分布、visited / candidate 膨胀；
+    \item IVF/PQ：先看 probe 数、字节读取、LUT / reorder 时间、SIMD 利用；
+    \item DiskANN：先看 page fault、SSD queue depth、异步提交与完成时间、冷/热切换；
+    \item GPU ANN：先看 batch size、coalescing、warp divergence、PCIe overlap；
+    \item RAG / serving：先看 queue time、prefill/decode 比例、KV cache 占用、rerank 与 generation 争资源。
+\end{itemize}
+
+如果你拿 HNSW 的问题树去诊断 LLM serving，或拿 GPU kernel 指标去解释网络 fan-out，通常很难得到有用结论。atlas 的目的就是先把问题树选对。
+
+\section{哪些优化具有迁移性，哪些没有}
+
+有些优化几乎跨引擎通用，例如：更清晰的预算切分、更稳的 batching、更好的热冷分层、更明确的 queue discipline、更合理的 service boundary。这些都属于“协调层优化”。
+
+还有些优化则高度局部：例如某种对 pointer chasing 友好的 layout，未必迁移到 GPU；某种 page cache 热身策略，对内存内 graph 几乎无意义；某种 paged attention 技术，也不会直接改善 IVF 的 LUT 行为。\textbf{系统成熟度的一部分，就在于你能区分结构性优化与局部技巧。}
+
+\section{如何用 atlas 做架构选择}
+
+一个实用的做法，是先问四个问题：
+\begin{enumerate}
+    \item 你的主要预算压力在哪：内存、显存、SSD、网络还是 GPU 时？
+    \item 你的质量目标更依赖 candidate generation、rerank 还是 generation？
+    \item 你的 workload 更稳定还是更动态？更偏 easy-query 还是 tail-heavy？
+    \item 你的服务更怕平均吞吐不够，还是更怕 p95/p99 和多租户抖动？
+\end{enumerate}
+
+四个问题答完后，再回 atlas 看哪个 archetype 更自然。这样做的价值是：它把系统选择从“跟风某个引擎”变成“根据约束反推设计点”。
+
+
+
+\section{一个更可执行的比较矩阵：按 regime 反推 archetype}
+
+前面的 atlas 更像概念地图；真正落地选型时，很多人还会问：\emph{给定 workload 和服务目标，第一反应该偏向哪类 archetype？} 下面这张矩阵不提供“唯一正确答案”，而是提供\textbf{第一性排查顺序}。
+
+\begin{longtable}{p{3.0cm}p{2.2cm}p{2.2cm}p{2.2cm}p{2.2cm}p{2.4cm}}
+\toprule
+regime / constraint & HNSW & IVF/PQ & DiskANN & GPU 路径 & RAG/LLM serving \\
+\midrule
+内存充足、低延迟优先、数据常驻 & 强 & 中 & 弱 & 中 & 中 \\
+内存受限、成本敏感、允许压缩近似 & 中 & 强 & 中 & 中 & 弱 \\
+数据超内存、冷/热切换频繁 & 弱 & 中 & 强 & 弱 & 弱 \\
+批量较大、规则算子多、GPU 已是主设备 & 弱 & 中 & 弱 & 强 & 强 \\
+强过滤、条件子集几何变化大 & 弱到中 & 中 & 中 & 弱 & 中 \\
+多租户、tail 极敏感、服务链很长 & 中 & 中 & 中 & 中 & 强 \\
+端到端质量更受 rerank / generation 支配 & 弱 & 弱 & 弱 & 中 & 强 \\
+\bottomrule
+\end{longtable}
+
+这张表的读法很重要：它不是让你机械打勾，而是提醒你\textbf{先看主导约束，再看引擎}。例如，当系统已经明显被 rerank 与 generation 主导时，再争论 graph 与 IVF 谁快几个百分点，往往是把局部问题误当成主问题。反过来，当请求几乎全花在 candidate generation 上时，服务级花活也救不了布局与执行路径本身的不自然。
+
+\section{研究者视角：atlas 的真正用法}
+
+对研究者而言，atlas 最值钱的地方不是帮你选现成系统，而是帮你识别\textbf{真正可能成立的新问题}。例如：
+\begin{itemize}
+    \item 某个 query-aware 机制是否只对 graph archetype 有意义？
+    \item 某个 filtering 策略是否在外存路径上比内存路径更值得做？
+    \item 某个 rerank budget allocator 是否更像服务级调度问题而不是 ANN 问题？
+    \item 某个 KV cache 管理思想，是否能反向启发 retrieval cache / postings / metadata residency？
+\end{itemize}
+
+一旦你能这样提问题，atlas 就不再是“总结表”，而变成生成研究想法的地图。
+
+\begin{takeawaybox}
+\textbf{跨引擎 atlas 的核心价值，是让你先认清系统属于哪类设计点，再决定该用哪套语言、哪套工具、哪套优化动作。} 顶级课程真正教的，不是记住谁更快，而是学会先把地图画对。
+\end{takeawaybox}

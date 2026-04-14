@@ -1,0 +1,110 @@
+\chapter{附录：课程实验、Capstone 项目与评分 Rubric}
+
+\chapterabstract{这一附录把本卷真正升级为可授课、可考核、可项目化的讲义。内容包括多周实验安排、项目建议、交付物模板与评分标准。目标不是增加作业数量，而是让学生在完整证据链上工作。}
+
+\chapterroadmap{先给出四个多周实验；再给出六个 capstone 方向；最后提供 rubric、口头答辩要求和常见失败示例。}
+
+\representationchapterfocus
+
+\section{实验一：从 exact ceiling 到 ANN budget}
+
+学生需要选择一个公开或自建语料，先构建 exact search 基线，再在同一表示下比较不同 ANN 预算。关键不是谁曲线最高，而是要解释为何某些查询对 beam 更敏感。
+
+
+报告必须包含 query-level trace、切片分析与结论表，不能只交一张总曲线。这样训练的是研究叙述能力，而不是单纯调参能力。
+
+
+加分项包括：把 local ID 或 hubness 指标与曲线形状联系起来，并提出可检验假说。
+
+
+\representationlocalrecap
+
+\section{实验二：过滤条件、属性纠缠与 planner 协同}
+
+这一实验要求学生人为构造一个 filter-aware 检索场景，比较“先过滤后检索”“先检索后过滤”“联合训练表示”三种路线。重点在于分离 planner 失效与表示失效。
+
+
+优秀项目不只是报 filtered recall，而是会给出属性纠缠矩阵、exact 上限差异和 ANN 曲线差异。
+
+
+口头答辩时，教师应重点追问：若只能投入一周工程时间，你会先修哪层，为什么。
+
+
+\representationlocalrecap
+
+\section{实验三：多向量与 hard query 救援}
+
+学生需要找到一类单向量明显吃亏的查询，如组合意图或多证据实体查询，然后比较单向量、多向量与 hybrid rescue。
+
+
+关键不是让多向量必胜，而是算清成本：索引变大多少，延迟增加多少，rerank 是否因此减负，端到端答案层有无收益。
+
+
+这会把学生从“模型竞赛思维”拉回“系统账本思维”。
+
+
+\representationlocalrecap
+
+\section{实验四：多语言或跨域漂移}
+
+最后一个实验要求学生在时间漂移或跨语言场景里重做表示诊断。许多模型在静态测试集上看起来很好，一到跨域就暴露局部邻域崩坏，因此这一实验通常最能区分真正理解表示几何的学生。
+
+
+交付物必须包含 drift card、语言内外 top-k overlap、以及一个关于 future-proofing 的工程建议。
+
+
+这类实验也最接近真实工业场景，因为系统的失败往往首先出现在分布迁移而非平均样本上。
+
+
+\representationlocalrecap
+
+\section{Capstone 方向与评分 Rubric}
+
+推荐的 capstone 方向包括：searchability-aware training objective、filter-aware embedding、multi-vector cost accounting、multilingual geometry auditing、dense retrieval incident postmortem、以及 retrieval benchmark card generator。
+
+
+评分 rubric 建议分成五项：问题定义的精确度、测量协议的完整度、因果归因的可信度、系统账本是否清楚、书面与口头表达是否具备研究品质。
+
+
+特别需要扣分的情况包括：只汇报平均指标、不保留 query-level traces、把上游与下游改动混在一起，以及没有 benchmark card。
+
+
+\representationlocalrecap
+
+\begin{designbox}[交付物要求]
+
+\begin{enumerate}[leftmargin=2.2em]
+
+  \item 每个实验都必须提交一页 experiment card，列出数据、指标、切片、对照变量和失败风险。
+
+  \item 所有 capstone 项目都必须附 query-level trace 样例与一页 system账本。
+
+  \item 口头答辩要求学生现场解释一条失败查询，从表示到 ANN 到 rerank 逐层拆解。
+
+  \item 最终报告必须附 benchmark card 与 postmortem-style limitations 段落。
+
+\end{enumerate}
+
+\end{designbox}
+
+\section*{深度题与课程作业}
+
+\begin{exercisebox}[Graduate-level prompts]
+
+\begin{enumerate}[leftmargin=2.2em]
+
+  \item 设计一个四周课程项目，使学生在有限算力下仍能完成表示诊断的完整闭环。
+
+  \item 你会如何给“实验做得很多但归因很弱”的项目打分？请写出量化 rubric。
+
+  \item 说明为什么 query-level trace 应被视为核心交付物，而非附录。
+
+  \item 给出一个口头答辩问题集，用来区分“会调参”和“真正理解表示几何”的学生。
+
+\end{enumerate}
+
+\end{exercisebox}
+
+\keytakeaways{一套讲义只有真正变成课程实验与 capstone，才算从“可读材料”升级成“可教学体系”。}
+
+\researchprompt{未来可以把这些实验进一步做成公开教学基准，让不同课程在统一 rubric 下比较学生项目质量。}

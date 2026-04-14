@@ -1,0 +1,35 @@
+\chapter{从 Idea 到 Paper：一条可执行的研究与写作工作台}
+
+\section{为什么需要工作台，而不仅是零散技巧}
+真正成熟的研究训练，并不是掌握一串局部技巧，而是形成一条可重复执行的工作流：你知道现象如何进入问题定义，问题定义如何进入证据设计，证据设计如何进入 narrative，narrative 又如何反过来约束标题、图表、相关工作与投稿策略。没有这条工作台，很多学生会在每一阶段都凭感觉临时决定，于是局部动作看上去都合理，最后却拼不成一篇强论文。
+
+\section{第一步：先写问题压缩备忘录，而不是先写方法}
+一切开始于一页 problem memo。它不讨论细节实现，而只回答五个问题：现象是什么；最关键的变量轴是什么；现有叙事遗漏了什么；若结论为负，仍能留下什么知识；这一题最像 diagnosis、method、systems 还是 protocol 问题。写出这页 memo 的意义，在于防止你太早被实现绑架。许多后期很难救的项目，往往一开始就缺这张纸。
+
+\begin{protocolbox}
+建议把每个新题目都先压成一页 memo，并限定只能出现一句核心问题句、两句已知风险、三条最可能的竞争解释。限制越严格，越能逼出真正的问题骨架。
+\end{protocolbox}
+
+\section{第二步：把问题改写成 claim--evidence map}
+当题目初步成立后，下一步不是继续堆实验，而是画一张 claim--evidence map。最上层写总主张，下一层写 2--4 条子主张，再往下挂每张图、每类比较、每条负面证据。这个动作有两个好处：一是你会很快发现哪些主张没有证据节点；二是你会发现哪些实验做了很多，却其实不服务任何关键 claim。换言之，claim map 是研究版的预算表，它让你把有限时间真正花在能提升判别力的地方。
+
+\begin{checklistbox}
+一张合格的 claim map 至少要满足三件事：每条主张能被命名；每条主张至少有一个正面证据和一个边界证据；任何一张主图都能指出它究竟在服务哪条主张。若做不到，说明项目还停留在“做了很多事”，没有进入“建立了什么”的阶段。
+\end{checklistbox}
+
+\section{第三步：先定 figure program，再让正文跟图走}
+顶级论文极少是“正文写完后再补图”。更常见的顺序，是 figure program 先行：图一负责立 tension 或现象，图二负责总体比较，图三负责机制，图四负责边界或 failure mode，图五负责成本、限制或 deployment meaning。figure program 一旦定好，正文每一节的 contract 也就被锁定了：这一节应该让读者多相信什么，最关键的图是什么，最可能被质疑什么，最后一句如何把读者送到下一节。
+
+\section{第四步：先判原型，再决定投稿语言}
+在写 introduction 前，最好先做 archetype 选择：这篇稿子更像 systems design、ML method、diagnosis、benchmark，还是 design principle。原型一旦明确，标题、摘要第一句、相关工作分组、前三张图、限制讨论都会自然收束。很多作者之所以反复改不动 introduction，不是文笔问题，而是原型还没选定。语言的精确，从来建立在对象的精确之上。
+
+\begin{warningbox}
+不要等到投稿前一周才决定 paper archetype。那时你通常只能修 prose，已经很难重排证据结构。原型判断越晚，返工越重。
+\end{warningbox}
+
+\section{第五步：把 revision 当作第二次建模，而不是补丁清单}
+无论是组会反馈、内部评审还是真实审稿，revision 最有效的做法都不是看到意见就立即补实验，而是把所有评论重新映射到同一张图上：哪些是在质疑问题本身，哪些在质疑证据厚度，哪些在质疑 framing 对齐，哪些只是表述不清。只有先做这层再建模，后续修改才不会变成“哪里响就敲哪里”。强 revision 的特点，通常不是补得更多，而是更懂得收缩口径、前移关键图、删掉弱段落、重写 opening。
+
+\begin{exercisebox}
+请拿你最近一篇正在写的稿子，按本附录给出四份最小文档：一页 problem memo、一张 claim--evidence map、一页 figure program、一页 revision ledger。若这四份文档都足够清楚，整篇论文的主线通常已经成形了大半。
+\end{exercisebox}

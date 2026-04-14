@@ -1,0 +1,165 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor",
+      "theorem_referee",
+      "pedagogy_reviewer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "theorem_referee": {
+        "label": "Theorem Referee",
+        "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+        "severity_default": "very_high"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+      "Use as a leading candidate for math-heavy house style and notation discipline."
+    ]
+  },
+  "analysis": {
+    "strengths": [
+      "Substantial manuscript surface already exists (31 tex files).",
+      "The project already contains strong theorem/definition scaffolding.",
+      "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
+      "Metadata already marks the project as a plausible house-style candidate."
+    ],
+    "weaknesses": [],
+    "reusable_sections": [
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
+        "reason": "High structural density with 6 sections, 0 theorem-like blocks, and 314 lines."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/detailed_tex/00_preliminaries.tex",
+        "reason": "High structural density with 1 sections, 7 theorem-like blocks, and 151 lines."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/main_detailed.tex",
+        "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 129 lines."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/main.tex",
+        "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 125 lines."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/detailed_tex/07_information_limits_detailed.tex",
+        "reason": "High structural density with 1 sections, 3 theorem-like blocks, and 311 lines."
+      }
+    ],
+    "reusable_derivations": [
+      {
+        "file": "source_projects/self_authored/hd-foundations/detailed_tex/02_probability_detailed.tex",
+        "reason": "Filename/topic strongly suggests derivation-heavy content."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/detailed_tex/06_optimization_detailed.tex",
+        "reason": "Filename/topic strongly suggests derivation-heavy content."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/03_probability.tex",
+        "reason": "Filename/topic strongly suggests derivation-heavy content."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/07_optimization.tex",
+        "reason": "Filename/topic strongly suggests derivation-heavy content."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/probability_visual.tex",
+        "reason": "Filename/topic strongly suggests derivation-heavy content."
+      }
+    ],
+    "reusable_examples": [
+      {
+        "file": "source_projects/self_authored/hd-foundations/main.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/main_detailed.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/06_statistics.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      }
+    ],
+    "notation_issues": [],
+    "template_like_writing": {
+      "level": "high",
+      "reason": "High-Dimensional Foundations already reads like a reusable style source and is metadata-marked as a house-style candidate."
+    },
+    "ann_or_system_linkage_quality": {
+      "level": "high",
+      "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+    },
+    "recommended_actions": [
+      "Isolate project-local style logic into explicit shared files before template unification.",
+      "Proceed to structured extraction of outlines, notation, and style samples."
+    ]
+  }
+}

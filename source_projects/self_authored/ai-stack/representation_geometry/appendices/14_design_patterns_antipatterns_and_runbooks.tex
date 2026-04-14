@@ -1,0 +1,110 @@
+\chapter{附录：设计模式、反模式与工程 Runbook}
+
+\chapterabstract{这一附录把本卷所有抽象概念落到工程手册层面：当表示空间出现失效，你到底按什么顺序排查；哪些干预最常见；哪些“看起来很聪明”的修复其实只是局部补丁。}
+
+\chapterroadmap{先给出八个常用设计模式；再列出八个高频反模式；最后给出 incident runbook、上线前检查表与 postmortem 模板。}
+
+\representationchapterfocus
+
+\section{八个值得保留的设计模式}
+
+模式一是“以 exact search 为判官”。任何表示或索引变更，都先在 exact search 下判断上限是否变化；若上限没变，后续优化不应自称 representation improvement。
+
+
+模式二是“切片优先于均值”。均值指标只负责给出总体方向，真正决定架构选择的是切片上的 failure concentration。tail/filter/multi-hop 哪一块最痛，后续预算就投向哪一块。
+
+
+其余值得系统保存的模式还包括：norm 作为独立信号观测、课程式 hard-negative mining、filtered exact 对照、reranker dependency dashboard、多向量只在确有模式竞争时启用、以及把 benchmark card 版本化。
+
+
+\representationlocalrecap
+
+\section{八个最常见反模式}
+
+反模式一是把 t-SNE 图当因果证据。可视化可以帮助发现问题，但绝不能代替 local statistics 与 retrieval metrics。
+
+
+反模式二是模型一变，索引也变，最后无法知道提升来自何处。顶级课程会把这种做法视作实验设计失败，而不是“工程现实”。
+
+
+其他高频反模式包括：只看总体 recall、不报告 filter-aware 指标、把 false negative 当 hard negative、把 reranker 当永恒兜底、忽视语言/时间漂移、只在 head query 上迭代，以及上线后不保留 query-level traces。
+
+
+\representationlocalrecap
+
+\section{上线前检查表}
+
+在表示上线前，至少检查五类问题：一是 exact 上限是否提升；二是 ANN 预算曲线是否改善；三是 tail/filter 切片是否没有被牺牲；四是 rerank 负担是否可接受；五是 drift 与 fallback 机制是否可观察。
+
+
+此外还应准备回滚策略。因为表示上线常常带来“旧索引仍可跑，但候选分布完全变了”的现象，若没有 query-level 影子评估与回滚，就很难在事故后快速定位问题。
+
+
+课程项目应把这些检查写成 checklist，而不是只在报告末尾说“我们做了若干 sanity check”。
+
+
+\representationlocalrecap
+
+\section{事故复盘模板}
+
+当表示导致线上事故时，复盘不能停留在“某模型召回下降”。更有价值的模板是：事故首先在哪个 workload 切片被发现；exact 上限是否同步下降；ANN 图是否出现异常扩展；reranker 是否还能补救；最终用户任务受到了什么具体伤害。
+
+
+这种模板的作用，是把事故重新拆回成本链、证据链与控制链。你不是在复盘一个单一指标，而是在复盘整个检索系统如何因为几何改变而改变行为。
+
+
+教学上，这类 postmortem 训练非常重要，因为它迫使学生用系统语言解释研究现象。
+
+
+\representationlocalrecap
+
+\section{如何决定是否上多向量、蒸馏或白化}
+
+很多团队在看到 hard query 或 multi-hop 失效后，第一反应是上多向量；看到 hubness 就想白化；看到跨域误差就想蒸馏。但这些操作都在消耗工程复杂度。
+
+
+更成熟的做法是写一张 intervention decision table：列出问题表征、预期收益、上线成本、对索引结构的影响、对 rerank 的影响、以及可逆性。只有这样，多向量或蒸馏才不会沦为“模型工程偏好”。
+
+
+这也是顶级课程讲义应提供的：不是工具清单，而是决策清单。
+
+
+\representationlocalrecap
+
+\begin{designbox}[Runbook 训练]
+
+\begin{enumerate}[leftmargin=2.2em]
+
+  \item 模拟一次表示上线事故：随机选择 tail/filter/multi-lingual 任一切片作为告警源，要求学生按 runbook 排查。
+
+  \item 为三种干预（白化、多向量、蒸馏）分别写上线成本表与回滚表。
+
+  \item 设计一个 dashboard，把 norm、hubness、ANN beam、rerank dependency 与 answer utility 同屏展示。
+
+  \item 写一篇 postmortem，要求明确归因、证据链和后续实验计划。
+
+\end{enumerate}
+
+\end{designbox}
+
+\section*{深度题与课程作业}
+
+\begin{exercisebox}[Graduate-level prompts]
+
+\begin{enumerate}[leftmargin=2.2em]
+
+  \item 为什么“先换更强模型再看”是一种工程反模式？请从可归因性与组织协作角度给出论证。
+
+  \item 给出一张 intervention decision table，比较白化、多向量与 hybrid rescue 在不同 failure 模式下的适用性。
+
+  \item 写一个表示上线前 checklist，并解释每一项忽略后会造成什么研究或工程错觉。
+
+  \item 试着把一次 dense retrieval 事故写成 postmortem，而不是只写指标回归。
+
+\end{enumerate}
+
+\end{exercisebox}
+
+\keytakeaways{真正成熟的表示工程，不是会用多少技巧，而是知道在什么证据不足时不要贸然干预。}
+
+\researchprompt{一个值得做的方向，是把表示工程 runbook 形式化成主动诊断 agent：自动建议下一步该测什么、改什么、先别改什么。}

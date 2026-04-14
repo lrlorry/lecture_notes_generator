@@ -1,0 +1,231 @@
+
+% Slides used:
+% - figs/week05/slide_3.jpg
+% - figs/week05/slide_5.jpg
+% - figs/week05/slide_9.jpg
+% - figs/week05/slide_12.jpg
+% - figs/week05/slide_17.jpg
+% - figs/week05/slide_20.jpg
+% - figs/week05/slide_22.jpg
+
+\section{目标检测}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}\par
+这一章标志着视觉任务从“整张图一个标签”的分类阶段，升级到“哪里有什么”的结构化预测阶段。分类只回答存在性，检测同时回答类别与位置。于是，模型输出不再是一个类别分布，而是\textbf{一组对象假设：类别 + bounding box + confidence。}
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}\par
+第一，classification、localization、detection 是三个不同层级的问题，输出复杂度逐级上升。\par
+第二，IoU 是检测任务最基本的几何评价量，它把“框对不对”变成可量化概念。\par
+第三，sliding window 在概念上直接，但在计算上不可扩展。\par
+第四，两阶段检测器通过 region proposals 先找候选区域，再分类与回归；一阶段检测器则试图直接在密集位置上同时预测类别与框。\par
+第五，检测模型的演化史，本质上是在平衡\textbf{精度、速度与候选区域搜索成本。}
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}\par
+这章想解决的核心矛盾是：\textbf{视觉系统既要知道图里有什么，又要知道它在哪里；但位置搜索空间巨大，密集枚举会导致计算爆炸。}\par
+所以目标检测的核心难题并不只是“分类更难”，而是如何在庞大的空间位置、尺度和长宽比组合中，高效地筛选出少量高质量对象假设。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{必须理解}\par
+\begin{enumerate}
+    \item \textbf{检测的输出是集合，而不是单标签。}  
+    一张图可能有多个对象、多个类别、不同位置和不同尺度。
+    \item \textbf{IoU 连接了几何与评价。}  
+    一个框是否“够准”，通常不只看中心点，而是看预测框与真值框的重叠比例。
+    \item \textbf{NMS 不是小技巧，而是集合去重机制。}  
+    密集预测往往会产生很多高度重叠的候选框，NMS 用来保留最可信的一组。
+    \item \textbf{two-stage vs one-stage 是核心设计分歧。}  
+    前者先提候选区域再精修，后者直接密集预测，速度更快但训练与匹配设计更难。
+    \item \textbf{检测的困难来自结构化输出。}  
+    分类只需判别标签；检测还要解决框回归、候选集搜索、重叠消解和多目标匹配。
+\end{enumerate}
+\end{mustknowbox}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}\par
+IoU 的定义：
+\[
+\text{IoU}(B_p,B_{gt}) = \frac{|B_p \cap B_{gt}|}{|B_p \cup B_{gt}|}.
+\]
+
+\textbf{浅层解释}\par
+看预测框和真值框重叠得有多大。
+
+\textbf{中层解释}\par
+分子是交集面积，分母是并集面积，取值在 \(0\) 到 \(1\) 之间。
+
+\textbf{高层解释}\par
+IoU 让“框的位置是否合理”从主观视觉判断变成了几何上可比较的相似度度量，也是正负样本分配、评价阈值和 NMS 决策的重要基础。
+
+常见的边界框参数化：
+\[
+B=(x,y,w,h).
+\]
+
+\textbf{浅层解释}\par
+用中心位置和宽高来描述一个矩形框。
+
+\textbf{高层解释}\par
+检测器的一个重要子任务就是学习从特征到这些几何参数的回归映射。
+
+平均精度 AP / mAP 的直觉：
+\[
+\text{mAP} = \text{不同类别 AP 的平均}.
+\]
+
+\textbf{高层解释}\par
+检测不是只有“对或错”两类输出，precision--recall 曲线比单一 accuracy 更能反映模型在不同置信度阈值下的行为。
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}\par
+\begin{itemize}
+    \item 会解释 classification、localization、detection 的区别。
+    \item 会解释 sliding window 为什么概念简单但算力代价高。
+    \item 会解释 region proposal 到 RPN 的演化逻辑。
+    \item 会解释 two-stage 与 one-stage 检测器的权衡。
+    \item 会解释 IoU、NMS、mAP 分别在检测流程里扮演什么角色。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}\par
+\begin{itemize}
+    \item \textbf{误区 1：检测就是“分类 + 框”。}  
+    太粗糙。检测真正麻烦的是候选区域搜索、框匹配和重叠候选的集合后处理。
+    \item \textbf{误区 2：IoU 高就说明检测一定好。}  
+    还不够。还要考虑是否漏检、误检，以及在多类别下的 precision--recall 质量。
+    \item \textbf{误区 3：NMS 是后处理，所以不重要。}  
+    错。NMS 直接决定最终输出集合长什么样。
+    \item \textbf{误区 4：one-stage 一定比 two-stage 差。}  
+    这取决于时代和任务。one-stage 优势常在速度和部署友好；two-stage 往往在高精度与定位精修上更占优。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}\par
+\begin{itemize}
+    \item 给一组框，要求你计算 IoU 并判断是否算命中。
+    \item 问：为什么 sliding window 不适合现代大规模检测？
+    \item 问：R-CNN、Fast R-CNN、Faster R-CNN 分别在修什么瓶颈？
+    \item 比较 two-stage 和 one-stage 检测器的优缺点。
+    \item 问：NMS 为什么必要？它会带来什么副作用？
+\end{itemize}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}\par
+今天的检测系统已经不再局限于传统 anchor-based CNN 检测器，但这章的核心矛盾并没有消失：如何在巨大输出空间里高效地产生少量高质量对象假设。后来的 DETR 类方法把检测改写成集合预测与 bipartite matching，某种意义上正是在尝试摆脱 anchor、proposal、NMS 这些工程部件，但它们仍然在回答同一个问题。
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}\par
+目标检测的本质，不只是识别类别，而是在庞大的空间搜索中找到少量可信的“对象假设集合”。
+\end{essencebox}
+
+\subsection{从分类到检测：输出空间为什么突然变难}
+
+分类问题里，一张图对应一个标签，输出空间非常简单；但检测问题里，一张图可能有多个对象、多个类别、不同位置和不同尺度。也就是说，输出不再是一个固定长度的类别向量，而是一个\textbf{可变长度对象集合}。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week05/slide_3.jpg}
+    \caption{classification、localization、detection 是三个层级逐渐升级的视觉任务。}
+\end{figure}
+
+这意味着模型不仅要“知道是什么”，还要“知道在哪里”，并且要处理多个实例之间的相互遮挡、重叠、大小变化和长宽比变化。检测之所以难，不是多了一个回归头这么简单，而是整个输出空间的组合复杂度突然上升了。
+
+\subsection{IoU：为什么框的正确性需要几何定义}
+
+当输出变成框时，传统的“分类对 / 错”已经不够了。你需要一种量化框与框之间匹配程度的几何尺度，这就是 IoU。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figs/week05/slide_5.jpg}
+    \caption{IoU 把“框够不够准”转成可量化的几何重叠比例。}
+\end{figure}
+
+IoU 的伟大之处在于它非常简单，但刚好够用。它一方面能作为评价标准，另一方面又能进入训练与后处理流程：用来划定正负样本、衡量定位质量、执行 NMS。可以说，IoU 是检测任务里最基础的共同语言。
+
+\subsection{sliding window：正确但不可扩展的旧思路}
+
+最直观的检测方法是 sliding window：在不同位置、不同尺度裁出大量小窗口，每个窗口都跑一遍分类器，看里面是不是某个对象。
+
+这个思路在概念上很纯粹，但问题也很明显：窗口数目会爆炸。位置要枚举，尺度要枚举，长宽比要枚举。哪怕分类器本身不贵，整个系统也会在候选区域搜索上耗尽计算。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week05/slide_9.jpg}
+    \caption{sliding window 失败的根本原因，是候选区域搜索空间太大。}
+\end{figure}
+
+所以检测的真正难点很早就暴露出来了：\textbf{不是分类不够强，而是搜索空间太大。}
+
+\subsection{从 region proposals 到 R-CNN 家族}
+
+为了解决搜索空间过大的问题，研究者开始把检测拆成两步：先用某种启发式或模型产生少量“看起来像对象”的候选区域，再对这些区域做分类与框精修。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week05/slide_12.jpg}
+    \caption{two-stage 检测器的关键思想：先找 proposal，再分类和回归。}
+\end{figure}
+
+R-CNN 的逻辑是：先提 region proposals，再逐个裁剪送进 CNN；Fast R-CNN 把大量重复卷积改成共享 backbone 特征；Faster R-CNN 更进一步，把 proposal 本身也交给网络里的 RPN 来学。你可以把这条演化理解为：\textbf{不断减少重复计算，不断把手工步骤并回端到端网络。}
+
+这里非常值得注意的一点是：现代检测的发展，并不是突然发明了一个完美网络，而是在一条清晰主线上不断回收 pipeline 中的手工部件。
+
+\subsection{NMS：为什么最后还要做去重}
+
+密集预测或候选区域方法都会产生很多重叠框。即使模型已经学会大致找到对象，它也可能对同一个对象给出十几个高分框。此时，如果没有集合级去重机制，输出就会非常混乱。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figs/week05/slide_17.jpg}
+    \caption{NMS 解决的是“同一个对象出现太多高分框”的集合去重问题。}
+\end{figure}
+
+NMS 的直觉很简单：保留最高分框，删掉与它重叠太大的其他框，然后继续。它看起来只是后处理，但其实非常关键，因为检测最终输出的是对象集合，不是候选池。NMS 正是在把“局部高分候选”收束为“全局可接受答案”。
+
+\subsection{one-stage：为什么大家又想绕开 proposal}
+
+two-stage 的精度通常很强，但 proposal、RoI pooling、后续 head 让它在推理链路上偏重。于是 one-stage 方法开始崛起：既然 proposal 也是从特征图上来的，为什么不直接在密集位置上预测类别和框？
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week05/slide_20.jpg}
+    \caption{one-stage 检测器试图跳过显式 proposal，直接做密集预测。}
+\end{figure}
+
+YOLO 和 SSD 代表的是这种思路。它们把检测更直接地改写成一组密集位置上的预测问题，从而换来速度优势和更简单的部署路径。代价则是：训练匹配更敏感，类别不平衡与小目标问题更突出。
+
+\subsection{检测指标为什么不能只看 accuracy}
+
+检测任务里，简单 accuracy 几乎没有意义。因为你必须同时考虑：
+\begin{itemize}
+    \item 是否检测到对象；
+    \item 框是否够准；
+    \item 是否有大量误检；
+    \item 不同类别之间表现是否均衡。
+\end{itemize}
+
+因此 AP / mAP 这样的 precision--recall 评价更自然。它们关注的是：在不同置信度阈值下，模型能否稳定地产生高质量候选集合。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week05/slide_22.jpg}
+    \caption{检测评价更关心 precision--recall 曲线，而不是单一 accuracy。}
+\end{figure}
+
+这也提醒你，检测不是把分类指标拿来改一改，而是一个输出结构和评价逻辑都明显更复杂的任务。
+
+\subsection{这一章真正教会你的不是模型名，而是搜索问题}
+
+如果把这章学成“R-CNN、Fast R-CNN、Faster R-CNN、YOLO、SSD 名字背下来”，那就太可惜了。真正要学到的是：\textbf{目标检测本质上是高维结构化搜索问题。}
+
+你要在巨大位置空间里，找到少量真正值得关注的候选；你要在多个对象之间做集合级推断；你要平衡速度、精度和部署成本。后面的分割、实例分割，甚至后来的 DETR，都是在这个问题上继续推进。

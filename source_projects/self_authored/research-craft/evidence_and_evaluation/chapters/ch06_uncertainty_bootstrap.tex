@@ -1,0 +1,170 @@
+
+\chapter{不确定性、方差、置信区间与 Bootstrap}
+
+\section{为什么只报平均值是危险的}
+在许多机器学习与系统论文里，作者仍习惯只报告平均值。这是一个坏习惯。平均值会掩盖至少四类关键信息：
+\begin{enumerate}
+  \item 运行间随机波动有多大；
+  \item query 之间异质性有多大；
+  \item tail 是否异常恶化；
+  \item 观察到的差异是否只是测量噪声。
+\end{enumerate}
+如果不处理这些问题，所谓“提升”很可能只是分布上的一个偶然位移。
+
+\section{研究中的方差有两层}
+
+\subsection{运行层方差}
+来自随机 seed、初始化、线程调度、缓存状态、批次顺序、硬件瞬态。系统实验尤其要注意运行层方差，因为底层环境的小漂移会直接污染延迟与吞吐。
+
+\subsection{样本层方差}
+来自数据点或 query 的异质性。即便同一设置重复 100 次，若 query 本身差异巨大，你仍不能只看总体均值。研究中常见的误区是把运行均值做得很稳，就误以为结论很稳；实际上可能只是把样本层 heterogeneity 藏起来了。
+
+\section{置信区间的角色}
+置信区间的价值，不是给结果增加装饰性统计，而是帮助你表达估计的不确定性。专业写法不是“我们的提升显著”，而是：
+\begin{quote}
+在当前样本与重复条件下，平均收益的区间估计为 $[2.1, 4.7]$，说明提升方向较稳，但效应大小仍有一定不确定性。
+\end{quote}
+这比单纯写一个 $p$ 值有信息得多。
+
+\section{何时用标准差、标准误、分位数、Bootstrap}
+\subsection{标准差}
+标准差描述样本分布本身有多散，适合表达 query 异质性或单次运行内部差异。
+
+\subsection{标准误}
+标准误关注均值估计的波动。它随样本数增加而缩小，因此很容易给人“结果很稳”的错觉。若数据高度异质，只报标准误会掩盖真实分布宽度。
+
+\subsection{分位数}
+在系统测量中，p50、p95、p99 往往比均值更关键，因为用户体验和服务级别通常由 tail 决定。若只优化均值却恶化 p99，系统上往往不可接受。
+
+\subsection{Bootstrap}
+Bootstrap 的价值在于不强依赖分布形式，适合复杂指标或难以解析推导标准误的情形。它尤其适合 query 级指标、paired difference、最坏分位、AUC、regret 等复杂对象。
+
+\section{配对比较优于独立比较}
+在很多 benchmark 中，同一批 query 会同时评估多个方法。此时最自然的做法不是把两个方法的均值独立比较，而是对每个 query 做配对差异，再对差异分布做区间估计。这能显著降低背景异质性带来的噪声。
+
+\begin{keyidea}
+若同一个样本可以同时喂给多个方法，就优先做配对分析。研究里大量“看不出差异”的结果，往往只是因为作者没有利用配对结构，白白浪费了统计效率。
+\end{keyidea}
+
+\section{Bootstrap 的具体工作流}
+一个通用工作流如下：
+\begin{enumerate}
+  \item 以 query 为重采样单位，而不是以单次原子操作为单位；
+  \item 每次 bootstrap 采样后，对每个方法重新计算总体指标；
+  \item 记录方法差值、相对改善、regret 或排序；
+  \item 输出区间、分位点，必要时给出分布图。
+\end{enumerate}
+如果你的数据具有层次结构，例如 query 嵌套在 dataset 中，或运行嵌套在机器中，则应考虑分层 bootstrap，而不是扁平重采样。
+
+\section{显著性不是研究价值}
+初学者常沉迷于“显著不显著”。但研究价值不取决于统计显著，而取决于：
+\begin{itemize}
+  \item 效应大小是否重要；
+  \item 边界是否清楚；
+  \item 机制是否被支持；
+  \item 结果是否可复现。
+\end{itemize}
+一个微小但显著的 0.2\% 改进，未必比一个不够显著但揭示了失败边界的负结果更有研究意义。
+
+\section{图表与叙事建议}
+对于不确定性，推荐至少做三种呈现：
+\begin{enumerate}
+  \item 主表中报告均值与区间；
+  \item 配对差异的分布图，展示异质性；
+  \item tail 分位图，展示风险是否集中在少数样本上。
+\end{enumerate}
+特别要避免只在 appendix 里丢几组 error bar 就草草交代。真正重要的不确定性，应进入正文主叙事。
+
+\begin{warningbox}
+不要把 error bar 当护身符。若区间定义不清、重采样单位错误、运行次数过少、样本层与运行层混淆，再漂亮的误差线也没有意义。
+\end{warningbox}
+
+\section{本章小结}
+研究中的不确定性表达，不是统计礼貌，而是可信度的一部分。你要学会区分样本层方差与运行层方差，知道什么时候看均值、什么时候看分位数、什么时候做配对、什么时候用 bootstrap。成熟论文的特点，不是把噪声藏起来，而是把噪声变成结论的一部分。
+
+\section{为什么“均值 $\pm$ 标准差”常常不够}
+很多经验论文默认用均值和标准差报告不确定性，但这在复杂系统和 query-level evaluation 中经常不够。原因有三：
+\begin{enumerate}
+  \item 噪声并不总是高斯型，尾部和偏态很常见；
+  \item 方差来源往往不止一个层级，seed、query mix、hardware state 会叠加；
+  \item 我们真正关心的经常不是均值差异，而是 paired difference、tail difference 或 boundary stability。
+\end{enumerate}
+
+\section{paired bootstrap 的价值}
+对于 retrieval、ranking、query evaluation，paired bootstrap 尤其重要。它保留了同一 query 在不同方法下的对应关系，因此能更准确估计差异的不确定性。若你只把两个方法的平均 recall 各自 bootstrap 一遍，再去比均值，往往损失了大量结构信息。
+
+\subsection{cluster bootstrap}
+当 query 本身存在簇结构，例如来自同一用户、同一主题、同一时间段，简单 bootstrap 会过于乐观。此时要考虑 cluster bootstrap，在簇级别而不是样本级别重采样。否则你报告的 CI 可能只是伪精确。
+
+\section{不确定性来自哪里}
+一个成熟实验表会明确区分至少三类不确定性：
+\begin{itemize}
+  \item \term{算法随机性}：初始化、采样、训练噪声；
+  \item \term{工作负载随机性}：query 抽样、用户流量、时段混合；
+  \item \term{系统状态随机性}：缓存、并发干扰、机器抖动。
+\end{itemize}
+你不一定每一类都能精确建模，但应该知道自己当前的误差条主要包含了哪一部分，遗漏了哪一部分。
+
+\section{效果量比显著性更重要}
+统计显著不等于研究有意义。一个非常小但稳定的提升，在工业系统里可能没有部署价值；一个在关键尾部带来明显改进、但因样本少而 CI 略宽的结果，反而可能更值得写。高水平论文通常会同时报告效果量、区间估计和实践含义，而不是只写 p-value。
+
+\begin{protocolbox}
+一个实用报告顺序是：先报点估计，再报 paired CI，再解释 effect size 的实际含义，最后说明当前区间估计尚未覆盖哪些不确定性来源。
+\end{protocolbox}
+
+\begin{exercisebox}
+把你最近的一张主表拿出来，问自己：这些误差条到底来自 run-level 重复、query-level 重采样、还是两者都没有。若答案说不清，先不要急着写“显著优于”。
+\end{exercisebox}
+
+
+\section{层级方差分解：先问噪声来自哪一层}
+在复杂实验里，不确定性常来自多层：run、query、dataset、machine、time window。若你把所有样本扁平化后统一画 error bar，看起来很整齐，实际却失真。一个成熟流程应该先做方差来源审计：究竟是 run-to-run 抖动主导，还是 query heterogeneity 主导，还是不同数据集之间的 regime shift 主导。只有识别主导层，区间估计才有解释意义。
+
+\section{选择性报告与“最优种子偏差”}
+不确定性问题不只出现在数值统计，也出现在研究行为本身。最常见的是：作者试过很多 seed、很多配置、很多图，只把最好看的报告出来。此时即便误差条计算正确，结论仍被\term{selection bias} 污染。
+
+因此，一个高级实验文化会记录：
+\begin{enumerate}
+  \item 一共尝试了多少组配置；
+  \item 主文中展示的是最佳、默认还是平均设置；
+  \item 是否存在因为 selective reporting 而放大的效果量。
+\end{enumerate}
+这也是为什么 protocol 和 artifact 章节与统计章节并不分离：证据可信度不只是数学问题，也是流程问题。
+
+\section{什么时候不该过度统计化}
+另一种常见误区，是把一切都变成显著性检验。并不是所有研究结果都需要形式化 p-value。对系统瓶颈诊断、failure case taxonomy、artifact discovery 这类工作，更重要的往往是可复现模式、机制痕迹、工程可解释性，而不是某个均值差异的显著性。真正成熟的态度是：该统计时统计，不该统计时不要装作统计本身能替代研究判断。
+
+\section{不确定性分析的目标不是礼貌性报误差条，而是帮助决策}
+很多作者把 CI、标准差、bootstrap 当成统计礼仪：图上加个 error bar 就算交代了。真正成熟的做法是让不确定性直接服务于研究判断。你真正关心的问题通常不是“误差条有没有”，而是：
+\begin{enumerate}
+  \item 差异是否稳定到足以支持主张；
+  \item 排名是否会因采样波动翻转；
+  \item 效应是否集中在少数 query 上；
+  \item 统计不确定性与系统噪声各占多少。
+\end{enumerate}
+只有把这些问题说清，不确定性分析才有研究味。
+
+\section{paired bootstrap 为何在 retrieval / ranking / ANN 中格外重要}
+当评价单位是 query、列表或请求时，paired bootstrap 往往比简单 run-level variance 更贴近真正的变异来源。因为很多差异并不是来自独立重复运行，而是来自 query-level heterogeneity。paired bootstrap 的价值在于，它保留了同一 query 上不同方法之间的耦合结构，使得你比较的是\term{同一批问题上谁更好}，而不是两组互不相干的平均数。
+
+\section{方差分解：到底是谁在抖}
+成熟实验常需区分至少三种波动：
+\begin{enumerate}
+  \item \term{data/query variance}：样本本身难度组成不同；
+  \item \term{algorithmic variance}：随机初始化、近似搜索、学习过程导致；
+  \item \term{system variance}：硬件噪声、并发、调度、缓存热度导致。
+\end{enumerate}
+若你不做这种分解，就很容易把 system noise 误写成 algorithm instability，或把 query heterogeneity 误写成方法不稳。
+
+\begin{checklistbox}
+写 uncertainty 小节时，至少回答：
+\begin{enumerate}
+  \item 误差条对应的随机性来源是什么；
+  \item 单位是 run、seed、query 还是 dataset；
+  \item 置信区间支撑的是差异、排序还是边界；
+  \item 若排序不稳，正文口径是否相应收缩。
+\end{enumerate}
+\end{checklistbox}
+
+\section{统计显著不等于研究显著}
+哪怕差异显著，也可能没有实际意义；哪怕置信区间略跨零，也可能在高风险系统里值得关注。顶级讲义要训练的是把 statistical significance、practical significance、decision significance 分开。特别是在 systems 和 retrieval 交叉问题中，\term{极小平均收益若显著降低 tail risk，可能比更大但不稳定的平均提升更有价值}。

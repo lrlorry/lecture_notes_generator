@@ -1,0 +1,352 @@
+\section{Kernel Functions and Nonparametric Intuition}
+
+\subsection{这一块在整门课中的位置}
+
+上一章已经解释了：
+为什么模型会从 \(\mathbf{w}\) 的世界，变成只依赖训练点两两 inner products 的世界。
+
+这一章继续回答第二个问题：
+
+\begin{quote}
+既然最后只剩 inner products，  
+那什么函数才可以合法地扮演这些 inner products？
+\end{quote}
+
+这就是 kernel function 的问题。
+
+\subsection{本章必须带走什么}
+
+\begin{enumerate}
+  \item 知道 kernel function 的定义：
+  \[
+  k(x,x')=\phi(x)^\top \phi(x').
+  \]
+  \item 知道 kernel trick 在省掉什么。
+  \item 知道 valid kernel 的关键判据：Gram matrix 必须是 positive semidefinite。
+  \item 知道 polynomial kernel、RBF kernel 的含义。
+  \item 知道 kernel composition / constructing kernels 的基本思路。
+  \item 知道 kernels 为什么天然带有 nonparametric flavour。
+\end{enumerate}
+
+\subsection{The Kernel Trick：为什么可以不显式构造高维特征}
+
+假设你本来想用高维特征映射
+\[
+\phi(x)
+\]
+来做线性学习。
+
+如果最终算法只依赖
+\[
+\phi(x_n)^\top \phi(x_m),
+\]
+那就不必显式构造 \(\phi(x)\) 本身，只要直接给出一个函数
+\[
+k(x_n,x_m)
+\]
+来返回这个 inner product 即可。
+
+\paragraph{必须理解}
+kernel trick 省掉的不是“学习”，而是：
+
+\begin{quote}
+显式构造高维甚至无限维 feature map 的代价。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figs/week04a/slide_17.jpg}
+  \caption{The Kernel Trick：直接计算 inner products，而不显式写出高维特征。}
+\end{figure}
+
+\subsection{Kernel function 的定义}
+
+kernel function 的定义是：
+\[
+k(x,x')=\phi(x)^\top \phi(x').
+\]
+
+\paragraph{必须理解}
+这一定义有两层意思：
+
+\begin{itemize}
+  \item 它是某个 feature space 里的内积；
+  \item 它因此天然编码了“相似性”。
+\end{itemize}
+
+所以 kernel 不是随便一个二元函数，
+而是一个必须能被解释为某个特征空间内积的函数。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week04a/slide_18.jpg}
+  \caption{Kernel function 的定义：某个特征空间中的 inner product。}
+\end{figure}
+
+\subsection{什么样的函数才是 valid kernel}
+
+一个函数 \(k\) 合不合法，不是靠直觉拍脑袋决定的。
+关键判据是：
+
+\begin{quote}
+对任意有限样本集 \(\{x_1,\dots,x_N\}\)，  
+由 \(k(x_n,x_m)\) 组成的 Gram matrix 必须是 positive semidefinite。
+\end{quote}
+
+也就是对任意向量 \(\mathbf{a}\)，都要满足
+\[
+\mathbf{a}^\top K \mathbf{a}\ge 0.
+\]
+
+\paragraph{必须理解}
+PSD 不是形式主义，它正是在保证：
+
+\begin{quote}
+这个矩阵真的可能来自某个内积空间。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week04a/slide_19.jpg}
+  \caption{A valid kernel must induce a PSD Gram matrix.}
+\end{figure}
+
+\subsection{从显式 basis 到 kernel function}
+
+课件这里很重要的一步是提醒你：
+
+\begin{quote}
+kernel 不是和 basis function 对立，  
+而是把 basis function 的 inner-product view 抽象了出来。
+\end{quote}
+
+以前你显式写
+\[
+\phi(x)=(\phi_1(x),\dots,\phi_M(x))^\top.
+\]
+现在你只保留
+\[
+k(x,x')=\sum_j \phi_j(x)\phi_j(x').
+\]
+
+所以 kernel 方法不是抛弃特征，
+而是把“特征”变成了一个隐式对象。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04a/slide_20.jpg}
+  \caption{从显式 basis functions 到隐式 kernel representation。}
+\end{figure}
+
+\subsection{Polynomial kernel：有限高维特征的经典例子}
+
+经典例子之一是 polynomial kernel：
+\[
+k(x,x')=(x^\top x' + c)^p.
+\]
+
+它对应的是某个高阶多项式特征空间的 inner product。
+
+\paragraph{必须理解}
+这里最关键的不是公式本身，而是思想：
+
+\begin{quote}
+不必显式展开所有高阶组合特征，  
+只要直接算 kernel，就等价于在高维多项式空间里做线性学习。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04a/slide_21.jpg}
+  \caption{Polynomial kernel：隐式进入高阶多项式特征空间。}
+\end{figure}
+
+\subsection{RBF kernel：无限维特征空间的代表}
+
+另一个核心例子是 RBF kernel：
+\[
+k(x,x')=\exp\left(-\frac{\|x-x'\|^2}{2\sigma^2}\right).
+\]
+
+它的直觉是：
+
+\begin{itemize}
+  \item 点越近，相似度越高；
+  \item 点越远，相似度越低。
+\end{itemize}
+
+\paragraph{必须理解}
+RBF kernel 最值得记住的点不是指数形式本身，
+而是：
+
+\begin{quote}
+它对应的 feature map 可以是无限维的，
+但你依然可以通过 kernel trick 直接计算。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04a/slide_22.jpg}
+  \caption{RBF kernel：用距离定义相似度。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04a/slide_23.jpg}
+  \caption{RBF kernel 的特征空间视角：可对应无限维表示。}
+\end{figure}
+
+\subsection{Constructing kernels：kernel 也是可以设计的对象}
+
+kernel 不是只有书上的几种标准模板。
+课件强调了一个重要世界观：
+
+\begin{quote}
+kernel 可以通过组合、变换、结构设计来构造。
+\end{quote}
+
+例如：
+\begin{itemize}
+  \item 对 kernels 做加法、乘法；
+  \item 在图、字符串、集合上定义 kernels；
+  \item 从 probabilistic generative models 里导出 kernels。
+\end{itemize}
+
+\paragraph{必须理解}
+这说明 kernel 不是一个“固定招式”，而是一种设计语言。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week04a/slide_24.jpg}
+  \caption{Kernel design cookbook：kernels 可以被组合与构造。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week04a/slide_25.jpg}
+  \caption{Being versatile with kernels：graphs, strings, sets, probabilistic models。}
+\end{figure}
+
+\subsection{为什么这件事有 nonparametric flavour}
+
+kernel methods 的 nonparametric flavour 来自两点：
+
+\begin{enumerate}
+  \item 模型表示不再靠固定长度参数独立存在，而是依赖训练样本；
+  \item 复杂度往往随训练数据规模增长，而不是预先固定好参数数目。
+\end{enumerate}
+
+所以 kernel methods 虽然不等于所有 nonparametric methods，
+但它们很自然地体现了：
+
+\begin{quote}
+让训练数据本身成为表示的一部分。
+\end{quote}
+
+\subsection{生物实验室的例子：为什么 kernel 会显得特别自然}
+
+课件那个 biology lab 的例子很典型：
+
+\begin{itemize}
+  \item \(N=42\) 个样本
+  \item \(D=2000\) 个基因特征
+  \item 目标可能依赖单基因，也可能依赖 2 或 3 个基因组合
+\end{itemize}
+
+这个例子想强调的是：
+
+\begin{quote}
+当你怀疑高阶组合和复杂相似性结构重要，但又不想手写所有组合特征时，
+kernel 方法非常自然。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figs/week04a/slide_27.jpg}
+  \caption{Biology lab thought experiment：高维、少样本、复杂组合特征，是 kernel 的天然舞台。}
+\end{figure}
+
+\subsection{Kernels in recent ML research}
+
+kernel 并不是“老派方法”。
+课件还点到 recent ML research 里的例子，提醒你 kernel 仍然是一个活的研究对象。
+
+\paragraph{必须理解}
+今天大家常把 attention、diffusion、GNN 等看成新时代主角，
+但“相似性结构 + PSD + implicit representation” 这条思想线并没有过时。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04a/slide_28.jpg}
+  \caption{Kernels in recent ML research。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04a/slide_29.jpg}
+  \caption{Kernel ideas 仍在新模型与推理加速中反复出现。}
+\end{figure}
+
+\subsection{这一章必须记住的公式总表}
+
+\[
+k(x,x')=\phi(x)^\top \phi(x')
+\]
+
+\[
+K_{nm}=k(x_n,x_m)
+\]
+
+\[
+\mathbf{a}^\top K \mathbf{a}\ge 0
+\quad \text{for all } \mathbf{a}
+\]
+
+\[
+k(x,x')=(x^\top x' + c)^p
+\]
+
+\[
+k(x,x')=\exp\left(-\frac{\|x-x'\|^2}{2\sigma^2}\right)
+\]
+
+\subsection{这一章必须会解释 / 会推的内容}
+
+\begin{enumerate}
+  \item kernel trick 到底省掉了什么。
+  \item kernel function 为什么必须对应某个 inner product。
+  \item 为什么 valid kernel 要求 Gram matrix PSD。
+  \item polynomial kernel 与 RBF kernel 各在隐式构造什么特征空间。
+  \item kernel 方法为什么带有 nonparametric flavour。
+\end{enumerate}
+
+\subsection{这一章最容易混淆的点}
+
+\subsubsection*{混淆 1：kernel 就只是一个相似度函数}
+不够。它必须能被解释为某个特征空间的内积。
+
+\subsubsection*{混淆 2：kernel trick 创造了新特征}
+更准确地说，它让你不必显式写出那些特征。
+
+\subsubsection*{混淆 3：任何二元函数都能当 kernel}
+不行。要满足 PSD 条件。
+
+\subsubsection*{混淆 4：kernel 方法就是纯参数方法}
+不对。它的表示天然依赖训练样本，因此具有 nonparametric flavour。
+
+\subsection{教授会怎么出题}
+
+\begin{enumerate}
+  \item 问：kernel function 的定义是什么？
+  \item 问：为什么 valid kernel 要求 Gram matrix PSD？
+  \item 问：kernel trick 到底避免了什么代价？
+  \item 问：polynomial kernel 和 RBF kernel 的直觉分别是什么？
+  \item 问：kernel methods 为什么带有 nonparametric intuition？
+\end{enumerate}
+
+\subsection{本章一句话总结}
+
+\begin{quote}
+Kernel 方法真正神奇的地方，不是“把维度升高”，  
+而是让你只通过 inner products，就能隐式地在复杂甚至无限维特征空间里学习。
+\end{quote}

@@ -1,67 +1,86 @@
-# project_meta.yaml — DL 项目元数据
-# 最后更新：2026-04-14
-
-id: dl
-display_name: "Deep Learning"
-type: course_driven
-status: pending_migration
-
-# 上游课程信息
-upstream:
-  course_name: "Deep Learning"
-  institution: "待填写"
-  semester: "待填写"
-  lecturer: "待填写"
-  tutors: []
-  platform: "待填写"
-  material_types:
-    - ppt
-    - tutor
-    - labs
-    - ipynb
-    - assignments
-  last_synced: null
-  sync_log: notes/sync_log.md
-
-# 衍生 LaTeX 讲义信息
-derived_latex:
-  main_file: null
-  latex_engine: pdflatex
-  num_chapters: null
-  estimated_pages: null
-  coverage:
-    - week: null
-      topic: null
-      status: null
-
-# 代码环境信息（DL 项目特有）
-code_env:
-  framework: pytorch
-  framework_version: null       # 迁移后填写，e.g., "2.2.0"
-  python_version: null          # e.g., "3.10"
-  conda_env: marigold
-
-# 符号约定差异
-notation_diffs: []
-
-# 标签
-tags:
-  - deep_learning
-  - neural_networks
-  - pytorch
-  - backpropagation
-  - convolutional_networks
-  - transformers
-
-# 迁移状态
-migration:
-  status: pending
-  steps_completed: []
-  steps_remaining:
-    - copy_latex_files_to_derived_latex
-    - copy_course_materials_to_raw_sources
-    - copy_notebooks_to_raw_sources_ipynb
-    - record_pytorch_version
-    - fill_coverage_field
-    - identify_notation_diffs
-    - first_sync_log_entry
+schema_version: "0.2"
+project_id: dl
+project_name: "Deep Learning"
+project_type: course_driven
+source_type: course_material_derivative
+authorship_status: derived_from_upstream_materials
+canonical_entrypoints:
+  - source_projects/course_driven/dl/derived_latex/main.tex
+origin:
+  summary: >
+    A repo-local LaTeX synthesis of a Deep Learning course, organized as a
+    complete weeks 1-8 note set plus compact review material. The manuscript
+    mixes conceptual lecture notes with manually curated code-oriented content.
+  provenance_risk: high_without_raw_source_tracking
+  current_state_note: >
+    `derived_latex/` already contains the lecture manuscript and figures, and a
+    first raw-source archive pass has now been seeded into `raw_sources/`.
+    Slides, labs, notebooks, and project-style assignment documents are mirrored
+    in the repo; tutorials remain documented as a machine-local gap rather than
+    an imported asset class.
+upstream_materials:
+  tracking_state: repo_archive_seeded_with_documented_gaps
+  ppt:
+    path: source_projects/course_driven/dl/raw_sources/ppt
+    required: true
+    current_status: imported_as_symlinked_archive
+  tutor:
+    path: source_projects/course_driven/dl/raw_sources/tutor
+    required: true
+    current_status: documented_missing_machine_local_source
+  labs:
+    path: source_projects/course_driven/dl/raw_sources/labs
+    required: true
+    current_status: imported_as_symlinked_archive
+  ipynb:
+    path: source_projects/course_driven/dl/raw_sources/ipynb
+    required: true
+    current_status: imported_as_symlinked_archive
+  assignments:
+    path: source_projects/course_driven/dl/raw_sources/assignments
+    required: true
+    current_status: imported_as_symlinked_archive
+needs_upstream_tracking: true
+style_representativeness: low
+reusable_as_knowledge_source: primary
+reusable_as_structure_source: primary
+reusable_as_house_style_source: disallowed
+update_frequency_guess: weekly_during_teaching_term
+execution_context:
+  preferred_conda_env: marigold
+  framework_family: pytorch
+  framework_version: unknown_not_recorded_yet
+usage_boundary:
+  allowed:
+    - knowledge_outline
+    - chapter_structure
+    - manually_curated_code_examples_with_provenance
+  caution:
+    - Do not use notebook output or slide phrasing as repo-wide house style.
+    - Extract notebook code manually; do not treat auto-converted notebook text as publishable prose.
+    - Keep benchmark numbers and training curves principle-focused unless the exact source asset is cited.
+  required_when_reused:
+    - Record the exact upstream asset for each imported concept, figure, or code fragment.
+    - Record framework-version assumptions when notebook-derived code appears in derived_latex.
+source_evidence:
+  - file: source_projects/course_driven/dl/derived_latex/main.tex
+    lines: "41-115"
+    reason: "Shows the project-local visual and notation style plus the PyTorch-oriented setup."
+  - file: source_projects/course_driven/dl/derived_latex/main.tex
+    lines: "120-159"
+    reason: "Shows the current weeks 1-8 coverage and chapter lineup."
+  - file: reports/course_project_update_policy.md
+    lines: "91-117"
+    reason: "Defines DL-specific handling for notebooks, framework drift, and code example maintenance."
+  - file: reports/course_project_update_policy.md
+    lines: "146-169"
+    reason: "Defines required SOURCE comments and how to resolve notation or ordering conflicts with upstream material."
+notes: >
+  Use DL primarily as a knowledge and structure source for deep learning topics,
+  especially when we need lecture-shaped coverage of foundations, backprop,
+  CNNs, sequence models, debugging, and transformers. It should not be treated
+  as a default house-style source because its box-heavy presentation and
+  course-specific pedagogical tone are intentionally tied to teaching context.
+  The current archive pass now covers slides, labs, notebooks, and project docs,
+  while the missing tutorial stream is explicitly recorded rather than left
+  ambiguous.

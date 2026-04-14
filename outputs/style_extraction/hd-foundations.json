@@ -1,0 +1,131 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor",
+      "theorem_referee",
+      "pedagogy_reviewer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "theorem_referee": {
+        "label": "Theorem Referee",
+        "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+        "severity_default": "very_high"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+      "Use as a leading candidate for math-heavy house style and notation discipline."
+    ]
+  },
+  "analysis": {
+    "style_samples": [
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/06_statistics.tex",
+        "lines": "50-52",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Matches the project's preferred compact rigor source for reusable sampling.; Aligns with the project's theorem-first extraction bias.",
+        "excerpt_preview": "\\begin{example}[把统一骨架落到一篇稀疏回归论文上] 若你正在读一篇高维回归论文，可以强迫自己只回答四个问题：作者的结构先验是什么，随机扰动靠什么量级被压住，误差为什么会落进某个锥，最后用的是 RE、RSC 还是别的 restricted 曲率完成收口。只要这四步能被快速定位，这篇论文在方法名字和技..."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
+        "lines": "72-72",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "从叙事上看，这像一部层层推进的电影。第一幕，高维几何打碎你的低维直觉：球和立方体不再像一个世界，边界变成主角，随机方向几乎正交。第二幕，高维概率告诉你虽然直觉坏了，但随机性并没有让系统彻底失控，反而让许多全局量集中到典型值附近。第三幕，随机矩阵把这些集中现象升级成算子级结论：大随机线性变换在谱意义上是否保距，是否..."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
+        "lines": "42-44",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Matches the project's preferred compact rigor source for reusable sampling.; Aligns with the project's theorem-first extraction bias.",
+        "excerpt_preview": "\\begin{example}[两种读法的差别] 若你一开始就把统计、优化、信息下界和现代专题混在一起读，很容易把每一章都记成一串术语。相反，若先借导航层把它们压成“空间如何变、随机性如何稳、结构如何可恢复、边界如何变锋利”四个问题，再进入正文，很多概念会自动找到位置。这个例子想说明，导航层不是礼貌性开场，而是降..."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
+        "lines": "23-24",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\subsection{尺度、分布与 query family：复杂度从来不是全局常数} 如果把复杂度当成一个固定数字，就会立刻误判很多现代问题。检索是最典型的例子：同一套向量库，对不同 query 的难度可能相差极大。有的 query 落在密集簇中心，近邻结构非常稳定；有的 query 靠近簇间边界；还有的 q..."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/09_canonical_models.tex",
+        "lines": "25-27",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.; Matches the project's preferred compact rigor source for reusable sampling.; Aligns with the project's theorem-first extraction bias.",
+        "excerpt_preview": "\\begin{example}[如何把一篇新论文投影回原型] 假设你遇到一篇关于 filtered retrieval 的新论文，声称通过 query-aware routing 改善中等 selectivity 区间的高 regret 现象。更稳的读法不是先背方法名，而是先把它压回原型：它究竟更像“条件化局部复..."
+      }
+    ],
+    "anti_patterns": [
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
+        "lines": "285-286",
+        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+        "excerpt_preview": "\\subsection{几个典型翻译例子} 例子一：若怀疑某类 hard query 具有更高局部维度，那么算法层预期是需要更大候选覆盖范围、beam 更不容易早收敛；资源层预期则是每个 query 的距离计算数、候选维护次数和随机访问数会显著增大，并且 recall--budget 曲线更平。例子二：若怀疑各向..."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/09_canonical_models.tex",
+        "lines": "78-83",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\subsubsection{从最小二乘到 Lasso：到底改变了什么} 当 $p\\le n$ 且设计良好时，最小二乘往往就足够；当 $p\\gg n$ 时，最小二乘解甚至可能不唯一。Lasso 把这个局面改写为 \\[ \\hat\\beta \\in \\arg\\min_{\\beta\\in\\R^p}\\Bigl\\{\\fra..."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/tex/06_statistics.tex",
+        "lines": "34-39",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\subsection{正则化 M-估计：统计目标与几何偏好的统一形式} 大量高维估计器都可以写成 \\[ \\hat\\theta \\in \\arg\\min_{\\theta}\\bigl\\{\\mathcal L_n(\\theta)+\\lambda \\mathcal R(\\theta)\\bigr\\}. \\] 其中 $\\m..."
+      }
+    ]
+  }
+}

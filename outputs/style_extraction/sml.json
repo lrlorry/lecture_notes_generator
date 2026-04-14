@@ -1,0 +1,137 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_course_driven_inventory",
+    "role_set_description": "Phase-one board for course-driven projects.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "provenance_reviewer",
+      "production_editor",
+      "theorem_referee",
+      "pedagogy_reviewer",
+      "example_designer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "provenance_reviewer": {
+        "label": "Provenance Reviewer",
+        "focus": "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection.",
+        "severity_default": "very_high"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "theorem_referee": {
+        "label": "Theorem Referee",
+        "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+        "severity_default": "very_high"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      },
+      "example_designer": {
+        "label": "Example Designer",
+        "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Course-driven projects should be reviewed mainly for mapping quality, pedagogical reorganization, notation normalization, and update safety. They should not define repo-wide house style by default.\n",
+      "Treat as a course-driven learning manuscript for mathematical machine learning. Keep provenance review active, but also evaluate derivation rigor, teachability, and example quality.\n"
+    ]
+  },
+  "analysis": {
+    "style_samples": [
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+        "lines": "156-167",
+        "reason": "Shows motivation-first or contrastive framing.",
+        "excerpt_preview": "\\begin{memorizebox} Bayesian linear regression 的核心结构要会背： \\begin{align*} p(\\mathbf w\\mid \\mathcal D) &= \\mathcal N(\\mathbf w\\mid \\mathbf m_N, \\mathbf S_N),\\\\ ..."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+        "lines": "313-320",
+        "reason": "Shows motivation-first or contrastive framing.",
+        "excerpt_preview": "\\begin{mustknowbox} GP regression 最值得带走的不是公式本身，而是两个视角的统一： \\begin{itemize} \\item \\textbf{weight-space view:} 它等价于某类 Bayesian linear regression 的 kernelised 版本..."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/13_gaussian_process_classification.tex",
+        "lines": "110-110",
+        "reason": "Shows motivation-first or contrastive framing.",
+        "excerpt_preview": "在 GP regression 中，训练目标本身就是连续高斯变量；在 GP classification 中，训练目标是离散标签，latent function $f$ 只是中间变量。于是 regression 是直接 conditioning on a Gaussian variable，而 classific..."
+      }
+    ],
+    "anti_patterns": [
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+        "lines": "32-34",
+        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+        "excerpt_preview": "SML 处在一个很关键的位置：它不像纯入门课那样只讲直觉，也不像专门的深度学习课那样把重点放在大规模神经网络工程上。 它更像“机器学习理论语言”的主干课程：后面很多内容——无论是 Bayesian regression、 classification、kernel methods、Gaussian process..."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/15_probabilistic_pca_and_latent_variable_models.tex",
+        "lines": "133-144",
+        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+        "excerpt_preview": "PPCA 最精彩的结论之一，是它的极大似然解会恢复与 PCA 相同的 principal subspace。若协方差矩阵的特征分解写成 \\[ S = U\\Lambda U^\\top, \\] 取前 $M$ 个特征向量 $U_M$ 与对应特征值 $\\Lambda_M$，则 PPCA 的一组 MLE 解可写成 \\[ W..."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+        "lines": "358-364",
+        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+        "excerpt_preview": "\\begin{figure}[htbp] \\centering \\includegraphics[width=0.74\\textwidth]{figs/week01/mle_univariate_gaussian.jpg} \\caption{Univariate Gaussian 的 maximum likeli..."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+        "lines": "183-195",
+        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+        "excerpt_preview": "若 \\[ p(\\mathbf{x})=\\mathcal{N}(\\mathbf{x}\\mid \\boldsymbol{\\mu}, \\Lambda^{-1}), \\qquad p(\\mathbf{y}\\mid \\mathbf{x}) = \\mathcal{N}(\\mathbf{y}\\mid A\\mathbf{x}+\\..."
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/13_gaussian_process_classification.tex",
+        "lines": "307-307",
+        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+        "excerpt_preview": "GP classification 今天仍然是 small-data classification、active learning、Bayesian decision making 的重要基线；而它背后的 approximate inference 思想，则和现代 probabilistic deep learn..."
+      }
+    ]
+  }
+}

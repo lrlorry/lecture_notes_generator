@@ -1,0 +1,44 @@
+
+\section{阅读顺序与实验路线：怎样把系统知识转成你的研究能力}
+
+\begin{logicbox}
+系统知识最怕“知道很多概念，但实验里用不上”。正确方式是：每读一层，就在自己的 ANN 系统里找一个可测现象，把概念和证据绑在一起。
+\end{logicbox}
+
+\subsection{适合 ANN 研究者的学习顺序}
+如果你是做内存内图搜索，建议顺序是：CPU 计算层 $\to$ 内存层次 $\to$ 数据布局 $\to$ 并发 $\to$ profiling $\to$ ANN 综合分析。这样你会先理解单线程热点，再理解多线程扩展。若你重点是 SSD/外存，则加快进入存储 I/O 与 batching。若你想做 GPU，则先读 CPU 的 arithmetic intensity 与布局，再读 CUDA 访存层次，否则很容易只会写 kernel，不知道为何快慢。
+
+\subsection{把概念转成实验}
+下面给一个非常具体的实验路线。
+\begin{enumerate}
+  \item 对当前 ANN 实现跑单线程 perf，找出 Top 3 热点；
+  \item 单独 benchmark 距离核，确认是否 SIMD 化；
+  \item 改一版数据布局，看 LLC miss 和 QPS 是否同时改善；
+  \item 加线程，看扩展曲线何时饱和，并用 likwid/VTune 检查带宽或 NUMA；
+  \item 若涉及 I/O，改变 page size、队列深度、batch 大小，看 tail latency 变化；
+  \item 用 Roofline 粗估一个热点内核的位置，判断下一步更值得提 AI 还是降 bytes。 
+\end{enumerate}
+
+\subsection{你最应该形成的能力}
+第一种能力是 \textbf{热点识别}：知道应该去看哪里。第二种是 \textbf{瓶颈分类}：这是算术瓶颈、带宽瓶颈、延迟瓶颈、同步瓶颈，还是 I/O 瓶颈。第三种是 \textbf{结构重写}：不是微调几行代码，而是把访问模式从乱改成顺、从单条改成批次、从共享改成私有。第四种是 \textbf{证据表达}：把 profiling 结果写成研究故事。
+
+\subsection{给做 ANN 论文的写作建议}
+如果你的方法包含系统优化，写作时最好把层次说清楚：算法改了什么；这导致访问模式怎样变化；因此命中了哪一层硬件优势；profiling 证明瓶颈如何迁移；最后端到端指标怎样提升。审稿人最喜欢的不是“我们优化了很多细节”，而是“我们知道每个细节优化的是哪一层，并能用数据证明它有效”。
+
+\subsection{最后的总图}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.8cm, font=\small]
+\node[draw, rounded corners, fill=blue!8, minimum width=3.1cm, minimum height=0.9cm] (observe) {观察慢在哪里};
+\node[draw, rounded corners, below=of observe, fill=green!8, minimum width=3.1cm, minimum height=0.9cm] (classify) {分类：算 / 搬 / 等 / 争};
+\node[draw, rounded corners, below=of classify, fill=orange!8, minimum width=3.1cm, minimum height=0.9cm] (rewrite) {重写访问模式或并发模型};
+\node[draw, rounded corners, below=of rewrite, fill=purple!8, minimum width=3.1cm, minimum height=0.9cm] (verify) {用 profiling 验证瓶颈迁移};
+\draw[-{Latex}] (observe) -- (classify) -- (rewrite) -- (verify);
+\end{tikzpicture}
+\caption{把系统知识转成研究能力的最短路径。}
+\end{figure}
+
+\begin{takeawaybox}
+读完这套讲义后，你最该获得的不是一串名词，而是一种分析习惯：看到一个 ANN 方法时，自动去问它的热循环、访问模式、局部性、SIMD 机会、并行模型、I/O 组织与上界位置。只有这样，系统与硬件知识才真正进入你的研究方法论里。
+\end{takeawaybox}

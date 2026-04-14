@@ -1,0 +1,115 @@
+\chapter{Artifacts、可复现性与研究可信度}
+
+\section{可复现性不是附录礼仪，而是可信度工程}
+可复现性常被误解为“把代码传上去”。真正的 reproducibility 更像可信度工程：别人是否能理解你的环境、重现你的协议、验证你的口径、确认你的结论并非偶然产物。尤其在 systems 与 retrieval 研究中，artifact 的细节本身就是结果的一部分。
+
+\section{artifact 应包含什么}
+一个对社区真正有用的 artifact，至少应包含：
+\begin{enumerate}
+  \item 环境说明：硬件、操作系统、编译器、依赖版本；
+  \item 数据说明：下载方式、预处理脚本、切分协议；
+  \item 运行脚本：一键重跑主表与关键图；
+  \item 结果缓存：避免别人重算所有昂贵实验；
+  \item README：清楚告诉别人主张对应哪些脚本与输出。
+\end{enumerate}
+
+\section{再现与复现的区别}
+很多人把 rerun 自己机器上的脚本也叫 reproducibility。更严格的区分是：
+\begin{itemize}
+  \item \term{repeatability}：同环境同作者再次运行得到相近结果；
+  \item \term{reproducibility}：不同人依据 artifact 在相似环境中得到相近结论；
+  \item \term{robust reproducibility}：环境略有变化，结论仍成立。
+\end{itemize}
+论文至少应该追求前两者；若主张很强，则应尽量触及第三者。
+
+\section{artifact 与主张对齐}
+若你的论文主张跨引擎、跨 workload、跨 regime 一般成立，那么 artifact 也应该帮助别人检查这些维度，而不只是重跑一个最好结果。反过来，若 artifact 只能重现最漂亮那张主表，读者会怀疑你在 hiding complexity。
+
+\section{可复现性写作}
+artifact section 不应只是“code will be released”。更好的写法是明确告诉读者：
+\begin{quote}
+我们将发布重现主表、关键消融与 boundary plots 所需的完整脚本，并附带环境锁定文件与结果缓存，以便第三方审查我们的预算对齐与测量协议。
+\end{quote}
+这会显著提高可信度。
+
+\begin{exercisebox}
+现在就打开你的项目目录，问自己：如果一个不认识你的人拿到它，能否在半天内知道如何重跑主表、如何检查 confounder control、如何定位边界图。若不能，你的 artifact 还不合格。
+\end{exercisebox}
+
+
+\section{可复现性不止是开源代码，而是复现语义}
+很多作者以为把代码扔上 GitHub 就算 reproducibility。其实不够。真正的可复现性至少包括四层：
+\begin{enumerate}
+  \item \term{环境复现}：别人能跑起来；
+  \item \term{结果复现}：别人能得到相近数字；
+  \item \term{结论复现}：别人能在合理扰动下得到相同判断；
+  \item \term{证据复现}：别人能沿着同样证据链验证主张。
+\end{enumerate}
+最高层比最低层难得多，也更接近科研真正需要的东西。
+
+\section{Artifact 设计要服务于论证，而不是服务于“展示工程量”}
+许多 artifact 做得很复杂，却不利于别人验证关键主张。顶级 artifact 的标准不是功能最多，而是让最关键的 claim 最容易被独立检查。也就是说，artifact 结构应当围绕论文中的核心证据节点来组织，而不是围绕作者个人开发习惯来组织。
+
+\section{Artifact 成熟度分级}
+并非所有 artifact 都需要达到相同层级，但你至少应知道自己处在哪一级：
+\begin{enumerate}
+  \item \term{runable}：别人能跑起来；
+  \item \term{reproducible}：别人能重现关键数字；
+  \item \term{auditable}：别人能检查 budget、protocol、confounder control；
+  \item \term{extensible}：别人能基于你的 artifact 安全地新增 regime 或 baseline。
+\end{enumerate}
+顶级课程讲义更鼓励你把目标放在第三层，因为经验研究真正需要的，不只是重复数字，而是可审计性。
+
+\section{结果目录应该按 claim 组织，而不是按脚本组织}
+很多工程目录以作者习惯为中心：scripts, tmp, logs, runs, backup。对自己也许方便，对外部审计却很差。更强的做法是围绕论文主张组织结果资产：\texttt{claim1-main-results}、\texttt{claim2-mechanism}、\texttt{boundary-plots}、\texttt{repro-checks}。这样别人拿到 artifact 时，会更容易把代码与论文论证节点对应起来。
+
+\section{复现失败也是证据}
+成熟作者不会把 third-party reproduction failure 简单视作麻烦。复现失败本身往往提供了重要信息：是不是环境敏感；是不是协议写得不完整；是不是主张本身只在很窄 setting 成立。将这类失败转写为 artifact 改进或边界说明，本身就是研究可信度工程的一部分。
+
+\section{README 最好按“第三方审计路径”来写}
+一个真正可用的 artifact README，第一屏不该只是安装命令，而应告诉外部读者：\term{如果你想验证 claim 1，请先运行什么；如果你想检查预算对齐，请打开什么 ledger；如果你想确认边界图，请看哪一个目录}。README 若只对原作者自己友好，就仍然不是好的 artifact 文档。
+
+\section{artifact 目录结构的一个推荐骨架}
+比起按作者习惯散落脚本，更推荐围绕论文论证节点组织：
+\begin{verbatim}
+artifacts/
+  claim1_main_results/
+  claim2_mechanism_checks/
+  boundary_plots/
+  budget_ledgers/
+  split_and_preprocessing/
+  repro_entrypoints/
+\end{verbatim}
+这样的目录结构，能让第三方更快把文件系统与论文 argument 对齐。
+
+\section{复现 triage：第三方最先会卡在哪里}
+当外部读者无法复现你的结果时，最常见的问题通常来自三类：
+\begin{enumerate}
+  \item \term{环境歧义}：依赖版本、硬件差异、编译标志或随机性口径不清；
+  \item \term{协议歧义}：数据过滤、split 构造、budget matching、停止准则没有写清；
+  \item \term{论证歧义}：即便跑出数字，也不知道它到底对应论文里的哪条主张。
+\end{enumerate}
+成熟 artifact 会优先消除这三类歧义，而不是优先追求“工程展示感”。
+
+\begin{protocolbox}
+请把 artifact 的第一个入口脚本设计成\term{审计入口}，而不是作者常用入口。也就是说，它的默认目标应当是重现一条关键 claim，而不是跑一个泛用训练流程。
+\end{protocolbox}
+
+\section{Artifacts 也应该包含 failure-oriented outputs}
+很多 artifact 只公开成功主表，却不公开 failure boundary、negative result 或 calibration drift 的输出。这会让外部读者误以为你的结论比实际更干净。更强的做法是显式提供：主表重现实验、边界图重现实验、以及一份负结果或 limitation note。这样 artifact 才真正服务于可信度，而不只是服务于漂亮展示。
+
+\section{一份 artifact 审计清单}
+\begin{checklistbox}
+在你声称 artifact “ready” 之前，请至少确认：
+\begin{enumerate}
+  \item 第三方能在合理时间内定位主表与边界图的入口；
+  \item split、预处理、预算与停止准则都可追踪；
+  \item 关键输出与论文中的 claim 命名一致；
+  \item 随机种子、环境锁定与缓存口径被写清；
+  \item 至少一条负结果或 failure boundary 可被复现与检查。
+\end{enumerate}
+\end{checklistbox}
+
+\begin{exercisebox}
+请让一个不了解你项目的人只看 README 与目录结构，尝试回答：主表怎么跑、边界图怎么跑、预算账本在哪里、哪一部分结果不该被外推。只要其中两问答不出来，你的 artifact 仍不够成熟。
+\end{exercisebox}

@@ -1,0 +1,149 @@
+\chapter{Transformer Inference：Prefill、Decode 与推理系统的基本力学}
+\chapterabstract{LLM Systems 不应从“Transformer 很强”开始，而应从推理成本从哪里来开始。prefill 与 decode 具有完全不同的算子特征、并行性和瓶颈，这决定了 serving 系统设计的骨架。}
+\chapterroadmap{先分解 prefill / decode，再从算力与带宽角度理解瓶颈，随后讨论 batching 与调度，最后说明这与 RAG 的关系。}
+\systemschapterfocus
+\section{为什么推理系统要先拆成 Prefill 与 Decode}
+推理系统最大的错觉，是把一次生成看成一个统一过程。实际上 prefill 和 decode 完全不同：prefill 处理整段已知上下文，算子并行度高；decode 一次只生成一个 token，强依赖 KV cache，常常更受内存带宽和调度限制。
+
+如果不先把这两阶段拆开，很多系统优化讨论都会非常模糊。你会不知道自己是在优化算力利用率、显存占用、请求队列，还是 token 级延迟。
+
+\section{一张够用的成本账本}
+
+若序列长度为 $L$、隐藏维度为 $d$、层数为 $N$，则 prefill 的注意力与投影代价大致随 $L$ 增长；
+decode 阶段每步只生成一个 token，但需读取历史 KV cache。
+粗略上可写成
+\[
+T_{\text{total}} \approx T_{\text{prefill}}(L) + T_{\text{decode}}(T_{\text{out}},L),
+\]
+其中 $T_{\text{decode}}$ 常受 memory traffic 主导，而非纯 FLOPs 主导。
+
+
+prefill 更像一批矩阵乘法，容易吃满张量核；decode 则更像一连串小步、强依赖缓存读写的循环。理解这点后，你就会知道为什么很多优化方法只对其中一段有效。
+
+这也解释了为什么上下文长度和输出长度对系统代价的影响完全不同：长上下文主要推高 prefill，长输出主要推高 decode。
+
+\begin{examplebox}[一个最小 RAG 请求的成本账本]
+设一次问答请求包含 system prompt、query 和检索证据，总上下文长度约为 $L=2300$ token，最终生成 $T_{\text{out}}=220$ token。这个请求的系统账本可以按两段看：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{prefill 段}：模型要先把 2300 个输入 token 全部编码进各层状态，这一步几乎完全由上下文长度和 packing 决定。
+  \item \textbf{decode 段}：随后要连续做 220 次“读 KV cache $\to$ 生成 1 个 token”的小循环，这一步更受缓存读写、调度和队列状态影响。
+  \item \textbf{直接含义}：若把证据块从 8 段压到 4 段，通常先改善的是 TTFT；若把答案从 220 token 压到 80 token，通常先改善的是总延迟和 tail latency。
+\end{itemize}
+所以“检索多塞一点”和“回答多写一点”看起来都叫变慢，但它们拖累的是推理系统的不同阶段。
+\end{examplebox}
+
+\begin{mathbox}[一个够用的容量估算]
+若每层都为长度 $L$ 的历史序列保留 key/value，层数为 $N$、隐藏宽度记为 $d$、每个缓存元素占 $b$ 字节，则单请求 KV cache 占用可以粗略写成
+\[
+M_{\mathrm{KV}}\approx 2 N L d\, b .
+\]
+这里的系数 $2$ 来自同时存 key 与 value。这个公式最重要的作用不是给精确字节数，而是提醒你：\textbf{cache 压力和上下文长度 $L$ 近似线性增长，且会被层数 $N$ 整体放大。}
+
+若只看量级，prefill 的总体工作量更接近
+\[
+\mathrm{Work}_{\mathrm{prefill}}\sim O(NL^2 d),
+\]
+而固定上下文长度下整段 decode 的累计工作量更接近
+\[
+\mathrm{Work}_{\mathrm{decode}}\sim O(NT_{\text{out}}Ld).
+\]
+这就是为什么长上下文首先冲击 TTFT，而长答案首先冲击总时长和 tokens-per-second。
+\end{mathbox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+阶段 & 更像什么 & 最该盯的资源与指标 \\
+Prefill & 一次大批量矩阵乘法 & 算力利用率、TTFT、上下文长度、packing 质量 \\
+Decode & 一串依赖缓存的小步循环 & KV cache 占用、memory bandwidth、time-per-output-token、tail latency \\
+\end{tabularx}
+\end{center}
+
+\systemslocalrecap
+
+\begin{definition}[TTFT-dominated regime]
+若用户体验和系统 SLA 主要由 time-to-first-token 决定，而后续输出长度相对较短，我们称该工作负载处于 \emph{TTFT-dominated regime}。在这类场景里，prefill 与 packing 往往比 decode 优化更关键。
+\end{definition}
+
+\begin{proposition}[长上下文系统首先该优化 prefill 而不是盲目追求 decode 提速]
+若工作负载处于 TTFT-dominated regime，且上下文膨胀主要来自检索与 packing，那么优先减少无效上下文和优化 prefill 通常比只做 decode kernel 提速更能改善用户体验。
+\end{proposition}
+
+\begin{proof}
+在 TTFT-dominated regime 中，用户首先感知的是首 token 到达前的等待时间。若主要成本来自长上下文 prefill，则 decode 速度再快也无法显著缩短这段等待。只有先减少进入模型的无效证据、缩短 prefill 路径，或改善与 prefill 直接相关的调度和 batching，才能更直接地降低 TTFT。
+\end{proof}
+
+\section{Batching、Packing 与队列调度}
+连续 batching、请求合并和异步调度，本质上都是在处理 prefill 与 decode 的不同节奏。系统希望既维持高吞吐，又不让单请求 latency 爆炸。实际服务时，这往往比模型结构本身更先决定体验。
+
+对 RAG 来说，检索与 packing 直接决定 prefill 长度；而生成策略、工具调用与回答风格则决定 decode 长度。因此 retrieval 质量与 LLM 推理成本不是两张皮。
+
+\begin{insightbox}[把 batching、packing 和调度放到一张图里]
+三件事经常被混讲，但它们控制的是不同杠杆：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{packing} 先决定单请求的 $L$，因此先改变 prefill 成本和 KV cache 长度。
+  \item \textbf{batching} 决定多个请求是否共享一次算力窗口，因此同时影响吞吐和等待时间。
+  \item \textbf{调度} 决定先服务谁、何时插队、是否分桶，因此主要影响 p95/p99 和 decode 队列稳定性。
+\end{itemize}
+系统优化做得不稳时，常见误判是：把 packing 问题错怪给 batching，把 decode 队列问题错怪给模型太大。
+\end{insightbox}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 区分 prefill latency、decode latency 和 end-to-end latency。
+  \item 记录上下文长度与输出长度分布。
+  \item 分析瓶颈是算力、显存还是调度。
+  \item 对 RAG 场景单独统计检索带来的上下文膨胀。
+  \item 不要只报 tokens/s，最好报 time-to-first-token 与 time-per-output-token。
+\end{itemize}
+\end{conceptbox}
+
+\section{诊断：慢到底慢在哪}
+\subsection{把所有延迟都怪给模型大小}
+很多请求慢，不是因为模型参数多，而是因为上下文太长、decode 队列拥堵或 KV cache 管理不善。若不拆解 prefill/decode，就会误判瓶颈。
+
+这在 RAG 场景里尤其常见，因为长上下文往往由检索链路决定。
+
+\subsection{只追吞吐，不顾单请求延迟}
+过度 batching 可能提高平均吞吐，却让某些请求等待很久。系统设计必须权衡 throughput 与 tail latency。
+
+真实产品体验常常由 p95 或 time-to-first-token 决定。
+
+\begin{warningbox}[先诊断，再决定要不要“换更大 GPU”]
+若你看到系统变慢，第一轮诊断最好按下面顺序做：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{TTFT 高，但 output token rate 正常}：优先查上下文长度、packing、检索块数和 prefill batching。
+  \item \textbf{TTFT 正常，但每个输出 token 很慢}：优先查 KV cache、decode 调度、并发队列和 memory bandwidth。
+  \item \textbf{平均值正常，但 p95/p99 很差}：优先查请求分桶、长请求拖尾和 batch 内异质性。
+  \item \textbf{RAG 特别慢}：优先分离“检索带来的上下文膨胀”和“生成阶段本身太长”这两类原因。
+\end{enumerate}
+这套顺序的价值在于：它把“系统慢”拆成可定位的阶段性问题，而不是把所有问题都归咎于参数规模。
+\end{warningbox}
+
+\section*{和检索/RAG 的真正耦合点}
+这章和 retrieval 的连接非常直接：检索把多少证据塞给模型，决定 prefill 负担；是否需要多轮补检或 tool use，决定 decode 负担。RAG 若不控制检索和 packing，推理系统很快会被长上下文拖垮。
+
+所以研究 RAG 时，不懂 inference cost 很容易只会堆上下文。
+
+\section*{实验与论文入口}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 分别测 prefill 与 decode 的耗时。
+  \item 画上下文长度对 TTFT 的影响曲线。
+  \item 分析输出长度对总延迟的贡献。
+  \item 在 RAG pipeline 中测 packing 策略对 prefill cost 的影响。
+  \item 记录 tail latency 而不只记录平均吞吐。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 prefill 与 decode 的系统瓶颈不同？
+  \item RAG 中哪一层最直接影响 prefill 成本？
+  \item time-to-first-token 为什么重要？
+  \item 如果系统吞吐很好但用户仍嫌慢，你会优先查什么？
+  \item 设计一个实验验证上下文长度与输出长度对延迟的不同影响。
+\end{enumerate}
+
+\keytakeaways{LLM inference 必须先区分 prefill 与 decode；两者对应不同瓶颈和优化手段；RAG 检索链路直接影响推理成本。}
+
+\researchprompt{可以做 retrieval-aware inference budgeting：检索阶段就考虑后续 prefill 成本。}

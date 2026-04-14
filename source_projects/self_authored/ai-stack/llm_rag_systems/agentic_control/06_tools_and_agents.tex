@@ -1,0 +1,134 @@
+\chapter{Tool Use、Agents 与检索型决策回路}
+\chapterabstract{一旦系统开始自主决定是否检索、是否调用工具、是否追问，RAG 就从静态流水线升级成 agentic retrieval。本章讨论工具调用与检索的关系，以及为什么这会把系统带回到序列决策问题。}
+\chapterroadmap{先区分静态 RAG 与 agentic retrieval，再讨论工具调用触发、验证与回退，最后说明 agent 为什么需要良好检索基础。}
+\systemschapterfocus
+\section{何时该检索，何时该调用工具}
+agent 系统的诱惑在于它能自我决定下一步做什么：先检索、再查数据库、再写代码、再追问用户。可一旦进入这个世界，检索不再只是一个固定模块，而是 agent 行动空间的一部分。
+
+但这并不意味着传统 retrieval 问题消失了。恰恰相反，agent 更依赖高质量检索，因为错误工具调用与错误证据会被放大到更长决策链里。
+
+\section{动作空间、证据闭环与预算}
+
+可将 agent 行为抽象为
+\[
+a_t \in \{\text{retrieve},\text{call tool},\text{answer},\text{ask follow-up}\},
+\]
+策略目标为在预算约束下最大化最终任务成功率：
+\[
+\max_\pi \E[\text{task success}] - \lambda \E[\text{cost}].
+\]
+
+
+这个抽象揭示：tool use 与 retrieval 都是动作，而不是背景设施。系统需要判断什么时候证据不足、什么时候仅凭现有上下文就足够、什么时候应调用更贵工具。
+
+验证回路也很关键。agent 不应把每次检索结果都直接当真，而应保留证据检查、来源对齐和必要的再检索机制。
+
+\begin{examplebox}
+\textbf{一个最小 agentic RAG 闭环：合规问答助手}
+
+设用户问：“这条内部审批规则是否适用于外包供应商？”一个稳健系统通常不会立刻回答，而会走下面四步：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先用 query classifier 判断这是政策问答、权限敏感还是需要数据库状态。
+  \item 若政策语义不清，先 \texttt{retrieve} 相关制度文档与补充 FAQ。
+  \item 若文档里还缺关键字段（例如供应商类别、地区、合同状态），则 \texttt{ask follow-up} 或调用内部目录服务这类 \texttt{tool}。
+  \item 只有当证据链闭合时才 \texttt{answer}，并带上引用与不确定性说明。
+\end{enumerate}
+这个例子里最重要的不是“agent 很聪明”，而是系统把动作顺序设计成了一个\textbf{证据优先、预算受控、可以回退}的闭环。
+\end{examplebox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X X}
+动作 & 典型触发条件 & 主要风险 & 最该记录的日志 \\
+\texttt{retrieve} & 现有上下文缺证据、但问题可由文档支持 & 召回不足或取回旧文档 & query、召回集、过滤条件、rerank 分数 \\
+\texttt{call tool} & 需要数据库状态、计算或外部执行 & 工具误调、参数污染、权限越界 & tool 名称、参数、返回值、调用原因 \\
+\texttt{ask follow-up} & 关键信息缺失、多个目标都 plausible & 追问过多导致交互摩擦 & 缺失槽位、追问理由、是否因不确定性触发 \\
+\texttt{answer} & 证据闭合且预算已足够 & 过早收束或虚假确定性 & 使用证据、置信度、是否走过 fallback \\
+\end{tabularx}
+\end{center}
+
+\begin{insightbox}
+\textbf{Agent 不是“更多自由”，而是“更多控制责任”。} 动作空间一旦扩大，系统就必须同时管理成本、可审计性和错误传播，否则所谓 agentic behavior 只是把随机错误放进更长轨迹里。
+\end{insightbox}
+
+\systemslocalrecap
+
+\begin{definition}[Evidence-closing action]
+若某个动作能够显著减少“当前证据还缺哪一块”的不确定性，例如追加检索、查数据库或追问用户，我们称其为 \emph{evidence-closing action}。受控 agent 的核心不是动作越多越好，而是优先选择真正能闭合证据链的动作。
+\end{definition}
+
+\begin{proposition}[受控动作空间比无界动作空间更容易形成可审计 agent]
+若 agent 的动作集合被限制为少量可解释的 evidence-closing actions，并配有明确的回退与终止规则，则系统更容易做到轨迹可复盘、成本可控和错误可定位。
+\end{proposition}
+
+\begin{proof}
+动作空间越大，轨迹分支越多，系统越难解释“为什么走到这里”，也越难为每种路径准备安全约束。把动作压缩到少量可解释且直接作用于证据闭合的操作，可以显著减少随机游走与 tool spam，并把日志、评测和 fallback 设计统一起来。
+\end{proof}
+
+\section{受控 Agent 的实现原则}
+现实中最实用的 agent 往往不是无限思考，而是有限状态机式的受控代理：少量可解释动作、清晰回退、强工具约束。检索在其中扮演基础设施角色，负责提供可验证证据，而不是被语言模型随意臆造。
+
+如果 retrieval 本身不稳，agent 只会把这种不稳放大成更长的错误链。因此 agent 研究并不能跳过 retrieval 基础。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 明确哪些场景需要工具，哪些场景只需检索。
+  \item 保留证据来源与工具调用日志。
+  \item 为 agent 设置回退和终止规则。
+  \item 把验证机制设计成一等公民。
+  \item 控制 action space，避免无约束循环。
+\end{itemize}
+\end{conceptbox}
+
+\section{轨迹级评测}
+对 agent 系统而言，只看最终正确率太粗糙。更稳的做法是把轨迹拆开评估：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{trigger quality}：系统是否在该检索时检索、该追问时追问；
+  \item \textbf{evidence quality}：调用工具或检索后拿到的证据是否真的支持后续动作；
+  \item \textbf{trajectory efficiency}：在相近成功率下，动作条数、token、时延和工具成本是否可控；
+  \item \textbf{recovery quality}：遇到坏证据或坏工具返回时，系统是否会再检索、降级或停下。
+\end{itemize}
+这四类指标合在一起，才更接近一个可部署 agent 的真实表现。
+
+\section{常见坏味道：Tool Spam 与伪自主}
+\subsection{无证据也强行行动}
+agent 若没有足够证据却仍选择回答或调用复杂工具，通常会把小错误滚大。好的系统应该能够识别不确定性并选择补检索或追问。
+
+这与普通 RAG 的差别在于，错误会在多步链路中累积。
+
+\begin{warningbox}
+\textbf{一个常见坏味道是 tool spam。} 如果系统一遇到不确定就连续调用多个工具，而不是先判断“问题是否其实只缺一段证据”，那通常说明控制层没有把 retrieval、追问和工具调用排出优先级。
+\end{warningbox}
+
+\subsection{工具调用不可审计}
+若系统不记录为什么调用某工具、基于哪些证据调用、调用后如何使用结果，那么一旦出错就很难排查。
+
+agent 系统比普通聊天更需要 trace。
+
+\section*{Retrieval 在 Agent 里扮演什么}
+tool use 与 retrieval 的关系可以理解为：检索提供知识访问，工具提供世界交互；二者都需要 query-aware 控制与证据验证。
+
+对系统研究者而言，agent 不是放弃检索，而是把检索嵌入更大决策回路。
+
+\section*{实验与 Trace 设计}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 测量不同动作的触发率与成功率。
+  \item 分析 agent 错误是否源于 retrieval coverage 不足。
+  \item 记录工具调用 trace 与证据来源。
+  \item 比较静态 RAG 与 agentic retrieval 的成本/收益。
+  \item 评估不确定性识别能力。
+\end{itemize}
+
+\section*{设计题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 agent 系统更需要稳定 retrieval？
+  \item 给出一个受控 agent 的最小动作集合。
+  \item 如何设计检索后再决定是否调用工具的策略？
+  \item 为什么 trace 对 agent 特别重要？
+  \item 比较静态 RAG 与 agentic retrieval 的优缺点。
+\end{enumerate}
+
+\keytakeaways{agent 把检索纳入更大的决策回路，而不是替代检索；工具调用、追问与回答都需要证据支撑和可审计控制。}
+
+\researchprompt{值得做 retrieval-centric agent：把证据验证和 query-aware control 置于 agent 设计中心。}

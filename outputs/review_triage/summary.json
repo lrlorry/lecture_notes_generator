@@ -1,0 +1,333 @@
+{
+  "sml": {
+    "project": {
+      "project_name": "Statistical Machine Learning",
+      "project_type": "course_driven",
+      "editorial_role": {
+        "primary_function": [
+          "course_knowledge_source",
+          "course_structure_reference"
+        ],
+        "strongest_for": [
+          "statistical_ml_topic_coverage",
+          "course_aligned_derivation_order"
+        ],
+        "avoid_as_default": [
+          "house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "knowledge_and_structure_reuse_after_sync"
+          ],
+          "avoid_by_default": [
+            "style_sampling_before_upstream_import_and_mapping"
+          ]
+        }
+      }
+    },
+    "advisory_only": true,
+    "triage": {
+      "must_fix": [],
+      "should_fix": [
+        {
+          "severity": "high",
+          "title": "Teachability lags behind content density",
+          "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "line_hint": "156-167",
+          "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
+          "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
+          "reviewer_role_id": "pedagogy_reviewer",
+          "why_now": "This should be addressed before broad rollout, but it is not the first hard gate."
+        },
+        {
+          "severity": "high",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+          "line_hint": "derivation sections",
+          "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+          "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "reviewer_role_id": "theorem_referee",
+          "why_now": "This should be addressed before broad rollout, but it is not the first hard gate."
+        },
+        {
+          "severity": "high",
+          "title": "Example inventory is too thin for a flagship learning manuscript",
+          "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+          "line_hint": "example coverage",
+          "rationale": "The current scan found little explicit reusable example material, which weakens both pedagogy and later exercise generation.",
+          "recommended_fix": "Identify chapter-by-chapter example obligations and tag the best existing worked examples before adding new ones.",
+          "reviewer_role_id": "example_designer",
+          "why_now": "This should be addressed before broad rollout, but it is not the first hard gate."
+        },
+        {
+          "severity": "medium",
+          "title": "Too few passages currently model top-tier explanatory rhythm",
+          "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+          "line_hint": "32-34",
+          "rationale": "The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.",
+          "recommended_fix": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
+          "reviewer_role_id": "pedagogy_reviewer",
+          "why_now": "This should be addressed before broad rollout, but it is not the first hard gate."
+        }
+      ],
+      "style_only": [
+        {
+          "severity": "medium",
+          "title": "Transferable style signal is thinner than the manuscript surface suggests",
+          "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+          "line_hint": "32-34",
+          "rationale": "The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.",
+          "recommended_fix": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
+          "reviewer_role_id": "chief_editor",
+          "why_now": "This mainly affects style transfer quality and can follow after structural cleanup."
+        }
+      ],
+      "rewrite_readiness": "limited_pilot_only",
+      "recommended_next_step": "Keep this course project advisory-only and start with the highest-value follow-up issue: Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
+      "triage_summary": "Statistical Machine Learning remains advisory-only at `limited_pilot_only`. The source archive is now seeded, but the project still has 4 should-fix and 1 style-only issues before broader rewrite work."
+    }
+  },
+  "dl": {
+    "project": {
+      "project_name": "Deep Learning",
+      "project_type": "course_driven",
+      "editorial_role": {
+        "primary_function": [
+          "course_knowledge_source",
+          "course_structure_reference"
+        ],
+        "strongest_for": [
+          "deep_learning_topic_coverage",
+          "concept_to_lab_sequence_alignment"
+        ],
+        "avoid_as_default": [
+          "house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "knowledge_and_structure_reuse_after_sync"
+          ],
+          "avoid_by_default": [
+            "style_sampling_before_upstream_import_and_code_mapping"
+          ]
+        }
+      }
+    },
+    "advisory_only": true,
+    "triage": {
+      "must_fix": [],
+      "should_fix": [
+        {
+          "severity": "high",
+          "title": "Teachability lags behind content density",
+          "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+          "line_hint": "17-24",
+          "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
+          "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
+          "reviewer_role_id": "pedagogy_reviewer",
+          "why_now": "This should be addressed before broad rollout, but it is not the first hard gate."
+        },
+        {
+          "severity": "high",
+          "title": "Example inventory is too thin for a flagship learning manuscript",
+          "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+          "line_hint": "example coverage",
+          "rationale": "The current scan found little explicit reusable example material, which weakens both pedagogy and later exercise generation.",
+          "recommended_fix": "Identify chapter-by-chapter example obligations and tag the best existing worked examples before adding new ones.",
+          "reviewer_role_id": "example_designer",
+          "why_now": "This should be addressed before broad rollout, but it is not the first hard gate."
+        },
+        {
+          "severity": "high",
+          "title": "System-facing examples may drift away from actual executable reality",
+          "file": "source_projects/course_driven/dl/project_meta.yaml",
+          "line_hint": "course sync",
+          "rationale": "Notebook and framework drift can silently break the link between conceptual notes and actual system behavior.",
+          "recommended_fix": "Version-track the notebook and framework assumptions behind system-facing examples.",
+          "reviewer_role_id": "systems_bridge_reviewer",
+          "why_now": "This should be addressed before broad rollout, but it is not the first hard gate."
+        },
+        {
+          "severity": "medium",
+          "title": "Example fidelity cannot yet be trusted against upstream course assets",
+          "file": "source_projects/course_driven/dl/project_meta.yaml",
+          "line_hint": "course sync",
+          "rationale": "Code-linked examples may age badly if notebook assumptions are not version-tracked.",
+          "recommended_fix": "Validate examples against imported raw sources once the upstream archive is complete.",
+          "reviewer_role_id": "example_designer",
+          "why_now": "This should be addressed before broad rollout, but it is not the first hard gate."
+        }
+      ],
+      "style_only": [],
+      "rewrite_readiness": "limited_pilot_only",
+      "recommended_next_step": "Keep this course project advisory-only and start with the highest-value follow-up issue: Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
+      "triage_summary": "Deep Learning remains advisory-only at `limited_pilot_only`. The source archive is now seeded, but the project still has 4 should-fix and 0 style-only issues before broader rewrite work."
+    }
+  },
+  "hd-foundations": {
+    "project": {
+      "project_name": "High-Dimensional Foundations",
+      "project_type": "self_authored",
+      "editorial_role": {
+        "primary_function": [
+          "mathematical_rigor_source",
+          "theorem_and_derivation_reference"
+        ],
+        "strongest_for": [
+          "definitions_and_theorem_skeletons",
+          "proof_shaped_exposition",
+          "notation_decisions_for_math_heavy_projects"
+        ],
+        "avoid_as_default": [
+          "sole_house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "compact_edition_core_sections",
+            "high_signal_theorem_runs"
+          ],
+          "avoid_by_default": [
+            "repetitive_detailed_expansion_sections"
+          ]
+        }
+      }
+    },
+    "advisory_only": false,
+    "triage": {
+      "must_fix": [],
+      "should_fix": [],
+      "style_only": [],
+      "rewrite_readiness": "ready_for_targeted_pilot",
+      "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
+      "triage_summary": "High-Dimensional Foundations currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as mathematical_rigor_source, theorem_and_derivation_reference while the backlog is burned down."
+    }
+  },
+  "retrieval-systems": {
+    "project": {
+      "project_name": "Retrieval Systems",
+      "project_type": "self_authored",
+      "editorial_role": {
+        "primary_function": [
+          "systems_knowledge_source",
+          "engineering_casebook_source"
+        ],
+        "strongest_for": [
+          "retrieval_and_ann_system_linkage",
+          "diagnostic_appendix_patterns",
+          "performance_oriented_chapter_scaffolds"
+        ],
+        "avoid_as_default": [
+          "sole_global_house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "systems_explanation_sections",
+            "execution_casebooks"
+          ],
+          "avoid_by_default": [
+            "highly_domain_specific_profiling_language_for_global_style"
+          ]
+        }
+      }
+    },
+    "advisory_only": false,
+    "triage": {
+      "must_fix": [],
+      "should_fix": [],
+      "style_only": [],
+      "rewrite_readiness": "ready_for_targeted_pilot",
+      "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
+      "triage_summary": "Retrieval Systems currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as systems_knowledge_source, engineering_casebook_source while the backlog is burned down."
+    }
+  },
+  "ai-stack": {
+    "project": {
+      "project_name": "AI Stack",
+      "project_type": "self_authored",
+      "editorial_role": {
+        "primary_function": [
+          "learning_oriented_knowledge_source",
+          "multivolume_structure_source"
+        ],
+        "strongest_for": [
+          "topic_clustered_knowledge_map",
+          "volume_level_learning_arc_design",
+          "topic_coverage_planning",
+          "engineering_facing_learning_sequences"
+        ],
+        "avoid_as_default": [
+          "fully_mature_house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "chapter_openings",
+            "volume_level_framing",
+            "knowledge_map_sections"
+          ],
+          "avoid_by_default": [
+            "assuming_current_chapters_are_content_complete"
+          ]
+        }
+      }
+    },
+    "advisory_only": false,
+    "triage": {
+      "must_fix": [],
+      "should_fix": [],
+      "style_only": [],
+      "rewrite_readiness": "ready_for_targeted_pilot",
+      "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
+      "triage_summary": "AI Stack currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as learning_oriented_knowledge_source, multivolume_structure_source while the backlog is burned down."
+    }
+  },
+  "research-craft": {
+    "project": {
+      "project_name": "Research Craft",
+      "project_type": "self_authored",
+      "editorial_role": {
+        "primary_function": [
+          "prose_style_source",
+          "framing_and_transition_reference"
+        ],
+        "strongest_for": [
+          "chapter_openings",
+          "section_transitions",
+          "argument_flow_and_claim_discipline"
+        ],
+        "avoid_as_default": [
+          "standalone_template_for_high_density_technical_content"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "introduction_fragments",
+            "framing_passages",
+            "transition_sections"
+          ],
+          "avoid_by_default": [
+            "using_prose_strength_as_a_proxy_for_technical_depth"
+          ]
+        }
+      }
+    },
+    "advisory_only": false,
+    "triage": {
+      "must_fix": [],
+      "should_fix": [],
+      "style_only": [
+        {
+          "severity": "medium",
+          "title": "House-style sample pool is still too noisy",
+          "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
+          "line_hint": "130-137",
+          "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
+          "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+          "reviewer_role_id": "style_guardian",
+          "why_now": "This mainly affects style transfer quality and can follow after structural cleanup."
+        }
+      ],
+      "rewrite_readiness": "ready_for_targeted_pilot",
+      "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
+      "triage_summary": "Research Craft currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 1 style-only items. Treat its primary value as prose_style_source, framing_and_transition_reference while the backlog is burned down."
+    }
+  }
+}

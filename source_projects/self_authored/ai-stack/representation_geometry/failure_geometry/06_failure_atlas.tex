@@ -1,0 +1,103 @@
+\chapter{实证视角：长尾、Large-$k$、OOD 与表示失效边界}
+\chapterabstract{很多论文只报告平均指标，却没有告诉你模型在哪里开始坏。本章强调 failure boundary：表示在什么 workload 下失效、失效以什么形式出现、这些失效如何沿着 ANN、reranking 和 RAG 级联放大。真正有价值的表示研究，必须把失效边界分析放在主结果里，而不是藏在附录里。}
+\chapterroadmap{先给出 failure mode 的工作分类与量化框架，再讨论 long-tail、large-$k$、OOD、compositional query 与 dataset shift 如何触发表示失效，接着分析级联放大机制，最后讲如何组织可靠的 failure-aware 实验。}
+\representationchapterfocus
+\section{为什么失败地图比平均 Recall 更重要}
+平均 recall 往往会掩盖最关键的问题：系统是靠大量 easy queries 把分数撑上去，还是在真正困难工作负载上也稳定？对 representation learning 来说，这个问题更尖锐，因为很多空间在头部查询上表现几乎一样，真正区分模型优劣的，是 tail 区域、约束条件、大 $k$ 与跨域迁移。
+
+困难在于，这些工作负载并不总有现成评测集。很多 benchmark（如 BEIR、MSMARCO）以中短尾 query 为主，tail query、large-$k$、OOD 和 compositional 场景往往需要研究者自己构造。如果评测集本身就是 easy-dominant，那么即便用最简单的模型，平均 recall 也可能很高，而模型在真实生产环境（通常有更多 tail 和约束）的表现可能大相径庭。
+
+因此"failure mode"不是论文最后的误差分析附录，而应是表示研究的主线。你真正想知道的是：在哪些 query family 上，表示与效用排序开始系统性脱钩；一旦脱钩，后续 ANN、hybrid 与 reranking 分别能补多少，哪里又补不回来。
+
+\section{失效边界的形式化：条件化风险与 regret}
+
+令 $\mathcal W$ 表示 workload 条件，如 tail queries、large-$k$、filter、OOD 等，则可定义条件化排序风险
+\[
+\mathcal R(\theta \mid \mathcal W)
+  = \E\big[\ell_{\text{rank}}(u,s_\theta)\mid \mathcal W\big].
+\]
+以最优可实现 pipeline（如 exact search + oracle reranker）作为参照，定义 regret
+\[
+\mathrm{Regret}(\theta \mid \mathcal W)
+  = \mathcal M^\star(\mathcal W) - \mathcal M(\theta,\mathcal W),
+\]
+其中 $\mathcal M$ 可以是 recall、NDCG、utility 或 latency-adjusted utility。一个模型在所有 $\mathcal W$ 上的 regret 分布，比单个平均 recall 更能揭示其真实能力。
+
+特别重要的是 worst-group regret：
+\[
+\mathrm{Regret}_{\rm worst} = \max_{\mathcal W \in \mathcal W_{\rm eval}} \mathrm{Regret}(\theta \mid \mathcal W).
+\]
+若 worst-group regret 远大于 average regret，说明模型在某些 workload 上存在严重失效，而平均指标正在掩盖这一事实。
+
+\begin{examplebox}
+\textbf{平均指标与 worst-group 的差距：数值示例}
+
+设有 1000 个 queries，分为 3 个 group：
+\begin{itemize}[leftmargin=2em]
+  \item Head queries（700 个）：recall@10 $= 0.92$，regret $= 0.08$
+  \item Torso queries（200 个）：recall@10 $= 0.71$，regret $= 0.29$
+  \item Tail queries（100 个）：recall@10 $= 0.31$，regret $= 0.69$
+\end{itemize}
+
+加权平均 recall@10 $= 0.7 \times 0.92 + 0.2 \times 0.71 + 0.1 \times 0.31 = 0.644 + 0.142 + 0.031 = 0.817$。
+
+看起来不错，但 worst-group regret $= 0.69$，说明模型在 tail queries 上彻底失效。这 100 个查询可能恰好对应最重要的产品场景或最严重的知识盲区。只报告平均值 $0.817$ 会严重误导决策。
+\end{examplebox}
+
+\representationlocalrecap
+
+\section{Workload taxonomy 与 failure slicing}
+large-$k$ 是特别重要却常被忽视的维度。top-10 只要求模型找到少量强相关近邻，而 large-$k$ 更考验局部排序的完整性、候选多样性与 tail 证据覆盖。一个在 top-10 上看似优秀的表示，到了 top-100 或 top-1000 往往会暴露出塌缩、hubness 或 coverage 不足。具体来说，large-$k$ recall 下降的可能原因包括：全局 uniformity 不足（导致很多候选密集聚集，top-$k$ 后段都是 hub 文档的副本）、局部几何撕裂（ANN 在候选扩展时遇到人为裂缝），或者 embedding 空间的有效维数过低（导致不同语义内容被映射到相近向量）。
+
+OOD 与 dataset shift 也是表示研究必须正面处理的。很多 dense retriever 在训练域内很强，但跨语域、跨产品线、跨时间分布后，相似度几何会重新排列。此时 ANN 的 fixed budget 往往先出问题，因为局部路径不再匹配原先 learned space——模型训练时的"语义邻域"与推理时的实际近邻不再一致，图索引的路径假设失效。
+
+Compositional query（多跳、多意图、多约束）是第三类挑战。单向量表示天然倾向于把 query 的整体语义压成一个方向，对多个子意图可能只激活最强的那个。解决方案通常需要 query decomposition + multi-vector 检索，或者 step-wise 推理与 iterative retrieval。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 永远汇报分桶结果：head/torso/tail、IID/OOD、small-$k$/large-$k$、with/without filter，每个 bucket 需有足够样本量（$\geq 50$ 为起点）。
+  \item 把平均指标与 worst-group、p95 指标一起报告，列出 worst 5\% 查询的共同特征。
+  \item 在可能时报告 oracle reranking upper bound（exact search + 强 reranker），看看一阶段错误能否被后续阶段补救，以及补救代价。
+  \item 将失败类型贴上标签：coverage 缺失（正例不在候选内）、排序撕裂（正例在候选内但排名低）、hub 污染（候选被 hub 填满）、条件化失配（filter 子集内排序错误）、分布漂移（OOD 导致语义近邻错位）。
+  \item 不要只看离线检索指标；对 RAG 还要看 grounded answer rate（答案来自正确证据的比例）与 citation coverage（不同来源被引用的多样性）。
+\end{itemize}
+\end{conceptbox}
+
+\section{两类会被均值掩盖的坏例}
+\subsection{长尾查询的证据稀疏性}
+tail queries 的困难常不是"模型完全不懂"，而是相关证据极少、表述多样、背景统计弱。表示若过度依赖头部模式（语言模型天然对高频词汇更敏感），tail query 就会被投射到最相近的 head 语义区，得到表面相关但本质偏题的候选。这类错误在平均指标上不显眼，却对真实产品体验伤害很大。
+
+一个有效的诊断方法是：计算 tail query 的最近正例在全库中的排名分布。若平均排名 $> 200$（而 head query 平均排名 $< 20$），说明表示对 tail 严重不公平，候选覆盖失败。这时改善 tail query 的方向通常不是换更大 encoder，而是改进 tail-aware 负样本挖掘（让训练样本更均匀地覆盖 tail 分布）或引入 BM25 hybrid（BM25 在精确词匹配上对 tail query 更公平）。
+
+\subsection{Large-$k$ 与覆盖不足}
+当任务需要 top-100 或 top-1000 候选用于下游聚合、问答或推荐时，系统不再只关心最前几名，而是关心覆盖与多样性。很多表示空间在 top-10 上靠少数中心候选就能拿不错分数，但到了 large-$k$ 就开始重复、塌缩、缺关键边缘证据。
+
+诊断指标：计算 recall@10 与 recall@100 的比值（覆盖效率），正常模型比值应 $> 0.5$（即 recall@100 能达到 recall@10 的两倍以上）；若比值 $< 0.3$，说明 large-$k$ coverage 严重塌缩，前 10 个候选与后 90 个候选高度重叠。可进一步检查候选集的平均 pairwise 相似度：正常应 $< 0.7$，若接近 $0.9$，说明候选多样性极低。
+
+\section{从 failure atlas 反推模型与索引}
+failure boundary 的意义在于指导系统设计预算分配。若失效主要出现在 high-LID queries，也许动态预算最划算；若主要出现在 filtered tail queries，可能应该先改表示（filter-aware training）；若 large-$k$ 覆盖不足，则多向量表示和 late interaction 可能比继续打磨单向量 ANN 更有效；若 OOD shift 是主因，则定期 embedding 刷新和增量 index 更新是优先级。
+
+failure boundary 还对 RAG 系统的 SLA 设计有直接影响。若已知模型在 tail queries 上 recall@10 仅为 0.31，那么依赖单阶段检索的 RAG 在 tail 上会有严重的 hallucination 风险。这个知识应该反映在系统 SLA（例如"对 tail 查询自动触发更深搜索或 human-in-the-loop review"）而不是被平均指标淹没。
+
+\section*{故障回放建议}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 制作 workload taxonomy（head/torso/tail/OOD/compositional/filtered），并保证每个 bucket 有足够样本量。
+  \item 报告 average、p95 与 worst-group 指标，列出 worst-5\% 查询的可视化样本与共同特征。
+  \item 比较 recall@10 与 recall@100 的 coverage ratio，分析是否存在 large-$k$ coverage collapse。
+  \item 在 OOD 子集上单独评测 ANN fixed-budget recall 与 exact recall 的差距，检查路径稳定性是否因 shift 下降。
+  \item 对失败查询做人工审查，区分"无证据可取回"（知识库缺失）与"证据存在但表示没找到"（表示层失败），前者是 coverage 问题，后者才是表示问题。
+\end{itemize}
+
+\section*{排障题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么平均 recall 不能替代 worst-group 或 conditional risk？用数值示例说明平均指标如何掩盖 tail query 的系统性失败。
+  \item 设计一个 large-$k$ 评测方案：定义 coverage ratio 和候选多样性指标，说明它们如何揭示 top-10 无法看出的缺陷。
+  \item 在 tail queries 上，如何系统性地区分"表示错了"和"知识库里根本没有答案"？给出至少两种可操作的诊断方法。
+  \item 如果 OOD 下 exact search 也差，而 ANN 与 exact 的差距不大，你会得出什么结论？这种情况应该怎么处理？
+  \item 讨论 failure boundary 对系统预算分配有什么指导意义：怎样把 failure taxonomy 转化为一套明确的系统决策规则？
+\end{enumerate}
+
+\keytakeaways{表示研究必须围绕失效边界而不是平均指标展开；长尾、large-$k$、OOD 与过滤条件会把局部几何问题放大成系统问题；worst-group regret、coverage ratio 和人工失败案例审查比 leaderboard 排名更有价值；failure boundary 分析应进入论文主结果而不是附录。}
+
+\researchprompt{一个很有价值的方向是构建 unified failure atlas：把表示统计（LID、hubness、anisotropy）、ANN trace（frontier diversity、early-stop accuracy）、reranker 增益与最终 RAG 回答质量放到同一套失败分类体系里，实现端到端的错误溯源。}

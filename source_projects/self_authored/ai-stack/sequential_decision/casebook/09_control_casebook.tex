@@ -1,0 +1,40 @@
+\chapter{Casebook：把决策语言落回检索与 serving}
+\chapterabstract{序列决策最容易写成算法综述，本章反过来从系统问题出发，说明 bandit、MDP 和 drift-aware control 到底各该在什么地方出场。}
+\chapterroadmap{先看 query-aware routing，再看 budgeted stopping，最后看离线日志和漂移如何改变部署策略。}
+\decisionchapterfocus
+
+\section{案例一：什么时候 contextual bandit 已经够用}
+设一个系统要为每个 query 决定走 lexical、dense、hybrid 还是 dense+rerank。若一次动作不会显著改变未来状态，而收益主要体现在当前 query 的质量与成本折中，这个问题更像 contextual bandit，而不是完整 MDP。
+
+\begin{examplebox}[查询路由器不是自动就是 RL]
+很多团队一看到“多步决策”就想上 RL，但如果每个 query 的主要影响只停留在本轮，强行引入状态转移语言只会增加复杂度。更合理的做法是先把动作集合压小，把上下文特征讲清，再用 bandit 或 slate bandit 做稳健路由。
+\end{examplebox}
+
+\section{案例二：Budgeted stopping 的核心不是早停，而是边际收益}
+在多阶段 retrieval 系统里，是否继续扩候选、是否继续 rerank、是否追加检索，本质上都在问同一个问题：下一单位成本还能换来多少答案质量。
+
+\begin{definition}[Marginal utility stop rule]
+若系统在每一步都比较“继续花一单位预算的预期收益”与“当前保留结果的价值”，则该决策规则可视为 marginal utility stop rule。它把 stopping 问题写成边际收益与边际成本的比较。
+\end{definition}
+
+\begin{proposition}[Budgeted stopping 比固定深度更适合异质 query]
+若 query 难度、证据稀疏度与候选噪声差异显著，那么固定深度策略会对一类 query 过度花钱、对另一类 query 花钱不够；budgeted stopping 更可能在平均成本不变时提升系统效用。
+\end{proposition}
+
+\begin{proof}
+固定深度相当于假设所有 query 需要同样的追加计算，但现实中 query 难度和证据粒度差异很大。budgeted stopping 允许把预算重新分配到高边际收益的 query 上，因此在异质场景下更有效。
+\end{proof}
+
+\section{案例三：漂移会把离线最优策略变成在线事故}
+当 query family、知识库或流量时段变化时，离线学到的 planner 很可能不再落在 safe deployment envelope 内。
+
+\begin{examplebox}[夜间批量工单与白天交互问答]
+同一个客服系统白天以短问答为主，夜间则以批量工单与长文检索为主。若只用白天日志训练 planner，再把夜间流量也交给它，就会同时错配预算和动作空间。看上去像“模型不稳定”，其实是 workload drift 改写了最优策略。
+\end{examplebox}
+
+\section{三种决策语言怎么分工}
+这三个案例分别对应单轮路由、边际预算分配和漂移下的再校准。把它们混成一个“RL 会更强”的故事，会直接伤害讲义质量。顶级课程讲义应该先帮学生分清问题类型，再介绍算法。
+
+\keytakeaways{决策语言不是越重越好；bandit、budgeted stopping 与 drift-aware recalibration 各自服务不同层次的系统问题，讲义必须先教“如何分型”，再教“如何求解”。}
+
+\researchprompt{可以继续补一条主线：query family detection 如何与 budgeted control 联合，形成真正的 retrieval-aware planner。}

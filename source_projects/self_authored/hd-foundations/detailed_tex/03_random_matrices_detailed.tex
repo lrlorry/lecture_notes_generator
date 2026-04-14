@@ -1,0 +1,231 @@
+
+\section{随机矩阵：高维理论和线性代数真正接起来的地方}
+
+随机矩阵理论回答的是：当矩阵的条目带有随机性时，它的谱（特征值、奇异值）会呈现什么规律？这个问题在统计学习里无处不在：样本协方差矩阵是随机矩阵，随机特征映射是随机矩阵，压缩感知的测量算子是随机矩阵，神经网络的权重初始化也涉及随机矩阵的谱性质。
+
+本节聚焦三个核心问题。第一，\textbf{非渐近集中}：Matrix Bernstein 不等式如何让我们控制独立随机矩阵之和的谱范数偏差，以及如何识别其中的关键量。第二，\textbf{最小奇异值与可逆性}：矩阵可逆性的随机版本是什么，以及它与压缩感知和数值稳定性的关系。第三，\textbf{渐近谱律与相变}：Marchenko--Pastur 描述了什么，spike 模型里的 BBP 阈值告诉我们 PCA 在什么条件下能工作。
+
+\begin{questionbox}
+\textbf{随机矩阵章要先分清三个层级：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 现在控制的是谱范数偏差、最小奇异值，还是整个经验谱分布？
+  \item 这一步的困难来自方差 proxy 太大，还是 single-step 振幅、small-ball 下尾或 edge behavior？
+  \item 当 PCA、压缩感知或协方差估计出场时，矩阵结论到底是提供稳定性、可逆性还是相变阈值？
+\end{enumerate}
+\end{questionbox}
+
+\subsection{Matrix Bernstein：谱范数偏差的非渐近控制}
+
+Matrix Bernstein 不等式是高维统计和学习中最常用的矩阵浓度工具。它允许把"一组独立随机矩阵之和偏离其期望多少"这个问题归结为两个可解释的量：方差 proxy $V$ 与单项振幅 $L$。
+
+\begin{theorem}[Matrix Bernstein，自伴版本]
+设 $Y_1,\dots,Y_n$ 为独立、均值为零的自伴随机矩阵，$\|Y_i\|_{op}\le L$ 几乎处处成立。令
+\[
+V=\left\|\sum_{i=1}^n\E Y_i^2\right\|_{op}.
+\]
+则对任意 $t>0$，
+\[
+\Prob\!\left(\left\|\sum_{i=1}^n Y_i\right\|_{op}\ge t\right)\le 2d\cdot\exp\!\left(-\frac{t^2/2}{V+Lt/3}\right),
+\]
+其中 $d$ 为矩阵维数。
+\end{theorem}
+
+定理的结构与标量 Bernstein 完全平行：分母里 $V$ 控制小偏差（高斯区制），$Lt/3$ 控制大偏差（指数区制）。维数 $d$ 的出现反映了矩阵比标量多出 $d$ 个方向，union bound 付出了 $\log d$ 的代价。
+
+\textbf{如何识别 $V$ 和 $L$}：应用 Matrix Bernstein 的工作流是固定的。给定问题，先把对象写成独立零均值矩阵之和；再识别每项的算子范数上界 $L$；最后计算矩阵方差
+\[
+V=\left\|\sum_i\E Y_i^2\right\|_{op}=\left\|\E\left(\sum_i Y_i\right)^2\right\|_{op}.
+\]
+（最后一步对独立变量成立。）掌握这套识别过程，绝大多数随机矩阵的集中问题都可以系统处理。
+
+\begin{examplebox}
+\textbf{样本协方差的谱集中}：设 $x_1,\dots,x_n\sim \cN(0,\Sigma)$ 独立，令 $\hat\Sigma=\frac{1}{n}\sum_i x_ix_i^\top$，目标控制 $\|\hat\Sigma-\Sigma\|_{op}$。
+
+将 $Y_i=\frac{1}{n}(x_ix_i^\top-\Sigma)$ 写成零均值矩阵。则
+\[
+\E Y_i^2=\frac{1}{n^2}\E(x_ix_i^\top-\Sigma)^2=\frac{1}{n^2}\left(\E x_ix_i^\top x_ix_i^\top-\Sigma^2\right).
+\]
+利用高斯矩公式 $\E x_ix_i^\top x_ix_i^\top=(\tr\Sigma)\Sigma+2\Sigma^2$ 以及 $\|\Sigma\|_{op}\le\|\Sigma\|_F$，得到方差代理
+\[
+V\lesssim \frac{\|\Sigma\|_{op}\|\Sigma\|_F}{n}\quad\text{或}\quad\frac{\|\Sigma\|_{op}^2}{n}\cdot d.
+\]
+取 $t\asymp \|\Sigma\|_{op}\sqrt{d/n}$ 即可得到高概率的谱误差界，量级为 $\|\Sigma\|_{op}\sqrt{d/n}$，与直觉一致：维数越高需要越多样本。
+\end{examplebox}
+
+常见应用场景中的 $V$ 和 $L$ 识别：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{图 Laplacian}：$Y_i$ 为各边的秩-1 矩阵贡献，$L$ 由最大度数控制，$V$ 由边权之和控制。
+  \item \textbf{随机特征矩阵}（$\frac{1}{m}\Phi^\top\Phi-I$）：$Y_i$ 为各随机特征的外积，$L=O(1/m)$，$V=O(1/m)$，给出 $O(\sqrt{d/m})$ 的逼近误差。
+  \item \textbf{sketching 算子}：若 $S$ 是 $\varepsilon$-subspace embedding，其误差可用 Matrix Bernstein 通过 $n\gtrsim d/\varepsilon^2$ 的行数保证。
+\end{itemize}
+
+\subsection{最小奇异值：矩阵可逆性的随机版本}
+
+最小奇异值 $\sigma_{\min}(A)$ 是矩阵 $A$ 的可逆性衡量：它越大，$A$ 越远离奇异，数值上越稳定，作为观测算子越能分辨不同输入。
+
+\textbf{随机设计下的非渐近下界}：对 i.i.d. sub-Gaussian 条目矩阵 $A\in\R^{n\times p}$（行向量 $\|A_i\|_{\psi_2}\le K$），当 $n\ge Cp\log p$ 时，以高概率有
+\[
+\sigma_{\min}(A)\ge c\sqrt n.
+\]
+更精细地，当 $n$ 和 $p$ 都大且 $n/p\to\gamma>1$ 时，渐近地有 $\sigma_{\min}(A/\sqrt n)\to 1-\sqrt{1/\gamma}$，这与 Marchenko--Pastur 的下边缘一致。
+
+\textbf{为什么最小奇异值难}：最大奇异值 $\sigma_{\max}$ 可以用 covering argument 很快控制（矩阵作用在 unit sphere 的最大值，sphere 有 $\varepsilon$-net 后 union bound 即可）。最小奇异值 $\sigma_{\min}$ 则需要控制最坏方向，需要"对所有方向同时"成立，需要用 net argument 加上一个额外的"incompressibility"或 "small ball probability"论证，在 heavy-tail 情形下难度更大，需要用 small-ball method。
+
+\begin{examplebox}
+\textbf{压缩感知中最小奇异值的角色}：设 $\Phi\in\R^{m\times p}$ 为测量矩阵，$x$ 为 $s$-稀疏向量，测量 $y=\Phi x$。希望从 $y$ 恢复 $x$。
+
+若对所有 $s$-稀疏 $v\ne 0$，$\|\Phi v\|_2\ge c\|v\|_2$，即 $\Phi$ 限制在稀疏子空间上的最小奇异值有正下界，则 basis pursuit 能精确恢复 $x$。这就是 RIP 条件的本质：它说的是 $\Phi$ 在所有 $2s$-稀疏子空间上的最小奇异值都不退化。随机高斯矩阵在 $m\gtrsim s\log(p/s)$ 时以高概率满足 RIP——这就是为什么压缩感知需要 $O(s\log(p/s))$ 次测量。
+\end{examplebox}
+
+\subsection{Marchenko--Pastur、BBP 相变与 PCA 的统计语言}
+
+渐近随机矩阵理论的核心结论是：当矩阵规模趋向无穷时，谱的统计行为收敛到确定性极限，而不再是随机的。这一极限由 Marchenko--Pastur 律描述。
+
+\textbf{Marchenko--Pastur 律}：设 $X\in\R^{n\times p}$ 的条目 i.i.d.，均值零、方差一，令 $\gamma=p/n\to c>0$。则样本协方差 $S=\frac{1}{n}X^\top X$ 的特征值经验分布收敛到密度为
+\[
+\rho_{MP}(\lambda)=\frac{\sqrt{(\lambda_+-\lambda)(\lambda-\lambda_-)}}{2\pi\gamma\lambda},\quad\lambda\in[\lambda_-,\lambda_+],
+\]
+其中 $\lambda_{\pm}=(1\pm\sqrt\gamma)^2$，的分布。两个边缘 $\lambda_-$ 和 $\lambda_+$ 是理解有限样本统计的关键：任何落在 $[\lambda_-,\lambda_+]$ 之外的样本特征值，才有资格被认为来自真实信号而非噪声。
+
+\textbf{BBP 相变}：若总体协方差 $\Sigma=I+\theta uu^\top$（秩一扰动），则样本最大特征值 $\lambda_1(\hat\Sigma)$ 的行为依赖于扰动强度 $\theta$：
+\[
+\lambda_1(\hat\Sigma)\to
+\begin{cases}
+\lambda_+=( 1+\sqrt\gamma)^2 & \theta\le\sqrt\gamma, \\
+(1+\theta)(1+\gamma/\theta) & \theta>\sqrt\gamma.
+\end{cases}
+\]
+当 $\theta>\sqrt\gamma$ 时，最大特征值\textbf{脱离 bulk}，跳到 $(1+\theta)(1+\gamma/\theta)>\lambda_+$，对应的特征向量也开始与真实 spike 方向 $u$ 相关。这是 PCA 在有限样本下能工作的条件：信号必须足够强，能从噪声 bulk 里冒出来。
+
+\begin{examplebox}
+\textbf{什么时候 PCA 有意义}：取 $n=500,p=250$，故 $\gamma=0.5$。
+
+\begin{itemize}[leftmargin=2em]
+  \item Bulk 边缘：$\lambda_+=( 1+\sqrt{0.5})^2\approx 2.91$。
+  \item BBP 阈值：$\sqrt\gamma=\sqrt{0.5}\approx 0.71$。
+  \item 若信号 spike $\theta=0.5<\sqrt\gamma$：最大特征值留在 bulk，PCA 无法检测信号。
+  \item 若信号 spike $\theta=2.0>\sqrt\gamma$：最大特征值跳到 $(1+2)(1+0.5/2)=3.75$，显著高于 bulk 边缘，PCA 有效。
+  \item 实践结论：spike 的强度必须超过 $\sqrt{p/n}$ 量级，PCA 才能在有限样本下真正提取信号。
+\end{itemize}
+\end{examplebox}
+
+\textbf{从渐近到非渐近}：Marchenko--Pastur 是渐近结论，Matrix Bernstein 是非渐近结论，两者并不矛盾而是互补。渐近结论给出精确极限，告诉你谱在哪里集中；非渐近结论给出有限样本下的置信区间，告诉你偏差的量级。研究者需要两者兼顾：渐近结论用来建立统计直觉，非渐近结论用来写出可信的误差界。
+
+
+\subsection{从谱范数界到统计结论：Weyl、Davis--Kahan 与主子空间误差}
+
+很多学生学完随机矩阵后仍然会问：我已经知道 $\|\hat\Sigma-\Sigma\|_{op}$ 很小，然后呢？真正把随机矩阵理论接到统计结论上的，是两条扰动论桥梁：\textbf{Weyl 控特征值，Davis--Kahan 控特征向量或子空间。}
+
+设 $\hat\Sigma=\Sigma+\Delta$。Weyl 不等式给出
+\[
+|\hat\lambda_j-\lambda_j|\le \|\Delta\|_{op},\qquad j=1,\dots,p.
+\]
+这说明随机矩阵集中一旦告诉你 $\|\Delta\|_{op}$ 的量级，样本特征值离总体特征值有多远就几乎已经自动得到。若你的目标只是检验“是否出现脱离 bulk 的 outlier eigenvalue”，Weyl 往往已经足够。
+
+但 PCA、谱聚类和因子模型真正关心的常常不是特征值本身，而是主子空间是否被稳定估计。此时需要 eigengap。设 $U$ 是 $\Sigma$ 的前 $r$ 个特征向量张成的子空间，$\hat U$ 是 $\hat\Sigma$ 的对应子空间，记
+\[
+\mathrm{gap}=\lambda_r(\Sigma)-\lambda_{r+1}(\Sigma)>0.
+\]
+则 Davis--Kahan 正弦定理给出
+\[
+\|\sin\Theta(\hat U,U)\|_{op}\lesssim \frac{\|\hat\Sigma-\Sigma\|_{op}}{\mathrm{gap}}.
+\]
+这条式子值得逐字消化：\textbf{随机矩阵部分只负责给出扰动大小，统计问题是否容易则由谱间隙决定。} 没有 gap，再小的算子范数误差也可能对应巨大的方向误差；gap 足够大时，方向估计就会像参数估计一样稳定。
+
+\begin{proofbox}
+\textbf{把随机矩阵结论转成统计结论的标准四步：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先证明随机对象的谱偏差界，例如 $\|\hat\Sigma-\Sigma\|_{op}\lesssim \|\Sigma\|_{op}\sqrt{r_{\mathrm{eff}}/n}$；
+  \item 再检查总体矩阵是否真的有目标谱结构，例如前 $r$ 个特征值与后面的噪声谱之间是否有 gap；
+  \item 对特征值问题用 Weyl，对特征向量或子空间问题用 Davis--Kahan；
+  \item 最后把子空间误差翻译成下游任务误差：PCA 重构误差、聚类误差、因子得分误差等。
+\end{enumerate}
+这套流程几乎覆盖了现代高维谱统计的全部主线。
+\end{proofbox}
+
+\begin{examplebox}
+\textbf{spiked covariance 里的阈值判断其实就是“噪声量级 versus 谱间隙”。}
+
+设
+\[
+\Sigma=I+\theta uu^\top,
+\]
+其中 $u$ 是单位向量，$\theta>0$ 是 spike 强度。若 $x_1,\dots,x_n\sim\cN(0,\Sigma)$，则通常有
+\[
+\|\hat\Sigma-\Sigma\|_{op}\asymp \sqrt{\frac{p}{n}}
+\]
+（忽略常数与更精细项）。这意味着：
+\begin{itemize}[leftmargin=2em]
+  \item 若 $\theta\ll \sqrt{p/n}$，样本噪声已和信号谱间隙同量级，主特征方向不可能稳定；
+  \item 若 $\theta\gg \sqrt{p/n}$，则 Davis--Kahan 给出
+  \[
+  \sin\angle(\hat u,u)\lesssim \frac{\sqrt{p/n}}{\theta},
+  \]
+  PCA 才开始真正“看见”信号。
+\end{itemize}
+所以很多相变现象的本质并不神秘：只是随机扰动首次小到足以被谱间隙压住。
+\end{examplebox}
+
+\begin{warningbox}
+\textbf{两个特别容易混淆的点：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item “最大特征值脱离噪声 bulk”不自动等于“特征向量估计很好”。前者更接近特征值检测，后者还需要 gap 与扰动比例足够小。
+  \item 只盯 $\|\hat\Sigma-\Sigma\|_{op}$ 不够，必须问这个误差要拿去除以哪个谱间隙。谱统计从来不是“误差小就行”，而是“误差相对 gap 足够小才行”。
+\end{enumerate}
+\end{warningbox}
+
+
+
+
+\subsection{旗舰证明 1：最大奇异值为什么总是从 $\varepsilon$-net 开始}
+
+随机矩阵里最值得亲手会做的 proof skeleton，是最大奇异值的 net argument。设 $A\in\R^{n\times p}$，我们想控制
+\[
+\|A\|_{op}=\sup_{u\in S^{p-1}}\|Au\|_2.
+\]
+连续球面不好直接做概率估计，于是第一步永远是离散化：取单位球面的 $\varepsilon$-net $\mathcal N_\varepsilon$，满足 $|\mathcal N_\varepsilon|\le (1+2/\varepsilon)^p$。标准结论是，当 $\varepsilon<1/2$ 时，
+\[
+\|A\|_{op}\le \frac{1}{1-2\varepsilon}\sup_{u\in\mathcal N_\varepsilon}\|Au\|_2.
+\]
+这一步值得背下来，因为它几乎是所有“矩阵作用在连续球面上”的起手式。
+
+接下来对固定 $u$，$Au$ 是随机向量，通常能用 sub-Gaussian 集中控制 $\|Au\|_2$。再对 net 做 union bound，就得到
+\[
+\|A\|_{op}\lesssim \sqrt n+\sqrt p
+\]
+这样的典型量级（对标准高斯矩阵而言）。这里的 $\sqrt p$ 本质上正是 net 大小带来的复杂度代价。
+
+\begin{proofbox}
+\textbf{这类题几乎都按四步走：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先把连续 supremum 用 $\varepsilon$-net 离散化；
+  \item 对固定方向建立 tail bound；
+  \item 对 net 大小付出 union bound 代价；
+  \item 最后选 $\varepsilon$ 为常数并整理量级。
+\end{enumerate}
+你若能熟练完成这四步，就已经掌握了随机矩阵许多上界题的第一原型。
+\end{proofbox}
+
+\subsection{旗舰证明 2：最小奇异值为什么必须分 compressible / incompressible}
+
+最大奇异值只需控制“存在一个方向很大”；最小奇异值却要排除“存在一个方向特别小”。难点因此完全不同。Rudelson--Vershynin 一系工作的核心洞见，是把单位球分成两类：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{compressible vectors}：接近稀疏向量，可以用 net + union bound 处理；
+  \item \textbf{incompressible vectors}：每个方向质量较分散，需要用 small-ball probability 控制 $\|Ax\|_2$ 不会太小。
+\end{itemize}
+
+这一步分类极其重要，因为“最坏方向”往往并不均匀：有些方向靠近坐标轴，容易被有限 net 枚举；有些方向质量摊开，必须利用独立性和下尾质量。于是最小奇异值证明通常天然比最大奇异值多一层结构分解。
+
+\begin{takeawaybox}
+最大奇异值题的默认语言是“离散化 + union bound”；最小奇异值题的默认语言是“离散化 + 结构分类 + 下尾概率”。若把两者当成同一道题，只会在最关键处失手。
+\end{takeawaybox}
+
+\begin{readingbox}
+随机矩阵章往下深入的三条主线：
+\begin{enumerate}
+  \item \textbf{Matrix Bernstein $\to$ 矩阵集中不等式的谱系}：Tropp 的讲义是系统参考，内容覆盖自伴、矩形、迹（Lieb 定理）等不同形态，是大量统计学习文献的基础工具库。
+  \item \textbf{最小奇异值 $\to$ small ball method}：Rudelson--Vershynin 框架，在 heavy-tail 设计矩阵情形下绕开 sub-Gaussian 假设，是当代高维概率的前沿工具。
+  \item \textbf{BBP $\to$ 有限秩扰动理论}：Bai--Yao、Baik--Silverstein 等经典文章，以及 spiked covariance 的统计推断（置信区间、功效分析），是高维数据分析的成熟方向。
+\end{enumerate}
+\end{readingbox}
+\clearpage

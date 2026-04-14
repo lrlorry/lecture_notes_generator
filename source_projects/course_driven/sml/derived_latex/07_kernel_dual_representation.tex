@@ -1,0 +1,330 @@
+\section{Kernel Dual Representation}
+
+\subsection{这一块在整门课中的位置}
+
+前面几章我们一直在用固定长度的参数向量 $\mathbf{w}$ 来总结训练数据。
+这一章开始，课程在问一个更深的问题：
+
+\begin{quote}
+为什么一定要把训练集压缩成一个固定长度的权重向量？  
+能不能让表示本身更多地依赖训练数据？
+\end{quote}
+
+这就是 kernel world 的入口。
+
+这部分课件先做了三步铺垫：
+\begin{itemize}
+  \item 回顾 basis functions 能做什么、不能做什么；
+  \item 引入 nonparametric 的直觉；
+  \item 再通过 Representer Theorem 把线性模型改写成 dual representation。
+\end{itemize}
+
+\subsection{本章必须带走什么}
+
+\begin{enumerate}
+  \item 知道 basis functions 能制造非线性边界，但不能消除真实 overlap。
+  \item 知道 nonparametric intuition：预测应更多依赖训练点邻域，而不是只靠固定维度参数压缩。
+  \item 知道 Representer Theorem 的核心含义：最优解落在训练样本张成的空间里。
+  \item 知道为什么预测最后只依赖训练点之间的 inner products。
+  \item 知道什么是 Gram matrix。
+  \item 知道 primal representation 和 dual representation 的计算视角差异。
+\end{enumerate}
+
+\subsection{Basis functions 的能力与边界}
+
+先回顾一件很重要的事：basis functions 的价值，并不是“把线画弯”，而是把输入映射到一个更适合线性分割或线性回归的特征空间。
+
+\begin{itemize}
+  \item 它们可以在输入空间中对应非线性决策边界；
+  \item 它们可以让原本不可线性分的类别，在 feature space 里可分；
+  \item 但它们不能消除输入空间里已经真实存在的类别重叠；
+  \item 也不能自动适应自己的形状和特征数量。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week04a/slide_6.jpg}
+  \caption{Basis functions 的回顾：线性于输入与线性于基函数是两回事。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04a/slide_7.jpg}
+  \caption{Basis functions can / cannot：它们能制造表示，但不能神奇消除 overlap。}
+\end{figure}
+
+\subsection{为什么会走向 nonparametric intuition}
+
+课件这里问了一个很关键的问题：
+
+\begin{quote}
+既然固定长度参数是在“总结”训练数据，那为什么不让特征更直接地适应数据？
+\end{quote}
+
+背后的两个直觉是：
+
+\begin{itemize}
+  \item \textbf{continuity}：目标通常不会在输入空间里剧烈跳变；
+  \item \textbf{similarity}：训练样本会告诉我们其邻域里可能发生什么。
+\end{itemize}
+
+因此，nonparametric methods 的粗糙直觉是：
+
+\begin{quote}
+不依赖固定数量参数，而更依赖存储训练集本身，用局部相似性来做预测。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04a/slide_8.jpg}
+  \caption{Where are we going? 从固定参数总结走向 similarity-driven 的 nonparametric 直觉。}
+\end{figure}
+
+\subsection{Representer Theorem：为什么最优解会落在训练样本张成空间里}
+
+这是本章最关键的认知转折。
+
+对于一大类 regularized learning problems，最优解不需要在整个巨大 feature space 里任意乱找。
+它会落在训练样本特征向量张成的空间里。
+
+也就是说，若训练集特征是
+\[
+\phi(x_1), \phi(x_2), \dots, \phi(x_N),
+\]
+那么最优权重可以写成
+\[
+\mathbf{w}
+=
+\sum_{n=1}^{N}\alpha_n \phi(x_n).
+\]
+
+\paragraph{必须理解}
+这意味着：
+\begin{quote}
+就算 feature space 非常高维，甚至无限维，真正重要的那部分解，仍然活在训练样本张成的那个子空间里。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figs/week04a/slide_9.jpg}
+  \caption{Representer Theorem：最优解落在训练样本张成的空间中。}
+\end{figure}
+
+\subsection{从 \texorpdfstring{$w$}{w} 到 \texorpdfstring{$\alpha$}{alpha}：参数化方式的改变}
+
+一旦
+\[
+\mathbf{w}=\sum_{n=1}^{N}\alpha_n\phi(x_n),
+\]
+代回预测函数
+\[
+y(x)=\mathbf{w}^\top \phi(x),
+\]
+就得到
+\[
+y(x)
+=
+\sum_{n=1}^{N}\alpha_n \phi(x_n)^\top \phi(x).
+\]
+
+注意看，这里已经出现了关键变化：
+
+\begin{quote}
+预测不再直接依赖显式的 \(\mathbf{w}\)，而只依赖训练点与测试点之间的 inner products。
+\end{quote}
+
+这就是 dual representation 的核心。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04a/slide_10.jpg}
+  \caption{用训练样本张成的表示来重写预测函数。}
+\end{figure}
+
+\subsection{Gram matrix：为什么所有东西会收束到一个矩阵上}
+
+把训练点之间的 inner products 收集起来，就得到 Gram matrix：
+\[
+K_{nm}=\phi(x_n)^\top \phi(x_m).
+\]
+
+于是：
+\begin{itemize}
+  \item 训练时要处理的是训练点之间的两两相似度；
+  \item 预测时要处理的是新点和所有训练点之间的相似度。
+\end{itemize}
+
+\paragraph{必须理解}
+Gram matrix 不是一个技术细节，而是整个 kernel 方法的真正工作对象。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04a/slide_11.jpg}
+  \caption{Gram matrix：训练数据两两 inner products 的组织方式。}
+\end{figure}
+
+\subsection{Dual representation of ridge regression}
+
+在 ridge regression 里，
+primal 解写成
+\[
+\mathbf{w}=(\lambda I+\Phi^\top\Phi)^{-1}\Phi^\top \mathbf{t}.
+\]
+
+而 dual 视角里，我们改为先求
+\[
+\boldsymbol{\alpha}=(K+\lambda I)^{-1}\mathbf{t},
+\]
+再用
+\[
+y(x)=\sum_{n=1}^{N}\alpha_n k(x_n,x)
+\]
+来预测。
+
+\paragraph{必须理解}
+这不是换个符号而已，而是把问题从：
+
+\begin{quote}
+在参数空间里求 \(\mathbf{w}\)
+\end{quote}
+
+改成：
+
+\begin{quote}
+在训练样本空间里求每个样本该贡献多少权重 \(\alpha_n\)
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week04a/slide_12.jpg}
+  \caption{从 primal ridge regression 到 dual ridge regression。}
+\end{figure}
+
+\subsection{Primal vs Dual：什么时候 dual 更自然}
+
+如果特征维数是 \(M\)，样本数是 \(N\)，那么：
+
+\begin{itemize}
+  \item primal 主要处理的是 \(M\times M\) 的矩阵；
+  \item dual 主要处理的是 \(N\times N\) 的 Gram matrix。
+\end{itemize}
+
+所以：
+\begin{itemize}
+  \item 当 \(M\ll N\) 时，primal 往往更自然；
+  \item 当 \(M\gg N\) 时，dual 往往更自然；
+  \item 当 feature space 很高维甚至无限维时，dual 尤其关键。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04a/slide_13.jpg}
+  \caption{Primal / dual complexity：两种表示在不同 \(M,N\) 关系下各有优势。}
+\end{figure}
+
+\subsection{Dual representation 的几何直觉}
+
+dual 的几何直觉可以这样抓：
+
+\begin{quote}
+模型不再通过一组抽象参数独立存在，  
+而是作为训练样本特征向量的加权叠加存在。
+\end{quote}
+
+也就是说，训练数据本身开始成为模型表示的一部分。
+
+这正是 kernel machines 和很多 nonparametric methods 的共同气质。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04a/slide_14.jpg}
+  \caption{Dual representation 的几何视角：权重向量由训练样本张成。}
+\end{figure}
+
+\subsection{这一章的真正认知升级}
+
+到这里，你要意识到 kernel 方法的第一步其实不是 “kernel trick”。
+
+第一步是：
+
+\begin{quote}
+先明白为什么模型最后可以只依赖训练数据之间的 inner products。
+\end{quote}
+
+只有这一步想清楚了，后面的 kernel function / PSD / implicit feature map 才有着力点。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04a/slide_15.jpg}
+  \caption{从 basis vectors 走向 kernels：预测最终只依赖 inner products。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week04a/slide_16.jpg}
+  \caption{Dual representation 的 quick recap。}
+\end{figure}
+
+\subsection{这一章必须记住的公式总表}
+
+\[
+\mathbf{w}
+=
+\sum_{n=1}^{N}\alpha_n \phi(x_n)
+\]
+
+\[
+y(x)=\mathbf{w}^\top \phi(x)
+=
+\sum_{n=1}^{N}\alpha_n \phi(x_n)^\top \phi(x)
+\]
+
+\[
+K_{nm}=\phi(x_n)^\top\phi(x_m)
+\]
+
+\[
+\boldsymbol{\alpha}=(K+\lambda I)^{-1}\mathbf{t}
+\]
+
+\[
+y(x)=\sum_{n=1}^{N}\alpha_n k(x_n,x)
+\]
+
+\subsection{这一章必须会解释 / 会推的内容}
+
+\begin{enumerate}
+  \item basis functions 能做什么、不能做什么。
+  \item Representer Theorem 到底在说什么。
+  \item 为什么最优解可以写成训练样本特征向量的线性组合。
+  \item 为什么预测最后只依赖 inner products。
+  \item primal 和 dual 的复杂度差异。
+\end{enumerate}
+
+\subsection{这一章最容易混淆的点}
+
+\subsubsection*{混淆 1：dual 只是把公式换种写法}
+不是。它把“求参数”改成了“求训练样本系数”。
+
+\subsubsection*{混淆 2：kernel 方法一开始就在讲 kernel trick}
+不是。第一步是先理解为什么问题会落到 Gram matrix 上。
+
+\subsubsection*{混淆 3：basis functions 能消除类重叠}
+不能。它们只能改变表示，不会消除真实噪声与重叠。
+
+\subsection{教授会怎么出题}
+
+\begin{enumerate}
+  \item 问：Representer Theorem 的 informal statement 是什么？
+  \item 问：为什么最优解可以写成训练样本特征向量的线性组合？
+  \item 问：什么是 Gram matrix？
+  \item 问：什么时候 primal 更自然，什么时候 dual 更自然？
+  \item 问：dual representation 的预测为什么只依赖 inner products？
+\end{enumerate}
+
+\subsection{本章一句话总结}
+
+\begin{quote}
+Kernel world 的第一步，不是先学 kernel function，  
+而是先学会把模型从参数空间重写到训练样本张成的空间。
+\end{quote}

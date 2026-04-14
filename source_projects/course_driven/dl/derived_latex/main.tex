@@ -1,0 +1,161 @@
+
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\usepackage{parskip}
+\setlength{\parindent}{0pt}
+
+\usepackage{amsmath,amssymb,amsfonts,mathtools,bm}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{multirow}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Deep Learning Notes}
+\fancyhead[R]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+
+\usepackage{tocloft}
+\setlength{\cftbeforesecskip}{2pt}
+
+\definecolor{myblue}{HTML}{1F4E79}
+\definecolor{myred}{HTML}{A61B29}
+\definecolor{mygreen}{HTML}{2E7D32}
+\definecolor{myyellow}{HTML}{B26A00}
+\definecolor{mypurple}{HTML}{6A1B9A}
+
+\definecolor{lightblue}{HTML}{EEF5FC}
+\definecolor{lightred}{HTML}{FDEEEF}
+\definecolor{lightgreen}{HTML}{EEF8F0}
+\definecolor{lightyellow}{HTML}{FFF7E8}
+\definecolor{lightpurple}{HTML}{F4EEFA}
+\definecolor{lightgray}{HTML}{F7F7F7}
+
+\usepackage[most]{tcolorbox}
+\tcbset{
+  enhanced,
+  boxrule=0.8pt,
+  arc=2mm,
+  left=1.2mm,
+  right=1.2mm,
+  top=1mm,
+  bottom=1mm
+}
+
+\newtcolorbox{essencebox}{
+  colback=lightblue,
+  colframe=myblue,
+  title=一句话本质,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{mustknowbox}{
+  colback=lightgreen,
+  colframe=mygreen,
+  title=必须理解,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{memorizebox}{
+  colback=lightyellow,
+  colframe=myyellow,
+  title=必须记住的公式,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{pitfallbox}{
+  colback=lightpurple,
+  colframe=mypurple,
+  title=易混点 / 坑点,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{exambox}{
+  colback=lightgray,
+  colframe=black,
+  title=教授会怎么出题,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{roadmapbox}{
+  colback=white,
+  colframe=myblue,
+  title=课程主线,
+  fonttitle=\bfseries
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\argmax}{\mathop{\mathrm{argmax}}}
+\newcommand{\argmin}{\mathop{\mathrm{argmin}}}
+
+\graphicspath{{figs/}{figs/week01/}{figs/week02/}{figs/week03/}{figs/week04/}{figs/week05/}{figs/week06/}{figs/week07/}{figs/week08/}}
+
+\setlist[itemize]{leftmargin=1.6em}
+\setlist[enumerate]{leftmargin=1.8em}
+
+\title{\textbf{Deep Learning Notes}\\[0.5em]\large Weeks 1--8}
+\author{Rui Luo}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\vspace{-1em}
+
+\begin{roadmapbox}
+\textbf{当前版本覆盖的课程主线（完整版）}
+\begin{itemize}
+  \item 00A：前八周精炼总览
+  \item 00：Deep Learning 的世界观
+  \item 01：Deep Learning Foundations
+  \item 02：从线性模型到 MLP
+  \item 03：Backpropagation 与 Optimization
+  \item 04：CNN 与图像分类
+  \item 05：目标检测
+  \item 06：分割、上采样与反卷积
+  \item 07：序列模型、RNN 与语言生成
+  \item 08：训练、调试与诊断
+  \item 09：Attention 与 Transformers
+\end{itemize}
+\end{roadmapbox}
+
+\tableofcontents
+\newpage
+
+\input{00a_compact_review.tex}
+\input{00_worldview.tex}
+\input{01_foundations.tex}
+\input{02_linear_to_mlps.tex}
+\input{03_backprop_and_optimization.tex}
+\input{04_cnns_and_classification.tex}
+\input{05_object_detection.tex}
+\input{06_segmentation_and_deconvolution.tex}
+\input{07_sequence_models_and_language.tex}
+\input{08_training_debugging_and_diagnostics.tex}
+\input{09_attention_and_transformers.tex}
+
+\end{document}

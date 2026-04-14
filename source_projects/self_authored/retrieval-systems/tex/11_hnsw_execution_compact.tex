@@ -1,0 +1,91 @@
+\chapter{HNSW 的系统执行路径}
+
+\begin{intuitbox}
+这一章不把 HNSW 当成抽象图算法，而把它当成一条从 query 到候选队列、再到随机访存和尾延迟的执行路径。核心任务是建立这样一种映射：\textbf{搜索轨迹如何变成资源轨迹，资源轨迹又如何变成诊断证据链。}
+\end{intuitbox}
+
+\section{执行路径画像：为什么 HNSW 常像 pointer-chasing 机器}
+
+HNSW 的上层逻辑很简单：从高层入口点逐层 greedy descent，到底层用 beam-like 搜索扩展候选。但系统视角下，它几乎是一条典型的 pointer-chasing 路径：每次扩展都要读取邻接表、读取向量或压缩码、更新 visited 结构、维护候选队列，然后再决定下一跳。结果就是，HNSW 经常不是被 ``数学上距离计算很多'' 束缚，而是被 ``距离计算之间夹着大量不规则访存和控制流'' 束缚。
+
+这也是为什么单 query HNSW 常常表现出：branch miss 偏高、L1/L2 命中率不稳、L3/DRAM 访问受数据布局影响极大、top-$k$ 与候选堆在小规模 batch 时显得格外昂贵。你越是把它当作 ``图上遍历''，越容易低估它作为系统工作负载的本质：它是由许多小而散的动作拼起来的。
+
+\section{一个更细的执行分解：HNSW 到底在反复做什么}
+
+把一次 HNSW 查询拆开，你通常会看到以下循环：
+\begin{enumerate}
+    \item 从入口点或当前 beam 中取出一个候选；
+    \item 读取其邻接表与必要元数据；
+    \item 对未访问邻居做距离计算或近似打分；
+    \item 更新 visited、候选堆与结果堆；
+    \item 根据阈值、层级与 beam 规则决定是否继续扩展。
+\end{enumerate}
+
+这五步看起来平平无奇，却把 HNSW 的系统代价暴露得非常彻底。第 1、4、5 步更偏控制流与小对象管理；第 2 步更偏随机访存与局部性破坏；第 3 步才更像传统意义上的计算核。也就是说，HNSW 的真实成本常常不是一大块连续算术，而是很多次“取一点状态、算一点距离、再做一次分支判断”的交替。正因为这种交替过于频繁，HNSW 很容易出现单个环节都不显得极端、但整体却很难跑满机器的情况。
+
+\section{HNSW 的 steady-state 与 tail-state}
+
+在 steady-state 下，热点节点、热门 query 路径、visited bitmap 的 warm cache 效应都可能让 HNSW 看起来比理论直觉更友好；但一到 tail-state，问题会迅速放大。典型场景包括：
+\begin{itemize}
+    \item query 落在局部几何更难的区域，导致 beam 扩展次数增多；
+    \item filter 或 metadata check 让本来就不规则的访问路径更碎；
+    \item 多线程下 visited 结构、heap 或结果缓冲触发 false sharing；
+    \item NUMA 场景里邻接表和向量数据落在远端 socket。
+\end{itemize}
+这解释了为什么很多 HNSW 优化只能改善 average，p95/p99 却不一定受益。
+
+\section{为什么 HNSW 特别容易出现“算得不多却仍然很慢”}
+
+这是 HNSW 最值得反复强调的一点。很多读者看到 query 只访问了有限数量节点，就会自然地以为真正的代价主要来自距离计算本身。可系统上更常见的现实是：真正昂贵的是\textbf{每次距离计算之前和之后发生了多少不连续、不规则、不可预取的状态切换}。如果每算几次距离就要做一次随机跳转、一次堆操作、一次 visited 判定，那么理论上的少算，并不自动转化成端到端的快。
+
+因此分析 HNSW 时，最危险的误区就是只用“访问节点数”或“距离计算次数”解释速度。它们当然重要，但只解释了工作量，没有解释\textbf{工作量以何种物理形态落到机器上}。同样访问 20 万个节点，一种布局也许仍可维持较好的局部性与比较平稳的 branch 行为；另一种布局则可能把系统拖入更高的 LLC miss、更多的 load stall 与更差的 tail。
+
+\section{HNSW 的诊断证据链}
+
+\subsection{现象}
+常见现象是：recall 提升不多，但 latency 上升很快；或者平均 latency 不高，但 tail 突然拉长。
+
+\subsection{假设}
+第一种常见假设是 beam 扩展把系统从 ``少量局部随机访存'' 推向了 ``更多级联随机访存''。第二种假设是队列维护与 visited 更新的常数代价在小 batch 下异常显著。第三种假设是 query 分布不均导致少数难 query 触发长路径与更多 cache miss。
+
+\subsection{工具}
+优先看 flamegraph、LLC miss、branch miss、load stalls、远端 DRAM 比例、heap/top-$k$ 函数占比，以及不同 ef 下的阶段拆账。必要时再做微基准：固定距离核，只替换 visited / heap / adjacency layout。
+
+\subsection{判据}
+如果 ef 增大时，距离计算增长和 latency 增长不成比例，同时 LLC miss 和 load stall 明显抬升，那么问题更像访存路径而不是计算核。如果 batch 轻微增大后 top-$k$ 与 visited 占比明显下降，则说明调度与元数据常数在小 batch 下过高。如果绑核后 tail 明显收敛，则说明 NUMA 或线程迁移在放大问题。
+
+\section{把 HNSW 写成实验：哪些变量必须显式控制}
+
+做 HNSW 实验最忌讳“只扫 ef 然后看 recall-latency 曲线”。一条能拿高分的实验设计，至少应控制以下变量：
+\begin{itemize}
+    \item \textbf{query 难度分层：} 不要把 easy query 和 hard query 全部平均；
+    \item \textbf{filter 选择性：} metadata 过滤会系统性改变访问路径；
+    \item \textbf{批量与并发：} 单 query 行为和多线程服务行为通常差别很大；
+    \item \textbf{内存放置：} 单 socket、本地 NUMA、跨 socket 的差异必须被显式报告；
+    \item \textbf{布局版本：} 邻接表、向量、visited 和候选堆的组织方式，不能作为隐性变量藏起来。
+\end{itemize}
+
+只有把这些变量钉死，你才能回答真正重要的问题：HNSW 的收益究竟来自搜索策略本身，还是来自更好的布局、更友好的 cache 行为，或更少的并发争用。顶级课程评分时非常看重这一点，因为它决定了结论能否迁移到别的数据集、别的机器与别的服务场景。
+
+\section{工程动作：什么优化在 HNSW 上最值钱}
+
+真正值钱的动作往往不是 ``再发明一个新搜索策略''，而是先让系统路径更像系统友好的路径：
+\begin{enumerate}
+    \item 邻接表与向量 / metadata 做热冷分离，避免一次扩展带出过多无关字段；
+    \item 让 visited 和候选堆更 cache-friendly，必要时用分块或 thread-local 结构减少争用；
+    \item 在多线程环境下做明确的 thread pinning 与 NUMA 放置；
+    \item 对 query 做轻量分桶，让极难 query 不要污染主吞吐路径；
+    \item 在质量预算允许时，更看重 tail 收敛而不是 average 最小化。
+\end{enumerate}
+
+这里尤其值得强调第五点。很多系统优化报告只给 average latency，而对服务系统来说，真正昂贵的是 tail 失控。HNSW 这类高度 query-sensitive 的结构，经常更适合追求 ``把最坏的 5\% query 变得不那么坏''，而不是 ``把已经很快的 50\% query 再压一点''。从服务预算看，前者往往更值钱。
+
+\section{研究者视角：为什么 HNSW 特别适合做 query-aware 研究}
+
+HNSW 的系统表现高度依赖 query 轨迹，这恰恰说明它天然适合 query-aware 研究。因为同样的索引、同样的 ef、同样的机器，不同 query 的路径长度、候选爆炸程度、局部访存模式都可能完全不同。于是很多看起来像 ``系统噪声'' 的东西，本质上其实是 query difficulty 在资源层的投影。这正是你未来做 planner、dynamic ef、hard query 诊断时最该抓住的点。
+
+更进一步说，HNSW 还是理解“算法性质如何下沉为系统性质”的理想案例。query difficulty 在算法层看像几何问题，在系统层却会表现为 beam 扩张、随机访存增加、cache 行为恶化、分支轨迹更加不稳定，最终再被服务层读成 p95/p99 变差。能把这条映射讲清楚，你就不仅是在理解 HNSW，而是在理解整个现代检索系统研究的写法。
+
+\begin{takeawaybox}
+HNSW 的关键不是 ``图搜索'' 四个字，而是：\textbf{它把局部几何难度、随机访存、控制流不规则和尾延迟绑在了一起。} 一旦你学会用证据链去读它，就不会再把 HNSW 的快慢误判成单纯距离计算多少的问题。
+\end{takeawaybox}

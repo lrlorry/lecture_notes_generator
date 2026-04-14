@@ -1,0 +1,77 @@
+\documentclass[UTF8,oneside,11pt,fontset=fandol]{ctexbook}
+\input{common/preamble.tex}
+\setresearchcraftmetadata
+  {Research Craft: Problem Framing and Research Writing}
+  {Problem selection, contribution framing, narrative writing, and research taste}
+\begin{document}
+\frontmatter
+\researchcraftfrontmatter
+  {Problem Framing and Research Writing}
+  {研究问题、Framing 与论文写作}
+  {Problem Selection, Framing, and Research Writing}
+  {训练选题判断、贡献表达与论文推进力}
+\tableofcontents
+\chapter*{卷首说明}
+本卷不追求厚，而追求密度。它的目标不是给你更多“写作技巧”，而是训练研究判断力：什么问题值得做，什么工作只是局部修补，怎样定义 contribution，怎样在 systems 与 ML 社区中做精确 framing，怎样把现象压缩成问题，再把问题写成一篇有推进力的论文。
+
+成熟研究者与普通作者的区别，常常不在于更会做实验，而在于更会选问题、更会缩问题、更会决定什么该写、什么不该写，更会在 introduction 和 results 之间保持口径一致。换句话说，这一卷关心的是 taste、judgment、framing 与 argument discipline。
+
+建议与 Volume 7 联动使用：Volume 8 负责 sharpening the question，Volume 7 负责 hardening the evidence。前者回答“值得做什么、该怎么说”，后者回答“如何证明、如何守住”。
+
+\chapter*{如何使用本卷}
+本卷最适合在三个时刻反复翻阅：选题发散时、写论文成稿时、收到评审意见准备重构时。它不是一套“文案技巧”，而是一套关于研究判断力与论文口径控制的训练册。你应该一边读一边把自己的题目、摘要、标题、相关工作、贡献句逐项重写。
+
+\chapter*{本卷的训练目标}
+读完本卷，你应当至少会做四件事：第一，判断一个问题值不值得做；第二，把局部想法压成有研究味的问题；第三，区分 heuristic、method、mechanism、principle 这些层级；第四，把一篇论文写成一条有推进力的 argument，而不是资料堆积。
+
+更高一层地，本卷希望你获得三种长期能力：能够持续重写问题，而不是只优化局部机制；能够在不同社区之间切换 framing，而不丢失工作本质；能够把单篇论文上升为一个研究 program，而不是把自己困在一次次短期赢分里。
+
+
+\chapter*{课程化阅读路径}
+若把本卷当作一门真正的高级课程，而不是一本随手翻的写作手册，最有效的读法通常有三条路径。第一条是\term{选题与立题路径}：重点读第 1、5、6、11、12 章，训练从现象压缩成问题、从问题组织成 program。第二条是\term{成稿与投稿路径}：重点读第 3、4、7、9、10、13 章，训练 contribution、paper archetype、narrative 与 positioning 的一致性。第三条是\term{重投与答辩路径}：重点读第 8、14、15 章，把审稿、答辩、长期 taste 训练视为同一套判断力的不同出口。
+
+\chapter*{建议与本卷同步产出的材料}
+本卷最好的学习方式，不是读完后“觉得有道理”，而是边读边产出最小工作文档。建议至少同步维护四类材料：一页选题判断矩阵、一页 contribution--evidence 对照表、一张论文 claim graph、一张相关工作问题地图。四者分别对应本卷最重要的四种能力：判断值得做什么、判断真正建立了什么、判断文章如何推进、判断文献到底在回答什么。若没有这些外部化产物，阅读收益很容易停留在感受层。
+
+\chapter*{问题 framing 的最小 contract}
+\addcontentsline{toc}{chapter}{问题 framing 的最小 contract}
+这卷最想训练的，不是更漂亮的措辞，而是更严格的问题压缩能力。很多稿子之所以显得“有内容但不高级”，并不是作者不会写句子，而是没有把对象从 artifact 提升到 tension、没有把贡献从 feature list 收束成 claim contract，也没有把 related work 从报菜名改成问题地图。顶级课程讲义在这里必须更苛刻，因为 framing 一旦错位，后面的实验、图表和讨论就会全部替一个不够 sharp 的问题服务。
+
+因此，这卷默认的阅读姿势不是“学一点 introduction 技巧”，而是不断追问：这项工作到底在重写什么问题；它改变的是 operating regime、机制解释、问题结构，还是仅仅改良了一个局部模块；如果方法拿掉以后，这篇稿子还会剩下什么知识。你只要坚持这样读，就会逐渐形成一种更高阶的判断力: 不是看到方法就问“效果大不大”，而是看到 framing 就问“这件事值不值得被组织成论文”。
+
+\begin{definition}[Problem framing]
+若一篇研究能够明确说明“默认叙事遗漏了什么、真正的 tension 在哪里、本文选择把对象改写成什么问题结构”，我们称这篇研究完成了 \emph{problem framing}。它不是给已有问题换一句更好听的话，而是决定整篇论文究竟在回答什么。
+\end{definition}
+
+\begin{proposition}[方法贡献必须从属于 framing contract]
+若方法细节很多，但论文没有先说明默认叙事的缺口、主张想收紧到哪个问题半径、以及哪些图表专门负责支撑这种重写，那么方法贡献往往会在评审中退化成“又一个局部改良”。
+\end{proposition}
+
+\begin{proof}
+评审首先判断的是问题值不值得、主张是否被正确组织，而不是实现是否复杂。没有 framing contract，方法只能被读成 feature list；有了 framing contract，同样的方法细节才会被重新理解为在修复某个 regime、边界或结构性缺口。因此，framing 不是包装层，而是方法能否被正确阅读的前提层。
+\end{proof}
+
+\mainmatter
+\input{problem_framing_and_writing/chapters/ch01_problem_selection.tex}
+\input{problem_framing_and_writing/chapters/ch02_taste_and_levels.tex}
+\input{problem_framing_and_writing/chapters/ch03_contribution.tex}
+\input{problem_framing_and_writing/chapters/ch04_systems_vs_ml.tex}
+\input{problem_framing_and_writing/chapters/ch05_from_phenomenon_to_question.tex}
+\input{problem_framing_and_writing/chapters/ch06_scope_and_focus.tex}
+\input{problem_framing_and_writing/chapters/ch07_narrative_writing.tex}
+\input{problem_framing_and_writing/chapters/ch08_revision_rebuttal.tex}
+\input{problem_framing_and_writing/chapters/ch09_titles_abstracts_intros.tex}
+\input{problem_framing_and_writing/chapters/ch10_figures_style_and_positioning.tex}
+\input{problem_framing_and_writing/chapters/ch11_related_work_and_gap_finding.tex}
+\input{problem_framing_and_writing/chapters/ch12_from_paper_to_program.tex}
+\input{problem_framing_and_writing/chapters/ch13_paper_archetypes.tex}
+\input{problem_framing_and_writing/chapters/ch14_proposal_thesis_talk_defense.tex}
+\input{problem_framing_and_writing/chapters/ch15_training_taste.tex}
+\appendix
+\input{problem_framing_and_writing/appendices/appa_workbench.tex}
+\input{problem_framing_and_writing/appendices/appb_rubric.tex}
+\input{problem_framing_and_writing/appendices/appc_worked_examples.tex}
+\backmatter
+\chapter*{使用建议}
+最好的使用方式，是在你真正卡住的时候回来翻它：觉得方向太散时看选题与 scope，觉得贡献说不清时看 contribution 与 framing，觉得论文有内容却没有推动力时看叙事、标题、摘要、开头与图表结构。高级写作从来不是包装，而是压缩与对齐。
+\end{document}

@@ -1,0 +1,223 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_course_driven_inventory",
+    "role_set_description": "Phase-one board for course-driven projects.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "provenance_reviewer",
+      "production_editor",
+      "theorem_referee",
+      "pedagogy_reviewer",
+      "example_designer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "provenance_reviewer": {
+        "label": "Provenance Reviewer",
+        "focus": "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection.",
+        "severity_default": "very_high"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "theorem_referee": {
+        "label": "Theorem Referee",
+        "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+        "severity_default": "very_high"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      },
+      "example_designer": {
+        "label": "Example Designer",
+        "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Course-driven projects should be reviewed mainly for mapping quality, pedagogical reorganization, notation normalization, and update safety. They should not define repo-wide house style by default.\n",
+      "Treat as a course-driven learning manuscript for mathematical machine learning. Keep provenance review active, but also evaluate derivation rigor, teachability, and example quality.\n"
+    ]
+  },
+  "analysis": {
+    "risk_buckets": {
+      "notation_guardian": [
+        "Course notation may diverge from repo macros, creating silent inconsistency across derived chapters."
+      ]
+    },
+    "mapped_upstream_materials": [
+      {
+        "material_type": "ppt",
+        "repo_imported_count": 17,
+        "external_available_count": 17,
+        "mapped_chapters": [
+          "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+          "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
+          "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+          "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+          "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+          "source_projects/course_driven/sml/derived_latex/05_classification_foundations.tex",
+          "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex"
+        ],
+        "mapping_confidence": "low"
+      },
+      {
+        "material_type": "tutor",
+        "repo_imported_count": 6,
+        "external_available_count": 19,
+        "mapped_chapters": [
+          "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+          "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
+          "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+          "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+          "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+          "source_projects/course_driven/sml/derived_latex/05_classification_foundations.tex",
+          "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex"
+        ],
+        "mapping_confidence": "low"
+      },
+      {
+        "material_type": "labs",
+        "repo_imported_count": 1,
+        "external_available_count": 1,
+        "mapped_chapters": [
+          "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+          "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
+          "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+          "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+          "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+          "source_projects/course_driven/sml/derived_latex/05_classification_foundations.tex",
+          "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex"
+        ],
+        "mapping_confidence": "medium"
+      },
+      {
+        "material_type": "ipynb",
+        "repo_imported_count": 12,
+        "external_available_count": 19,
+        "mapped_chapters": [
+          "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+          "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
+          "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+          "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+          "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+          "source_projects/course_driven/sml/derived_latex/05_classification_foundations.tex",
+          "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex"
+        ],
+        "mapping_confidence": "low"
+      },
+      {
+        "material_type": "assignments",
+        "repo_imported_count": 4,
+        "external_available_count": 19,
+        "mapped_chapters": [
+          "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+          "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
+          "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+          "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+          "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+          "source_projects/course_driven/sml/derived_latex/05_classification_foundations.tex",
+          "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex"
+        ],
+        "mapping_confidence": "low"
+      }
+    ],
+    "likely_missing_materials": [],
+    "chapters_requiring_sync_review": [
+      {
+        "chapter": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+        "reason": "References week-linked figure assets (1), so upstream slide changes can affect it."
+      },
+      {
+        "chapter": "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
+        "reason": "References week-linked figure assets (1), so upstream slide changes can affect it."
+      },
+      {
+        "chapter": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+        "reason": "References week-linked figure assets (1), so upstream slide changes can affect it."
+      },
+      {
+        "chapter": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+        "reason": "References week-linked figure assets (2), so upstream slide changes can affect it."
+      },
+      {
+        "chapter": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+        "reason": "References week-linked figure assets (2), so upstream slide changes can affect it."
+      },
+      {
+        "chapter": "source_projects/course_driven/sml/derived_latex/05_classification_foundations.tex",
+        "reason": "References week-linked figure assets (3), so upstream slide changes can affect it."
+      },
+      {
+        "chapter": "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex",
+        "reason": "References week-linked figure assets (3), so upstream slide changes can affect it."
+      },
+      {
+        "chapter": "source_projects/course_driven/sml/derived_latex/07_kernel_dual_representation.tex",
+        "reason": "References week-linked figure assets (4), so upstream slide changes can affect it."
+      },
+      {
+        "chapter": "source_projects/course_driven/sml/derived_latex/08_kernel_functions_and_nonparametric_intuition.tex",
+        "reason": "References week-linked figure assets (4), so upstream slide changes can affect it."
+      },
+      {
+        "chapter": "source_projects/course_driven/sml/derived_latex/09_information_theory_toolkit.tex",
+        "reason": "References week-linked figure assets (4), so upstream slide changes can affect it."
+      }
+    ],
+    "update_risk_points": [
+      "SML has higher notation drift risk because course symbols may diverge from repo macros."
+    ],
+    "recommended_actions": [
+      "Treat SOURCE comments and mapping metadata as required before trusting downstream reuse.",
+      "Record symbol mappings whenever course notation differs from repo macros.",
+      "Continue chapter-to-source mapping at finer granularity using SOURCE comments."
+    ]
+  }
+}

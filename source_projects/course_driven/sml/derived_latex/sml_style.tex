@@ -1,0 +1,214 @@
+
+% =========================
+% sml_style.tex
+% 完整版优化版：以保留原内容为主，统一排版与可编译性
+% =========================
+
+% ---------------- 页面与排版 ----------------
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{setspace}
+\setstretch{1.18}
+\usepackage{parskip}
+\setlength{\parindent}{0pt}
+\usepackage{microtype}
+\emergencystretch=2em
+
+% ---------------- 数学 ----------------
+\usepackage{amsmath,amssymb,amsfonts,mathtools,bm}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+
+% ---------------- 图表 ----------------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+% ---------------- 超链接 ----------------
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+
+% ---------------- 页眉页脚 ----------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Statistical Machine Learning Notes}
+\fancyhead[R]{\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+% ---------------- 标题样式 ----------------
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{myblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.7em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.45em}
+\titlespacing*{\subsubsection}{0pt}{0.8em}{0.35em}
+
+% ---------------- 目录样式 ----------------
+\usepackage{tocloft}
+\setlength{\cftbeforesecskip}{3pt}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+
+% ---------------- 颜色 ----------------
+\definecolor{myblue}{HTML}{1F4E79}
+\definecolor{myred}{HTML}{A61B29}
+\definecolor{mygreen}{HTML}{2E7D32}
+\definecolor{myyellow}{HTML}{B26A00}
+\definecolor{mypurple}{HTML}{6A1B9A}
+
+\definecolor{lightblue}{HTML}{EEF5FC}
+\definecolor{lightred}{HTML}{FDEEEF}
+\definecolor{lightgreen}{HTML}{EEF8F0}
+\definecolor{lightyellow}{HTML}{FFF7E8}
+\definecolor{lightpurple}{HTML}{F4EEFA}
+\definecolor{lightgray}{HTML}{F7F7F7}
+
+% ---------------- 盒子 ----------------
+\usepackage[most]{tcolorbox}
+\usepackage{xstring}
+\usepackage{xparse}
+\usepackage{letltxmacro}
+\tcbset{
+  enhanced,
+  boxrule=0.8pt,
+  arc=2mm,
+  left=1.4mm,
+  right=1.4mm,
+  top=1.1mm,
+  bottom=1.1mm,
+  before skip=7pt,
+  after skip=7pt
+}
+
+\newtcolorbox{essencebox}{
+  colback=lightblue,
+  colframe=myblue,
+  title=一句话本质,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{mustknowbox}{
+  colback=lightgreen,
+  colframe=mygreen,
+  title=必须理解,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{memorizebox}{
+  colback=lightyellow,
+  colframe=myyellow,
+  title=必须记住的公式,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{derivebox}{
+  colback=lightred,
+  colframe=myred,
+  title=必须会推,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{pitfallbox}{
+  colback=lightpurple,
+  colframe=mypurple,
+  title=易混点 / 坑点,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{exambox}{
+  colback=lightgray,
+  colframe=black,
+  title=教授会怎么出题,
+  fonttitle=\bfseries
+}
+
+\newtcolorbox{roadmapbox}{
+  colback=white,
+  colframe=myblue,
+  title=课程主线,
+  fonttitle=\bfseries
+}
+
+\newcommand{\smltagbox}[3]{%
+  \begin{tcolorbox}[
+    colback=#1,
+    colframe=#2,
+    boxrule=0.7pt,
+    arc=1.2mm,
+    left=1mm,
+    right=1mm,
+    top=0.5mm,
+    bottom=0.5mm,
+    before skip=6pt,
+    after skip=4pt
+  ]
+  \textbf{#3}
+  \end{tcolorbox}%
+}
+
+\newcommand{\smlsmartparagraph}[1]{%
+  \def\smlbg{lightgray}%
+  \def\smlframe{black}%
+  \IfSubStr{#1}{必须理解}{\def\smlbg{lightgreen}\def\smlframe{mygreen}}{}%
+  \IfSubStr{#1}{必须记住}{\def\smlbg{lightyellow}\def\smlframe{myyellow}}{}%
+  \IfSubStr{#1}{必须会推}{\def\smlbg{lightred}\def\smlframe{myred}}{}%
+  \IfSubStr{#1}{必须会解释}{\def\smlbg{lightred}\def\smlframe{myred}}{}%
+  \IfSubStr{#1}{必须会说清楚}{\def\smlbg{lightred}\def\smlframe{myred}}{}%
+  \IfSubStr{#1}{易混点}{\def\smlbg{lightpurple}\def\smlframe{mypurple}}{}%
+  \IfSubStr{#1}{混淆}{\def\smlbg{lightpurple}\def\smlframe{mypurple}}{}%
+  \IfSubStr{#1}{教授会}{\def\smlbg{lightgray}\def\smlframe{black}}{}%
+  \IfSubStr{#1}{一句话}{\def\smlbg{lightblue}\def\smlframe{myblue}}{}%
+  \IfSubStr{#1}{本质}{\def\smlbg{lightblue}\def\smlframe{myblue}}{}%
+  \IfSubStr{#1}{关键}{\def\smlbg{lightblue}\def\smlframe{myblue}}{}%
+  \smltagbox{\smlbg}{\smlframe}{#1}%
+}
+
+\RenewDocumentCommand{\paragraph}{m}{%
+  \par\medskip
+  \smlsmartparagraph{#1}%
+  \noindent
+}
+
+% ---------------- 常用数学命令 ----------------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\Bernoulli}{\mathrm{Bernoulli}}
+\newcommand{\Binomial}{\mathrm{Binomial}}
+\newcommand{\argmax}{\mathop{\mathrm{argmax}}}
+\newcommand{\argmin}{\mathop{\mathrm{argmin}}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+% ---------------- 图路径 ----------------
+\graphicspath{{figs/}{figs/week01/}{figs/week02/}{figs/week02a/}{figs/week02b/}{figs/week03/}{figs/week04a/}{figs/week04b/}}
+
+% ---------------- 缺图保护：缺图时仍可编译 ----------------
+\newcommand{\missingfigurebox}[1]{%
+  \begin{tcolorbox}[colback=lightgray,colframe=black,width=0.9\linewidth,boxrule=0.5pt]
+  \centering\small\textbf{Figure placeholder}\\[2pt]
+  \ttfamily\detokenize{#1}
+  \end{tcolorbox}%
+}
+\LetLtxMacro{\Oldincludegraphics}{\includegraphics}
+\RenewDocumentCommand{\includegraphics}{O{}m}{%
+  \IfFileExists{#2}{\Oldincludegraphics[#1]{#2}}{\missingfigurebox{#2}}%
+}
+
+% ---------------- 列表样式 ----------------
+\setlist[itemize]{leftmargin=1.6em,itemsep=0.15em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=1.9em,itemsep=0.18em,topsep=0.25em}
+
+% ---------------- 文档信息 ----------------
+\title{\textbf{Statistical Machine Learning Notes}\\[0.45em]
+\large SML 课程笔记（完整版优化版）}
+\author{Rui Luo}
+\date{\today}

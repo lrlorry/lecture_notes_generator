@@ -1,0 +1,50 @@
+{
+  "project": {
+    "project_name": "Research Craft",
+    "project_type": "self_authored",
+    "editorial_role": {
+      "primary_function": [
+        "prose_style_source",
+        "framing_and_transition_reference"
+      ],
+      "strongest_for": [
+        "chapter_openings",
+        "section_transitions",
+        "argument_flow_and_claim_discipline"
+      ],
+      "avoid_as_default": [
+        "standalone_template_for_high_density_technical_content"
+      ],
+      "extraction_bias": {
+        "prefer": [
+          "introduction_fragments",
+          "framing_passages",
+          "transition_sections"
+        ],
+        "avoid_by_default": [
+          "using_prose_strength_as_a_proxy_for_technical_depth"
+        ]
+      }
+    }
+  },
+  "advisory_only": false,
+  "triage": {
+    "must_fix": [],
+    "should_fix": [],
+    "style_only": [
+      {
+        "severity": "medium",
+        "title": "House-style sample pool is still too noisy",
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
+        "line_hint": "130-137",
+        "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
+        "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+        "reviewer_role_id": "style_guardian",
+        "why_now": "This mainly affects style transfer quality and can follow after structural cleanup."
+      }
+    ],
+    "rewrite_readiness": "ready_for_targeted_pilot",
+    "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
+    "triage_summary": "Research Craft currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 1 style-only items. Treat its primary value as prose_style_source, framing_and_transition_reference while the backlog is burned down."
+  }
+}

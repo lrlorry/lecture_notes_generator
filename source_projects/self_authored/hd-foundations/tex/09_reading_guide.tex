@@ -1,0 +1,243 @@
+\section{阅读路线、复习主线与 8 周学习计划}
+
+\begin{logicbox}
+长讲义的价值不在于一次看完，而在于形成循环：第一轮搭世界观，第二轮接工具，第三轮做专题，第四轮再补证明。
+\end{logicbox}
+
+\subsection{第一轮怎么读}
+若你来自机器学习、软件工程或视觉背景，第一轮建议先读 01、02、03、05。它们会让你先真正明白高维空间为何反直觉，随机性为何会带来集中，以及为什么有效复杂度比坐标数更重要。第一轮不要急于把每个定理全部推完，重点是能把这些现象讲清楚。
+
+\subsection{第二轮怎么读}
+第二轮进入 04、06、07，把随机矩阵、统计与优化接起来。目标是从“我知道现象”升级到“我知道这些现象如何进入分析与算法”。这一轮过后，你应当能用统一语言谈论设计矩阵、正则化、restricted 曲率、恢复条件和相变。
+
+\subsection{第三轮怎么读}
+第三轮读 08，并回看全书。你应当开始形成边界意识：哪些困难来自几何，哪些来自统计，哪些来自信息论，哪些来自计算复杂性。与此同时，可以开始补各章中你最感兴趣的证明细节。
+
+\subsection{复习时的五条显式主线}
+\begin{itemize}
+  \item 主线 A：空间怎么变了？对应 02 与 05。
+  \item 主线 B：随机性怎样变成稳定性？对应 03 与 04。
+  \item 主线 C：复杂度怎样被量化？贯穿 02、03、05、07。
+  \item 主线 D：什么结构能救问题？主要对应 06 与 07。
+  \item 主线 E：边界到底在哪里？主要对应 07 与 08。
+\end{itemize}
+
+\subsection{8 周学习计划}
+第 1-2 周：专攻高维几何与概率直觉，要求能清楚讲出球、立方体、壳层、近正交、次高斯、集中这些现象。第 3-4 周：学习随机矩阵与降维，重点形成“算子健康报告”和“真正复杂度不等于 ambient 维度”的意识。第 5-6 周：进入高维统计，真正理解结构先验、正则化 M-估计、RSC/RE。第 7 周：学习高维优化、锥几何和相变。第 8 周：读现代专题和边界问题，并回头把最关键定理的证明路线补齐。
+
+\subsection{每学完一章都问自己的五个问题}
+\begin{enumerate}
+  \item 这一章研究的对象是什么？
+  \item 这一章量化的量是什么？
+  \item 这一章用的核心工具是什么？
+  \item 这一章最关键的困难是什么？
+  \item 这一章与后面哪一章连得最紧？
+\end{enumerate}
+
+\subsection{最后的教授式提醒}
+真正学会高维理论，不是把几十个名词都背熟，而是在面对一个新问题时，能迅速判断：它受哪种维度控制，复杂度该用哪种语言量化，随机性会不会提供集中，线性算子是否病态，结构先验是什么，恢复边界卡在哪里。只要你形成了这种默认提问方式，这门课就算真正学进去了。
+
+\begin{takeawaybox}
+高维理论最后留给你的，不是一堆定理，而是一种新的默认视角：先看几何，再看概率，再看复杂度，再看结构，最后看边界。
+\end{takeawaybox}
+
+
+\clearpage
+\subsection{术语深讲式附录：把全书核心概念再讲一遍}
+下面这组术语不是索引式抄写，而是帮助你在读完正文后，再次用课程主线把核心概念压缩回脑中。每个术语都只讲最应该记住的角色。
+
+\subsubsection*{Ambient dimension}
+它告诉你对象被放在多大坐标空间里，但不自动等于任务真正难度。它是舞台大小，不是剧情复杂度本身。
+
+\subsubsection*{Intrinsic dimension}
+它描述对象真正变化的自由度。它常比 ambient dimension 更接近几何、统计或算法难度。
+
+\subsubsection*{Local dimension}
+它提醒你复杂度随位置和尺度变化。真实数据常常局部简单、全局复杂。
+
+\subsubsection*{Thin shell}
+它告诉你高维里典型质量常集中在一层很薄的壳上。不要再把高维球想成低维里的“实心团”。
+
+\subsubsection*{Near orthogonality}
+随机方向在高维里通常几乎正交。这是许多随机投影与平均化现象的底层几何原因。
+
+\subsubsection*{Convex body}
+高维几何最稳定的研究对象。它让体积、边界、对偶与优化得以统一分析。
+
+\subsubsection*{Support function}
+它把集合翻译成“沿每个方向最远能伸多远”的函数，是集合与线性观测之间的桥。
+
+\subsubsection*{Polar body}
+它记录在原集合上受控的线性泛函集合。很多对偶性直觉都藏在这里。
+
+\subsubsection*{Brunn--Minkowski}
+体积世界里的母定理之一。它揭示体积在集合加法下有深刻的凹性规律。
+
+\subsubsection*{Isoperimetry}
+边界与体积的最优关系。它是许多集中现象的几何母体。
+
+\subsubsection*{Covering number}
+在某个精度下，需要多少小球才能盖住集合。它是复杂度几何的基础语言。
+
+\subsubsection*{Packing number}
+最多能塞下多少彼此分开的代表点。它和 covering 一起定义可分辨状态数。
+
+\subsubsection*{Metric entropy}
+通常是 covering number 的对数。它把几何复杂度转成信息量。
+
+\subsubsection*{Sub-Gaussian}
+尾部像高斯一样轻的随机变量等级。它意味着许多对象会有漂亮集中性质。
+
+\subsubsection*{Sub-Exponential}
+比次高斯更重，但仍可控的尾部等级。很多平方型对象会落在这里。
+
+\subsubsection*{Concentration}
+高维概率的总开关。它说很多全局量比你想象得更稳定。
+
+\subsubsection*{Lipschitz function}
+变化不太快的函数。高维里，Lipschitz 常是从输入集中推到输出集中的门票。
+
+\subsubsection*{Symmetrization}
+经验过程中的关键技巧。它把难处理的总体偏差改写成更可控的随机震荡。
+
+\subsubsection*{Rademacher complexity}
+函数类在随机符号作用下的复杂度。它是 uniform 泛化成本的直接刻画。
+
+\subsubsection*{Gaussian process}
+索引为集合的高斯随机变量族。它把随机过程与几何复杂度深度绑定。
+
+\subsubsection*{Chaining}
+多尺度控制 supremum 的方法。它提醒你复杂度必须按尺度分层理解。
+
+\subsubsection*{Small-ball}
+控制“不会太小”的方法。它在下界、识别性和最小奇异值分析里尤其关键。
+
+\subsubsection*{Spectral norm}
+矩阵最坏方向的放大量。它是算子级健康报告的重要一半。
+
+\subsubsection*{Smallest singular value}
+系统是否会把某些方向压扁到几乎不可辨识。它是识别性的谱表达。
+
+\subsubsection*{Condition number}
+放大与塌缩的比值。它综合刻画数值病态程度。
+
+\subsubsection*{Sample covariance}
+经验二阶结构。它既是统计对象，也是几何舞台组织方式的估计器。
+
+\subsubsection*{Marchenko--Pastur law}
+高维样本协方差谱的典型背景形状。它让你学会先看噪声地板，再看信号尖峰。
+
+\subsubsection*{Spiked model}
+信号加噪声的极简原型。它说明信号必须越过阈值，才会真正从噪声谱中凸显。
+
+\subsubsection*{JL lemma}
+有限点集距离可被对数维度近似保留的经典结果。它是“高维也可压缩”的里程碑。
+
+\subsubsection*{Subspace embedding}
+整个子空间上的长度近似保真。它把离散保距推广到连续线性结构保真。
+
+\subsubsection*{PCA}
+保留最大方差方向的经典低秩方法。它强大，但不自动等于任务相关。
+
+\subsubsection*{Gaussian width}
+集合在随机方向下的平均宽度。它是随机性耦合下的复杂度量。
+
+\subsubsection*{Statistical dimension}
+锥或复杂集合的有效维度。它常直接控制相变边界。
+
+\subsubsection*{Regularized M-estimation}
+高维统计的统一框架：损失负责拟合，正则负责结构偏好。
+
+\subsubsection*{Lasso}
+用 \(\ell_1\) 几何鼓励稀疏的经典估计器。它是高维统计的训练场。
+
+\subsubsection*{RSC / RE}
+全空间曲率消失后，在相关误差方向上重新找回曲率的语言。它是高维可恢复性的核心条件之一。
+
+\subsubsection*{Oracle inequality}
+把现实估计器与理想先知比较的误差表达方式。它帮助你拆解误差来源。
+
+\subsubsection*{Minimax rate}
+任何方法都无法突破的最坏情况误差率。它为“还能不能更好”提供坐标系。
+
+\subsubsection*{Convex relaxation}
+用可计算的凸代理替代原始难目标。它是高维恢复走向算法现实的主路之一。
+
+\subsubsection*{Descent cone}
+在不增大正则值的前提下允许移动的方向集合。它把恢复问题转成几何相交问题。
+
+\subsubsection*{RIP}
+在低复杂度集合上近似保距的性质。它把欠定系统重新拉回可恢复区。
+
+\subsubsection*{Phase transition}
+高维边界会非常锋利的现象。成功与失败往往不是渐变，而是突然翻转。
+
+\subsubsection*{Information-theoretic lower bound}
+问题本身不可能再好的证据。它区分了“方法不强”和“问题本来就难”。
+
+\subsubsection*{Statistical-computational gap}
+信息上可恢复不代表可高效恢复。它是高维问题第二道核心边界。
+
+\subsubsection*{Double descent}
+现代过参数化学习中的新现象。它提醒我们复杂度语言需要升级。
+
+\subsubsection*{Robustness}
+不是附加美德，而是高维现实世界的必需条件。异常值会沿许多方向放大破坏。
+
+\subsubsection*{Uncertainty quantification}
+高维世界里不仅要估计对象，还要解释自己对结论能有多大把握。
+
+\begin{takeawaybox}
+如果你能把上面这些术语都说成“它在整门课里扮演什么角色”，而不是只会背定义，那么这套高维理论就真正进入你的语言了。
+\end{takeawaybox}
+
+
+
+\subsection*{图解补充：复习路线与 8 周计划}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, >=Latex]
+\foreach \x/\lab in {0/第1周,1.6/第2周,3.2/第3周,4.8/第4周,6.4/第5周,8.0/第6周,9.6/第7周,11.2/第8周}{
+  \draw[thick] (\x,0) rectangle +(1.2,0.9);
+  \node at (\x+0.6,0.45) {\lab};}
+\node[align=center] at (0.6,1.45) {基础};
+\node[align=center] at (2.2,1.45) {几何};
+\node[align=center] at (3.8,1.45) {概率};
+\node[align=center] at (5.4,1.45) {矩阵};
+\node[align=center] at (7.0,1.45) {降维};
+\node[align=center] at (8.6,1.45) {统计};
+\node[align=center] at (10.2,1.45) {优化};
+\node[align=center] at (11.8,1.45) {边界/回顾};
+\draw[-Latex, ultra thick, blue!60!black] (0.2,-0.6) -- (12.2,-0.6) node[right]{逐周推进};
+\end{tikzpicture}
+\caption{8 周学习路线图：每一周只抓一个主块，避免同时啃太多新对象。}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[draw, rounded corners=4pt, fill=blue!8, minimum width=2.7cm, minimum height=0.9cm] (a) at (0,0) {第一轮：看直觉};
+\node[draw, rounded corners=4pt, fill=green!8, minimum width=2.7cm, minimum height=0.9cm] (b) at (3.8,0) {第二轮：看形式化};
+\node[draw, rounded corners=4pt, fill=orange!10, minimum width=2.7cm, minimum height=0.9cm] (c) at (7.6,0) {第三轮：看证明草图};
+\node[draw, rounded corners=4pt, fill=purple!10, minimum width=2.7cm, minimum height=0.9cm] (d) at (11.4,0) {第四轮：看联系与边界};
+\draw[-Latex, thick] (1.4,0) -- (2.4,0);
+\draw[-Latex, thick] (5.2,0) -- (6.2,0);
+\draw[-Latex, thick] (9.0,0) -- (10.0,0);
+\end{tikzpicture}
+\caption{四轮阅读法：先看现象，再看定义与结论，再看证明草图，最后看跨章节连接与边界意识。}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw[thick, rounded corners=5pt] (0,0) rectangle (12.6,3.6);
+\node[draw, rounded corners=4pt, fill=cyan!10, minimum width=2.1cm, minimum height=0.9cm] at (2.0,2.4) {对象是什么};
+\node[draw, rounded corners=4pt, fill=cyan!10, minimum width=2.1cm, minimum height=0.9cm] at (6.3,2.4) {复杂度怎么量};
+\node[draw, rounded corners=4pt, fill=cyan!10, minimum width=2.1cm, minimum height=0.9cm] at (10.6,2.4) {结构在哪里};
+\node[draw, rounded corners=4pt, fill=orange!10, minimum width=2.1cm, minimum height=0.9cm] at (2.0,1.0) {随机性帮了什么};
+\node[draw, rounded corners=4pt, fill=orange!10, minimum width=2.1cm, minimum height=0.9cm] at (6.3,1.0) {优化怎么实现};
+\node[draw, rounded corners=4pt, fill=orange!10, minimum width=2.1cm, minimum height=0.9cm] at (10.6,1.0) {边界在哪里};
+\end{tikzpicture}
+\caption{复习时反复问自己的六个问题。只要能稳定回答这六个问题，你对一章内容就不只是“看过”，而是能拿来思考。}
+\end{figure}
+

@@ -1,0 +1,1 @@
+/Users/apple/github/dl/lab06/data/textData.txt

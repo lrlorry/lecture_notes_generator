@@ -1,0 +1,280 @@
+\section{Information Theory Toolkit}
+
+\subsection{这一块在整门课中的位置}
+
+这一块虽然放在 kernels 那周的后半，但它其实不是 kernel 主线的一部分。
+它更像是 SML 后续很多内容都会反复调用的工具箱：
+
+\begin{itemize}
+  \item entropy
+  \item bits / coding
+  \item KL divergence
+  \item differential entropy
+  \item conditional entropy
+  \item mutual information
+\end{itemize}
+
+\paragraph{为什么要单独成章}
+因为这些概念后面会不断出现于：
+\begin{itemize}
+  \item probabilistic modelling
+  \item variational methods
+  \item cross-entropy loss
+  \item generative models
+  \item representation learning
+\end{itemize}
+
+\subsection{本章必须带走什么}
+
+\begin{enumerate}
+  \item 知道 entropy 度量的是不确定性 / surprise 的平均水平。
+  \item 知道 entropy 的单位为什么会是 bits。
+  \item 知道 noiseless coding theorem 的直觉。
+  \item 知道 KL divergence 衡量的是“用错误分布编码真实分布要多花多少信息”。
+  \item 知道 KL 不对称，因此不是距离。
+  \item 知道 continuous case 下的 differential entropy 与离散 entropy 不同。
+  \item 知道 conditional entropy 与 mutual information 的基本含义。
+\end{enumerate}
+
+\subsection{Information content：为什么 surprise 可以被量化}
+
+课程一开始先问：
+
+\begin{quote}
+一个随机变量 \(x\) 含有多少信息？
+\end{quote}
+
+直觉上：
+\begin{itemize}
+  \item 越不可能的事件，发生时越“惊讶”；
+  \item 越可能的事件，发生时越“不惊讶”。
+\end{itemize}
+
+于是单个结果的信息量可以看成概率的某种单调函数，
+最终导向对数形式。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04a/slide_30.jpg}
+  \caption{Information theory 101：从 surprise 走向 entropy。}
+\end{figure}
+
+\subsection{Entropy：平均不确定性的度量}
+
+离散随机变量 \(x\sim p(x)\) 的 entropy 定义为
+\[
+H[x]=-\sum_x p(x)\ln p(x).
+\]
+
+\paragraph{必须理解}
+entropy 不是在说“单次观察有多惊讶”，
+而是在说：
+
+\begin{quote}
+平均而言，这个随机变量有多不确定。
+\end{quote}
+
+\paragraph{直觉}
+\begin{itemize}
+  \item 分布越均匀，entropy 越大；
+  \item 分布越尖锐，entropy 越小。
+\end{itemize}
+
+\subsection{Bits：为什么 entropy 会和编码扯上关系}
+
+如果一个随机变量有 8 个等可能状态，
+那么区分它们至少需要 3 个二进制位。
+
+这就是 entropy 与 bits 的联系。
+
+Noiseless coding theorem 告诉我们：
+
+\begin{quote}
+entropy 是无噪声编码所需平均比特数的下界。
+\end{quote}
+
+\paragraph{必须理解}
+这使得 entropy 不再只是一个抽象统计量，
+而变成了一个真正的资源度量：编码代价。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week04a/slide_31.jpg}
+  \caption{Information entropy 的直觉补充。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04a/slide_32.jpg}
+  \caption{Bits 的来源：entropy 与最优编码长度下界。}
+\end{figure}
+
+\subsection{KL divergence：用错分布会多花多少信息}
+
+若真实分布是 \(p(x)\)，但你却用 \(q(x)\) 来表示它，
+那么 KL divergence 定义为
+\[
+D_{\mathrm{KL}}(p\|q)
+=
+\sum_x p(x)\ln \frac{p(x)}{q(x)}.
+\]
+
+\paragraph{必须理解}
+KL 的核心直觉是：
+
+\begin{quote}
+如果你用错误分布 \(q\) 来编码真实分布 \(p\)，
+平均会多花多少信息。
+\end{quote}
+
+\paragraph{必须记住}
+\begin{itemize}
+  \item \(D_{\mathrm{KL}}(p\|q)\ge 0\)
+  \item 当且仅当 \(p=q\) 时等号成立
+  \item KL 不对称，所以不是距离
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04a/slide_33.jpg}
+  \caption{KL divergence：representation mismatch 的信息代价。}
+\end{figure}
+
+\subsection{Cross-entropy 与 KL 的关系}
+
+虽然课件这里更强调 KL，
+但你最好顺手建立一个后续常用关系：
+
+\[
+H(p,q)=H(p)+D_{\mathrm{KL}}(p\|q).
+\]
+
+这也是为什么 cross-entropy loss 在分类里如此常见：
+它其实和 KL divergence 只有一个与模型无关的常数差。
+
+\paragraph{必须理解}
+这条关系是后面 logistic regression、deep learning loss 的重要桥梁。
+
+\subsection{Differential entropy：连续分布下要小心}
+
+连续情形下，定义变成
+\[
+H[x]=-\int p(x)\ln p(x)\,dx.
+\]
+
+但要注意：
+continuous entropy 和离散 entropy 并不完全同义。
+它的数值解释、尺度依赖性都更微妙。
+
+\paragraph{必须理解}
+这里最重要的不是死记细节，而是知道：
+
+\begin{quote}
+连续分布的 entropy 不是简单把求和换成积分那么轻松。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04a/slide_34.jpg}
+  \caption{Entropy for continuous variables：进入 differential entropy。}
+\end{figure}
+
+\subsection{Conditional entropy 与 Mutual Information}
+
+如果想问：
+\begin{quote}
+观察到 \(y\) 以后，\(x\) 还剩多少不确定性？
+\end{quote}
+就得到 conditional entropy：
+\[
+H(X\mid Y).
+\]
+
+如果想问：
+\begin{quote}
+\(x\) 中到底携带了多少关于 \(y\) 的信息？
+\end{quote}
+就得到 mutual information：
+\[
+I(X;Y)=H(X)-H(X\mid Y).
+\]
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item conditional entropy 讲的是“剩余不确定性”
+  \item mutual information 讲的是“共享信息量”
+\end{itemize}
+
+\paragraph{一句话直觉}
+MI 高，说明知道一个变量后，对另一个变量的不确定性会明显下降。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figs/week04a/slide_35.jpg}
+  \caption{Conditional entropy 与 mutual information 的 Venn-style 直觉。}
+\end{figure}
+
+\subsection{这一章必须记住的公式总表}
+
+\[
+H[x]=-\sum_x p(x)\ln p(x)
+\]
+
+\[
+D_{\mathrm{KL}}(p\|q)
+=
+\sum_x p(x)\ln \frac{p(x)}{q(x)}
+\]
+
+\[
+H[x]=-\int p(x)\ln p(x)\,dx
+\]
+
+\[
+H(X\mid Y)=H(X,Y)-H(Y)
+\]
+
+\[
+I(X;Y)=H(X)-H(X\mid Y)
+\]
+
+\subsection{这一章必须会解释的内容}
+
+\begin{enumerate}
+  \item entropy 为什么能理解成平均 surprise。
+  \item 为什么 entropy 和 bits / 编码长度下界有关。
+  \item KL divergence 的信息论直觉是什么。
+  \item 为什么 KL 不是距离。
+  \item conditional entropy 与 mutual information 各在问什么问题。
+\end{enumerate}
+
+\subsection{这一章最容易混淆的点}
+
+\subsubsection*{混淆 1：entropy 就是单次事件的 surprise}
+不是。entropy 是平均 surprise。
+
+\subsubsection*{混淆 2：KL divergence 是对称距离}
+不是。它不对称。
+
+\subsubsection*{混淆 3：continuous entropy 和离散 entropy 完全一样}
+不是。连续情形更微妙。
+
+\subsubsection*{混淆 4：mutual information 就是相关系数}
+不是。MI 是更一般的信息共享量。
+
+\subsection{教授会怎么出题}
+
+\begin{enumerate}
+  \item 问：entropy 的定义与直觉是什么？
+  \item 问：为什么 entropy 的单位会是 bits？
+  \item 问：KL divergence 在信息论上表示什么？
+  \item 问：为什么 KL 不是距离？
+  \item 问：mutual information 和 conditional entropy 的含义是什么？
+\end{enumerate}
+
+\subsection{本章一句话总结}
+
+\begin{quote}
+Information theory 这章真正建立的是：  
+不确定性、表示代价、分布错配与信息共享，都可以被统一量化。
+\end{quote}

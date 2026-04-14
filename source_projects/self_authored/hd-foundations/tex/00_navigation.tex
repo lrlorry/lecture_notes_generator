@@ -1,0 +1,159 @@
+\section{导航层：如何使用这本长讲义}
+
+\begin{logicbox}
+真正的系统学习不是把术语一个个记住，而是先知道整门课在讲什么对象、用什么工具、回答什么边界问题。
+\end{logicbox}
+
+\subsection{为什么必须先有导航层}
+很多第一次接触高维理论的同学会同时遭遇两种挫败。第一种挫败来自名词密度：凸体、支撑函数、极体、次高斯、RIP、Gaussian width、RSC、minimax、double descent，一眼看上去像一整个新宇宙。第二种挫败来自风格跳变：前一页还在讲球和立方体，后一页就变成矩阵谱，再后一页又跳到正则化和信息论下界。没有导航层，这些内容就像拆散的零件，学生会本能地觉得它们互相无关。
+
+导航层的任务，是先给你一张总地图。你要先知道：高维几何在研究空间本身；高维概率在研究随机性如何进入这些空间；随机矩阵是几何、概率和线性代数的桥；降维与复杂度几何在重新定义“维度”到底是什么；高维统计在研究样本不足时怎样靠结构恢复对象；高维优化与相变在研究哪些结构恢复能被高效实现；信息边界与现代专题则在提醒你，统计可行不等于计算可行，经典偏差-方差故事也不再总够用。
+
+\subsection{这本讲义的读法}
+这本讲义不是为了从第一页机械读到最后一页再也不回头，而是为了多轮阅读。第一轮的任务只是搭起世界观，所以应当优先看 01、02、03、05。第二轮再进入 04、06、07，把随机矩阵、统计与优化真正接上。第三轮再读 08 和 09，把整门课的边界意识和学习路线建立起来。你完全不需要第一轮就把所有证明都吃掉。你真正需要的，是先能用自己的话讲清楚：每一章的对象是什么，工具是什么，难点是什么，和后面哪一章连得最紧。
+
+\begin{questionbox}
+\textbf{如果你背景不同，第一轮也应不同。}
+\begin{itemize}[leftmargin=2em]
+  \item 想先建立总图景：读 01、02、03、05、08。
+  \item 想尽快连到统计与现代 ML：读 03、05、06、08，再回看 02 和 04。
+  \item 想补证明与推导：主讲义先过 02、03、05、06，再切到详细讲义对应章节。
+\end{itemize}
+\end{questionbox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+你现在最缺什么 & 第一轮先抓什么 & 暂时可以先不深究什么 \\
+空间直觉 & 凸体、球壳、几乎正交、集中现象 & 细致常数、最强版本尾界 \\
+统计主线 & 结构先验、误差锥、RE/RSC、minimax & 每个估计器的全部证明细节 \\
+现代连接 & double descent、统计--计算差距、鲁棒性、推断 & 所有现代专题的历史细枝末节 \\
+\end{tabularx}
+\end{center}
+
+\begin{connectionbox}
+\textbf{什么时候切到详细讲义？} 当你已经能回答“这一章研究什么对象、靠什么工具、边界在哪里”，但还不能复述证明骨架时，再进入 \texttt{main\_detailed.tex} 对应章节最划算。若主线还没成型就直接钻详细稿，最容易把整门课读成术语堆。
+\end{connectionbox}
+
+\begin{definition}[导航层成功标准]
+若一页导航材料能够让读者在进入正文前就先分清“课程对象是什么、哪几种工具会反复出现、以及哪些章节承担边界意识”，我们称这页导航层是成功的。导航层的任务不是缩略版正文，而是先替读者建立一张可反复回看的课程地图。
+\end{definition}
+
+\begin{example}[两种读法的差别]
+若你一开始就把统计、优化、信息下界和现代专题混在一起读，很容易把每一章都记成一串术语。相反，若先借导航层把它们压成“空间如何变、随机性如何稳、结构如何可恢复、边界如何变锋利”四个问题，再进入正文，很多概念会自动找到位置。这个例子想说明，导航层不是礼貌性开场，而是降低学习摩擦的第一层工具。
+\end{example}
+
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.9cm and 1.3cm, >=Latex, every node/.style={font=\small}]
+\node[draw, rounded corners, fill=blue!8, minimum width=2.9cm, minimum height=0.9cm] (g) {高维几何};
+\node[draw, rounded corners, fill=orange!10, right=of g, minimum width=2.9cm, minimum height=0.9cm] (p) {高维概率};
+\node[draw, rounded corners, fill=green!10, right=of p, minimum width=3.2cm, minimum height=0.9cm] (rm) {随机矩阵};
+\node[draw, rounded corners, fill=cyan!10, below=of g, minimum width=2.9cm, minimum height=0.9cm] (dr) {降维与复杂度};
+\node[draw, rounded corners, fill=purple!10, right=of dr, minimum width=2.9cm, minimum height=0.9cm] (st) {高维统计};
+\node[draw, rounded corners, fill=red!10, right=of st, minimum width=3.2cm, minimum height=0.9cm] (op) {高维优化与边界};
+\draw[->, thick] (g) -- (p);
+\draw[->, thick] (p) -- (rm);
+\draw[->, thick] (rm) -- (st);
+\draw[->, thick] (dr) -- (st);
+\draw[->, thick] (st) -- (op);
+\draw[->, thick] (g) -- (dr);
+\draw[->, thick] (p) -- (dr);
+\node[draw, dashed, rounded corners, fit=(g)(p)(rm)(dr)(st)(op), inner sep=0.5cm, label=below:{\small 一句话：空间几何 $\to$ 随机集中 $\to$ 谱稳定性 $\to$ 复杂度重定义 $\to$ 结构恢复与边界}] {};
+\end{tikzpicture}
+\caption{整门课的导航图：先理解空间如何变，再理解随机性如何进入，再进入谱、复杂度、统计与优化。}
+\end{figure}
+
+\subsection{整门课的总故事}
+如果把整门课压成一句话，它研究的是：当维度、参数和样本同时变大时，空间的几何如何改变，随机性如何集中，复杂度如何被量化，哪些低复杂度结构仍能被稳定表示、估计和恢复，以及这些恢复能否被高效计算。
+
+从叙事上看，这像一部层层推进的电影。第一幕，高维几何打碎你的低维直觉：球和立方体不再像一个世界，边界变成主角，随机方向几乎正交。第二幕，高维概率告诉你虽然直觉坏了，但随机性并没有让系统彻底失控，反而让许多全局量集中到典型值附近。第三幕，随机矩阵把这些集中现象升级成算子级结论：大随机线性变换在谱意义上是否保距，是否病态。第四幕，复杂度几何和降维重新定义“真正的维度”——也许并不是坐标数，而是覆盖数、宽度和局部膨胀率。第五幕，高维统计与优化说明，只要对象具有稀疏、低秩、图结构等低复杂度规律，原本看似不可解的问题就可能重新变得可恢复，且能被凸优化或结构化算法计算出来。第六幕，信息边界和现代现象提醒我们：有些问题从根上就不可能，有些虽然可能但计算上困难，还有一些现象如 double descent 说明传统直觉需要被更新。
+
+\subsection{学每一章都要带着的五个问题}
+\begin{itemize}
+  \item 这一章研究的核心对象是什么：球、凸体、随机向量、随机矩阵、参数集合，还是优化问题？
+  \item 这一章量化的究竟是什么：长度、体积、复杂度、偏差、谱、误差还是边界？
+  \item 这一章依赖的主要工具是什么：凸性、集中不等式、覆盖数、随机矩阵、正则化还是信息论？
+  \item 这一章为什么不是显然的？也就是说，真正的困难在哪里？
+  \item 这一章和后面哪一章的连接最紧？
+\end{itemize}
+
+\begin{warningbox}
+\textbf{这门课最常见的三种误学方式：}
+\begin{itemize}[leftmargin=2em]
+  \item 把它读成术语记忆赛：最后每个词都见过，但讲不出任何一章为什么存在。
+  \item 一上来就钻 detailed companion：结果证明看了很多，主线反而更散。
+  \item 只盯现代现象不回底盘：会觉得 double descent、鲁棒性、推断都很新，却说不清它们到底升级了哪条旧语言。
+\end{itemize}
+\end{warningbox}
+
+\begin{examplebox}
+\textbf{一个具体学习动作：怎么读高维统计章？}
+\begin{itemize}[leftmargin=2em]
+  \item 第一遍先不盯公式，先问“为什么 $p \gg n$ 时全局强凸会失效”。
+  \item 第二遍再问“锥条件究竟把误差限制到了哪里”。
+  \item 第三遍才去区分 RE、RSC、compatibility 这几个条件分别控制什么。
+  \item 最后再回看统计章和优化章的连接：哪些恢复率只是统计上可能，哪些还能被算法做出来。
+\end{itemize}
+\end{examplebox}
+
+\subsection{不要把它读成术语表}
+高维理论最容易学坏的方式，就是把整本书读成概念表：今天背次高斯，明天背 RSC，后天背 Gaussian width。这样学，最后往往会“每个词都见过，但没有任何一块真正属于自己”。正确的方法是角色化学习：covering number 在整门课里扮演复杂度计量角色，RSC 在整门课里扮演“restricted 曲率”角色，spiked model 在整门课里扮演“信号何时能从噪声地板中凸显”的角色，phase transition 在整门课里扮演“高维边界会非常锋利”的角色。只要你知道一个概念在整门课里是干什么的，它就不会只是名词。
+
+\begin{takeawaybox}
+这本长讲义最适合的打开方式是：先有地图，再学对象；先问角色，再背术语；先会讲清主线，再追求细节证明。
+\end{takeawaybox}
+\clearpage
+
+
+
+\subsection*{图解补充：整门课的导航地图与阅读回路}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  block/.style={draw, rounded corners=4pt, thick, align=center, minimum width=2.7cm, minimum height=1cm, fill=blue!6},
+  arrow/.style={-Latex, thick}
+]
+\node[block, fill=blue!10] (g) {高维几何\\空间变了什么};
+\node[block, fill=orange!10, right=1.0cm of g] (p) {高维概率\\随机性如何变稳定};
+\node[block, fill=green!10, right=1.0cm of p] (rm) {随机矩阵\\线性代数层面的稳定};
+\node[block, fill=purple!10, below=1.1cm of p] (dr) {降维与复杂度\\真正难度由什么控制};
+\node[block, fill=cyan!10, below=1.1cm of g] (s) {高维统计\\结构如何让估计重新可能};
+\node[block, fill=red!8, below=1.1cm of rm] (o) {高维优化\\怎样把恢复变成算法};
+\node[block, fill=gray!10, below=1.3cm of dr] (l) {边界与现代专题\\什么可恢复，什么可计算};
+\draw[arrow] (g) -- (p);
+\draw[arrow] (p) -- (rm);
+\draw[arrow] (p) -- (dr);
+\draw[arrow] (dr) -- (s);
+\draw[arrow] (rm) -- (s);
+\draw[arrow] (s) -- (o);
+\draw[arrow] (o) -- (l);
+\draw[arrow] (rm) -- (o);
+\draw[arrow, bend left=18] (l.west) to node[left, font=\small]{回到现象解释} (g.south);
+\end{tikzpicture}
+\caption{整门课的导航图：前面三章在建立空间、随机性与谱稳定性；中间三章在把复杂度、统计与优化焊起来；最后一章强调边界意识。}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, >=Latex]
+\draw[thick, rounded corners=6pt] (0,0) rectangle (13,3.2);
+\node[align=center] at (1.2,2.5) {第一轮\\看直觉};
+\node[align=center] at (4.2,2.5) {第二轮\\补形式化};
+\node[align=center] at (7.2,2.5) {第三轮\\补证明草图};
+\node[align=center] at (10.2,2.5) {第四轮\\连到应用};
+\node[align=center] at (12.0,2.5) {第五轮\\回顾边界};
+\draw[-Latex, ultra thick, blue!60!black] (1.6,1.2) -- (3.4,1.2);
+\draw[-Latex, ultra thick, blue!60!black] (4.6,1.2) -- (6.4,1.2);
+\draw[-Latex, ultra thick, blue!60!black] (7.6,1.2) -- (9.4,1.2);
+\draw[-Latex, ultra thick, blue!60!black] (10.6,1.2) -- (11.6,1.2);
+\node[align=center] at (1.2,0.45) {先知道\\世界变了什么};
+\node[align=center] at (4.2,0.45) {再问\\为什么会这样};
+\node[align=center] at (7.2,0.45) {再问\\证明在抓什么};
+\node[align=center] at (10.2,0.45) {再问\\它能解释什么};
+\node[align=center] at (12.0,0.45) {最后问\\什么做不到};
+\end{tikzpicture}
+\caption{读这本讲义最自然的循环：不要一上来死磕证明，而是先把现象、语言、证明草图、应用连接和边界意识串起来。}
+\end{figure}

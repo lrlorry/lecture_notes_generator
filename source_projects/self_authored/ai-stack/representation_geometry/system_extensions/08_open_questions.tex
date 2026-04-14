@@ -1,0 +1,99 @@
+\chapter{开放问题：如何为可搜索性、稳健性与条件化检索学习表示}
+\chapterabstract{本章不做泛泛展望，而是把前面各章收束成几条真正值得推进的研究线：表示不只要语义好，还要可搜索、可过滤、可校准、对 tail 与 drift 稳健。}
+\chapterroadmap{先总结本卷最核心的矛盾，再提出几条具体研究路径：searchability-aware learning、filter-aware representation、hardness-aware training、多粒度表示和统一 failure atlas。}
+\representationchapterfocus
+\section{这卷后半段真正值得追的问题}
+表示学习研究已经不缺“又大一点的 encoder”和“又复杂一点的 loss”。真正稀缺的是：把表示几何和下游搜索、过滤、系统预算联系起来的研究。也就是说，我们需要的不只是更高平均 recall，而是更适合真实 retrieval pipeline 的表示。
+
+从本卷的角度看，未来工作至少要同时回答四个问题：第一，怎样让相似度排序更贴近真实效用；第二，怎样让局部几何更容易被 ANN 搜索；第三，怎样在有过滤和约束时仍保持稳定；第四，怎样让 tail、OOD 与 drift 不至于立刻击穿空间。
+
+\section{从单目标优化到多目标表示设计}
+
+一个更现实的训练目标可以写成多目标形式：
+\[
+\min_\theta\;
+\mathcal L_{\text{rank}}(\theta)
++ \lambda_1 \mathcal L_{\text{search}}(\theta)
++ \lambda_2 \mathcal L_{\text{filter}}(\theta)
++ \lambda_3 \mathcal L_{\text{robust}}(\theta),
+\]
+其中 $ \mathcal L_{\text{search}} $ 可对应 hubness、candidate waste 或 fixed-budget regret，
+$ \mathcal L_{\text{filter}} $ 对应条件化排序损失，
+$ \mathcal L_{\text{robust}} $ 对应 tail / OOD / drift 下的稳健性。
+
+
+这个写法并不意味着所有项都必须可微或同时优化，而是强调表示学习的评价标准应该扩展。过去大家习惯只看 in-domain ranking loss；未来若想真正服务 retrieval 系统，就必须把搜索性、条件化检索与稳健性也纳入目标设计。
+
+同样重要的是，不要把这些项视为独立补丁。很多现象是同源的：比如 anisotropy 会同时伤害 hubness、filtered retrieval 和 tail 稳定性；更好的 hardness-aware curriculum 可能同时改善 ANN budget 与 worst-group recall。
+
+\representationlocalrecap
+
+\begin{definition}[Representation-system co-design]
+若表示学习目标显式考虑后续搜索预算、过滤约束、RAG 证据覆盖或 rerank 成本，而系统设计又反过来依赖表示几何来分配预算，我们称这种联动为 \emph{representation-system co-design}。
+\end{definition}
+
+\begin{examplebox}[一条真正可落地的研究路线]
+想象一个企业检索系统，同时存在权限过滤、长尾产品型号和 RAG 问答接口。第一步先记录 filtered ANN 的 against-oracle regret；第二步分析 regret 最高的 query family 是否集中在某些表示统计异常上，例如 hubness 或 filter mismatch；第三步再设计 filter-aware representation 或 hardness-aware curriculum，检验它是否同时降低 filtered regret、rerank 深度和答案 grounding 错误。这样的路线比“又换一个 loss”更像真正的系统型表示研究。
+\end{examplebox}
+
+\begin{proposition}[真正有价值的表示创新必须改写至少一个系统边界]
+若一种新表示方法既没有显著改变最坏组排序质量，也没有降低搜索预算、过滤失败率、rerank 成本或 RAG 证据错误，那么它即便在平均指标上略有提升，也很难算是系统意义上的强进展。
+\end{proposition}
+
+\begin{proof}
+系统层真正关心的是边界：哪些 query 仍失败、成本是否下降、错误是否更可解释。若新方法只在平均分上略有改进，却没有改变任何关键边界，说明它更可能是对既有 pipeline 的局部微调，而非能改写设计选择的实质进展。因此顶级讲义和顶级论文都更看重“改写边界”的贡献。
+\end{proof}
+
+\section{几条下一步研究线}
+第一条重要路线是 searchability-aware learning：训练时就关心 fixed-budget ANN regret、搜索轨迹质量、hubness 或 frontier diversity，而不是只在训练完后被动测。第二条是 filter-aware representation，把条件化排序前移到表示层。第三条是 hardness-aware training，用 LID、margin、selectivity 或 search trace 指导 curriculum，而不是把所有查询等权对待。
+
+第四条路线是多粒度表示：不是简单从 single-vector 升级到 multi-vector，而是让系统根据 workload 在不同粒度间自适应切换。第五条路线则是 failure atlas，把表示统计、检索错误、ANN trace 与 RAG 结果统一起来，建立真正可操作的错误地图。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 研究问题要明确是表示问题、搜索问题，还是二者耦合问题。
+  \item 报告 worst-group、filtered、large-$k$、OOD，而不只报告平均 recall。
+  \item 尽可能构造 oracle baseline，分清上游与下游误差来源。
+  \item 把工程代价纳入目标：搜索性提升是否真的减少 ef、rerank depth 或显存成本？
+  \item 将 failure analysis 写进主结果，而不是放在附录装饰。
+\end{itemize}
+\end{conceptbox}
+
+\section{两种会把研究带偏的误区}
+\subsection{只换 loss，不换评测与诊断}
+很多新表示方法其实只是在老评测集上换个 loss，然后报告少量平均指标提升。这样做最大的问题是，你不知道模型究竟解决了什么，也不知道它只是运气好还是机制上更强。没有按 workload 切分的诊断，就很难说服人这是一个真正的新方向。
+
+因此真正高质量的表示研究，应同时带来新的解释维度、新的失效边界分析和新的系统连接。
+
+\subsection{把 retrieval ceiling 与 generation ceiling 混为一谈}
+在 RAG 时代，一个常见误区是把最终回答质量全部归因于大模型推理能力。实际上，很多回答失败首先是证据没取对，或取回证据后缺少关键 span。若不把 retrieval ceiling 单独拆出来，表示研究会被生成模型噪声掩盖。
+
+所以今后的表示论文，尤其面向 RAG 的论文，必须把“证据是否被正确召回”“局部事实是否被覆盖”与“生成模型如何使用证据”分开评估。
+
+\section{表示研究如何接到生成与系统}
+对你的研究方向而言，本卷最直接的接口是 filtered ANN 与 query-aware planning。若能证明默认 filtered strategies 之所以失败，部分是因为表示层没有为条件化检索设计，那么你的工作就不再只是系统 heuristics，而是在解释更深层的 failure boundary。
+
+更广泛地看，表示学习将越来越与系统 co-design：训练目标需要知道搜索预算，索引设计需要知道表示几何，RAG 评测需要知道证据覆盖。谁能把这三层真正打通，谁就更有机会做出像样的顶会工作。
+
+\section*{做题方向与论文口味}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 构造 joint benchmark：同时测 ranking、filtered retrieval、ANN fixed-budget regret 与 RAG answer grounding。
+  \item 把 search trace 作为训练后诊断信号，分析哪些表示几何会导致 frontier collapse。
+  \item 比较 single-vector、multi-vector 与 filter-aware 表示在多种 workload 上的胜负边界。
+  \item 研究是否存在统一 hardness embedding，可预测 tail/OOD/filter/large-$k$ 多类失败。
+  \item 报告系统代价：更好的表示是否减少 rerank depth、tokens consumed 或 ANN ef。
+\end{itemize}
+
+\section*{收束问题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 给出一个你认为合理的 searchability-aware loss，并说明它为什么可能有效。
+  \item 如果要做 filter-aware representation，你会选择显式 disentanglement 还是条件化训练？为什么？
+  \item 如何构建一个 failure atlas，把表示统计和系统错误统一起来？
+  \item 讨论 multi-vector 是否一定比 single-vector 更适合 filtered retrieval。
+  \item 为什么未来的表示研究必须与系统 co-design，而不能再停留在纯 encoder 视角？
+\end{enumerate}
+
+\keytakeaways{下一代表示学习不该只优化平均排序，而应同时优化可搜索性、条件化检索与稳健性；真正有潜力的研究方向，是把表示几何与 ANN、RAG、planner 的机制联系起来。}
+
+\researchprompt{面向顶会的一个强方向是：用解释性实验展示 filtered ANN 默认策略的失效边界如何来自表示层 mismatch，再用 query-aware 或 filter-aware representation 降低 regret。}

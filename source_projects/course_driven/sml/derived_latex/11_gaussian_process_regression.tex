@@ -1,0 +1,353 @@
+\section{Gaussian Process Regression}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}
+
+这一章是 Week 2 的 Bayesian linear regression 与 Week 4 的 kernel methods 的合流点。前者告诉我们：给参数加高斯先验，就能得到带不确定性的预测；后者告诉我们：很多非线性关系可以通过 kernel 来表达，而不必显式构造特征。Gaussian Process regression 把这两件事真正合起来：
+\[
+\text{Gaussian Process} = \text{kernelising Bayesian linear regression}.
+\]
+
+因此它在整门课中的位置非常关键：它是第一种完整的 \emph{function-space Bayesian model}。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}
+
+\begin{itemize}
+    \item GP regression 可以从 \emph{weight-space} 与 \emph{function-space} 两条路得到，它们是等价的。
+    \item 核函数不是“一个计算技巧”而已，它刻画的是我们对函数平滑性、相关性、尺度的先验假设。
+    \item GP 的预测不只是均值，还包括方差；均值体现插值/外推，方差体现不确定性。
+    \item 计算核心不是显式求逆，而是对 $K+\sigma_n^2 I$ 做 Cholesky 分解。
+    \item kernel hyperparameters 通过 marginal likelihood 学，而不是随便拍脑袋选。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}
+
+固定基函数的 Bayesian linear regression 很漂亮，但它有一个先天限制：你必须先决定特征 $\phi(x)$ 长什么样。这个决定一旦错了，后面再精细的贝叶斯推断也救不回来。
+
+GP regression 要解决的就是这个矛盾：
+\[
+\text{我想保留 Bayesian uncertainty，}
+\quad
+\text{又不想先锁死有限维 basis functions。}
+\]
+
+答案是：不再先对有限维参数 $w$ 说话，而是直接对函数值之间的联合分布说话。
+\end{essencebox}
+
+\subsection{为什么需要 Gaussian Process}
+
+课件一开始给了几个动机：机器人控制、化工产量预测、AutoML。共同点都不是“我只要一个点预测”，而是：
+
+\begin{itemize}
+    \item 函数形式未知；
+    \item 代价高，不希望盲目试错；
+    \item 需要知道哪里确定，哪里不确定。
+\end{itemize}
+
+也就是说，这类问题真正需要的是
+\[
+\text{prediction} + \text{uncertainty} + \text{flexibility}.
+\]
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week05a/slide_5.jpg}
+    \caption{为什么需要 Gaussian Process：当函数形式未知且必须同时输出预测与不确定性时，GP 提供了比固定基函数更自然的 Bayesian 建模方式。}
+\end{figure}
+
+\subsection{第一条路：weight-space 视角}
+
+从 Week 2b 的 Bayesian linear regression 出发：
+\[
+p(w)=\mathcal{N}(w\mid 0,\lambda^{-1}I),
+\qquad
+p(y\mid X,w)=\prod_{n=1}^N \mathcal{N}(y_n\mid w^\top \phi(x_n),\beta^{-1}).
+\]
+
+其 predictive distribution 是
+\[
+p(y_*\mid x_*,X,y)=\mathcal{N}(y_*\mid \mu^\top \phi(x_*),\sigma^2(x_*)).
+\]
+
+其中
+\[
+\sigma^2(x_*) = \beta^{-1} + \phi(x_*)^\top \Sigma\phi(x_*).
+\]
+
+现在把一切都改写成训练点之间的 inner product，也就是 kernel：
+\[
+K_{mn}=k(x_m,x_n)=\phi(x_m)^\top \phi(x_n).
+\]
+
+于是 predictive mean / variance 变成
+\[
+m(x_*) = k(x_*,X)\bigl(K(X,X)+\lambda I\bigr)^{-1}y,
+\]
+\[
+\sigma^2(x_*) = \beta^{-1} + k(x_*,x_*) - k(x_*,X)\bigl(K(X,X)+\lambda I\bigr)^{-1}k(X,x_*).
+\]
+
+这就是课件那句非常重要的话：
+\[
+\text{Gaussian Process = kernelising Bayesian linear regression.}
+\]
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week05a/slide_4.jpg}
+    \caption{Weight-space 视角下，GP regression 可以看成 Bayesian linear regression 在 kernel 表达下的自然延伸。}
+\end{figure}
+
+\subsection{第二条路：function-space 视角}
+
+但 GP 更深的理解不是“把 BLR kernel 化”，而是直接把它定义为函数分布：
+\[
+f(x) \sim \mathcal{GP}(m(x), k(x,x')).
+\]
+
+这句话的含义是：任取有限个输入点 $x_1,\dots,x_N$，函数值向量
+\[
+\mathbf{f} = [f(x_1),\dots,f(x_N)]^\top
+\]
+都服从联合高斯分布：
+\[
+\mathbf{f}\sim \mathcal{N}(m, K),
+\qquad
+K_{mn}=k(x_m,x_n).
+\]
+
+这就是 function-space 语言的核心优势：
+
+\begin{itemize}
+    \item 不必关心 $\phi(x)$ 是有限维还是无限维；
+    \item 只要能写下 kernel，先验就被完全定义了；
+    \item “无限维函数空间” 的复杂性，被压缩成有限训练点上的联合高斯计算。
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week05a/slide_45.jpg}
+    \caption{Function-space 视角：GP 不是先找一个参数化函数族，而是直接对函数值本身的联合分布建模。}
+\end{figure}
+
+\subsection{为什么后验预测还能精确算出来}
+
+这是 GP regression 最漂亮的地方。因为训练输出 $y$ 与测试输出 $y_*$ 的联合分布仍然是高斯：
+\[
+\begin{bmatrix}
+y \\
+y_*
+\end{bmatrix}
+\sim
+\mathcal{N}\left(
+0,
+\begin{bmatrix}
+K(X,X)+\sigma_n^2 I & k(X,x_*) \\
+k(x_*,X) & k(x_*,x_*)+\sigma_n^2
+\end{bmatrix}
+\right).
+\]
+
+于是直接套联合高斯的条件分布公式，就得到：
+\[
+p(y_*\mid x_*,X,y)=\mathcal{N}(y_*\mid m(x_*),\sigma^2(x_*)).
+\]
+
+这一步的精神非常重要：GP regression 不是“数值近似凑出来”的，而是因为
+\[
+\text{Gaussian prior + Gaussian noise}
+\]
+保住了整个推断链条的解析性。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week05a/slide_61.jpg}
+    \caption{条件高斯的几何直觉：训练点相当于在联合分布中切一刀，后验预测就是这条条件切片对应的均值与方差。}
+\end{figure}
+
+\subsection{均值与方差分别在说什么}
+
+GP regression 的 mean 与 variance 有非常清楚的分工：
+
+\paragraph{均值}
+\[
+m(x_*) = k(x_*,X)\bigl(K+\sigma_n^2 I\bigr)^{-1}y.
+\]
+这说明预测是“和测试点相似的训练点输出的加权组合”。相似度越高，影响越大。所以 GP 的插值行为高度局部，尤其在 RBF kernel 下更明显。
+
+\paragraph{方差}
+\[
+\sigma^2(x_*) = k(x_*,x_*) - k(x_*,X)\bigl(K+\sigma_n^2 I\bigr)^{-1}k(X,x_*).
+\]
+减号项表示：训练点会削减测试点处的不确定性。离训练点越近，相关性越大，削减越强；远离训练数据时，这个减项变小，方差回到 prior level。
+
+课件专门强调：
+\[
+\text{uncertainty reduction given the training inputs does not depend on } y.
+\]
+
+这非常值得记住。输入点的位置决定“哪里会更确定”，输出值主要决定“均值会往哪里走”。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week05a/slide_64.jpg}
+    \caption{GP predictive mean 依赖输出值 $y$，而 variance reduction 的结构主要由 kernel 与训练输入位置决定。}
+\end{figure}
+
+\subsection{Kernel 是函数先验，不只是相似度函数}
+
+在 Week 4 里 kernel 更多被当作“内积技巧”。到了 GP 这里，kernel 的地位升级了：它直接决定你允许什么函数出现。
+
+例如 RBF kernel：
+\[
+k(x,x') = \sigma_f^2 \exp\left(-\frac{\|x-x'\|^2}{2\ell^2}\right)
+\]
+表达的先验偏好是：
+
+\begin{itemize}
+    \item 距离近的点函数值应更相似；
+    \item 函数整体较平滑；
+    \item $\ell$ 控制变化尺度，$\sigma_f^2$ 控制振幅。
+\end{itemize}
+
+课件展示了不同 hyperparameters 下 prior samples 的变化：增大 $\sigma_f^2$ 会提高函数振幅，增大 $\theta_1$ 会缩短 length scale，让函数抖得更快，加入常数项或线性项会改变整体偏移与趋势。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figs/week05a/slide_65.jpg}
+    \caption{不同 kernel hyperparameters 对 GP prior samples 的影响：kernel 不是后处理参数，而是函数空间几何的定义者。}
+\end{figure}
+
+\subsection{如何真正计算：Cholesky 而不是矩阵求逆}
+
+公式里写的是
+\[
+\bigl(K+\sigma_n^2 I\bigr)^{-1},
+\]
+但实现时绝不应显式求逆。标准做法是：
+\[
+K+\sigma_n^2 I = LL^\top,
+\]
+其中 $L$ 是 Cholesky 下三角矩阵。然后通过两次三角求解得到
+\[
+\alpha = L^{-\top}L^{-1}y,
+\qquad
+m(x_*) = k(x_*,X)\alpha.
+\]
+
+进一步令
+\[
+v = L^{-1}k(X,x_*),
+\]
+则
+\[
+\sigma^2(x_*) = k(x_*,x_*) - v^\top v.
+\]
+
+这背后不只是数值技巧，而是 GP 计算复杂度的根本瓶颈：训练大约是 $\mathcal{O}(N^3)$，预测均值/方差依赖对 $N\times N$ kernel matrix 的分解。于是 later weeks 才会自然引出 sparse GP 与各种近似方法。
+
+\subsection{Hyperparameters 不是手调，而是通过 marginal likelihood 学}
+
+给定 kernel hyperparameters $\theta$，训练输出服从
+\[
+p(y\mid X,\theta)=\mathcal{N}(y\mid 0, K_\theta(X,X)+\sigma_n^2 I).
+\]
+
+其对数边缘似然是
+\[
+\log p(y\mid X,\theta)
+=
+-\frac12 \log|\hat K|
+-\frac12 y^\top \hat K^{-1}y
+-\frac N2 \log(2\pi),
+\qquad
+\hat K = K_\theta + \sigma_n^2 I.
+\]
+
+这三项的统计意义非常漂亮：
+
+\begin{itemize}
+    \item $-\frac12 y^\top \hat K^{-1}y$：拟合数据；
+    \item $-\frac12 \log|\hat K|$：惩罚过于灵活的函数类；
+    \item 常数项：归一化。
+\end{itemize}
+
+所以 GP 的 marginal likelihood 自带一种 Occam's razor：既不能拟合差，也不能随便复杂。
+
+\begin{memorizebox}
+\textbf{必须记住的公式}
+
+\[
+f \sim \mathcal{GP}(m(x),k(x,x')).
+\]
+
+\[
+p(y_*\mid x_*,X,y)=\mathcal{N}(y_*\mid m(x_*),\sigma^2(x_*)).
+\]
+
+\[
+m(x_*) = k(x_*,X)\bigl(K(X,X)+\sigma_n^2 I\bigr)^{-1}y.
+\]
+
+\[
+\sigma^2(x_*) = k(x_*,x_*) - k(x_*,X)\bigl(K(X,X)+\sigma_n^2 I\bigr)^{-1}k(X,x_*).
+\]
+
+\[
+\log p(y\mid X,\theta)= -\frac12\log|\hat K| - \frac12 y^\top \hat K^{-1}y - \frac N2 \log(2\pi).
+\]
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}
+
+\begin{itemize}
+    \item 从 Bayesian linear regression 的 predictive mean / variance 出发，解释为什么 kernel 化后会得到 GP regression。
+    \item 从联合高斯的条件分布公式出发，推出 GP predictive mean 与 variance。
+    \item 解释为什么 predictive variance 在靠近训练点时下降、远离训练点时上升。
+    \item 解释 marginal likelihood 三项各自的作用，以及为什么它体现了 Occam's razor。
+    \item 解释 Cholesky 分解在实现中的地位，以及为什么不应该显式求逆。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}
+
+\begin{itemize}
+    \item GP 不是“无限维参数模型”的数值怪物；它真正操作的是有限训练点上的联合高斯。
+    \item Kernel regression 与 GP regression 的 mean 形式很像，但 GP 多出来的是明确的 probabilistic semantics。
+    \item Predictive variance 不是总等于噪声方差 $\sigma_n^2$；它还包含函数层面的 epistemic uncertainty。
+    \item 大家容易把 kernel 当作“相似度函数”停住，但在 GP 里 kernel 真正含义是 \emph{prior over functions}。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}
+
+常见题型有四类：
+
+\begin{enumerate}
+    \item 给出 BLR 与 GP 的公式，要求说明两者关系；
+    \item 给出联合高斯块矩阵，要求写出 GP predictive mean / variance；
+    \item 解释 kernel hyperparameters 改变时 prior functions 会怎样变化；
+    \item 问为什么训练复杂度是 $\mathcal{O}(N^3)$，以及为什么 Cholesky 是标准实现。
+\end{enumerate}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}
+
+GP regression 直到今天都非常重要：在小数据、active learning、Bayesian optimisation、科学建模、系统调参里，GP 仍然是最经典的不确定性建模工具之一。更进一步，deep kernel learning、deep Gaussian processes、sparse GP、inducing-point methods 都是现代研究主线。
+
+它与深度学习的关系也很微妙：深网强在表示学习，GP 强在 calibrated uncertainty；很多现代方法都在试图同时拿到这两者。
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}
+
+Gaussian Process regression 的本质，是直接把“函数”当成随机对象来做 Bayesian learning：kernel 决定函数先验，条件高斯给出精确后验预测，而 Cholesky 与 marginal likelihood 让它在计算上真正可用。
+\end{essencebox}

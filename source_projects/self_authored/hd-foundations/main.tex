@@ -1,0 +1,125 @@
+\documentclass[12pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=1.32in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,longtable,multirow,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing,mindmap,shapes.geometric,shapes.symbols,patterns,trees,decorations.markings}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  urlcolor=blue!60!black,
+  citecolor=blue!50!black,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  bookmarksnumbered=true,
+  bookmarksdepth=2,
+  pdftitle={高维理论主讲义（修订版）}
+}
+\setstretch{1.62}
+\setlength{\parskip}{0.75em}
+\setlength{\parindent}{2em}
+\setcounter{tocdepth}{2}
+\setlist[itemize]{leftmargin=2.2em}
+\setlist[enumerate]{leftmargin=2.4em}
+\pagestyle{fancy}
+\setlength{\headheight}{15pt}
+\fancyhf{}
+\fancyhead[L]{高维理论主讲义（修订版）}
+\fancyhead[R]{\thepage}
+\titleformat{\section}{\LARGE\bfseries}{第\thesection 讲}{0.7em}{}
+\titleformat{\subsection}{\Large\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.6em}{}
+
+\newtcolorbox{logicbox}{colback=blue!3,colframe=blue!45!black,title=Logic in one line,fonttitle=\bfseries,breakable}
+\newtcolorbox{intuitbox}{colback=orange!3,colframe=orange!55!black,title=直觉,fonttitle=\bfseries,breakable}
+\newtcolorbox{takeawaybox}{colback=green!3,colframe=green!40!black,title=Key takeaway,fonttitle=\bfseries,breakable}
+\newtcolorbox{warningbox}{colback=red!3,colframe=red!50!black,title=常见误解,fonttitle=\bfseries,breakable}
+\newtcolorbox{questionbox}{colback=purple!3,colframe=purple!50!black,title=本节要回答的问题,fonttitle=\bfseries,breakable}
+\newtcolorbox{connectionbox}{colback=gray!5,colframe=black!45,title=与全局主线的连接,fonttitle=\bfseries,breakable}
+\newtcolorbox{examplebox}{colback=cyan!3,colframe=cyan!45!black,title=例子,fonttitle=\bfseries,breakable}
+\newtcolorbox{editorialbox}{colback=yellow!4,colframe=blue!45!black,title=编辑说明,fonttitle=\bfseries,breakable}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{example}[theorem]{例}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cO}{\mathcal{O}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\argmin}{\mathop{\mathrm{argmin}}}
+\newcommand{\argmax}{\mathop{\mathrm{argmax}}}
+\DeclareMathOperator{\diam}{diam}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+\title{高维理论主讲义（修订版）\\[0.4em]\large 用导图做导航层，用 \LaTeX{} 做内容层}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+\section*{编辑说明}
+\begin{editorialbox}
+这份主讲义按同一套 editorial board 收束：\textbf{chief editor} 负责主线与删冗余，\textbf{pedagogy reviewer} 负责先动机后概念，\textbf{theorem referee} 负责定义与结论边界，\textbf{notation guardian} 负责全书符号稳定。主讲义的任务是把课程主线讲清楚，而不是把所有扩展材料都塞进目录主线。
+\end{editorialbox}
+\begin{takeawaybox}
+读法上把这份主讲义当成 compact edition：优先抓每讲的核心对象、关键工具和边界意识。若你已经知道主线但还想补证明骨架、例子和扩展解释，再切到 detailed companion。
+\end{takeawaybox}
+
+如果把这份主讲义真正当成课堂 handout 来用，那么最重要的 contract 不是“每一个技术名词都在这里出现过”，而是你在每一讲结束时都能说清三个对象：这一讲到底在研究什么结构对象，它主要靠什么工具把对象变得可控，以及它最终在哪条边界上改变了你的旧直觉。主讲义因此有意保持克制：它负责把世界观、统一骨架与边界意识压到最清楚；证明细枝末节、扩展讨论与问答回顾，则交给 companion layer 去展开。
+
+\begin{definition}[Compact edition contract]
+若一份讲义的首要目标是让读者稳定抓住对象、工具与边界三件事，而不是一次性吸收所有扩展证明与历史旁枝，我们称它满足 \emph{compact edition contract}。
+\end{definition}
+
+\begin{proposition}[先主线后细节通常更节省认知预算]
+对于第一次系统学习高维理论的读者，若先用 compact edition 建立对象、工具与边界地图，再切入 detailed companion 补证明骨架与例子，通常比一开始直接进入细节层更容易形成稳定主线。
+\end{proposition}
+
+\begin{proof}
+高维理论的难点不只在局部证明，而在多个子领域共享一套抽象语言。若读者在主线尚未建立前就直接进入细节层，注意力会被术语、常数和局部技巧分散，难以形成“这一章为什么存在”的总体图景。先通过 compact edition 固定对象与边界，再回到 detailed companion 补推导，能显著降低认知切换成本。
+\end{proof}
+
+\begin{example}[如果你这周只准备读完统计与优化两讲]
+更稳的读法不是一开始就逐页啃 detailed 版，而是先在主讲义里抓住两条统一骨架：高维统计讲的是“结构 + restricted 曲率 + 误差收口”，高维优化讲的是“哪些恢复率真的能被算法实现”。只要这两条骨架先立住，之后再回去补 RSC、cone condition 和 phase transition 的证明细节，理解会快很多。
+\end{example}
+\input{tex/00_navigation}
+\input{tex/01_foundations}
+\input{tex/02_geometry}
+\input{tex/03_probability}
+\input{tex/04_random_matrices}
+\input{tex/05_dimension_reduction}
+\input{tex/05b_bridge_modern_ml_retrieval_ann}
+\input{tex/06_statistics}
+\input{tex/07_optimization}
+\input{tex/08_limits_modern}
+\input{tex/09_canonical_models}
+\input{tex/10_toolkits}
+\input{tex/11_reading_guide}
+\end{document}

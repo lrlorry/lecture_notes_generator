@@ -1,0 +1,135 @@
+\chapter{Embedding--Filter Mismatch：当语义几何与属性约束彼此打架}
+\chapterabstract{filtered retrieval 失败常被归咎于 planner 或 index，但根源往往更早：表示空间把语义相似与属性相似混在了一起，或者完全忽略属性导致 filtered 子集在几何上碎裂。本章聚焦 embedding--filter mismatch，这正是 filtered ANN 默认策略经常失效的表示层来源。}
+\chapterroadmap{先说明过滤约束为什么不是一个后处理小修饰，再把 mismatch 分为三类并给出量化方式，接着讨论 pre-filter/post-filter/hybrid planner 的表示前提，最后给出表示层的改进方向与实验建议。}
+\representationchapterfocus
+\section{为什么 filtering 会改写相似度问题}
+很多检索系统把 filter 当成"先筛一批再搜"或"先搜再筛"的工程选项，但这两种策略能否工作，取决于表示空间里属性与语义的关系。如果属性本身已经被编码进语义邻域（同属性的文档天然聚集），pre-filter 可能代价不高；如果语义近邻在属性维度上高度分散，post-filter 会丢掉大量真近邻；若两者严重纠缠，任何默认策略都可能在不同 workload 上轮流失败。
+
+更深层的问题是：一个在全库上 recall@10 很高的 embedding，其成功可能高度依赖于语义相似的文档与相关属性的偶然相关性。一旦部署时引入新的 filter 维度（例如新上线的商品类别或新增的权限层级），表示空间从未见过这个条件，子集内的局部几何会变得不可预测。
+
+因此 filtered retrieval 不是单纯加一个布尔条件，而是把原始检索目标改写成约束优化：在满足属性子集 $\mathcal D_f$ 的前提下重做 top-$k$。一旦约束改变了局部几何，原本在全库上表现良好的 embedding 可能在子空间里完全不稳定。
+
+\section{带过滤约束的相似度优化}
+
+设过滤条件对应的可行集合为
+\[
+\mathcal D_f(q)=\{x\in \mathcal D:\, g(x,q)=1\},
+\]
+则 filtered retrieval 的目标变为
+\[
+\argmax_{x\in \mathcal D_f(q)} s_\theta(q,x).
+\]
+真正的困难在于：即使 $s_\theta$ 在全库上与效用对齐，也未必在受限集合上保持同样排序。可以把这种不对齐量化为条件化风险差：
+\[
+\Delta \mathcal R_f(\theta) = \mathcal R(\theta \mid \mathcal D_f) - \mathcal R(\theta \mid \mathcal D),
+\]
+其中 $\mathcal R(\theta \mid S)$ 是在子集 $S$ 上的排序损失。$\Delta \mathcal R_f > 0$ 说明 filter 让模型变差了。
+
+从几何上看，mismatch 常有三种形式：其一（类型A），语义近邻跨越很多属性值，filter 一上来就把大部分候选切掉（high attribute scatter），导致 post-filter 候选不足；其二（类型B），属性与语义过度绑定（high entanglement），模型把同属性对象挤成团，filter 后语义区分变差，跨属性语义泛化受损；其三（类型C），不同 query family 对属性的依赖方式不同，单一 planner 无法全面覆盖。
+
+\begin{definition}[Feasible-neighbor retention]
+给定 query $q$、过滤条件 $f$、无条件候选深度 $m$ 以及 filtered oracle top-$k$ 集合 $\mathcal G_k(q,f)$，定义可行近邻保留率为
+\[
+\mathrm{FNRet}_{m}(q,f)
+=
+\frac{
+\left|
+\mathcal N_m(q)\cap \mathcal D_f(q)\cap \mathcal G_k(q,f)
+\right|
+}{
+\left|\mathcal G_k(q,f)\right|
+}.
+\]
+它衡量的是：如果系统先做无条件检索再后处理，真正有价值的 filtered 邻居有多少能在前 $m$ 个候选里存活下来。
+\end{definition}
+
+\begin{proposition}[低可行近邻保留率会让 post-filter 出现结构性召回损失]
+若一类 workload 上 $\mathrm{FNRet}_{m}(q,f)$ 持续偏低，则仅靠提高全库 ANN 精度并不能根治 filtered recall 下降；系统必须提高 oversampling 深度、切换 planner，或直接在表示层引入 filter-awareness。
+\end{proposition}
+
+\begin{proof}
+post-filter 的前提是：filtered oracle 邻居在无条件 top-$m$ 中已经出现。若 $\mathrm{FNRet}_{m}(q,f)$ 很低，说明真正有用的 filtered 邻居在进入过滤步骤前就已大量缺席。此时即使无条件 ANN 的全库 recall 更高，也只能改善“无条件近邻”的保留，而不能保证可行集合内的真正好邻居被看到。因此问题不只在索引近似，而在候选暴露机制与表示空间本身。
+\end{proof}
+
+\begin{examplebox}
+\textbf{三类 mismatch 的诊断指标}
+
+\textbf{类型A（attribute scatter）}：计算 top-50 语义近邻的属性值分布的 entropy $H(\text{attr} | q)$。若均值 entropy 接近最大值（属性均匀分布），说明语义近邻散落在各属性值上，post-filter 损失大。
+
+\textbf{类型B（entanglement）}：计算同属性值对与不同属性值对的平均余弦相似度之差 $\delta_{\text{attr}} = \bar{s}_{\rm same} - \bar{s}_{\rm diff}$。若 $\delta_{\rm attr} > 0.2$，说明属性信息被强烈编码进了相似度，跨属性语义检索受损。
+
+\textbf{类型C（workload mismatch）}：按 query family 分层计算 filtered recall，若不同 family 的 recall 方差很大（CV $> 0.3$），说明存在 workload-level mismatch，单一策略难以覆盖。
+\end{examplebox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+症状 & 更像哪类 mismatch & 第一反应不该是什么 \\
+post-filter 后几乎没有可行候选 & 类型A：attribute scatter & 不是立刻换更大 reranker，而是先检查 $\mathrm{FNRet}_m$ 与 oversampling \\
+同属性里全挤在一起、跨属性几乎断开 & 类型B：entanglement & 不是只怪 planner，而是回看表示是否把属性编码得太硬 \\
+同一 planner 在不同 query family 上轮流翻车 & 类型C：workload mismatch & 不是追求“单一最好默认值”，而是接受 query-aware routing 的必要性 \\
+\end{tabularx}
+\end{center}
+
+\representationlocalrecap
+
+\section{子空间约束、选择性与候选生成}
+pre-filter 的前提是：过滤后子图仍足够连通，且局部语义排序没有被破坏；post-filter 的前提是：全局 top-$m$ 里大概率包含足够多的可行解（oversampling ratio 够大）。二者都不是免费的。真正稳健的系统往往需要 workload-aware planner，根据 selectivity、query hardness 和属性纠缠程度选择路径：selectivity 高（可行集合小）但 entanglement 低时用 post-filter；selectivity 低（可行集合大）但 entanglement 高时用 pre-filter；两者都高时需要特殊处理（如 filter-aware index 或 2-stage HNSW）。
+
+表示学习层可以提供更强支撑：例如把属性显式建模为可控子空间（如 product-key memory 或 conditional layer norm），通过 multi-task 或 disentanglement 让语义与过滤方向部分解耦（如对不同属性值对的 embedding 施加正交约束），或者训练 filter-aware retriever，使模型直接优化条件化排序而不是无条件排序。这样 planner 不必独自承担所有负担。
+
+但 disentanglement 不是免费的：显式解耦可能需要属性标签（不一定总是可得），而且解耦后语义-属性的联合信息有可能损失（某些语义区分确实需要依赖属性上下文）。一个实用的折中是把属性信息作为条件输入（如 query 中拼接属性 token），让模型在推理时显式感知 filter 条件，而不强制解耦。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 不要只汇报全库 recall；filtered recall、oversampling regret 和可行候选覆盖率更关键。
+  \item 分析属性 scatter 和 entanglement：用 $H(\text{attr}|q)$ 和 $\delta_{\rm attr}$ 量化，而不是只靠直觉判断。
+  \item 按不同 selectivity 区间（$[0,0.01), [0.01, 0.1), [0.1,1)$）报告性能，找 failure boundary。
+  \item 在实验中固定过滤谓词，再比较 pre-filter 与 post-filter，避免把 workload 改动混进 planner 结论。
+  \item 如果模型要服务多种过滤维度（时间、类别、权限等），单独检查每个维度的 entanglement 强度。
+  \item 比较 oracle exact-filtered search 与 ANN planner，报告 planner regret 并拆分为"表示层 mismatch"与"索引层近似误差"两部分。
+\end{itemize}
+\end{conceptbox}
+
+\section{全局好不等于过滤后好}
+\subsection{全库表现好，子空间表现差}
+这是最常见也最容易误导人的情况：全库 recall 很高，于是大家自然认为编码器没问题，问题只在 planner。实际上全库 top-$k$ 里只要有少量近邻就足以看起来不错，但一旦加入 filter，真正需要的是"可行集合内部的局部排序"。若表示没有在这个条件化任务上受过训练，它在子空间里完全可能失灵。
+
+有一个直接的诊断实验：分别计算全库 recall@100 与 filtered exact recall@10，看后者对前者的折损率。若全库 recall@100 $= 0.95$ 但 filtered recall@10 $= 0.40$，说明可行候选能进 top-100 但在 filter 子集内排序已经乱掉，这是典型的 type-B mismatch。反之若 filtered recall@10 远低但提高 filter 阈值（放宽 post-filter oversampling）后 recall 快速回升，则是 type-A scatter 问题。
+
+\subsection{把 selectivity 当成唯一难度指标}
+selectivity 很重要，但并不等于难度。有些 filter 虽然很稀疏（低 selectivity），却恰好对应一个语义集中、几何连通的小团（如某个细分品类文档都写法相近）；另一些 filter 看似不稀疏（高 selectivity），却把候选切成很多互不连通的碎片（如"过去一年内"这样的时间 filter 对某些语料会切断语义连续性），导致图搜索极难。若只用 selectivity 预测 planner 选择，往往会漏掉几何层面的真正失败边界。
+
+更稳妥的做法是把 selectivity 与条件化 LID（filter 后子集的 LID）、filtered hubness（filter 后的 $N_k$ 偏度）和 graph connectivity（filter 后的 HNSW 子图最大连通分量大小）联合起来，形成 filter-conditioned hardness profile。
+
+\section{Filtered ANN 为什么不能只靠后处理}
+这正是 filtered ANN 研究最值得挖的地方：默认策略之所以失败，不只是因为索引实现不够好，更因为表示空间从一开始就没有为条件化检索设计。若 embedding 把语义和属性方向纠缠在一起，planner 只能在失配空间上做补丁，regret 很难真正降到低水平。因此最有影响力的工作是从表示层就开始设计 filter-awareness，而不是在 planner 层不断增加 heuristics。
+
+对 RAG 而言，metadata filter 同样是关键。很多企业知识库需要按时间、权限、部门、国家或产品线过滤。若 retriever 没学会在这些条件下维持语义排序，生成模型拿到的上下文即便主题相关，也可能在事实边界上完全错误（例如 2023 年的政策文档被用来回答 2024 年的问题）。可以把这类错误通过 answer timestamp attribution 追溯到 retrieval 阶段，量化 filter mismatch 对生成质量的实际影响。
+
+\begin{examplebox}[权限过滤与时间过滤为什么会把同一 query 变成两种难题]
+设用户查询“恢复被停用连接器需要哪些步骤”。若过滤条件是“仅看本团队权限”，困难主要在权限子图是否连通，以及相同主题文档是否仍被保留；若过滤条件改为“仅看最近 30 天版本”，困难则更多来自时间切片后的语义碎裂与版本锚点缺失。两个 filter 的 selectivity 也许相同，但前者更像访问控制问题，后者更像时间条件化检索问题，最优 planner 完全可能不同。
+\end{examplebox}
+
+\section*{实验与诊断清单}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 对至少 5 个不同 filter 条件分别做 exact filtered top-$k$ 作为 oracle，比较 pre-filter、post-filter 与 hybrid 的 regret 差异。
+  \item 计算 $H(\text{attr}|q)$ 和 $\delta_{\rm attr}$，画 attribute scatter vs entanglement 散点图，定位 mismatch 类型。
+  \item 按 selectivity $\times$ conditioned-LID 双轴分桶（$3\times3$ 网格），着色为 recall，寻找 failure boundary。
+  \item 比较 filter-aware fine-tuning（在 loss 中引入 filter 条件）前后的 filtered recall 与 ANN budget。
+  \item 记录 pre-filter 子图的连通性统计（最大 SCC 大小、平均 degree），检查 filter 是否破坏图结构。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 filtered retrieval 的目标不是"先做普通检索再筛一下"这么简单？用条件化排序损失 $\Delta \mathcal R_f$ 的定义形式化说明。
+  \item 举例说明两个 selectivity 相同的过滤条件为什么可能有完全不同的搜索难度：一个应该用 pre-filter，另一个应该用 post-filter。
+  \item 设计一个实验区分 planner 问题与表示问题：你会如何构造 oracle baseline 并拆分 regret？
+  \item 讨论语义--属性 disentanglement 在实践中可能遇到的代价，特别是在没有属性标签时。
+  \item 如果要做 filter-conditioned hardness predictor，你会选取哪些输入特征，并如何收集训练数据？
+\end{enumerate}
+
+\keytakeaways{filtered retrieval 的核心是条件化排序而不是布尔后处理；embedding--filter mismatch 有三种类型（attribute scatter、entanglement、workload mismatch），需要分别诊断；selectivity 只是难度的一部分，真正关键的是条件化后的局部几何（LID、hubness、连通性）。}
+
+\researchprompt{很值得系统化推进的方向是：在表示层直接学习"过滤后也可搜索"的几何，例如通过 filter-conditioned contrastive training 让表示空间在条件化子集上保持良好的 alignment 和 uniformity，而不是把 filtered ANN 完全留给下游 planner。}

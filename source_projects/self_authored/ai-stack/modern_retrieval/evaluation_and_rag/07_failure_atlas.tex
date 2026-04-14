@@ -1,0 +1,126 @@
+\chapter{现代 Retrieval 的典型失效模式：从 lexical blind spot 到 hallucinated grounding}
+\chapterabstract{系统不是平均上好就行，必须知道它在哪里坏。本章汇总现代 retrieval 与 RAG 中最常见的失败类型，并给出诊断语言。}
+\chapterroadmap{先按通道分类失败，再按 pipeline 位置分类，最后讨论如何把坏例子组织成真正有用的错误地图。}
+\retrievalchapterfocus
+\section{为什么平均指标藏不住真正坏例}
+现代 retrieval 的失败并不只有“没找对文档”这么一种。它可能是 lexical 漏锚、dense 语义漂移、hybrid 融合失衡、reranker 过拟合、packing 冗余、metadata 过滤错误，甚至是生成模型把弱证据说成强结论。
+
+若不把这些失败类型拆开，团队会反复修补表面症状：明明是一阶段 coverage 问题，却去换更大的 reranker；明明是 metadata filter 问题，却继续调 embedding。
+
+\section{错误分解视角}
+
+设最终失败事件为 $E$，可粗略分解为
+\[
+P(E)=1-\prod_{i}(1-P(E_i\mid E_{<i}^c)),
+\]
+其中 $E_i$ 表示第 $i$ 阶段的失败，如候选缺失、排序错误、packing 丢证据、生成误用证据等。
+该分解提醒我们：最终错误往往是多阶段条件错误的级联，而非单一模块缺陷。
+
+
+这不是为了精确建模概率，而是为了建立思维方式：最终回答错了，不等于最后一步错了。每一层都可能制造条件失败，并把后面模块推到根本无法补救的状态。
+
+因此错误分析最好按 stage-conditioned taxonomy 做，而不是只收集“回答不对”的例子。
+
+\retrievallocalrecap
+
+\begin{definition}[First failing stage]
+把一个坏例子沿 pipeline 从前到后检查时，第一个已经足以解释最终失败的阶段，称为该坏例子的 \emph{first failing stage}。它可能是一阶段候选缺失、metadata 过滤误伤、rerank 失配，也可能是 packing 丢 span。
+\end{definition}
+
+\begin{examplebox}[一次 RAG 事故回放]
+某企业 FAQ 系统回答“管理员如何恢复被锁定的连接器”时，最终输出给出了一般性重置步骤，却遗漏了“必须先停用审计策略”这一关键前提。回放 trace 后发现：文档其实被检索到了，但由于 reranker 过度偏好“重置步骤”段落，包含审计前提的 chunk 排名落到第 12 位，packing 时被挤出窗口。这个例子里，first failing stage 不是生成模型，而是“排序错误导致的 span omission”。
+\end{examplebox}
+
+\begin{proposition}[先定位 first failing stage 可以减少误修]
+若团队在每个坏例子上都先定位 first failing stage，再决定修复动作，则更不容易把候选问题误修成 rerank 问题，或把 packing 问题误修成模型问题。
+\end{proposition}
+
+\begin{proof}
+最终坏答案往往是多阶段级联的结果，但最前面的失效阶段决定了后续模块还有没有补救空间。先定位 first failing stage，相当于先找“最早的必要错误条件”，可以避免把后果当原因，从而减少无效修补。
+\end{proof}
+
+\begin{definition}[Support gap]
+对一个最终答案 $a$，若回答中真正被主张的关键事实集合记为 $\mathcal F(a)$，而进入上下文且足以支持这些事实的证据集合记为 $\mathcal S(a)$，则定义 support gap 为
+\[
+\mathrm{Gap}(a)=|\mathcal F(a)\setminus \mathcal S(a)|.
+\]
+当 $\mathrm{Gap}(a)>0$ 时，回答至少有一部分并未被现有证据真正支撑。
+\end{definition}
+
+\begin{proposition}[hallucinated grounding 的根本特征是低 support coverage 与高语言流畅性的组合]
+若一个系统在坏例上经常出现 $\mathrm{Gap}(a)>0$，但回答仍表现出高置信、高连贯和高表面相关性，那么问题往往不在“模型不会说”，而在证据覆盖与证据使用之间存在断层。
+\end{proposition}
+
+\begin{proof}
+hallucinated grounding 的危险正来自“语言表象正常但证据不够”。若回答流畅，却仍有若干关键事实没有被上下文支撑，则生成器实际上在填补支持缺口。此时继续改写 prompt 或润色语言往往无助于根治，真正需要回看的是候选覆盖、排序位置和 packing 是否让足够的支持证据进入上下文。
+\end{proof}
+
+\section{从 Semantic Drift 到 Support Gap}
+在实践中，我建议至少维护三种标签：证据缺失型、证据排序型、证据组装型。第一类是找不到，第二类是找到了但排不前，第三类是找到了也排前了，却没进最终上下文或被模型忽略。
+
+再往下，还可以细分为 lexical blind spot、semantic drift、hub contamination、filter mismatch、span omission、over-compression、hallucinated grounding 等。这些词汇本身就能帮助团队减少沟通误差。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+失败类型 & 最常见表象 & 第一修复动作 \\
+lexical blind spot & 版本号、产品名、错误码类 query 明显漏召回 & 补 lexical anchor 与 hybrid 候选 \\
+semantic drift & 主题相近但答案关键条件错位 & 检查 dense 负样本与 rerank 标注 \\
+span omission & 文档找到了，但关键前提没进上下文 & 回放 packing 与 chunk 选择 \\
+hallucinated grounding & 语言很顺，但证据并没真正支持结论 & 先查 support gap，再看 evidence usage \\
+filter mismatch & 全库表现好，带条件就明显翻车 & 分离表示问题与 planner regret \\
+\end{tabularx}
+\end{center}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 错误分析要保留 retrieval trace：候选、分数、filter、packing、最终上下文。
+  \item 对每个坏例子尽量定位到第一个出错阶段。
+  \item 把错误标签和 query 类型关联起来，而不是零散收集例子。
+  \item 维护 worst-group dashboard，而不是只看随机坏例。
+  \item 将错误地图反向指导训练与系统改造。
+\end{itemize}
+\end{conceptbox}
+
+\section{两类最该单列的事故}
+\subsection{semantic drift}
+检索到主题相近但答案不对的文档，是 dense retrieval 的经典失败。这类错误通常发生在 query 过抽象、负样本不够细、或者 hubness 过强时。
+
+它和 lexical blind spot 不同：后者是没抓住关键 token，前者是语义太宽导致假相关。
+
+\subsection{hallucinated grounding}
+更隐蔽的一类失败是：检索到的证据并不足以支持结论，但生成模型仍然写出了看似合理的答案，并在语言层面给人一种“被证据支持了”的错觉。
+
+这种错误要求你同时检查 retrieval coverage 与 evidence usage，不能只看最终文本流畅度。
+
+\begin{examplebox}[同一句“请重试连接”为什么可能是两种完全不同的错]
+一个客服 RAG 系统对“连接器恢复失败怎么办”给出“请重新授权并重试连接”。若 trace 显示包含“必须先暂停审计策略”的文档从未被检索到，这是 lexical blind spot 或 semantic drift；若 trace 显示它被检索到了但未进最终上下文，这是 span omission；若文档进了上下文但回答仍忽略了这一步，则才更像 evidence usage failure。把这三类坏例混成一种“模型答错”，会让团队修错地方。
+\end{examplebox}
+
+\section{用 Failure Atlas 反推 Hybrid 与 Rerank}
+建立失败 taxonomy 的一个直接收益，是让研究问题变得可论证。比如你如果声称 filtered ANN 默认策略失败，就必须能清楚指出那属于哪一类失败：是候选缺失、条件化排序错，还是 planner 预算错配。
+
+对 RAG 产品来说，错误地图更是排障基础。没有 taxonomy，所有问题最后都会被归结为“模型不稳定”。
+
+\section*{故障回放建议}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 对坏例子做 stage-wise 标注，并计算各类型占比。
+  \item 记录 lexical-only 与 dense-only 候选交并集，识别 semantic drift 和 blind spot。
+  \item 检查 packing 后丢失的关键证据片段。
+  \item 把错误分布按 query family 分桶。
+  \item 在上线系统里维护 retrieval trace 以支持复盘。
+\end{itemize}
+
+\section*{排障题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么最终回答错，不意味着生成模型一定是主要责任方？
+  \item 设计一个最小错误 taxonomy，适用于企业 RAG。
+  \item 如何区分 semantic drift 与 hallucinated grounding？
+  \item 为什么 retrieval trace 对错误分析必不可少？
+  \item 把一个你熟悉的坏例子分解到 stage-wise taxonomy 中。
+\end{enumerate}
+
+\keytakeaways{现代 retrieval 的失败具有阶段性和类型性；没有错误地图，系统改进往往会修错地方；最有价值的分析是能定位第一个出错阶段并解释其机制。}
+
+\researchprompt{一个值得做的方向是把 failure taxonomy 自动化：从 query、分数和 trace 中自动预测错误类型。}

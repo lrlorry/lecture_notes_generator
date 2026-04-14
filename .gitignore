@@ -1,0 +1,47 @@
+# macOS / editor noise
+.DS_Store
+.idea/
+.vscode/
+
+# Python cache / test cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+
+# Jupyter / notebook cache
+.ipynb_checkpoints/
+
+# Local agent / tool state
+.claude/
+
+# LaTeX intermediate build artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.xdv
+
+*.pdf
+
+# Legacy / preview LaTeX outputs we don't want to track as canonical artifacts
+source_projects/self_authored/ai-stack/preview_*
+source_projects/self_authored/research-craft/preview_*
+
+# Old AI Stack top-level build names kept only as local leftovers after renaming
+source_projects/self_authored/ai-stack/volume1_*
+source_projects/self_authored/ai-stack/volume2_*
+source_projects/self_authored/ai-stack/volume3_*
+source_projects/self_authored/ai-stack/volume4_*

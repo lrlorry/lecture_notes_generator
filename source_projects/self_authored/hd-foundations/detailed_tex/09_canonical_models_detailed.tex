@@ -1,0 +1,269 @@
+
+\section{典型模型问题：把前面的语言真正落到"问题原型"上}
+
+典型模型章的作用是\textbf{压力测试}：把几何章、概率章、随机矩阵章、统计章、优化章建立的所有工具语言，落到六个具体的"问题原型"上，检验是否真正理解了，而不只是记住了定义。每个模型都像一面镜子，暴露出你在某个语言维度上的欠缺。
+
+六个原型分别是：Gaussian sequence model（最小模型，训练 minimax 直觉）、sparse regression（训练稀疏结构 + 正则化几何）、covariance estimation（训练谱 + 有效维数）、spiked covariance（训练 PCA 的相变与特征向量稳定性）、matrix completion（训练低秩 + incoherence）、compressed sensing（训练 recovery geometry + 相变）。它们不是并列的练习题，而是覆盖了整本书主线的六个截面。
+
+\begin{questionbox}
+\textbf{读模型章时别只记结论，要把每个原型当成“压力测试”。} 每看一个原型都先问：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 这个模型主要在训练哪一种语言：minimax、结构恢复、谱相变，还是 recovery geometry？
+  \item 真正决定难度的是噪声强度、结构复杂度、采样方式，还是可计算性约束？
+  \item 这里出现的关键量级，怎样和前面章节的 $s\log(p/s)$、Gaussian width、statistical dimension、effective rank 或 incoherence 接上？
+\end{enumerate}
+\end{questionbox}
+
+\subsection{Gaussian Sequence Model：最小化的 minimax 原型}
+
+\textbf{模型}：观测 $y_i=\theta_i^\star+\varepsilon_i$，$i=1,\dots,p$，$\varepsilon_i\sim\cN(0,\sigma^2)$ i.i.d.，目标估计 $\theta^\star\in\Theta$（某个结构约束集合）。
+
+这是高维统计里最简单的非平凡模型，之所以重要，是因为它剥离了设计矩阵的复杂性，让统计难度完全由 $\Theta$ 的几何决定。
+
+\textbf{最优估计量}：若 $\Theta=\R^p$（无约束），最优估计是 $\hat\theta_i=y_i$，风险为 $p\sigma^2$。若 $\Theta=\{\theta:\|\theta\|_0\le s\}$（稀疏约束），最优 minimax 估计量是 thresholding 型规则，最优风险为
+\[
+R^\ast(\Theta)\asymp \sigma^2 s\log(p/s).
+\]
+注意：$s\log(p/s)$ 这个量级从这里出发，会在后面的 Lasso、Fano、压缩感知和变量选择问题里反复出现，这就是为什么 Gaussian sequence model 是最值得仔细理解的原型。
+
+\textbf{为什么它是母模型}：若设计矩阵正交，稀疏回归在坐标变换后就会退化成 sequence model；若你已经理解这里的 minimax 平衡，再读更复杂模型时就会自然追问：额外增加的困难究竟来自设计相关、谱扰动，还是计算限制？
+
+\subsection{Sparse Regression：从 sequence model 进入设计矩阵世界}
+
+\textbf{模型}：观测
+\[
+y=X\beta^\star+w,\qquad X\in\R^{n\times p},\quad p\gg n,
+\]
+其中 $\beta^\star$ 是 $s$-稀疏的，噪声 $w$ 常取为 sub-Gaussian。
+
+这个模型与 Gaussian sequence 的差别，在于\textbf{设计相关性把统计复杂度与几何复杂度耦合了起来}。若 $X^\top X/n=I_p$，问题几乎退回 sequence model；但一般高维设计会带来列相关、零空间和曲率退化，于是必须引入 RE / RSC 与锥条件。
+
+\textbf{典型结论}：对 Lasso
+\[
+\hat\beta\in\argmin_\beta\left\{\frac{1}{2n}\|y-X\beta\|_2^2+\lambda\|\beta\|_1\right\},
+\]
+若 $\lambda\asymp \sigma\sqrt{\log p/n}$ 且设计满足 RE，则
+\[
+\|\hat\beta-\beta^\star\|_2\lesssim \sigma\sqrt{\frac{s\log p}{n}},
+\qquad
+\frac1n\|X(\hat\beta-\beta^\star)\|_2^2\lesssim \sigma^2\frac{s\log p}{n}.
+\]
+也就是说，sequence model 中的 $s\log(p/s)$ 仍是复杂度主尺度，但现在它必须通过设计矩阵的局部曲率才能真正转化成误差界。
+
+\textbf{这个原型训练什么}：它训练你把“信息复杂度”翻译成“设计几何 + 正则化几何”的能力。读到 sparse regression 时，如果你脑中还只剩一个风险率，而看不到 cone、RE 与 $\lambda$ 的对偶控制，那说明统计章还没有真正吃透。
+
+\subsection{Covariance Estimation：谱误差、结构假设与有效维数}
+
+\textbf{模型}：给定独立样本 $x_1,\dots,x_n\in\R^p$，目标估计总体协方差 $\Sigma=\E xx^\top$。
+
+这个原型的关键，在于让你第一次认真区分“参数维数 $p$”与“有效维数”并不相同。若不加结构，样本协方差
+\[
+\hat\Sigma=\frac1n\sum_{i=1}^n x_i x_i^\top
+\]
+在谱范数下的误差通常依赖于 effective rank
+\[
+r_{\mathrm{eff}}(\Sigma)=\frac{\tr(\Sigma)}{\|\Sigma\|_{op}},
+\]
+而不是死板地只看 $p$。对 sub-Gaussian 样本，常见量级是
+\[
+\|\hat\Sigma-\Sigma\|_{op}
+\lesssim
+\|\Sigma\|_{op}\left(\sqrt{\frac{r_{\mathrm{eff}}(\Sigma)}{n}}+\frac{r_{\mathrm{eff}}(\Sigma)}{n}\right).
+\]
+
+\textbf{这个模型最容易教会人的一件事}：先问你要的到底是哪种误差。若你关心的是 PCA、谱聚类或主子空间稳定性，谱范数是自然对象；若你关心的是网络边估计、阈值化或图结构恢复，可能更需要 entrywise 误差；若你关心的是条件独立关系，则精度矩阵 $\Sigma^{-1}$ 而非 $\Sigma$ 才是目标。协方差估计是“损失函数与结构目标必须先对齐”的第一堂课。
+
+\subsection{Spiked Covariance：PCA 何时真能看到信号}
+
+\textbf{模型}：最经典的 rank-one 形式是
+\[
+\Sigma=I+\theta uu^\top,
+\]
+其中 $u$ 为单位向量，$\theta>0$ 为 spike 强度；更一般时可有 rank-$r$ 扰动。
+
+这个模型是 PCA 的标准原型，因为它把问题压缩成两个最关键的量：\textbf{噪声谱宽度} 与 \textbf{信号谱间隙}。当样本协方差的随机扰动还大于 spike 造成的 gap 时，最大特征值和主特征向量都无法稳定地区分信号与噪声；当信号足够强时，outlier eigenvalue 才会从 bulk 中跳出，方向估计才开始有意义。
+
+\textbf{主结论语言}：在高维极限下，BBP 相变刻画了“特征值何时脱离噪声 bulk”；在非渐近层面，Davis--Kahan 给出
+\[
+\sin\angle(\hat u,u)\lesssim \frac{\|\hat\Sigma-\Sigma\|_{op}}{\theta},
+\]
+说明子空间恢复真正需要的是“随机矩阵误差小于谱间隙”。因此 spiked model 是把随机矩阵章、PCA 直觉与统计边界真正缝合起来的最小模型。
+
+\subsection{Matrix Completion：低秩加 Incoherence 的配合}
+
+\textbf{模型}：观测矩阵 $M^\star\in\R^{n_1\times n_2}$（秩 $r$）的随机子集条目，目标恢复全矩阵。
+
+\textbf{Incoherence 的必要性}：低秩只保证自由度少，但不保证信息均匀分布。极端情形：$M^\star=e_1 e_1^\top$（秩 1，但信息集中在一个条目）。随机采样很可能完全看不到唯一的非零条目，恢复不可能。
+
+Incoherence 条件 $\mu$ 要求奇异向量 $u_k,v_k$ 不集中于少数坐标：
+\[
+\max_i\|U e_i\|_2^2\le\frac{\mu r}{n_1},\quad\max_j\|V e_j\|_2^2\le\frac{\mu r}{n_2}.
+\]
+直觉：每个坐标方向在奇异向量上不超过"平均份额"的 $\mu$ 倍，随机采样才能均匀覆盖信息。
+
+\textbf{恢复定理}：若 $\Omega$（观测集合）为均匀随机采样，观测数
+\[
+m\ge C\mu r(n_1+n_2)\log(n_1+n_2),
+\]
+则 nuclear norm minimization
+\[
+\hat M=\argmin_{X:\,X_\Omega=M_\Omega^\star}\|X\|_\ast
+\]
+以高概率精确恢复 $M^\star$。关键量是 $\mu r(n_1+n_2)$：秩 $r$ 乘以 incoherence $\mu$ 乘以线性维数，而不是整个矩阵的 $n_1 n_2$。
+
+\subsection{Compressed Sensing：Recovery Geometry 的极致形态}
+
+\textbf{模型}：$y=\Phi x^\star$，$\Phi\in\R^{m\times p}$，$x^\star$ 是 $s$-稀疏信号，从 $m\ll p$ 次线性测量中恢复 $x^\star$。
+
+\textbf{真正的母题}：压缩感知的核心不是“利用稀疏先验”这么简单，而是\textbf{随机子空间与低复杂度锥的几何分离}。若 $\ker(\Phi)$ 与稀疏信号的下降锥只在零点相交，则恢复成功。
+
+\textbf{RIP 是充分条件，NSP 是充要条件}：Restricted Isometry Property 是最常被引用的充分条件，但 Null Space Property
+\[
+\|v_S\|_1<\|v_{S^c}\|_1\qquad\forall v\in\ker(\Phi)\setminus\{0\}
+\]
+是精确恢复的精确刻画。NSP 更本质，RIP 更易通过随机矩阵工具验证（例如高斯设计下 $m\gtrsim s\log(p/s)$）。
+
+\textbf{相变语言}：Donoho--Tanner 相变与 statistical dimension 给出更精细的阈值，说明“测量数足够”本质上是“零空间终于不会再碰到坏锥体”的几何事件。
+
+\begin{examplebox}
+\textbf{六个原型的量级对比：}
+
+\begin{longtable}{p{3.5cm}p{3.5cm}p{5.3cm}}
+\toprule
+模型 & 关键复杂度量 & 典型样本/测量门槛 \\
+\midrule
+Gaussian sequence（稀疏） & $s\log(p/s)$ & minimax 风险 $\asymp \sigma^2 s\log(p/s)$ \\
+Sparse regression & $s\log(p/s)$ + RE/RSC & $n\gtrsim s\log(p/s)$ \\
+Covariance estimation & effective rank $r_{\mathrm{eff}}(\Sigma)$ & $n$ 至少与 $r_{\mathrm{eff}}$ 同量级以保证谱稳定 \\
+Spiked covariance & 噪声谱宽度 versus spike gap & 需 $\theta$ 超过噪声边界量级才可稳定检测/估计 \\
+Matrix completion（秩 $r$） & $\mu r(n_1+n_2)\log n$ & $m\gtrsim \mu r(n_1+n_2)\log n$ \\
+Compressed sensing（稀疏 $s$） & $s\log(p/s)$ / $\delta(D)$ & $m\gtrsim s\log(p/s)$（高斯设计） \\
+\bottomrule
+\end{longtable}
+
+规律并不神秘：\textbf{有效自由度 + 复杂度修正项 + 稳定性条件} 基本决定了所有模型的门槛。学完这一章后，最该留下的不是 6 条孤立结论，而是看见它们都在重复同一模板。
+\end{examplebox}
+
+
+
+\subsection{把六个原型压成同一张模板：每个模型都要回答的六个问题}
+
+若这一章要真正达到课程讲义的“可复习”标准，那么每个原型都不该只记一个结论，而应当按同一张卡片复习。对本章所有模型，建议固定问六件事：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{模型设定}：随机对象是什么，观测是直接、线性还是部分采样；
+  \item \textbf{复杂度量}：自由度到底由 $s\log(p/s)$、effective rank、$r(d_1+d_2)$、Gaussian width 还是 incoherence 决定；
+  \item \textbf{估计器/算法}：thresholding、Lasso、谱方法、nuclear norm，还是 BP/AMP；
+  \item \textbf{核心结论}：误差率、相变阈值、样本复杂度或精确恢复门槛；
+  \item \textbf{失败机制}：噪声、相关性、弱信号、信息缺失或计算障碍先在哪一步坏掉；
+  \item \textbf{与全书主线的连接}：这里究竟在调用哪一章的语言。
+\end{enumerate}
+
+\begin{takeawaybox}
+把一个模型学到“会用”的标志，不是能复述最后的 rate，而是能不看答案就把这六件事写出来。做到这一点时，模型不再是孤立习题，而成了高维理论的可复用原型。
+\end{takeawaybox}
+
+\subsection{Worked example 1：Gaussian sequence 里 thresholding 的平衡到底在平衡什么}
+
+以硬阈值规则为例，令
+\[
+\hat\theta_j = y_j\mathbf 1\{|y_j|\ge t\}.
+\]
+为什么 $t$ 会选在 $\sigma\sqrt{2\log p}$ 左右？因为估计器在做两种风险之间的平衡：
+\begin{itemize}[leftmargin=2em]
+  \item 阈值太低，会把大量纯噪声坐标误选进来，产生 false discovery 型方差代价；
+  \item 阈值太高，会把真正但较弱的信号直接压成零，产生偏差代价。
+\end{itemize}
+在稀疏模型里，最优阈值的数量级正是让“最大噪声坐标”与“最小可分辨信号”处在同一尺度上。于是复杂度里出现的 $\log p$ 并不是神秘惩罚，而是极值噪声的代价；把这个极值从 $p$ 个坐标里控制住后，真正需要关心的非零坐标只剩 $s$ 个，于是风险又回到 $s\log(p/s)$ 这一尺度。
+
+\begin{examplebox}
+\textbf{这个模型最值得背的不是公式，而是这句翻译：}
+\begin{center}
+无结构时每个坐标都要估，稀疏时只需估 $s$ 个坐标，但还得付出从 $p$ 个位置里找到它们的搜索代价。
+\end{center}
+这句话几乎就是所有稀疏模型复杂度的口语版定义。
+\end{examplebox}
+
+\subsection{Worked example 2：Sparse regression 里最先坏掉的通常不是 rate，而是可解释性}
+
+在正交设计下，稀疏回归几乎退化成 sequence model；一旦设计相关性增强，Lasso 仍可能保持不错的预测误差，但变量解释会先开始不稳定。这是模型章里必须单独讲清的一层，因为许多应用并不只在乎预测，还在乎选出来的变量是否可信。
+
+设 $x_1$ 与 $x_2$ 近共线，而 $\beta_1^\star\neq 0,\beta_2^\star=0$。则常见现象是：
+\begin{itemize}[leftmargin=2em]
+  \item 预测误差仍然很小，因为用 $x_2$ 局部替代 $x_1$ 对拟合影响不大；
+  \item 参数误差也可能不算灾难，因为某种线性组合依然接近真信号；
+  \item 但支持恢复会不稳定，Lasso 可能在 $x_1$ 与 $x_2$ 之间切换，甚至同时选入。
+\end{itemize}
+
+\begin{connectionbox}
+这正是统计章里“误差恢复 $\neq$ 支持恢复”的最具体实例，也是为什么本书一直强调：先问损失，再问结论。若目标是解释性变量选择，beta-min 与 irrepresentable condition 就不再是技术细节，而是问题定义的一部分。
+\end{connectionbox}
+
+\subsection{Worked example 3：Covariance / spiked model 如何从谱误差一路走到 PCA 误差}
+
+协方差与 spiked covariance 最适合作为“从随机矩阵到统计任务”的连续练习。标准流程是：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先证明 $\|\hat\Sigma-\Sigma\|_{op}$ 的非渐近界；
+  \item 再判断总体谱里是否存在真正的 eigengap；
+  \item 用 Weyl 控特征值漂移，用 Davis--Kahan 控主方向误差；
+  \item 最后把主方向误差转成 PCA reconstruction error 或聚类误差。
+\end{enumerate}
+这条链的重要性在于：它告诉你 PCA 从来不是“算出最大特征值就结束了”，而是一个从随机矩阵到子空间几何再到下游损失的三段式论证。
+
+\begin{warningbox}
+\textbf{模型章里协方差和 spiked covariance 的常见误读：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 把“样本最大特征值比 bulk 大”误当成“主方向已经估得很好”；
+  \item 只记 $\sqrt{p/n}$ 量级，却忘了它必须和 gap 比较；
+  \item 把非渐近误差界和渐近 BBP 相变混成一句话。
+\end{enumerate}
+真正成熟的读法，是把这三件事分层看：谱边缘、子空间稳定、下游任务误差。
+\end{warningbox}
+
+\subsection{Worked example 4：Matrix completion 与 compressed sensing 为什么是同一门几何学的两种方言}
+
+表面上看，matrix completion 研究的是部分观察的低秩矩阵，compressed sensing 研究的是少量线性测量下的稀疏向量；但从本书的语言看，它们几乎是同一故事的两种版本。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+元素 & 压缩感知 & 矩阵补全 \\
+低复杂度结构 & 稀疏性 & 低秩性 \\
+凸代理 & $\ell_1$ 范数 & nuclear norm \\
+坏方向描述 & 下降锥 / null space & tangent space / dual certificate \\
+门槛控制 & $s\log(p/s)$ 或 $\delta(D)$ & $\mu r(n_1+n_2)\log n$ \\
+失败机制 & 零空间碰到坏锥体 & 观测缺失 + 奇异向量过度集中 \\
+\end{tabularx}
+\end{center}
+
+这张对照表值得反复看，因为它能把“不同应用”翻译成“同一套结构化恢复几何”。如果你已经会分析 Lasso，再读 nuclear norm 并不应该有完全陌生的感觉；真正新增的只是低秩子空间几何与 incoherence 这两个矩阵层面的稳定性条件。
+
+\subsection{六个原型的失败机制清单：哪一步最先坏，决定了你该改什么}
+
+一个优秀模型章不只给成功条件，还要教你判断\textbf{当模型失败时，应该归因到哪一层}。下面这张表，是把六个原型最常见的 first failure mode 压成一页记忆卡。
+
+\begin{longtable}{p{3.2cm}p{4.3cm}p{5.2cm}}
+\toprule
+模型 & 最先坏掉的层级 & 典型表现 \\
+\midrule
+Gaussian sequence & 噪声与极值阈值冲突 & 阈值再低就引入大量噪声，再高就漏检弱信号。 \\
+Sparse regression & 设计相关 / 曲率退化 & RE 或 compatibility 失效，预测仍可但支持恢复很差。 \\
+Covariance estimation & 有效维数过大 / tail 太重 & 样本协方差谱不稳定，需 shrinkage 或 robustification。 \\
+Spiked covariance & gap 被噪声淹没 & outlier eigenvalue 不脱离 bulk，主方向不可辨。 \\
+Matrix completion & incoherence 失效 / 采样不均 & 低秩但信息集中，随机采样永远看不到关键条目。 \\
+Compressed sensing & 零空间碰撞坏锥体 & RIP/NSP 失效，$\ell_1$ 恢复不再唯一。 \\
+\bottomrule
+\end{longtable}
+
+\begin{takeawaybox}
+真正的一步到位，不是把模型背得更多，而是看到失败现象时能立即说出：这是噪声问题、曲率问题、谱间隙问题、incoherence 问题，还是 computational gap。模型章的终极目标正是训练这种诊断能力。
+\end{takeawaybox}
+
+\begin{readingbox}
+典型模型章往下读最有价值的方向：
+\begin{enumerate}
+  \item \textbf{Graphical model estimation}：在 Gaussian graphical model 里，精度矩阵的稀疏估计（graphical Lasso）把协方差、稀疏性与凸优化三条线真正合在一起。
+  \item \textbf{Robust PCA 与 robust matrix completion}：把低秩与稀疏异常同时建模，会迫使你重新思考 decomposability 与 dual certificate 的角色。
+  \item \textbf{信息论下界}：Fano、Le Cam 与 Assouad 会告诉你，这些门槛哪些是信息论本来就有的，哪些是算法或证书分析带来的额外代价。
+\end{enumerate}
+\end{readingbox}
+\clearpage

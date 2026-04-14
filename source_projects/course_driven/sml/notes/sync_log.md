@@ -1,25 +1,14 @@
-# SML Sync Log — 上游材料同步记录
+# SML Sync Log
 
-格式说明见 `reports/course_project_update_policy.md`。
+## 2026-04-14 - Initial raw-source archive seed
 
----
+- Seeded `raw_sources/ppt/` from the current machine-local week slide drops.
+- Seeded `raw_sources/tutor/` and `raw_sources/ipynb/` from the local tutorial repository.
+- Seeded `raw_sources/assignments/` from the local assignment repository mirror.
+- Recorded `raw_sources/labs/README.md` because no separate machine-local lab drop has been identified yet.
+- Added `notes/notation_map.md` so course notation normalization can now be tracked explicitly.
 
-<!-- 迁移完成后，按以下格式追加记录：
+## Next sync actions
 
-## YYYY-MM-DD — Week X: <topic>
-
-### 新增材料
-- raw_sources/ppt/weekXX_<topic>.pdf
-
-### 修改材料
--（无）
-
-### 对 derived_latex/ 的影响
--（待评估）
-
-### 已完成更新
-- [ ] 待处理
-
--->
-
-（迁移后开始记录）
+- Add chapter-level SOURCE comments in `derived_latex/` for the highest-reuse sections.
+- Record week-to-chapter mapping deltas whenever a new slide deck or tutorial notebook lands.

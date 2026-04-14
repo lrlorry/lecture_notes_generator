@@ -1,0 +1,68 @@
+\chapter{从一篇论文到研究 Program：如何避免只会优化局部机制}
+
+\section{为什么很多人会陷入“局部机制优化循环”}
+研究做到一定阶段后，最容易出现一种陷阱：不断微调某个局部机制，虽然每次都能挤出一点 gain，但问题定义没有升级，知识增量越来越薄。这种循环之所以危险，是因为它会让你越来越擅长“修补”，却越来越不擅长“重写”。
+
+\subsection{Program 视角与 paper 视角的区别}
+从 paper 视角看，你需要一条能投出去的主线；从 program 视角看，你要问的是：这篇论文在更大地图上打开了什么空间。一个好的 program 不是十篇平行小修，而是围绕一到两个核心 tension，逐步深入：先观察现象，再刻画边界，再提出机制，再设计方法，再建立统一语言。
+
+\section{研究 program 的三种组织方式}
+\begin{enumerate}
+  \item \term{现象驱动型}：先积累一组稳定 observation，再寻找统一解释；
+  \item \term{边界驱动型}：先问默认实践何时失败，再发展诊断与干预；
+  \item \term{原则驱动型}：先提出一个 general principle，再让不同论文分别落在不同系统或任务上。
+\end{enumerate}
+对于很多检索、ANN、planner、controller 方向，边界驱动型往往特别强，因为它天然连接 diagnosis、evaluation、method design 和 writing。
+
+\section{如何判断一个局部结果是否值得升成 program}
+可以问四个问题：
+\begin{enumerate}
+  \item 这个结果是否揭示了一个反复出现的 tension；
+  \item 它是否能跨多个引擎、数据、预算或任务复现；
+  \item 它是否迫使你重写 benchmark 或 evaluation；
+  \item 它是否会改变别人后续做方法时的默认假设。
+\end{enumerate}
+若至少有两项答案是肯定的，这个局部结果就有机会升成更大的 program。
+
+\section{避免把 thesis 写成论文拼盘}
+很多硕博阶段的风险，不是论文不够多，而是多篇论文之间没有共同骨架。更理想的状态是：每一篇都在回答同一个大 tension 的不同侧面。这样 thesis 最后自然会长成一个 program，而不是拼盘。
+
+\begin{casebox}
+例如围绕 filtered ANN，可以形成这样一条 program：第一篇识别默认策略的 failure boundary；第二篇研究 boundary 的可预测性；第三篇把预测转成 planner；第四篇讨论跨引擎与 benchmark protocol。每篇都独立，但又明显属于同一张地图。
+\end{casebox}
+
+\section{高级感来自升级问题，而不是升级口号}
+很多人意识到自己需要“更大方向”后，会犯另一个错误：把标题写得更大、愿景写得更高，却没有真正升级问题定义。真正的升级不是口号，而是从局部 gain 走向边界、机制、原则或统一语言。只有这样，研究 program 才会越来越厚，而不是越来越虚。
+
+\begin{exercisebox}
+请把你最近做过的三个局部结果放到同一页纸上，尝试给它们找到一个共同 tension。若找不到，要么说明它们本来不属于一个 program，要么说明你还没有把问题升到足够高的层次。
+\end{exercisebox}
+
+
+\section{从单篇论文到 program，要靠问题链而不是方法链}
+很多年轻研究者构建 research program 时，会不自觉围绕同一招数反复应用：这是一条方法链。它的问题是，一旦招数失效，整个 program 就断了。更稳健的做法是围绕一条\term{问题链}：同一个核心 tension 可以长出诊断、基准、理论、系统、方法多个方向。这样 program 的生命力就不依赖某一技巧是否继续领先。
+
+\section{好 program 通常有三层产出}
+\begin{enumerate}
+  \item 事实层：建立哪些现象真实存在；
+  \item 解释层：说明这些现象为什么发生；
+  \item 工具层：产出别人能继续用的 benchmark、artifact、protocol 或 theory。
+\end{enumerate}
+只有三层逐渐堆起来，研究方向才会从“连续发几篇”变成真正可辨认的学术 program。
+
+\section{program 需要一张地图，而不是一串方法名}
+真正能持续生长的研究 program 通常能画成一张地图：核心 tension 在中间，周围是 diagnosis、benchmark、method、theory、artifact 五类产出。这样一来，即使某条方法线失败，program 仍然成立，因为核心问题还在。反之，若你的 program 只是连续几个方法名拼接，那么任何一次失效都可能让方向整体坍塌。
+
+\section{signature problem 比 signature method 更重要}
+很多年轻研究者急于形成自己的 \enquote{signature method}。更成熟的目标其实是形成 \term{signature problem}：别人一提到某类问题、边界、评价错觉，就会想到你。方法会过时，问题地图更持久。顶级学术身份，通常建立在问题定义能力上，而不只是某个招式上。
+
+
+\section{Program 不是连续几篇相似论文，而是一条可反复追问的问题链}
+一个成熟 program 的标志，不是你能连续几年都用同一套方法，而是同一个核心 tension 可以不断长出新问题：现象是否真实、边界如何移动、机制是什么、哪些干预有效、比较协议该如何改写、哪些 artifact 值得沉淀。这样一来，单篇论文就不再只是一次性产物，而是问题链上的一个节点。program thinking 的关键，是让每一篇都把后续问题空间推得更清楚，而不是只把当前指标再推一点。
+
+\begin{checklistbox}
+判断一个方向能否长成 program，可先检查三件事：第一，它是否拥有一个可持续命名的核心 tension；第二，不同论文之间是否能共享一套问题语言而不只是共享方法模块；第三，失败结果是否也能自然导向下一问。若三项都弱，这个方向更像连续项目，不像研究 program。
+\end{checklistbox}
+
+\section{真正持久的是 signature problem，而不是 signature trick}
+研究生涯里最值得积累的，不是某个短期领先招数，而是一个别人提到就会想到你的核心问题域。因为 trick 会被替代，problem framing 更耐久。一个好的 program 最终会让你拥有自己的 signature problem：别人一遇到某类权衡、某种边界、某种评价错觉，就自然回到你建立的语言与地图。

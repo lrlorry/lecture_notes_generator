@@ -1,0 +1,160 @@
+\chapter{MDP、Bellman 方程与规划视角}
+\chapterabstract{当决策不再是一锤子买卖，而是多步过程时，bandit 语言就需要升级为 MDP。很多检索与 serving 决策，其实都是序列决策：先检索、再判断是否继续、再 rerank、再打包。}
+\chapterroadmap{先给出 MDP 基本定义，再解释 Bellman 方程，接着说明规划与值函数的意义，最后把这些概念映射到检索和预算控制。}
+\decisionchapterfocus
+\section{什么时候 Bandit 已经不够了}
+bandit 适合一次选一个动作；但若系统需要连续观察状态并逐步决定下一步，如在搜索过程中决定是否扩大 ef、是否再检一个通道、是否继续 rerank，那问题就更像 MDP。此时当前动作不仅影响即时回报，还会改变后续可见状态与未来选择空间。
+
+MDP 提供的最重要思维，不是某个算法，而是“当前动作的价值取决于未来”。这对任何级联 retrieval 或 serving pipeline 都非常关键。
+
+\section{状态、值函数与 Bellman 递归}
+
+\begin{definition}[Markov decision process]
+一个马尔可夫决策过程由五元组
+\[
+(\mathcal S,\mathcal A, P, r, \gamma)
+\]
+给出：$\mathcal S$ 是状态空间，$\mathcal A$ 是动作空间，$P(s' \mid s,a)$ 是转移核，$r(s,a)$ 是即时奖励，$\gamma \in [0,1)$ 是折扣因子。Markov 性要求下一步状态分布只由当前 $(s,a)$ 决定，而不依赖更早历史。
+\end{definition}
+
+\begin{definition}[Policy, value, and action-value]
+策略 $\pi(a \mid s)$ 指定在状态 $s$ 下选择动作 $a$ 的规则。对应的状态值函数与动作值函数分别为
+\[
+V^\pi(s)=\E_\pi\Big[\sum_{t=0}^{\infty}\gamma^t r(s_t,a_t)\,\Big|\, s_0=s\Big],
+\qquad
+Q^\pi(s,a)=\E_\pi\Big[\sum_{t=0}^{\infty}\gamma^t r(s_t,a_t)\,\Big|\, s_0=s,a_0=a\Big].
+\]
+\end{definition}
+
+一个 MDP 由状态 $s$、动作 $a$、转移 $P(s'|s,a)$、奖励 $r(s,a)$ 与折扣 $\gamma$ 组成。
+值函数满足 Bellman 方程
+\[
+V^\pi(s)=\E_\pi\big[r(s,a)+\gamma V^\pi(s')\mid s\big],
+\]
+最优值函数满足
+\[
+V^\star(s)=\max_a \E\big[r(s,a)+\gamma V^\star(s')\mid s,a\big].
+\]
+对应的动作值函数为
+\[
+Q^\star(s,a)=\E\big[r(s,a)+\gamma \max_{a'}Q^\star(s',a')\mid s,a\big].
+\]
+
+\begin{theorem}[Bellman 最优算子是压缩映射]
+定义 Bellman 最优算子
+\[
+(T V)(s)=\max_a \E\big[r(s,a)+\gamma V(s')\mid s,a\big].
+\]
+若 $\gamma \in [0,1)$，则对任意两个有界值函数 $V,W$，都有
+\[
+\|T V - T W\|_\infty \le \gamma \|V-W\|_\infty.
+\]
+因此 $T$ 存在唯一不动点，该不动点正是最优值函数 $V^\star$。
+\end{theorem}
+
+\begin{proof}
+对任意状态 $s$，
+\[
+\begin{aligned}
+|(TV)(s)-(TW)(s)|
+&\le \max_a \Big|\E\big[\gamma(V(s')-W(s'))\mid s,a\big]\Big| \\
+&\le \gamma \max_a \E\big[|V(s')-W(s')|\mid s,a\big] \\
+&\le \gamma \|V-W\|_\infty.
+\end{aligned}
+\]
+再对所有 $s$ 取上确界即可。
+\end{proof}
+
+\begin{proposition}[Greedy policy improvement]
+若策略 $\pi'$ 对某个值函数 $V^\pi$ 满足
+\[
+\pi'(s)\in\argmax_a \E\big[r(s,a)+\gamma V^\pi(s')\mid s,a\big],
+\]
+则对所有状态都有 $V^{\pi'}(s)\ge V^\pi(s)$。也就是说，相对于 $V^\pi$ 的 greedy 选择不会让策略变差。
+\end{proposition}
+
+\begin{proof}
+由 greedy 定义，
+\[
+\E\big[r(s,\pi'(s))+\gamma V^\pi(s')\mid s\big]\ge V^\pi(s).
+\]
+把这个一步改进反复迭代，就得到沿 $\pi'$ 滚动时每一步都不少于原策略的 continuation value，于是 $V^{\pi'}\ge V^\pi$。
+\end{proof}
+
+Bellman 方程最大的力量，是把长期最优分解成局部递归。一个动作之所以好，不是因为它当下回报最大，而是因为它为未来打开了更好的状态。对检索系统来说，这意味着“先花一点成本扩大候选”可能是值得的，因为它会显著提高后续 rerank 或回答质量。
+
+规划视角还能帮你区别 myopic heuristic 与真正序列控制。许多工程规则只看当前分数变化，却忽视当前动作对后续证据覆盖和预算剩余的影响。
+
+\begin{examplebox}[把 dynamic ef 写成一个最小 MDP]
+设状态
+\[
+s_t=(\text{current recall proxy},\ \text{visited nodes},\ \text{remaining budget}),
+\]
+动作是
+\[
+a_t\in\{\text{stop},\ \text{increase ef slightly},\ \text{switch channel}\}.
+\]
+即时奖励不能只写成“本步分数涨了多少”，更合理的是
+\[
+r_t = \Delta \text{answer utility} - \lambda_{\text{latency}}\Delta \text{cost}.
+\]
+这样定义后，Bellman 递归真正回答的是：现在多花一点计算，是否会换来未来足够大的候选质量改进。如果答案是肯定的，最优策略就不会被短视分数牵着走。
+\end{examplebox}
+
+\section{把多步检索与控制写成 MDP}
+当状态与转移已知或可模拟时，可以做 planning；当环境复杂难以显式建模时，可以做 model-free 学习。但在很多系统问题里，我们其实拥有大量结构知识，例如预算上限、候选深度、上下文窗口大小、ANN frontier 统计等，因此规划思想非常有用。
+
+一个典型例子是多阶段检索：状态包含当前候选质量、已花费预算与剩余上下文空间；动作包括是否扩大候选、是否加 rerank、是否结束；奖励则与最终 answer utility 相关。
+
+\begin{insightbox}[Local recap]
+到这里可以把 bandit 和 MDP 的边界说清楚：bandit 只问“当前动作值不值”，MDP 问的是“当前动作会把系统带到什么后续状态”。一旦中途状态会影响后续预算、证据覆盖和终止条件，就应该优先用 MDP 语言而不是硬塞进单步框架。
+\end{insightbox}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 先判断问题是不是多步；若是，就不要勉强塞进 bandit。
+  \item 明确状态里哪些量可观测，哪些是隐藏量。
+  \item 把终止动作也视为动作的一部分。
+  \item 若环境可模拟，优先用 planning 或 model-based baseline。
+  \item 奖励设计要反映长期效用，而不是只看当前步骤分数。
+\end{itemize}
+\end{conceptbox}
+
+\section{两种最危险的 State Design 错误}
+\subsection{把序列问题错当单步问题}
+很多系统其实需要多步控制，却被简化成一次性预测某个预算或某个深度。这种简化有时够用，但会错过关键动态信息，例如搜索中途 frontier 已明显塌缩，或 rerank 前候选质量已经足够。
+
+一旦这些中途信号很强，静态预测就会显得浪费。
+
+\subsection{状态设计过弱}
+如果状态里只有 query embedding，而没有当前候选质量、已访问节点数、剩余预算等过程信息，那么 RL 算法再复杂也学不到真正的序列策略。
+
+系统问题里，状态建模的重要性往往高于换更深的神经网络。
+
+\section{Bellman 语言如何进入 Multi-Hop Retrieval 与 Agents}
+把 retrieval pipeline 看成 MDP 后，很多原本分散的问题就统一了：dynamic ef、adaptive rerank depth、packing 决策、tool invocation 都可以视为状态依赖的动作。
+
+这也为你后面研究“查询过程中动态调整 ef”提供了更扎实的理论语言。
+
+\section*{实验与建模提示}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 构造一个最小可模拟环境，先验证规划基线。
+  \item 比较静态预算、bandit 预算与 MDP 控制。
+  \item 分析中途状态特征对最终效用的预测力。
+  \item 检查终止动作是否被过早或过晚触发。
+  \item 报告长期 utility，而不是只看单步 gain。
+\end{itemize}
+
+\section*{设计题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 dynamic ef 更像 MDP 而不是普通 bandit？
+  \item 给出一个多阶段检索 MDP 的状态、动作、奖励定义。
+  \item Bellman 方程对系统规划的核心启发是什么？
+  \item 什么时候可以把 MDP 近似成 bandit？
+  \item 为什么终止动作必须显式建模？
+\end{enumerate}
+
+\keytakeaways{MDP 让我们用长期价值而不是单步收益看系统决策；很多 retrieval 与 serving 控制问题天生是序列决策；Bellman 语言比静态 heuristic 更适合描述动态预算。}
+
+\researchprompt{值得推进的是为检索构建可模拟环境，让 planning 与 RL 不再停留在抽象概念。}

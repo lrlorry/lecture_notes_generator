@@ -1,62 +1,81 @@
-# project_meta.yaml — SML 项目元数据
-# 最后更新：2026-04-14
-
-id: sml
-display_name: "Statistical Machine Learning"
-type: course_driven
-status: pending_migration
-
-# 上游课程信息
-upstream:
-  course_name: "Statistical Machine Learning"
-  institution: "待填写"        # e.g., University of Melbourne
-  semester: "待填写"            # e.g., "Semester 1, 2026"
-  lecturer: "待填写"
-  tutors: []
-  platform: "待填写"            # e.g., Canvas, Moodle
-  material_types:
-    - ppt
-    - tutor
-    - labs
-    - ipynb
-    - assignments
-  last_synced: null
-  sync_log: notes/sync_log.md   # 同步记录文件
-
-# 衍生 LaTeX 讲义信息
-derived_latex:
-  main_file: null               # 迁移后填写，e.g., main.tex
-  latex_engine: pdflatex
-  num_chapters: null
-  estimated_pages: null
-  coverage:                     # 已覆盖的课程 week/topic
-    - week: null
-      topic: null
-      status: null              # draft | complete | needs_update
-
-# 符号约定差异（与 templates/macros.tex 的已知差异）
-notation_diffs: []
-# 示例：
-# - original: "\\alpha"
-#   standard: "\\eta"
-#   meaning: "learning rate"
-#   note: "课程 PPT 用 alpha，本仓库统一用 eta"
-
-# 标签
-tags:
-  - statistics
-  - machine_learning
-  - probability
-  - bayesian
-  - supervised_learning
-
-# 迁移状态
-migration:
-  status: pending
-  steps_completed: []
-  steps_remaining:
-    - copy_latex_files_to_derived_latex
-    - copy_course_materials_to_raw_sources
-    - fill_coverage_field
-    - identify_notation_diffs
-    - first_sync_log_entry
+schema_version: "0.2"
+project_id: sml
+project_name: "Statistical Machine Learning"
+project_type: course_driven
+source_type: course_material_derivative
+authorship_status: derived_from_upstream_materials
+canonical_entrypoints:
+  - source_projects/course_driven/sml/derived_latex/main.tex
+origin:
+  summary: >
+    A repo-local LaTeX synthesis of a Statistical Machine Learning course.
+    The current manuscript follows the week-by-week lecture progression and
+    reorganizes course content into a more continuous review-oriented note set.
+  provenance_risk: high_without_raw_source_tracking
+  current_state_note: >
+    `derived_latex/` is already populated and the first raw-source archive pass
+    has been seeded into `raw_sources/` via symlinked local mirrors. Slides,
+    tutorials, notebooks, and assignments now have repo-visible archives; the
+    only documented gap is that no distinct lab handout drop has been identified
+    yet outside the tutorial/notebook stream.
+upstream_materials:
+  tracking_state: repo_archive_seeded_with_documented_gaps
+  ppt:
+    path: source_projects/course_driven/sml/raw_sources/ppt
+    required: true
+    current_status: imported_as_symlinked_archive
+  tutor:
+    path: source_projects/course_driven/sml/raw_sources/tutor
+    required: true
+    current_status: imported_as_symlinked_archive
+  labs:
+    path: source_projects/course_driven/sml/raw_sources/labs
+    required: true
+    current_status: documented_no_distinct_machine_local_drop
+  ipynb:
+    path: source_projects/course_driven/sml/raw_sources/ipynb
+    required: true
+    current_status: imported_as_symlinked_archive
+  assignments:
+    path: source_projects/course_driven/sml/raw_sources/assignments
+    required: true
+    current_status: imported_as_symlinked_archive
+needs_upstream_tracking: true
+style_representativeness: low
+reusable_as_knowledge_source: primary
+reusable_as_structure_source: primary
+reusable_as_house_style_source: disallowed
+update_frequency_guess: weekly_during_teaching_term
+usage_boundary:
+  allowed:
+    - knowledge_outline
+    - chapter_structure
+    - example_seed_with_provenance
+  caution:
+    - Do not promote course-specific wording, review framing, or box design into the repo-wide house style by default.
+    - Assignment material may inspire examples, but solutions should be rewritten rather than copied.
+    - When course notation conflicts with repo notation, normalize to repo macros and record the mapping.
+  required_when_reused:
+    - Add exact SOURCE comments or provenance records once raw upstream assets are imported.
+    - Keep raw course files read-only and place all edits in derived_latex or extracted_assets outputs.
+source_evidence:
+  - file: source_projects/course_driven/sml/derived_latex/main.tex
+    lines: "10-27"
+    reason: "Shows the review-first framing and the current explicit study axes."
+  - file: source_projects/course_driven/sml/derived_latex/main.tex
+    lines: "33-67"
+    reason: "Shows the course-week map and the complete derived chapter sequence."
+  - file: reports/course_project_update_policy.md
+    lines: "7-29"
+    reason: "Defines the raw_sources/derived_latex split and the read-only handling of upstream materials."
+  - file: reports/course_project_update_policy.md
+    lines: "41-87"
+    reason: "Defines SML-specific sync triggers, source-comment expectations, and the assignment reuse boundary."
+notes: >
+  Treat SML as a course-aligned knowledge and structure source for probability,
+  regression, classification, kernels, Gaussian processes, and PCA. It is not a
+  default house-style source because its current prose cadence is tied to course
+  review needs and may preserve upstream sequencing artifacts. The current
+  archive pass gives us repo-visible PPT, tutorial, notebook, and assignment
+  assets, but lab coverage is still explicitly documented as a gap rather than a
+  silently missing category.

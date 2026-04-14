@@ -94,19 +94,20 @@
 % 4. 概率与统计
 % -------------------------------------------------------------
 
-\newcommand{\E}{\mathbb{E}}          % 期望
-\newcommand{\Var}{\operatorname{Var}} % 方差
-\newcommand{\Cov}{\operatorname{Cov}} % 协方差
-\newcommand{\Prob}{\mathbb{P}}        % 概率
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Prob}{\mathbb{P}}
 
 % 常用分布
 \newcommand{\Normal}{\mathcal{N}}
-\newcommand{\Bernoulli}{\operatorname{Bernoulli}}
+\newcommand{\Bernoulli}{\mathrm{Bernoulli}}
 \newcommand{\Uniform}{\operatorname{Uniform}}
 \newcommand{\Categorical}{\operatorname{Cat}}
 
-% KL 散度
-\newcommand{\KL}[2]{D_{\mathrm{KL}}\!\left(#1 \,\|\, #2\right)}
+% KL 相关记号
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\KLdiv}[2]{D_{\mathrm{KL}}\!\left(#1 \,\|\, #2\right)}
 
 % 条件期望
 \newcommand{\EE}[2]{\mathbb{E}_{#1}\!\left[#2\right]}
@@ -116,7 +117,7 @@
 % -------------------------------------------------------------
 
 % 范数
-\newcommand{\norm}[1]{\left\| #1 \right\|}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
 \newcommand{\normone}[1]{\left\| #1 \right\|_1}
 \newcommand{\normtwo}[1]{\left\| #1 \right\|_2}
 \newcommand{\norminf}[1]{\left\| #1 \right\|_\infty}
@@ -143,12 +144,13 @@
 \newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
 \newcommand{\pdd}[2]{\frac{\partial^2 #1}{\partial #2^2}}
 
-% 全导数
-\newcommand{\dd}[2]{\frac{\mathrm{d} #1}{\mathrm{d} #2}}
+% 微分与导数
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\deriv}[2]{\frac{\mathrm{d} #1}{\mathrm{d} #2}}
 
 % argmin / argmax
-\DeclareMathOperator*{\argmin}{arg\,min}
-\DeclareMathOperator*{\argmax}{arg\,max}
+\newcommand{\argmin}{\mathop{\mathrm{argmin}}}
+\newcommand{\argmax}{\mathop{\mathrm{argmax}}}
 
 % 指示函数
 \newcommand{\Ind}[1]{\mathbf{1}\!\left[#1\right]}
@@ -157,10 +159,10 @@
 % 7. 线性代数
 % -------------------------------------------------------------
 
-\newcommand{\tr}{\operatorname{tr}}        % 迹
-\newcommand{\rank}{\operatorname{rank}}    % 秩
-\newcommand{\diag}{\operatorname{diag}}    % 对角
-\newcommand{\sign}{\operatorname{sign}}    % 符号函数
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\sign}{\mathrm{sign}}
 \newcommand{\spn}{\operatorname{span}}     % 张成空间
 \newcommand{\nullsp}{\operatorname{null}}  % 零空间
 \newcommand{\im}{\operatorname{im}}        % 像
@@ -208,7 +210,7 @@
 \newcommand{\recall}{\mathrm{Recall}}
 \newcommand{\precision}{\mathrm{Precision}}
 \newcommand{\ANN}{\mathrm{ANN}}            % 近似最近邻
-\newcommand{\NN}{\mathrm{NN}}              % 精确最近邻（注意与 \mathbb{N} 区分）
+\newcommand{\ExactNN}{\mathrm{NN}}         % 精确最近邻
 
 % -------------------------------------------------------------
 % 10. 排版辅助

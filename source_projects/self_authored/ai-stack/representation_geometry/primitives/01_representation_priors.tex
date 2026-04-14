@@ -1,0 +1,128 @@
+\chapter{表示学习的目标、监督信号与几何归纳偏置}
+\chapterabstract{本章建立全卷第一性主线：表示不是 ANN 之前的附件，而是决定 retrieval 上限、过滤稳健性与 reranking 负担的源头。真正重要的不是把向量映射到一个“看起来可视化很清楚”的空间，而是让局部排序、范数分布、方向结构与任务效用在同一套几何里对齐。}
+\chapterroadmap{先说明为什么 encoder 的目标函数本身就决定了检索上限；再把常见监督信号整理成统一几何语言；然后给出研究者应如何观测表示、如何把表示性质映射到 ANN ceiling 与系统负担。}
+\begin{conceptbox}[本章先抓三件事]
+\begin{itemize}[leftmargin=2em]
+  \item 把“好表示”改写成效用排序与相似度排序是否对齐，而不是停留在抽象直觉。
+  \item 把表示质量拆成角度、范数、密度和各向异性四个可观测量。
+  \item 把 encoder、ANN、reranker 看成一个耦合系统，而不是三个互不相干的模块。
+\end{itemize}
+\end{conceptbox}
+\section{为什么表示几何先于索引几何}
+工程上人们常把系统画成 encoder $\rightarrow$ index $\rightarrow$ reranker，但这个图隐含了一个危险前提：好像只要索引足够聪明，任何 embedding 都能被补救。事实恰恰相反。index 只能在给定相似度下做近似搜索，无法修复错误的语义几何；reranker 只能在候选集里重排，无法凭空找回从未召回的文档。因此，表示学习决定的是系统的“可搜索性”与“可补救性”，而不仅是离线指标。
+
+对 retrieval 来说，表示是否优秀，核心不是 embedding 空间里有没有漂亮簇，而是三个更硬的问题：第一，语义相关性是否在 top-$k$ 邻域里保持稳定；第二，过滤属性与语义是否被纠缠，导致 filtered search 时候选池崩掉；第三，长尾查询、组合式查询和 OOD 查询是否会落入几何上的贫瘠区域。只要这三点没处理好，后续 ANN、hybrid 或 reranking 都是在给上游表示还债。
+
+\begin{examplebox}[一个三文档玩具例子]
+设查询 $q$ 有三个候选文档 $d_1,d_2,d_3$。真实效用满足
+\[
+u(q,d_1)=3,\qquad u(q,d_2)=2,\qquad u(q,d_3)=0,
+\]
+因此理想排序是 $d_1 \succ d_2 \succ d_3$。若表示学习后得到的相似度是
+\[
+s_\theta(q,d_1)=0.78,\qquad s_\theta(q,d_2)=0.81,\qquad s_\theta(q,d_3)=0.05,
+\]
+那么 ANN 即便做到 exact search，也只能稳定返回错误的第一名 $d_2$。这个例子想说明的不是“模型差了一点点”，而是：只要排序在表示层已经错位，索引层越强只会越高效地把错误放大；reranker 只有在 $d_1$ 仍留在候选集里时才有补救空间。
+\end{examplebox}
+
+\section{统一数学骨架：效用、相似度与可搜索性}
+
+设查询为 $q$，文档为 $x$，编码器为 $f_\theta(\cdot)$，相似度为
+\[
+s_\theta(q,x)=\langle f_\theta(q),f_\theta(x)\rangle
+\quad\text{或}\quad
+-\|f_\theta(q)-f_\theta(x)\|_2^2.
+\]
+用户真正关心的不是 $s_\theta$，而是潜在效用 $u(q,x)$。理想目标应当是
+\[
+x^\star(q)=\argmax_{x\in\mathcal D} u(q,x),
+\]
+但系统真正返回的是
+\[
+\hat x(q)=\argmax_{x\in\mathcal D} s_\theta(q,x).
+\]
+因此表示学习的基本误差不是单纯的分类误差，而是
+\[
+\mathcal R_{\text{rank}}(\theta)
+  = \E_q\big[\ell_{\text{rank}}(u(q,\cdot), s_\theta(q,\cdot))\big],
+\]
+即效用排序与相似度排序之间的失配。
+
+
+这个写法的意义在于把“好表示”从一个模糊美学概念，改写成排序对齐问题。只要 $u(q,x)$ 与 $s_\theta(q,x)$ 的排序不一致，ANN 再精确也只是在更快地优化错误目标。反过来说，当表示足够好时，索引研究才真正是在逼近 oracle 排序，而不是在追逐上游误差的影子。
+
+研究者需要再进一步把可搜索性显式化。令 $\mathcal N_k(q)$ 为真 top-$k$ 集合。若对一族相近查询 $q$ 与 $q'$，集合重叠 $|\mathcal N_k(q)\cap\mathcal N_k(q')|$ 极不稳定，那么图索引会表现为路径脆弱、局部最优点增多、beam 搜索预算需求飙升。换言之，表示模型优化的不只是相关性，还在塑造索引层面的曲率、密度和路径几何。
+
+\begin{insightbox}[Local recap]
+到这里最重要的结论只有一句：表示学习不是“先把向量学出来再交给索引”，而是在直接决定后续索引和 reranker 是否还有可操作空间。只要效用排序与相似度排序错位，系统就会从一开始背上无法完全补救的债。
+\end{insightbox}
+
+\begin{definition}[Searchability ceiling]
+若一个表示空间在固定预算搜索下，能够把真正高效用候选稳定放入可达邻域的上限，由表示本身决定，我们称这个上限为 \emph{searchability ceiling}。索引只能逼近它，不能凭空把上限抬高。
+\end{definition}
+
+\begin{proposition}[表示错位会同时抬高搜索成本和 rerank 成本]
+若高效用文档在表示空间里系统性落在错误局部邻域之外，那么即便 ANN 预算继续增加，系统也往往需要更深搜索和更重 rerank 才能接近正确答案，因此表示错位不仅伤害 recall，也会直接抬高端到端成本。
+\end{proposition}
+
+\begin{proof}
+当高效用文档不在正确局部邻域时，固定预算搜索更难进入正确 basin，只能靠更大的搜索深度或更多 seeds 才有机会碰到它们。即便候选最终被拉回，reranker 也必须在更噪声的候选集上工作，因而额外消耗排序预算。这说明表示错位会沿“更难搜、也更难排”的双重路径放大成本。
+\end{proof}
+
+\section{监督信号如何塑造几何}
+从监督信号看，分类损失倾向于学习能分隔类别的方向，而不一定维护类内细粒度排序；triplet、contrastive 与 InfoNCE 则直接操纵局部相对距离，更贴近 retrieval 目标，但对负样本分布、温度参数和批内统计极其敏感。masked modeling 与 generative pretraining 又会引入另一种归纳偏置：它们通常先学到强上下文压缩，再通过微调去适配检索。这条路线的优点是语义覆盖广，缺点是相似度几何常常需要后处理或蒸馏才能稳定。
+
+把这些路线统一起来看，最核心的几何自由度有四个：角度、范数、局部密度与方向各向异性。角度决定“是否同向”，范数决定“谁天然更显眼”，密度决定局部候选池是否拥挤，各向异性决定空间是否被少数主方向支配。顶级表示学习不是单独优化其中一个量，而是让这四个量在任务上形成可解释的平衡。
+
+\begin{mathbox}[如果你要把本节落实成实验]
+先别急着换模型，先把这四个量测出来：同义查询的 top-$k$ overlap、文档范数分布、局部密度/ hubness、以及主方向占比。只要这些量还没被显式观测，后面的“模型改进”很容易只是换一种不可解释的几何偏差。
+\end{mathbox}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 不要只看单一 recall@10；至少同时报告 rank correlation、top-$k$ overlap、范数分布、邻域稳定性和 filtered recall。
+  \item 训练时明确区分 easy negative、in-batch negative、mined hard negative 与 false negative；否则几何解释会混乱。
+  \item 在索引评估时固定编码器，再比较 HNSW/IVF/PQ 的 latency--recall 曲线，避免把表示改动误当成索引改动。
+  \item 如果检索需要过滤属性，训练阶段就应显式检查属性方向是否与语义方向纠缠。
+  \item 把 reranker 看作条件修正器，而不是兜底器；若一阶段候选质量太差，cross-encoder 只是更昂贵地修补上游。
+\end{itemize}
+\end{conceptbox}
+
+\section{两类最常见的几何错觉}
+\subsection{把分类几何误当成检索几何}
+很多系统在分类验证集上表现很好，却在 dense retrieval 上出现“类内全挤成一团”的问题。原因并不神秘：分类只要求 decision boundary 正确，不要求近邻排序稳定。于是模型学会了把同类样本向少数方向压缩，得到看似清晰的 separation，却丢掉了 retrieval 真正依赖的细粒度邻域结构。
+
+诊断方法很直接：在同一类别内部计算 pairwise distance 的方差、类内 top-$k$ overlap 与 reranker 前候选多样性。如果这些量极度塌缩，而下游检索只能靠 reranker 才恢复质量，就说明表示空间并没有真正学会检索，而只是学会了粗分类。
+
+\subsection{范数偏置与伪相关}
+在内积空间里，范数大的向量天然更容易成为“普适近邻”。这会把流行度、文档长度、训练频次甚至语言风格编码成额外先验，形成一种并不显式但非常稳定的 popularity bias。工程上它会表现为 head 文档过度曝光、tail 文档被压制、hybrid 融合后 lexical head 更难被纠偏。
+
+处理范数偏置并不是机械地做 $L_2$ 归一化；归一化会改变信号分配方式，可能伤害原本有用的置信度信息。更成熟的做法是把范数作为单独可观测量：比较归一化前后排序差异、检查高范数文档的曝光率，并在训练或校准阶段决定范数究竟应该承担多少任务语义。
+
+\section{表示层怎样决定 ANN 与 Reranking 的工作量}
+对 ANN 而言，好的表示会让局部路径更平滑：近邻图中的有效捷径更多，进入正确 basin 所需的 seed 更少，固定 ef 下的 recall 更高。坏表示则会造成路径上大量“伪近邻”，即向量距离近但任务效用低的节点，迫使搜索算法在错误区域反复扩展，表现为 latency 增长却没有对应 recall 收益。
+
+对多阶段检索而言，表示决定了 reranking 的工作量。若一阶段表示已把语义候选压到高召回区域，reranker 只需做细排；若表示连召回边界都没对齐，后续任何 cross-encoder、late interaction 或 agentic re-query 都只是在昂贵地弥补表示缺陷。因此研究 representation learning 时，必须把 encoder、index、reranker 看成一个耦合系统，而不是三个独立模块。
+
+\section*{实验与诊断清单}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 在固定编码器下画出 exact search 与 ANN search 的差距，分离“表示误差”和“索引误差”。
+  \item 按 head / torso / tail 查询切分 workload，观察不同区域的 top-$k$ 稳定性与 filtered recall。
+  \item 比较 cosine、inner product 与 normalized inner product，检查范数是否承担了隐藏先验。
+  \item 对同一模型做不同 negative mining 策略，比较局部密度、hubness 和 ANN budget 需求。
+  \item 测量 reranker 前后的 NDCG 增益；若增益极大但一阶段 recall 较差，说明表示空间需要重做。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 证明：若 $u(q,x)$ 与 $s_\theta(q,x)$ 在所有文档对上都保持同序，则 exact top-$k$ 与最优效用 top-$k$ 一致。由此解释为什么表示误差比 ANN 误差更根本。
+  \item 设计一个实验区分“分类几何好”与“检索几何好”：你会采哪些统计量？为什么它们比单独的 recall 更可信？
+  \item 给定一个内积检索系统，如何判断高范数文档的高曝光是有益置信度还是有害流行度偏置？
+  \item 讨论 filtered ANN 中表示学习的责任边界：哪些问题应该在表示层解决，哪些问题可以留给 planner 或 index？
+  \item 从系统角度解释：为什么一个更好的表示往往会同时改善 latency、recall 与 reranking 成本，而不是只改善其中一项？
+\end{enumerate}
+
+\keytakeaways{表示学习的真正对象是效用排序而非单点标签；局部几何、范数分布和密度结构共同决定 retrieval ceiling；ANN、hybrid 与 reranker 都只能在上游表示允许的范围内工作。}
+
+\researchprompt{把表示质量与 ANN searchability 显式耦合起来，是很值得做的一条线：例如学习一个 joint objective，同时最小化 ranking loss、hubness 指标与 fixed-budget ANN regret。}

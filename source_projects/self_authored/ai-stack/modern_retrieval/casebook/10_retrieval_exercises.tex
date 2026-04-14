@@ -1,0 +1,44 @@
+\chapter{Exercises：候选生成、校准与证据链}
+\chapterabstract{这一章把 retrieval 主线压成一组系统题。做完后，你不该只是知道模块名字，而应该能把一个坏例子拆回 pipeline。}
+\chapterroadmap{先做候选生成题，再做 hybrid 与 rerank，最后做 RAG 证据链与评测题。}
+\retrievalchapterfocus
+
+\begin{exercisebox}[A. Candidate Generation]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 举一个 query family，使得 BM25 明显优于 dense，并解释原因。
+  \item 举一个 query family，使得 dense 优于 lexical，但 reranker 仍然必要。
+  \item 解释为什么 long-document QA 往往对一阶段 recall 更敏感。
+\end{enumerate}
+\end{exercisebox}
+
+\begin{exercisebox}[B. Hybrid and Rerank]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 设计一个最小实验，证明 hybrid 的收益来自条件化校准，而不是简单平均。
+  \item 某系统 hybrid 后平均 Recall@50 提升，但最终回答率不升反降。给出三种可能原因。
+  \item 说明 late interaction 更像“强化召回器”还是“廉价 reranker”，并给出判据。
+\end{enumerate}
+\end{exercisebox}
+
+\begin{designbox}[C. RAG Evidence Chain]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 设计一套 RAG 指标，同时覆盖 document hit、chunk hit、evidence coverage 和 final answer grounding。
+  \item 给一个 packing 策略，使它在固定 token 预算下兼顾相关性与多样性。
+  \item 说明为什么 metadata filter 应该进入 RAG 评测，而不只是检索评测。
+\end{enumerate}
+\end{designbox}
+
+\begin{hintbox}[给教师的用法]
+如果要把这卷讲成顶级课程，最好的课堂组织方式不是按模型讲，而是按坏例子讲。每道题都应该逼学生回答“是哪一层先坏的”。
+\end{hintbox}
+
+\begin{exercisebox}[D. 研究题]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 提出一个 query-aware top-$k$ 定义，使它与 answer utility 更一致。
+  \item 设想一种 failure-atlas-aware training objective，让系统主动减少某类高价值坏例。
+  \item 讨论 retrieval trace 自动标注在产业系统中的可行性与风险。
+\end{enumerate}
+\end{exercisebox}
+
+\keytakeaways{顶级 retrieval 讲义不该只问“谁更强”，而该反复逼问：候选从哪来、分数怎么比较、证据怎么进上下文、最终哪里先坏。}
+
+\researchprompt{可以继续把这些练习扩成一份 retrieval systems practicum，配套 trace、日志和小型评测脚本。}

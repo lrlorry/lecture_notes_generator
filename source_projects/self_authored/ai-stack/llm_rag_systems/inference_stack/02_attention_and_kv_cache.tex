@@ -1,0 +1,131 @@
+\chapter{KV Cache、Paged Attention 与注意力内存管理}
+\chapterabstract{decode 之所以贵，很大程度上是因为历史 token 的 K/V 必须被保存并反复读取。KV cache 因此成为现代 serving 的核心资源，而 paged attention 则是围绕它的内存管理方案。}
+\chapterroadmap{先解释 KV cache 的作用，再讨论内存占用与访问模式，随后介绍 paged attention、GQA/MQA 等缓解思路，最后说明这些机制如何影响 RAG 与 agent 工作负载。}
+\systemschapterfocus
+\section{为什么 KV Cache 才是 Decode 的命门}
+每生成一个新 token，模型都要与历史 token 的 K/V 交互。若没有 KV cache，就要反复重算历史；有了 KV cache，则需要承担显存占用和带宽读取成本。现代 LLM serving 的很多难题，本质上都在围绕这份缓存管理。
+
+当并发请求多、上下文长、输出长时，KV cache 会迅速变成主导资源。此时问题不再只是算得快不快，而是缓存是否放得下、读得动、调得顺。
+
+\section{容量、带宽与活动序列}
+
+若层数为 $N$、头数为 $H$、每头维度为 $d_h$、序列长度为 $L$，
+则 KV cache 占用大致与
+\[
+O(N\cdot L\cdot H\cdot d_h)
+\]
+成正比。多并发请求下，实际占用还要乘以 batch 内活动序列数。
+这使得长上下文和长输出都会直接推高显存压力。
+
+
+注意 decode 每步真正做的工作，不只是一点矩阵运算，更重要的是读整段历史的 K/V。因此即使算力没打满，内存带宽也可能先成为瓶颈。
+
+这也是为什么很多推理优化围绕 cache compression、head sharing 和分页管理展开：它们不是枝节，而是 decode 的命门。
+
+\begin{examplebox}[一个并发场景下的直觉账本]
+设系统同时服务 32 个请求，每个请求当前保留约 4k token 的上下文。哪怕模型权重不变，只要这些请求继续生成，KV cache 就会随活动序列长度持续增长。这里最容易忽略的事实是：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{权重是静态成本}：装载一次后相对稳定。
+  \item \textbf{KV cache 是动态成本}：会随上下文长度、输出长度和并发数一起膨胀。
+  \item \textbf{系统后果}：某些时候不是“模型太大放不下”，而是“同一个模型在当前 workload 下，cache 已经把显存和带宽吃满”。
+\end{itemize}
+所以真正的 serving 预算，必须同时看静态参数预算和动态 cache 预算。
+\end{examplebox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+手段 & 主要缓解什么 & 代价或副作用 \\
+Paged attention & 缓解连续大块分配与碎片问题 & 引入页表/寻址复杂度与调度实现成本 \\
+GQA / MQA & 缓解 KV cache 容量与带宽压力 & 可能牺牲部分多头表达能力 \\
+KV compression / eviction & 缓解超长上下文下的 cache 膨胀 & 可能丢失远程依赖或引入质量退化 \\
+\end{tabularx}
+\end{center}
+
+\systemslocalrecap
+
+\begin{definition}[Active sequence footprint]
+在某一时刻，系统里所有仍在生成中的请求所占用的总 KV cache 容量与带宽需求，称为 \emph{active sequence footprint}。它比单请求上下文长度更能解释真实 decode 压力。
+\end{definition}
+
+\begin{proposition}[异质长度并发下 分页与缓存管理的收益大于单纯扩显存]
+若系统同时处理大量长度差异显著的活动序列，则优化 cache 分配与分页策略，往往比单纯增加静态显存更有效，因为瓶颈常常来自 active sequence footprint 的碎片化与调度失衡，而非权重本身。
+\end{proposition}
+
+\begin{proof}
+异质长度并发会让部分请求很快结束、部分请求长时间占用大块 cache。若分配方式不灵活，显存会被碎片化和长尾请求锁死，即便总容量仍看似够用，decode token rate 也会下降。分页与更细粒度的 cache 管理能改善这种资源错配，因此在异质负载下往往比单纯扩显存更有针对性。
+\end{proof}
+
+\section{Paged Attention、GQA 与缓存管理}
+paged attention 的核心思想，是把 KV cache 以页为粒度管理，减少大块连续显存分配的碎片化问题，让系统更灵活地调度不同请求。GQA/MQA 则通过共享 key/value 头数减少 cache 占用和带宽压力。
+
+但这些方法也都有代价：分页会带来寻址复杂度，共享头可能损失一部分表达能力。系统设计必须在质量、容量与吞吐之间做折中。
+
+\begin{mathbox}[别把“放得下”和“读得动”混成一回事]
+KV cache 管理里至少有两种完全不同的失败：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{容量失败}：显存根本装不下所需 cache，请求被拒、被截断，或被迫频繁换页。
+  \item \textbf{带宽失败}：显存虽然装得下，但 decode 每步都要读太多历史 K/V，导致单 token 延迟变差。
+\end{itemize}
+因此 paged attention、GQA/MQA、量化与压缩未必在解决同一种问题。前者更偏容量与碎片管理，后者常同时触及容量与带宽，但对质量的副作用不同。
+\end{mathbox}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 记录每请求 KV cache 占用，而不是只看模型权重。
+  \item 区分显存容量瓶颈与带宽瓶颈。
+  \item 在长上下文和长输出场景分别评测。
+  \item 评估分页管理引入的调度开销。
+  \item 对 agent/RAG 场景特别关注多轮上下文累积。
+\end{itemize}
+\end{conceptbox}
+
+\section{诊断：是放不下，还是读不动}
+\subsection{只优化权重量化，不看 cache}
+很多系统以为把模型量化后显存就够了，但一到长上下文或高并发场景仍然爆，因为真正膨胀的是 KV cache 而不是静态权重。
+
+因此 serving 里必须把权重与 cache 作为两类不同资源分别管理。
+
+\subsection{缓存碎片与调度失控}
+若 KV cache 分配不合理，会出现显存碎片、多请求迁移开销高、tail latency 恶化等问题。paged attention 的提出正是为了解决这类系统级问题。
+
+这说明推理优化已经不只是算子优化，而是内存系统设计。
+
+\begin{warningbox}[一个常见误诊流程]
+如果线上出现“模型明明量化了，还是一上并发就崩”的现象，优先按这个顺序排查：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先看权重与 KV cache 各自占了多少显存；
+  \item 再看 active sequence length 分布，而不是只看平均上下文长度；
+  \item 再区分是 OOM、频繁 page fault，还是 decode token rate 下降；
+  \item 最后才判断是否需要更激进的 head sharing 或 cache compression。
+\end{enumerate}
+这能避免把“动态 cache 工作负载问题”误判成“静态模型太大”的问题。
+\end{warningbox}
+
+\section*{和 RAG/Agent 工作负载的关系}
+RAG 和 agent 系统往往更依赖长上下文、多轮交互和工具结果回填，因此比普通聊天更容易触发 KV cache 压力。检索阶段若不控制上下文规模，后续 decode 会持续受拖累。
+
+这也是为什么 chunking、packing 与 inference memory management 应该放在一起讨论。
+
+\section*{测什么才算测到点上}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 测量 KV cache 占用随上下文/输出长度的增长。
+  \item 比较 paged attention 前后吞吐与 tail latency。
+  \item 在 GQA/MQA 下评估质量损失与内存收益。
+  \item 分析 RAG 长上下文工作负载的 cache 行为。
+  \item 检查缓存回收与请求结束后的显存复用情况。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 decode 阶段经常是 memory-bound？
+  \item KV cache 与模型权重在显存管理上有什么不同？
+  \item paged attention 解决的核心问题是什么？
+  \item 为什么 RAG 更容易暴露 KV cache 问题？
+  \item 比较 GQA/MQA 的收益与潜在代价。
+\end{enumerate}
+
+\keytakeaways{KV cache 是 LLM decode 的核心资源；paged attention 和 head sharing 等技术本质上是缓存管理与带宽优化；RAG/agent 工作负载会显著放大这一问题。}
+
+\researchprompt{可以研究 retrieval-aware cache budgeting：根据上下文价值决定哪些信息值得进入长驻 cache。}

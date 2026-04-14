@@ -1,0 +1,80 @@
+\chapter{Related Work、Gap-Finding 与文献压缩能力}
+
+\section{Related work 的真正作用}
+很多作者把 related work 当作礼貌性综述，写成“谁做了 A，谁做了 B，谁做了 C”。这几乎没有研究价值。高质量 related work 的作用只有两个：第一，告诉读者你的工作要和哪一类工作对话；第二，证明你提出的问题定义不是凭空拍脑袋，而是从现有文献结构中压缩出来的。
+
+\subsection{不要把 gap 理解成“还没人做过”}
+真正有价值的 gap 很少是 literal nobody has done it。更常见、更高级的 gap 是：
+\begin{enumerate}
+  \item 大家都在解某个 proxy problem，但真正问题被错位了；
+  \item 社区默认某种叙事正确，但边界从未被刻画；
+  \item 不同分支各自解决局部，却缺少统一 framing；
+  \item benchmark、协议或评价方式让某类重要问题长期不可见。
+\end{enumerate}
+这类 gap 比“没人做过某个组合”更硬，因为它们会改变别人如何组织问题空间。
+
+\section{文献压缩能力决定研究品味}
+所谓 taste，很大一部分体现在你如何读文献。初学者读 paper 常是逐篇记笔记；成熟研究者则会把十篇 paper 压成三条 tension、两种失败模式、一个尚未命名的边界。真正高阶的 related work 写作，本质上是一种压缩能力展示。
+
+\subsection{用二维表而不是线性笔记}
+一个实用方法是把文献放进二维表：一维是问题层级，如表示、索引、执行、评测；另一维是目标，如速度、质量、稳健性、可解释性、部署性。这样你会更容易看出：哪些区域过密，哪些区域真空，哪些论文其实在回答不同问题却被混写在一起。
+
+\section{不要让 related work 牵着你走}
+许多作者写 related work 时，把自己越写越小：越写越像某个已有方法的轻微变体。这说明 framing 失败了。更强的做法是先写清自己的问题定义，再去组织 related work，让它为你的 framing 服务，而不是让文献目录替代你的问题定义。
+
+\begin{writingbox}
+related work 的典型高级句式不是“与先前方法不同，我们还考虑了 X”，而是：
+\begin{quote}
+现有工作主要将问题表述为 A，因此着重优化 B；而我们关心的是 C，这要求将评价对象从 D 改写为 E。
+\end{quote}
+这类句子能直接展示你是在重写问题，而不是加一个零件。
+\end{writingbox}
+
+\begin{exercisebox}
+对你当前方向最近读过的二十篇论文做一次压缩：不用标题列表，而是强迫自己写出三条主 tension、三种失败模式、两个被反复忽略的变量。若做不出来，说明你还停留在 paper collection，而不是 problem synthesis。
+\end{exercisebox}
+
+
+\section{Related work 的任务不是列举，而是建立坐标系}
+成熟的 related work section 并不试图证明你读过很多，而是帮助 reviewer 建立一张地图：现有工作按什么原则分组，各组分别回答了什么问题，又遗漏了什么。没有坐标系的引用，只会制造信息噪音。
+
+\section{Gap 不是“还没人做”，而是“现有语言解释不了”}
+最有力量的 gap 往往不是对象空白，而是解释空白、评价空白、边界空白。也就是说，不是因为社区没想到，而是因为大家虽做了很多，却还缺一套足够精确的语言或 protocol 去说清关键现象。这类 gap 比“新任务空白”更高级，也更容易形成 lasting contribution。
+
+\section{文献压缩训练：把二十篇 paper 压成一页问题地图}
+高水平相关工作能力，本质上是一种压缩能力。请强迫自己把二十篇论文压成一页：三类问题、三种默认叙事、三条主要 tension、两个未被清楚命名的边界。能做到这一步，说明你已经从 \enquote{paper collection} 进入 \enquote{problem synthesis} 了。
+
+\section{真假 gap 的区别}
+假 gap 常见于“还没人把 A 和 B 拼起来”；真 gap 更常见于“大家一直在用 C 的语言说问题，但关键现象其实发生在 D”。前者往往寿命短；后者更可能形成 lasting contribution。训练 taste 的关键之一，就是迅速分辨哪一种 gap 值得押注。
+
+
+\section{Related work 最好按“问题重写”而不是按“对象类别”组织}
+许多作者写相关工作时，按模型、系统、数据集、任务一类类列举，看似完整，实则失焦。更高阶的组织方式，是按问题重写来分组：谁把问题表述为 proxy optimization，谁把问题表述为 deployment trade-off，谁在做 diagnosis，谁在改 protocol。这样写的好处是，引用不再只是背景知识，而是直接参与 definition of the gap。你不是在报菜名，而是在建立一个能容纳自己工作的坐标系。
+
+\begin{protocolbox}
+起草 related work 时，先不要写段落。先画一张两层地图：上层写三到四种问题表述，下层把代表性论文挂到各自表述下面，再写一句“每组的盲区是什么”。最后再把这张地图翻译成 prose。这样写出来的相关工作，天然更有压缩力，也更能服务你的 gap-finding。
+\end{protocolbox}
+
+\section{高级 gap 往往来自“现有语言不够精确”}
+最值得押注的 gap，常常不是没人做过，而是大家虽然做了很多，却一直在用一套过粗的语言说问题。比如把本应被讨论为 failure boundary 的现象，一直写成平均性能问题；把本应被讨论为 protocol validity 的问题，一直写成 dataset size 问题。识别这种“语言失配”，比发现一个对象空白更接近顶级研究判断，因为它真正改变的是社区如何思考。
+
+
+\section{一个可直接使用的 Gap Taxonomy}
+当你说\enquote{我们发现了一个 gap}时，最好立刻问：这是哪一种 gap？把 gap 命名清楚，相关工作就会从罗列文献，变成真正的 framing 工具。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.18\textwidth} p{0.22\textwidth} p{0.24\textwidth} X}
+\toprule
+Gap 类型 & 典型症状 & 更硬的写法 & 低水平写法 \\ \midrule
+对象空白 & 某类场景很少被研究 & 说明该对象为何会改变问题结构 & 只是说\enquote{没人做过这个场景} \\ \midrule
+边界空白 & 社区默认结论成立，但失效区间不清 & 明确指出 failure boundary 未被刻画 & 只说\enquote{现有方法在某些情况下不好} \\ \midrule
+解释空白 & 现象存在，但机制与替代解释未分离 & 强调需要 diagnosis 或 intervention & 只说\enquote{原因仍不清楚} \\ \midrule
+协议空白 & benchmark / metric / protocol 掩盖关键现象 & 说明评价方式如何扭曲结论 & 只说\enquote{我们提出了一个新 benchmark} \\ \midrule
+语言空白 & 大家在用过粗的语言谈问题 & 指出问题需要被重新命名或重写 & 只说\enquote{我们提供了一个新视角} \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{casebox}
+真正高级的 gap 说明，往往长得像这样：\enquote{Existing work treats filtered retrieval as average-case index optimization; our reading of the literature suggests the unresolved issue is instead a boundary problem: when budgets tighten and selectivity becomes moderate, the average-case framing hides systematic regret.} 这句话之所以有力，不是因为术语华丽，而是因为它同时完成了\enquote{归类旧文献}与\enquote{重写问题}两件事。
+\end{casebox}

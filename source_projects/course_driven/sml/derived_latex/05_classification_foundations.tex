@@ -1,0 +1,429 @@
+% =========================
+% 05_classification_foundations.tex
+% =========================
+
+\section{Classification Foundations}
+
+\subsection{这一块在整门课中的位置}
+
+前面几章的主角一直是回归：目标值是连续的，误差可以写成平方误差。
+
+这一章开始，问题类型变了：
+
+\begin{quote}
+目标不再是预测一个连续数值，而是把输入分到若干离散类别中。
+\end{quote}
+
+这带来三个根本变化：
+
+\begin{enumerate}
+  \item 输出空间从 $\mathbb{R}$ 变成离散 label space；
+  \item 评估标准不再自然地是平方误差；
+  \item 决策问题开始和 inference 问题分开。
+\end{enumerate}
+
+\paragraph{本章的角色}
+这一章先不急着上 logistic regression。
+它先搭地基：
+
+\begin{itemize}
+  \item 什么是 classification task
+  \item 怎么表示 class label
+  \item decision theory 在干什么
+  \item 为什么 least squares 在分类里不自然
+  \item perceptron 在历史上解决了什么问题
+\end{itemize}
+
+\subsection{本章必须带走什么}
+
+\begin{enumerate}
+  \item 知道 classification 和 regression 的本质区别。
+  \item 会写 binary / one-hot 这两种 label representation。
+  \item 知道 inference 与 decision 不是同一件事。
+  \item 知道最小分类错误率对应的 Bayes decision rule。
+  \item 知道实际决策往往不只关心 error，还关心 loss、balanced metric、reject option。
+  \item 知道三条分类路线：discriminant function、generative model、discriminative model。
+  \item 知道 least squares 为什么不适合做分类主角。
+  \item 知道 perceptron 的基本想法与局限。
+\end{enumerate}
+
+\subsection{什么是 classification task}
+
+分类任务的目标是：
+\begin{quote}
+给定输入 $x$，把它分配到 $K$ 个离散类别中的一个。
+\end{quote}
+
+所以分类不是“估计一个数”，而是“划分输入空间并做类别决策”。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week03/slide_7.jpg}
+  \caption{A classification task：把输入映射到离散类别。}
+\end{figure}
+
+\subsection{类标记怎么表示：binary 与 one-hot}
+
+对于二分类，常见表示是
+\[
+t\in\{0,1\}.
+\]
+
+对于多分类，常见表示是 one-hot 向量：
+\[
+\mathbf{t}=(0,\dots,1,\dots,0)^\top.
+\]
+
+\paragraph{必须理解}
+表示方式不是细节，它会影响：
+
+\begin{itemize}
+  \item 损失函数怎么写
+  \item 模型输出层怎么设计
+  \item 参数如何解释
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week03/slide_8.jpg}
+  \caption{Notation for classes：binary 与 one-hot 是后面所有分类模型的输入语法。}
+\end{figure}
+
+\subsection{Inference 与 decision：先理解，再行动}
+
+decision theory 的基本分工是：
+
+\begin{itemize}
+  \item inference：估计不确定性结构，例如 $p(C_k\mid x)$
+  \item decision：在这些不确定性之上，选择一个具体动作
+\end{itemize}
+
+\paragraph{必须理解}
+这两者不是一回事。
+先知道“各类有多可能”，再谈“应该做什么决策”。
+
+\[
+p(C_k\mid x) = \frac{p(x\mid C_k)p(C_k)}{p(x)}.
+\]
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week03/slide_9.jpg}
+  \caption{A primer on decision theory：inference 与 decision 的分工。}
+\end{figure}
+
+\subsection{最小分类错误率：Bayes decision rule}
+
+如果目标只是最小化 0-1 classification error，
+那么最优规则很简单：
+
+\begin{quote}
+把 $x$ 分给 posterior probability 最大的类别。
+\end{quote}
+
+也就是
+\[
+\hat{C}(x)=\arg\max_k p(C_k\mid x).
+\]
+
+\paragraph{必须理解}
+这是 classification 里最核心的一条 rule：
+一旦 inference 做出来，最小错误率决策本身反而很简单。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week03/slide_10.jpg}
+  \caption{Minimise error：最小误分类率对应 posterior 最大的类别。}
+\end{figure}
+
+\subsection{为什么只看 error 可能不够}
+
+真实问题里，不同错误的代价往往不同。
+
+比如医疗诊断里：
+\begin{itemize}
+  \item 把重病判成没病，代价极高；
+  \item 把没病判成有病，也有代价，但通常不同。
+\end{itemize}
+
+所以只最小化分类错误数，并不一定是好决策。
+
+\paragraph{必须理解}
+分类的最终目标常常不是“少错几个”，而是：
+\begin{quote}
+在具体业务代价下做更合理的决策。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.68\textwidth]{figs/week03/slide_11.jpg}
+  \caption{Minimising classification error 的局限：不同类型错误可能代价不同。}
+\end{figure}
+
+\subsection{Minimise loss, balanced metric, reject option}
+
+更一般地，我们可以引入 loss matrix：
+\[
+\mathbb{E}[L] = \sum_k \sum_j L_{kj}\, p(x,C_k)\,dx
+\]
+并让决策规则最小化期望损失。
+
+此外，还可能考虑：
+\begin{itemize}
+  \item balanced accuracy
+  \item class imbalance
+  \item reject option
+\end{itemize}
+
+\paragraph{必须理解}
+分类不是只有一个统一答案。
+metric 和 decision rule 会随着任务代价结构变化而变化。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figs/week03/slide_12.jpg}
+  \caption{Minimise loss / balanced metric / reject option：分类决策不只是最小错误率。}
+\end{figure}
+
+\subsection{从 posterior 看 decision boundary}
+
+看 class-conditional density 与 posterior probability 的图时，一个非常重要的直觉是：
+
+\begin{quote}
+真正决定分类边界的，是 posterior 的比较，而不是单个 class-conditional 的某个局部形状。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figs/week03/slide_13.jpg}
+  \caption{class-conditional densities 与 posterior probabilities 的对照。}
+\end{figure}
+
+\subsection{三条分类路线：discriminant / generative / discriminative}
+
+课程把分类模型分成三条路线：
+
+\begin{enumerate}
+  \item \textbf{Discriminant function}: 直接学一个函数，把输入映到类别
+  \item \textbf{Generative model}: 学 $p(x\mid C_k)$ 和 $p(C_k)$，再由 Bayes 得到 posterior
+  \item \textbf{Discriminative model}: 直接学 $p(C_k\mid x)$
+\end{enumerate}
+
+\paragraph{必须理解}
+这不是术语堆砌，而是三种截然不同的建模哲学。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week03/slide_14.jpg}
+  \caption{Three types of models for decision problems：三条分类路线。}
+\end{figure}
+
+\subsection{把分类放回监督学习的大图景}
+
+分类不是孤立的。
+它仍然放在监督学习的标准流水线里：
+
+\begin{itemize}
+  \item 定义模型
+  \item 选目标函数
+  \item 学参数
+  \item 对新数据做 prediction / decision
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week03/slide_15.jpg}
+  \caption{A modular view of supervised ML：分类仍是监督学习流水线的一部分。}
+\end{figure}
+
+\subsection{Discriminant function：最直接的分类方式}
+
+最简单的二分类 discriminant function 写作
+\[
+y(x)=\mathbf{w}^\top x + w_0.
+\]
+
+决策规则是：
+\[
+y(x)\ge 0 \Rightarrow C_1,
+\qquad
+y(x)<0 \Rightarrow C_2.
+\]
+
+\paragraph{必须理解}
+这里 $y(x)$ 本身未必是概率，
+它首先只是一个用于划分决策区域的分数函数。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week03/slide_17.jpg}
+  \caption{Discriminant function：线性函数直接把输入空间切成两半。}
+\end{figure}
+
+\subsection{多分类 discriminant 的麻烦}
+
+如果直接把一堆二分类器拼起来做多分类，会出现 ambiguous region。
+
+这说明：
+\begin{quote}
+多分类不是简单堆几个二分类器就天然干净了。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figs/week03/slide_18.jpg}
+  \caption{多个二分类 discriminant 拼接时会出现歧义区域。}
+\end{figure}
+
+\subsection{多类线性 discriminant 的几何直觉}
+
+多类线性 discriminant 可以写成
+\[
+y_k(x)=\mathbf{w}_k^\top x + w_{k0},
+\qquad
+\hat{C}(x)=\arg\max_k y_k(x).
+\]
+
+其决策区域通常是由线性边界拼出的凸区域。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week03/slide_19.jpg}
+  \caption{Multiclass linear discriminant 的几何直觉。}
+\end{figure}
+
+\subsection{为什么 least squares 不适合分类主线}
+
+虽然可以把 one-hot target 和线性模型硬连起来，再用 least squares 学参数，
+但这不是很自然。
+
+本质原因是：
+
+\begin{quote}
+分类真正关心的是点在分隔面的哪一边，而不是离分隔面有多远。
+\end{quote}
+
+least squares 会把“距离多远”也当作优化重点，
+于是目标和任务需求不匹配。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week03/slide_20.jpg}
+  \caption{Can we use least squares for classification? 可以，但不自然。}
+\end{figure}
+
+\subsection{Mismatch：分类不该过度在意离边界有多远}
+
+如果点已经在正确一侧，
+分类任务通常并不在乎它是离边界 0.1 还是 100。
+
+但 least squares 会在乎。
+这正是它和分类任务的 mismatch。
+
+\paragraph{必须理解}
+这也是为什么分类后来会走向：
+\begin{itemize}
+  \item perceptron-style update
+  \item probabilistic classification
+  \item margin-based thinking
+\end{itemize}
+
+\subsection{Perceptron：历史上第一个重要分类学习规则}
+
+Perceptron 的基本思路很朴素：
+
+\begin{itemize}
+  \item 如果当前样本被分错，就用它来更新权重
+  \item 如果分对，就不更新
+\end{itemize}
+
+其 spirit 是：
+\begin{quote}
+只处理那些真正影响分类边界的错分点。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week03/slide_22.jpg}
+  \caption{Perceptron：只对错分样本做更新。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figs/week03/slide_23.jpg}
+  \caption{Perceptron 收敛过程的直观图。}
+\end{figure}
+
+\subsection{Perceptron 的能力与局限}
+
+如果训练数据线性可分，perceptron 会在有限步内找到一个可分解。  
+但如果数据不可分，它就没有这样的保证。
+
+\paragraph{必须理解}
+perceptron 的历史意义很大，但它也暴露了一个根本问题：
+
+\begin{quote}
+只靠硬分类规则，不足以处理现实世界中重叠、噪声和不确定性。
+\end{quote}
+
+这就自然把我们推向下一章的 probabilistic classification。
+
+\subsection{这一章必须记住的公式总表}
+
+\[
+p(C_k\mid x)=\frac{p(x\mid C_k)p(C_k)}{p(x)}
+\]
+
+\[
+\hat{C}(x)=\arg\max_k p(C_k\mid x)
+\]
+
+\[
+y(x)=\mathbf{w}^\top x+w_0
+\]
+
+\[
+\hat{C}(x)=\arg\max_k y_k(x)
+\]
+
+\subsection{这一章必须会解释的内容}
+
+\begin{enumerate}
+  \item classification 和 regression 的本质区别。
+  \item inference 和 decision 为什么不是一回事。
+  \item Bayes decision rule 为什么是 posterior 最大的类别。
+  \item least squares 为什么与分类目标 mismatch。
+  \item perceptron 为什么只更新错分样本。
+\end{enumerate}
+
+\subsection{这一章最容易混淆的点}
+
+\subsubsection*{混淆 1：classification 就是把 regression 的输出截断一下}
+不是。任务结构、损失与决策规则都变了。
+
+\subsubsection*{混淆 2：posterior 最大 = 模型已经做完全部事情}
+不是。那只是 inference 结果，真正行动还要结合 loss / decision rule。
+
+\subsubsection*{混淆 3：least squares 不能做分类}
+不是“不能”，而是“不自然、通常不是最好”。
+
+\subsubsection*{混淆 4：perceptron 是 logistic regression}
+不是。前者是硬分类更新规则，后者是概率模型。
+
+\subsection{教授会怎么出题}
+
+\begin{enumerate}
+  \item 让你解释 classification 和 regression 的区别。
+  \item 问 inference 和 decision 的区别。
+  \item 让你写最小分类错误率下的 Bayes decision rule。
+  \item 问：为什么最小 error 不一定是合理的真实决策目标？
+  \item 问：为什么 least squares 和 classification task mismatch？
+  \item 问：perceptron 在什么条件下有收敛保证？
+\end{enumerate}
+
+\subsection{本章一句话总结}
+
+\begin{quote}
+Classification foundations 真正建立的是：分类不是单纯“画一条线”，
+而是把表示、推断、损失与决策整合到一起的问题。
+\end{quote}

@@ -1,0 +1,24 @@
+# Machine-local path config for course-driven upstream sources.
+# Absolute paths and glob patterns are intentionally kept separate from
+# configs/source_registry.yaml, which stores repo-level metadata.
+
+projects:
+  sml:
+    type: course_driven
+    raw_sources:
+      ppt: "/Users/apple/Documents/26 s1/COMP8600 sml/w*/"
+      tutor: "/Users/apple/github/sml/week*/"
+      labs: "source_projects/course_driven/sml/raw_sources/labs/README.md"
+      ipynb: "/Users/apple/github/sml/week*/"
+      assignments: "/Users/apple/github/sml/a*/"
+    derived_latex: "source_projects/course_driven/sml/derived_latex"
+
+  dl:
+    type: course_driven
+    raw_sources:
+      ppt: "/Users/apple/Documents/26 s1/COMP6242 dl/"
+      tutor: "source_projects/course_driven/dl/raw_sources/tutor/README.md"
+      labs: "/Users/apple/github/dl/lab*/"
+      ipynb: "/Users/apple/github/dl/lab*/"
+      assignments: "/Users/apple/Documents/26 s1/COMP6242 dl/project/"
+    derived_latex: "source_projects/course_driven/dl/derived_latex"

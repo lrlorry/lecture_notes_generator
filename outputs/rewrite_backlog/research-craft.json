@@ -1,0 +1,73 @@
+{
+  "project": {
+    "project_name": "Research Craft",
+    "project_type": "self_authored",
+    "editorial_role": {
+      "primary_function": [
+        "prose_style_source",
+        "framing_and_transition_reference"
+      ],
+      "strongest_for": [
+        "chapter_openings",
+        "section_transitions",
+        "argument_flow_and_claim_discipline"
+      ],
+      "avoid_as_default": [
+        "standalone_template_for_high_density_technical_content"
+      ],
+      "extraction_bias": {
+        "prefer": [
+          "introduction_fragments",
+          "framing_passages",
+          "transition_sections"
+        ],
+        "avoid_by_default": [
+          "using_prose_strength_as_a_proxy_for_technical_depth"
+        ]
+      }
+    }
+  },
+  "advisory_only": false,
+  "backlog": {
+    "gating_status": "targeted_pilot_after_blockers",
+    "recommended_rewrite_mode": "Run a prose-framing rewrite pass: stabilize entrypoints and notation, then refine openings, transitions, and claim discipline.",
+    "immediate_backlog": [],
+    "deferred_backlog": [
+      {
+        "task_id": "style_only-style_curation-01",
+        "priority": "P3",
+        "workstream": "style_curation",
+        "title": "House-style sample pool is still too noisy",
+        "objective": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+        "target_files": [
+          "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex"
+        ],
+        "depends_on": [
+          "notation_map"
+        ],
+        "success_signal": "a small, clean set of reusable style samples exists without obvious anti-pattern bleed."
+      }
+    ],
+    "pilot_candidates": [
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.; Fits the project's transition-oriented editorial role.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/problem_framing_and_writing/chapters/ch09_titles_abstracts_intros.tex",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      }
+    ],
+    "sequencing_notes": [
+      "Burn down P0 items before starting any broad rewrite pass.",
+      "Treat framing and transitions as the main reusable asset; do not overread current prose as full technical depth.",
+      "Use deferred tasks to shape the second wave after the first structural pass is stable.",
+      "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+    ],
+    "backlog_summary": "Research Craft is currently in `targeted_pilot_after_blockers` mode. Its primary value remains prose_style_source, framing_and_transition_reference. The backlog now contains 0 immediate tasks, 1 deferred tasks, and 2 pilot candidates."
+  }
+}

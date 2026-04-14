@@ -1,0 +1,311 @@
+
+\section{信息边界与现代专题：什么本来就不可能，什么虽然可能却未必算得出来}
+
+\begin{logicbox}
+高维理论到最后一定会进入边界视角：几何边界、统计边界、信息边界、计算边界缺一不可。
+\end{logicbox}
+
+\begin{questionbox}
+\textbf{读这一章时优先辨清层级：}
+\begin{itemize}[leftmargin=2em]
+  \item 信息论下界回答“本来就不可能吗？”
+  \item 统计-计算差距回答“虽然可能，但高效算法能做到吗？”
+  \item planted hardness 和 average-case hardness 回答“随机模型里为什么也会出现算法门槛？”
+\end{itemize}
+\end{questionbox}
+
+\subsection{信息论下界：什么问题本来就不可能}
+在设计任何方法之前，先问一个更高层的问题：问题本身是否在信息论上可恢复？若某个参数类太大、噪声太强、样本太少，任何估计器都无法把不同对象区分开，那么算法失败就不应被误解为实现不够好。Fano、Le Cam 和 packing-type 下界正是在系统地量化这种不可区分性。
+
+信息论下界的价值，在于告诉你“门槛本来就在这里”。只有知道门槛，谈上界和算法改进才有坐标系。
+
+\subsection{Fano 不等式：为什么“很多模型彼此难分”会直接压出 minimax 下界}
+Fano 不等式是高维下界世界里最值得早点学会的一把主工具。它的精神并不复杂：若我们能构造出许多彼此分得开、但在观测分布上又彼此难分的候选参数，那么任何方法都无法稳定地区分它们，于是估计误差下界就被迫出现。
+
+这一语言之所以强大，是因为它把“下界”从神秘艺术变成了一种构造游戏：你需要同时设计参数集合的几何分离度，以及观测分布的统计近邻性。只要这两件事同时成立，任何算法都会被信息瓶颈卡住。
+
+主讲义里单独放这一节，是为了让读者建立真正的下界直觉：下界不是反面教材，而是在告诉你“问题本身最少要付多少钱”。
+
+\subsection{Le Cam 方法：为什么两点不可分辨已经足够制造不可能性}
+与 Fano 的多假设框架相比，Le Cam 更像下界世界的最小模板。它把问题压缩成两个彼此接近的候选模型，然后证明任何程序都难以判断自己面对的是哪一个。虽然结构更简单，但威力一点不小。
+
+这套方法的美感在于朴素：很多时候，你根本不需要构造一个庞大的 packing set，只需要找出两种在观测层面几乎混在一起、却在目标量上差异显著的情形，不可能性就已经成立。对初学者而言，Le Cam 也是进入 minimax 下界最友好的入口。
+
+\subsection{统计-计算差距：可恢复不等于可高效恢复}
+有些问题在信息论上可做，但需要的算法可能非常昂贵；而多项式时间算法只能在更强信号、更优结构下成功。这就是 statistical-computational gap。它提醒我们：高维问题的极限不只受样本控制，还受可计算性控制。弱信号也许理论上能被穷举法抓到，但在现实时间预算里根本不算可做。
+
+这类现象在 planted clique、某些张量问题、稀疏 PCA、社区检测等模型中都反复出现。它迫使高维理论研究者同时具备统计眼光和复杂性眼光。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+章节 & 核心问题 & 典型结论形态 \\
+统计章 & 有结构时能否稳定估计 & 上界、oracle inequality、error rate \\
+优化章 & 这种恢复能否被可计算代理实现 & 凸松弛、相变、dual certificate \\
+边界章 & 这些结论是否已经接近极限 & Fano、Le Cam、statistical-computational gap \\
+现代专题 & 旧边界语言在哪些地方需要升级 & double descent、鲁棒性、后验几何、高维推断 \\
+\end{tabularx}
+\end{center}
+
+\begin{takeawaybox}
+若把第 5--8 章连起来读，顺序其实非常自然：统计章先给出“能做到什么”，优化章说明“怎样算出来”，边界章追问“是不是已经逼近极限”，现代专题再问“哪些旧语言在新现象下必须升级”。
+\end{takeawaybox}
+
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}]
+\draw[->] (0,0) -- (5.6,0) node[right] {信号强度 / 样本量};
+\draw[->] (0,0) -- (0,4.3) node[above] {问题复杂度};
+\fill[red!15] (0.2,2.9) rectangle (5.2,4.0);
+\fill[orange!18] (0.2,1.6) rectangle (5.2,2.9);
+\fill[green!16] (0.2,0.3) rectangle (5.2,1.6);
+\node[red!60!black] at (2.7,3.45) {信息论上也不可恢复};
+\node[orange!70!black] at (2.7,2.25) {信息上可行，但高效计算可能仍困难};
+\node[green!40!black] at (2.7,0.95) {统计上可行且存在高效算法};
+\draw[dashed] (0.2,1.6) -- (5.2,1.6);
+\draw[dashed] (0.2,2.9) -- (5.2,2.9);
+\end{tikzpicture}
+\caption{统计边界与计算边界的分层直觉：可恢复不等于可高效恢复。}
+\end{figure}
+
+\subsection{planted problems 与 average-case hardness：为什么随机模型里也会长出算法边界}
+很多人一听“hardness”就想到最坏情形复杂度，但高维统计里更刺手的问题常常来自 average-case hardness。也就是说，即便数据看起来是随机生成的，只要其中埋了某种微弱结构，算法也可能在大范围参数区间内被卡住。
+
+planted clique、某些 sparse PCA 区域、张量分解中的低信噪比相位，都是这一思想的经典例子。它们告诉我们：统计上能检测到的结构，不一定能被多项式时间算法稳定利用。于是“是否存在方法”与“是否存在高效方法”之间，就出现了真正有内容的裂缝。
+
+把这节放在统计--计算差距之后最合适，因为它为那条抽象裂缝提供了最具体的试验场。你会第一次真正感受到：边界不是数学家的洁癖，而是决定研究目标和方法承诺的现实约束。
+
+
+\subsection*{补讲：Fano 与 Le Cam 的分工}
+Fano 与 Le Cam 经常一起出现，但它们服务的 lower bound 机制并不相同。Le Cam 最像“两点不可分辨就已经足够糟糕”的局部论证；Fano 则更像“许多模型彼此难分，于是全局多选一问题不可能”的打包论证。前者简洁、锋利，后者更适合处理大量候选参数集合与 packing construction。
+
+\begin{theorem}[Le Cam 两点法，原型]
+若两个概率分布 $P_0,P_1$ 在观测空间上足够接近，而对应参数间距离至少为 $2\delta$，则任何估计器的最坏情形误差至少为常数量级的 $\delta$。接近性可以用 total variation、Hellinger 或 KL 量化。
+\end{theorem}
+
+\begin{theorem}[Fano 不等式，原型]
+若参数集合里存在大小为 $M$ 的 packing，且各模型间 KL 散度平均不太大，则多分类错误率有正下界，从而 minimax 估计误差也有对应下界。
+\end{theorem}
+
+\subsection{把 Fano 真正算一遍：稀疏 Gaussian sequence 的原型}
+
+只知道 Fano 的口号还不够，真正会用它，至少要完整走过一次最小原型。最适合入门的对象是 Gaussian sequence model：
+\[
+y=\theta^\star+\varepsilon,\qquad \varepsilon\sim\cN(0,\sigma^2 I_p),
+\]
+并假设 $\theta^\star$ 是 $s$-稀疏的。
+
+目标是证明 minimax 风险至少有 $\sigma^2 s\log(p/s)$ 量级。Fano 证明通常分四步：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{构造 packing}：在 $s$-稀疏集合中选出一批向量 $\{\theta^1,\dots,\theta^M\}$，使得任意两点的 $\ell_2$ 距离都至少是 $2\delta$。
+  \item \textbf{控制 KL}：Gaussian 模型下
+\[
+\mathrm{KL}(P_{\theta^i}\,\|\,P_{\theta^j})=\frac{\|\theta^i-\theta^j\|_2^2}{2\sigma^2}.
+\]
+  \item \textbf{让候选彼此“够远但又不太可分”}：把 packing 半径设成 $\delta^2\asymp \sigma^2 s\log(p/s)$，便能同时控制几何分离度和平均 KL。
+  \item \textbf{调用 Fano}：若平均 KL 不超过 $c\log M$，则多分类错误率有常数下界，于是任意估计器都不可能把误差做得比 $\delta$ 更小。
+\end{enumerate}
+
+\begin{examplebox}
+\textbf{为什么这里会冒出 $s\log(p/s)$？}
+\begin{itemize}[leftmargin=2em]
+  \item $s$ 来自“有效自由度”：你真正要区分的是 $s$ 个活跃坐标上的信号。
+  \item $\log(p/s)$ 来自组合复杂度：从 $p$ 个坐标里挑 $s$ 个支撑集，候选数约为 $\binom{p}{s}$。
+  \item 因此 packing 的对数量级就是 $s\log(p/s)$，而 KL 预算要和这个量级平衡。
+\end{itemize}
+这就是为什么同一个量级会在稀疏估计上界和下界里同时出现。
+\end{examplebox}
+
+\begin{takeawaybox}
+Fano 不是凭空“变出”下界，而是在做一场平衡：候选必须足够多、彼此足够远，但在观测上又不能太容易区分。$s\log(p/s)$ 就是这场平衡在稀疏问题里的自然产物。
+\end{takeawaybox}
+
+\subsection*{补讲：average-case hardness 为什么值得单独学}
+最容易误解的一点是：信息论下界回答“本来就不可能”；计算边界回答“虽然信息上可行，但高效算法未必能做”。average-case hardness 特别关键，因为许多现代高维模型并不是 adversarial worst-case，而是带随机结构的 planted model。若连这里都出现困难，那说明障碍更接近结构本体，而不是恶意输入。
+
+\begin{examplebox}
+\textbf{Le Cam 和 Fano 该怎么选？}
+\begin{itemize}[leftmargin=2em]
+  \item 若你只需要说明“哪怕在两个候选之间也很难分”，优先用 Le Cam，两点法最短也最锋利。
+  \item 若你要说明“整个高维参数类太大，组合复杂度本身就压出了困难”，优先用 Fano。
+  \item 若论文最后下界里出现了 $\log M$、packing number、Varshamov--Gilbert 之类词汇，十有八九走的是 Fano 路线。
+  \item 若论文在反复比较 total variation、Hellinger 或两分布混合风险，十有八九走的是 Le Cam 路线。
+\end{itemize}
+\end{examplebox}
+
+
+\subsection{把 lower bound 设计成工作流：packing、testing reduction 与距离选择}
+
+很多人第一次学 lower bound 时会觉得它像“凭经验构造”。其实高质量下界证明通常遵循稳定的工作流。你真正需要做的，不是凭直觉乱试，而是依次回答四个问题。
+
+\textbf{第一问：我要下界的损失是什么？} 是 $\ell_2$ 误差、预测误差、支持恢复错误率，还是检测问题里的 type-I / type-II error？不同损失决定你需要在参数空间里构造怎样的分离半径。
+
+\textbf{第二问：我该选哪种 reduction？} 若你能用两个候选就把问题压垮，Le Cam 往往最短；若困难来自海量候选模型的组合复杂度，Fano 更自然；若损失按坐标分解、且每个坐标都能制造局部困难，Assouad 往往更锋利。
+
+\textbf{第三问：该用什么统计距离控制可区分性？} KL 最常见，因为在独立样本模型里易于相加；TV 与 Hellinger 在两点法里非常自然；$\chi^2$ 与 second moment 则在 planted detection 问题中经常更顺手。成熟读者看到下界时，应该先认出作者选的是哪一种“距离预算”。
+
+\textbf{第四问：分离半径要选多大？} 这是最关键也最容易做坏的一步。半径选太小，下界弱；半径选太大，模型间 KL 会爆掉，Fano 或 Le Cam 的前提不成立。好下界总是在做一场平衡：\textbf{候选之间必须在目标损失上足够远，但在观测分布上又不能太容易分开。}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+工具 & 最自然的场景 & 你需要构造什么 \\
+Le Cam & 两点已足够制造困难 & 一对统计上接近、参数上分离的候选 \\
+Fano & 大规模 packing、组合复杂度主导 & 大小为 $M$ 的参数包 + KL 预算 \\
+Assouad & 坐标级别可翻转、Hamming 结构明显 & 超立方体参数族 + 邻点不可分辨性 \\
+\end{tabularx}
+\end{center}
+
+\begin{examplebox}
+\textbf{稀疏问题为什么常走 Varshamov--Gilbert + Fano？}
+
+因为困难的根源常常不是“两点太像”，而是“可能的支撑集太多”。对 $s$-稀疏模型，参数空间天然带有组合结构，存在大小约为 $\exp\{c s\log(p/s)\}$ 的良好 packing。于是：
+\begin{itemize}[leftmargin=2em]
+  \item packing 大小给出 $\log M\asymp s\log(p/s)$；
+  \item Gaussian 噪声下 KL 与欧氏距离平方成正比；
+  \item 选择半径 $\delta^2\asymp \sigma^2 s\log(p/s)$，便能让“几何分离”和“统计不可分”同时成立。
+\end{itemize}
+这就是为什么稀疏问题的 minimax 下界总会回到那条熟悉的尺度。
+\end{examplebox}
+
+\begin{warningbox}
+\textbf{做 lower bound 时最常见的三种失误：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 只顾把候选点拉远，却忘了控制 KL，导致 Fano 根本无法调用；
+  \item 只用两点法，却试图证明组合复杂度主导的 sharp 下界，结果常数或对数项全丢；
+  \item 先写下结论再反推构造，导致参数族不满足原问题的结构约束（例如并不真的稀疏、低秩或正定）。
+\end{enumerate}
+\end{warningbox}
+
+\begin{takeawaybox}
+真正会做下界的人，脑中不是只装着一个定理名字，而是装着一张配方表：\textbf{损失度量、参数 packing、统计距离、reduction 方式、半径平衡。} 这五件事一旦建立，lower bound 就从“黑魔法”变成了技术工作流。
+\end{takeawaybox}
+
+
+
+
+\subsection{Assouad 引理：当困难按坐标分解时，为什么超立方体最自然}
+
+Fano 适合“大 packing”，Le Cam 适合“两点法”，而 Assouad 适合另一种经常被忽视但极其高效的结构：\textbf{参数本身天然带有坐标翻转的超立方体结构}。例如某个参数可以写成 $\theta^\nu$，其中 $\nu\in\{0,1\}^d$，不同坐标代表不同局部选择。若相邻顶点在统计上难分，那么整体估计误差就会沿着 Hamming 方向被累加出来。
+
+\begin{theorem}[Assouad，引理原型]
+设参数族 $\{\theta^\nu:\nu\in\{0,1\}^d\}$ 以超立方体索引，且若 $\nu,\nu'$ 只在一个坐标上不同，则对应分布 $P_\nu,P_{\nu'}$ 足够接近。若目标损失与 Hamming 距离线性相关，则 minimax 风险至少为
+\[
+\text{(单坐标损失)}\times d\times \text{(单坐标测试错误率)}.
+\]
+也就是说：局部不可分辨性会在 $d$ 个坐标上累加成整体下界。
+\end{theorem}
+
+\begin{examplebox}
+\textbf{什么时候 Assouad 比 Fano 更顺手？}
+\begin{itemize}[leftmargin=2em]
+  \item 当参数本身像一个由许多局部 bit 决定的对象，例如分段常数函数、密度估计里的 histogram bin、图像上的像素块、或逐坐标符号模式时；
+  \item 当你要下界的损失天然按坐标累加，例如 Hamming 损失、$\ell_1$ 型损失、逐块分类错误数；
+  \item 当困难不是“候选太多”，而是“每个局部 bit 都很难判断”，此时 Assouad 往往比 Fano 更直接。
+\end{itemize}
+\end{examplebox}
+
+\begin{takeawaybox}
+Le Cam 抓的是“至少两点难分”，Fano 抓的是“很多全局候选难分”，Assouad 抓的是“许多局部坐标分别难分并会累加”。三者不是替代关系，而是三种不同的 reduction 模板。
+\end{takeawaybox}
+
+\subsection{Le Cam 真正算一遍：一维高斯均值估计为什么不可能快过噪声尺度}
+
+最简单的 Le Cam 练习是高斯均值估计。设
+\[
+Y\sim\cN(\theta,\sigma^2),\qquad \theta\in\{-\delta,+\delta\}.
+\]
+目标是在平方损失下估计 $\theta$。若你连这两个候选都分不清，就更不可能在更大的参数空间里做得更好。
+
+令 $P_+=\cN(\delta,\sigma^2)$，$P_-=\cN(-\delta,\sigma^2)$。它们的 KL 为
+\[
+\mathrm{KL}(P_+\|P_-)=\frac{(2\delta)^2}{2\sigma^2}=\frac{2\delta^2}{\sigma^2}.
+\]
+若取 $\delta\asymp \sigma$，则 KL 只是常数量级，说明两分布仍不容易区分。Le Cam 两点法因此给出：任意估计器 $\hat\theta$ 都满足
+\[
+\sup_{\theta\in\{-\delta,+\delta\}} \E_\theta(\hat\theta-\theta)^2 \gtrsim \delta^2.
+\]
+于是只要 $\delta$ 与噪声标准差同量级，均方误差就不可能比 $\sigma^2$ 更小。这听起来很平凡，但它是 minimax lower bound 最小的原型：\textbf{先把问题缩成二分类，再把估计难度压到 testing difficulty 上。}
+
+\begin{proofbox}
+\textbf{两点法的计算动作几乎总是同一套：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 选两点 $\theta_0,\theta_1$，要求目标量相差至少 $2\delta$；
+  \item 计算或上界 $\mathrm{TV}(P_0,P_1)$、Hellinger 或 KL；
+  \item 用 Pinsker 或 Bretagnolle--Huber 把 testing 错误率下界成正数；
+  \item 把 testing 错误率转回参数损失下界。
+\end{enumerate}
+掌握这一模板后，很多非参数、图模型和结构化估计的 lower bound 都只是把“一维高斯”换成更复杂的候选族。
+\end{proofbox}
+
+\subsection{一个完整的 sparse PCA case study：信息阈值与计算阈值为什么会分家}
+
+若想真正理解 statistical--computational gap，sparse PCA 是最值得反复看的原型之一。考虑 rank-one spiked covariance
+\[
+\Sigma=I_p+\theta vv^\top,
+\]
+其中 $v$ 是单位向量且只有 $s$ 个非零坐标。给定 $n$ 个样本 $x_i\sim\cN(0,\Sigma)$，我们关心两类问题：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{检测}：总体是否含有稀疏 spike？
+  \item \textbf{估计}：能否恢复支撑或主方向 $v$？
+\end{enumerate}
+
+这一模型之所以重要，是因为它把“谱相变”和“组合稀疏性”绑在了一起：若只做普通 PCA，弱而稀疏的 spike 会被噪声淹没；但若允许穷举所有 $s$-子集，理论上又能在更弱信号下检测到它。于是信息可行区与多项式时间可行区自然分裂。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+任务层级 & 典型门槛形态 & 直觉来源 \\
+信息论检测 & $\theta^2 n\gtrsim s\log(p/s)$ 级别 & 穷举支撑后做局部谱检验，困难主要来自组合复杂度。 \\
+多项式时间谱方法 & 往往要求更强的 $\theta$ & 不能搜索支撑，只能依赖整体谱，从而被高维噪声 bulk 压制。 \\
+支撑/方向估计 & 还需 eigengap 与 beta-min 型可分辨性 & 不只要“看见信号”，还要把坐标或方向真正定位出来。 \\
+\end{tabularx}
+\end{center}
+
+这里最该抓住的不是某一篇论文的精确阈值，而是门槛分裂的机制：
+\begin{itemize}[leftmargin=2em]
+  \item 信息论一侧允许指数级搜索，所以只要弱信号能在正确支撑上累积出统计证据，理论上就可检测；
+  \item 多项式时间算法不能做这种组合搜索，只能依赖凸松弛、谱方法或 message passing，因而通常需要更强信号；
+  \item 一旦用户问“为什么明明可恢复，PCA 却不行”，这就是标准回答：\textbf{普通 PCA 看到的是整体谱，不是稀疏支撑上的最优局部谱。}
+\end{itemize}
+
+\begin{warningbox}
+\textbf{别把 sparse PCA 的两个门槛混成一个：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item “最大特征值脱离 bulk”更接近普通谱检测门槛；
+  \item “存在某种算法能检测到稀疏 spike”是信息论或 combinatorial search 门槛；
+  \item “多项式时间可做”还要单独讨论算法族。
+\end{enumerate}
+这三个问题不在同一层级上，混写会直接导致错误结论。
+\end{warningbox}
+
+\subsection{把边界章变成论文阅读模板：看到一个结论先问哪四件事}
+
+当你读一篇高维论文里的 lower bound 或 hardness 讨论时，最有效的方式不是盯着最后的定理，而是先把它翻译成四个问题。
+
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{目标层级是什么？} 是检测、估计、支持恢复，还是计算复杂性下的可行性？
+  \item \textbf{使用了哪种 reduction？} 两点法、packing + Fano、hypercube + Assouad，还是 planted problem reduction？
+  \item \textbf{困难来自哪里？} 是噪声太大、参数类太大、结构太弱，还是多项式时间受限？
+  \item \textbf{下界与上界差在哪？} 只差常数、差一个对数、还是差一个真正的信号幂次？
+\end{enumerate}
+
+\begin{examplebox}
+\textbf{一个高质量边界讨论至少会交代这三层：}
+\begin{itemize}[leftmargin=2em]
+  \item 信息论上界与下界是否匹配；
+  \item 若存在差距，差距是 proof artifact 还是 believed computational barrier；
+  \item 若声称 computational barrier，证据来自 worst-case complexity、average-case reduction，还是经验观察。
+\end{itemize}
+没有这三层，所谓“gap”常常只是语言模糊，而不是真正的理论现象。
+\end{examplebox}
+
+\begin{readingbox}
+信息论与计算边界这一章最值得补的，不是所有 lower bound 的细节，而是三层思维：
+(1) 如何构造 packing / testing reduction；
+(2) 统计不可行与计算不可达的差别；
+(3) 为什么 planted model 会成为现代 hardness 讨论的主舞台。
+\end{readingbox}
+\clearpage

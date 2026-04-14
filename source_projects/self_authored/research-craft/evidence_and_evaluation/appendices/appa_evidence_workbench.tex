@@ -1,0 +1,86 @@
+\chapter{从问题到证据：一条可执行的实验工作台}
+
+\section{为什么成熟研究者需要一张 evidence workbench}
+很多项目失败，并不是因为作者不懂实验，而是因为研究动作没有被外部化。问题写在脑子里，实验散落在脚本里，图表堆在临时目录里，负结果留在聊天记录里，最后写论文时只剩下一堆难以回忆的局部决定。\term{evidence workbench} 的作用，就是把这些动作压成一套持续更新的工作台：每一个 claim 都有证据节点，每一个节点都有协议、预算、边界与失败记录。
+
+\section{建议长期维护的五张工作表}
+若你只愿意维护最小集合，至少保留以下五张：
+\begin{enumerate}
+  \item \term{Hypothesis card}：主问题、单位、假设、最强替代解释、最危险 confounder；
+  \item \term{Experiment ledger}：每轮实验的目的、变量、预算、seed、输入输出路径；
+  \item \term{Claim--evidence map}：每条主张对应哪些图表、哪些负对照、哪些边界句；
+  \item \term{Failure register}：失败出现在哪个 regime、最可能原因、下一步区分实验；
+  \item \term{Submission audit sheet}：投稿前对公平性、外推性、机制解释与 artifact 可审计性的最终检查。
+\end{enumerate}
+这五张表的价值，在于把研究从一连串“当天决定”变成可以回头审计的轨迹。只要其中缺一张，你写作时就会重新发明本该早已固定下来的东西。
+
+\section{工作台模板一：Hypothesis card}
+每个项目开始时，先写一张不超过一页的 hypothesis card。建议至少包含下列字段：
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} X}
+\toprule
+字段 & 建议内容 \\ \midrule
+问题一句话版本 & 你到底想解释、预测、改善什么 \\ \midrule
+分析单位 & query、user、document、session、machine、request 还是 run \\ \midrule
+核心假设 & 至少两条可反驳而不是只可赞美的假设 \\ \midrule
+最强替代解释 & 若你的机制不成立，最可能由什么导致当前现象 \\ \midrule
+关键证据节点 & 哪两张主图最可能承担主要论证责任 \\ \midrule
+最大外推风险 & 哪一种 shift、workload 或 deployment constraint 最可能击穿结论 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{protocolbox}
+这张卡应在\term{看到最终主结果之前}完成第一版。否则它就不再是 hypothesis card，而更像对结果的事后包装。
+\end{protocolbox}
+
+\section{工作台模板二：Experiment ledger}
+实验 ledger 的目标不是记流水账，而是记\term{为什么今天要跑这组实验}。建议每次运行至少记录：问题编号、脚本版本、配置名、预算、随机种子、关键输出路径、结果是否进入正文、最直接的下一步动作。顶级研究训练的一个重要差异，就是作者不会在两个星期后面对一张旧图时完全想不起来它为什么存在。
+
+\section{工作台模板三：Claim--evidence map}
+把论文里所有核心主张列在左边，右边写它们的负责图表、协议说明与边界句。一个最实用的简化表如下：
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} p{0.18\textwidth} p{0.20\textwidth} X}
+\toprule
+主张 & 主图/主表 & 替代解释检查 & 边界句 \\ \midrule
+我们在资源受限 regime 下更优 & Fig.2, Tab.1 & budget matching, paired eval & 仅在 recall target 介于 X--Y 时稳定成立 \\ \midrule
+提升来自某机制变化 & Fig.4 & 干预、负对照、中间变量 & 对 workload drift 敏感 \\ \midrule
+对线上价值有意义 & Tab.3, Fig.6 & offline-online mismatch audit & 需满足 tail-latency 不超过某阈值 \\ \bottomrule
+\end{tabularx}
+\end{center}
+一旦这张表填不满，你就会立刻看到文章哪里还只是作者愿望，而不是已经可审计的研究主张。
+
+\section{工作台模板四：Failure register}
+Failure register 最常见的误用，是只写“这次没跑出来”。更好的格式是：\term{失败在哪个 regime、失败意味着哪类默认叙事被打破、最可能的结构原因是什么、下次要跑哪一个区分实验}。当这些字段被持续填写时，负结果就不再只是情绪事件，而会逐渐长成边界地图。
+
+\begin{casebox}
+Failure register 的一个最小记录单元可以写成四行：
+\begin{enumerate}
+  \item 现象：在高过滤强度与 tight budget 条件下，平均 recall 保持但 p99 latency 爆炸；
+  \item 被打破的默认叙事：平均质量提升并不自动意味着可部署性提升；
+  \item 最可能原因：控制器把资源挤压到了少量难 query 上；
+  \item 下一步实验：固定 recall target，对 query density 与 candidate skew 做 paired slice analysis。
+\end{enumerate}
+\end{casebox}
+
+\section{工作台模板五：Submission audit sheet}
+投稿前最后一张表，不该只检查格式与拼写，而应检查：主张半径是否大于证据半径、最强 baseline 是否被公平对待、最危险 confounder 是否被处理、artifact 是否允许外部审计、negative result 是否被转写成知识。成熟稿件的完成度，常常体现在这张表上，而不是体现在又多跑了一组局部参数。
+
+\section{一周一次的 evidence review 会议该怎么开}
+若你是单人项目，也建议每周做一次 evidence review。会议只回答五个问题：
+\begin{enumerate}
+  \item 本周新得到的结果，改变了哪一条主张；
+  \item 哪一条主张仍缺最关键的证据节点；
+  \item 有没有任何新图其实暴露了边界而不是支持了主结论；
+  \item 哪个 baseline、slice 或 budget 还没被公平覆盖；
+  \item 哪一条最该删的句子，目前还留在摘要或结果里。
+\end{enumerate}
+把研究会议按这五问固定下来，项目会明显从“做实验”变成“造证据”。
+
+\section{把工作台用在 proposal、中期检查与投稿上}
+同一套工作台可以服务于三个阶段：proposal 阶段帮助你收紧问题与实验承诺；中期阶段帮助你识别哪里已经从 exploratory 长成 confirmatory；投稿阶段帮助你把 claim、figure、artifact 与 rebuttal 对齐。换言之，evidence workbench 不是临时文档，而是项目全生命周期的骨架。
+
+\begin{exercisebox}
+请为你当前项目立刻创建五个文件：\texttt{hypothesis-card.md}、\texttt{experiment-ledger.csv}、\texttt{claim-evidence-map.md}、\texttt{failure-register.md}、\texttt{submission-audit.md}。连续维护两周之后，再回头看你的写作速度与实验判断，通常会出现显著变化。
+\end{exercisebox}

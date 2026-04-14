@@ -1,0 +1,42 @@
+\chapter{GPU ANN 的执行模型}
+
+\begin{intuitbox}
+把 ANN 放到 GPU 上，不是简单把 CPU kernel 移植过去。真正的变化是：你必须开始用 warp、coalescing、shared memory、occupancy、host-device copy 和 batch formation 这些语言来重写整个执行路径。本章的重点，是让你看清 ``为什么 GPU 很快'' 与 ``为什么 GPU 不一定快'' 同时成立。
+\end{intuitbox}
+
+\section{执行路径画像：GPU 需要规则性和批量}
+
+GPU 最擅长的是规则、大规模、可并行的工作：大矩阵乘、批量距离计算、规则化 top-$k$ 选择、查表与重排。它最不喜欢的则是高度不规则的 pointer chasing、小批量频繁发射、条件分支严重不一致以及大量 host-device 往返。于是 GPU ANN 的系统价值往往取决于两个问题：一是算法能否被改写成更规则的 kernel 路径，二是请求能否被组织成足够饱满的 batch。
+
+这就是为什么 Flat、IVF/PQ、批量 top-$k$ 在 GPU 上通常更自然，而图索引和复杂 filtering 更棘手。不是图索引不能上 GPU，而是它们更容易把 SIMD/SIMT 机器变成大量分叉和随机读的机器。
+
+\section{GPU ANN 的诊断证据链}
+
+\subsection{现象}
+常见现象是：离线大 batch benchmark 很亮眼，线上小 batch 却收益不大；或者单 kernel 吞吐很高，端到端 latency 却不低。
+
+\subsection{假设}
+第一类假设是 host-device copy 和 kernel launch 在小 batch 下占比过高；第二类假设是 warp divergence 或 memory access 不够 coalesced，导致理论并行度落空；第三类是假定制 kernel 很强，但上下游无法提供足够饱满的工作负载。
+
+\subsection{工具}
+看 kernel 时间构成、copy 时间、stream overlap、occupancy、global memory throughput、warp divergence、SM 利用率、batch size 分布。必要时拆成 ``纯 kernel''、``含 copy''、``端到端'' 三层测试。
+
+\subsection{判据}
+如果纯 kernel 很强、含 copy 明显变差，主因在传输；如果大 batch 性能显著优于小 batch，说明系统更像吞吐机器；如果 divergence 和 memory throughput 指标异常，说明数据布局和控制流问题在侵蚀 GPU 价值。
+
+\section{工程动作：什么时候该把事情留在 CPU}
+
+高水平系统设计不是 ``什么都上 GPU''，而是知道什么时候不该上。典型例子包括：
+\begin{itemize}
+    \item 小批量、强过滤、强 metadata 依赖的前处理，CPU 往往更灵活；
+    \item 候选集较小但逻辑复杂的 merge / post-process，GPU 未必划算；
+    \item 只有当 retrieval、rerank 或 generation 能共享同一批次与数据布局时，把它们放在同一设备才真正有价值。
+\end{itemize}
+
+\section{研究者视角：GPU 不是更快的 CPU，而是另一套优化对象}
+
+这句话听起来像常识，但在 AI systems 里经常被忘掉。GPU ANN 的真正研究价值不在于 ``把某个 CPU 索引搬过去''，而在于重写执行路径，使之更接近 GPU 喜欢的工作负载形状。任何只是把 kernel 跑快、却没有解释 batch formation、copy overlap、上下游协同的工作，都还没真正回答系统问题。
+
+\begin{takeawaybox}
+GPU ANN 的关键不只是 kernel 快，而是：\textbf{你的检索路径是否足够规则、足够批量化、足够少地来回搬数据。} 这三件事只要缺一件，GPU 的理论优势就很难转化成端到端收益。
+\end{takeawaybox}

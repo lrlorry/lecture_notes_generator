@@ -1,0 +1,14 @@
+
+\section{附录册 D：IVF / PQ / GPU 的系统优化案例书}
+
+\subsection{案例一：coarse quantizer 常驻}
+IVF 的 coarse center 数量通常远小于底层向量库，因此一个简单但关键的工程动作是让中心尽可能常驻近 cache 或 GPU 常用层次。这样 query 首先做的簇选择会非常便宜，后面主要代价才集中在被选中的 list 上。
+
+\subsection{案例二：list 内分块扫描}
+簇内扫描时，不一定要一口气扫完整个 list。把 list 切成适合 cache/shared memory 的块，可以让 query block 或 LUT block 被反复复用。对 CPU，这减少 cache 抖动；对 GPU，这更利于 tile 化和 coalesced 访存。
+
+\subsection{案例三：PQ LUT 的布局}
+PQ 的系统生命线是 LUT。若 LUT 构建后散落在不友好的布局中，后续 ADC 会不停打 cache；若 LUT 紧凑、对齐、按子空间与码字组织得适合向量化或共享内存，则 ADC 会更顺。很多时候，PQ 快慢差的根本不在“用了 PQ”，而在“LUT 和 code 怎样排”。
+
+\subsection{案例四：GPU batch 粒度}
+GPU ANN 的一个常见调参点是 batch 粒度。太小则传输和 kernel launch 开销摊不薄，太大则共享内存/寄存器压力上升，甚至 list 访问开始抖动。实验上通常要画 batch-size 对吞吐和 latency 的双曲线，而不是只给一个最优点。这样你能看见“系统甜点区”。

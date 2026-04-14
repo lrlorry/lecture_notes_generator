@@ -1,0 +1,48 @@
+
+\section{跟 ANN 直接相关的系统概念：算术强度、Roofline、batching、量化优化}
+
+\begin{logicbox}
+前面讲的 CPU、内存、GPU、I/O、网络，最终都要落回一个问题：你这个 ANN 内核，到底是算得不够快，还是搬得不够聪明，还是两者之间没有被上界模型正确描述。
+\end{logicbox}
+
+\subsection{arithmetic intensity：compute-bound 还是 memory-bound}
+\[
+\AI = \frac{\text{operations}}{\text{bytes moved}}
+\]
+这个量越高，越可能靠近 compute-bound；越低，越可能被带宽或延迟限制。对 ANN 的启发非常直接：顺序扫描 raw vectors 往往 bytes 多、ops 也不少，但如果 query 已常驻 cache、向量访问连续，仍可较好利用带宽；图搜索则往往 ops 不多、random bytes 很多，还叠加 latency-bound 的性质，因此不仅 AI 低，还带有高不确定性。
+
+\subsection{Roofline model：分析性能上限}
+Roofline 把设备峰值算力和峰值带宽画成一张图。横轴是 arithmetic intensity，纵轴是可达性能。左侧斜线区域是 bandwidth-bound，右侧平台区域是 compute-bound。对 ANN，这张图的最大价值在于：你可以先估算一个内核理论上在哪个区间，再看实现是否离这条 roofline 很远。如果很远，说明还有大量实现损失；如果已经贴近某个 roofline，继续优化就要改变访问模式或设备路径，而不是只做代码微调。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=6.2cm,xlabel={Arithmetic Intensity},ylabel={Attainable Performance},xmode=log,ymode=log,domain=0.1:100,legend pos=south east]
+\addplot[blue, thick] coordinates {(0.1,1) (1,10) (10,100) (100,100)};
+\addlegendentry{Roofline}
+\addplot[only marks, mark=*, red] coordinates {(0.2,3) (2,18) (15,55)};
+\addlegendentry{ANN kernels 示例}
+\end{axis}
+\end{tikzpicture}
+\caption{Roofline 的直觉：先看内核落在左侧带宽受限，还是右侧计算受限。}
+\end{figure}
+
+\subsection{batching：为什么攒一批 query 往往更快}
+batching 的收益有三个层次。第一，摊薄固定开销，例如函数调用、调度、I/O 提交。第二，提高数据复用，比如同一簇、同一页、同一码本表可被多个 query 共享。第三，让访问更规则，从而更适配 SIMD、GPU、SSD 队列深度和网络批传输。很多 ANN 系统的吞吐优化，本质不是把单 query 做到极致，而是围绕 batch 重新设计数据流。
+
+\subsection{量化后的计算优化}
+量化不仅是压缩率工具，也是计算优化工具。int8 距离可以利用更高密度的乘加；binary 向量比较可转化为 XOR + popcount；PQ/ADC 通过把原向量距离拆成查表 + 累加，减少原始浮点数据搬运。也就是说，量化既减少字节数，也可能改变“每字节能做多少算术”的平衡，从系统上抬高 AI。
+
+\subsection{HNSW、IVF、PQ、DiskANN 的系统侧差异}
+HNSW 典型特征是随机访问多、分支多、图路径相关，系统优化重点在 cache、branch、NUMA、threading。IVF 更容易形成局部顺序扫描，系统重点在 coarse routing、簇内 batch、SIMD/GPU。PQ 重点在查表布局、码字压缩、LUT 常驻。DiskANN 则把页布局、异步 I/O、批量请求和内存热层管理推到中心位置。理解这些系统差异，比单纯背算法名字更重要。
+
+\subsection{做研究时怎样写系统实验}
+如果你要把方法写成研究论文，系统实验至少要回答四层问题。第一，方法在端到端指标上是否更好。第二，它到底省了计算、还是省了访存、还是省了 I/O。第三，热点是否真的迁移到了你声称的地方。第四，收益是否在不同 batch、不同线程数、不同数据规模上稳健。没有这些，审稿人很容易怀疑只是某个实现细节偶然占优。
+
+\begin{checklistbox}
+ANN 系统实验最有说服力的一组图通常包括：QPS/latency 曲线、线程扩展曲线、batch 扩展曲线、cache miss 或带宽对比、Roofline/AI 分析、以及至少一个 profiling 热点图。这样你就不只是“证明快”，而是“证明为什么快”。
+\end{checklistbox}
+
+\begin{takeawaybox}
+把这整套系统知识压缩成一句话：\textbf{ANN 优化的真正对象不是一个抽象算法，而是一条跨 CPU、cache、主存、SSD、GPU、网络的数据移动路径。} 任何设计，只要改变了这条路径的规律性、批量性、局部性与并发性，就会改变真实速度。
+\end{takeawaybox}

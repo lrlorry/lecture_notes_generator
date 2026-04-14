@@ -1,0 +1,17 @@
+
+\section{附录册 C：HNSW 的系统优化案例书}
+
+\subsection{HNSW 的热点清单}
+HNSW 的系统热点通常包括：入口定位与层间下沉、底层候选扩展、邻接表扫描、distance kernel、visited 标记、结果堆更新、多线程 query 间调度。不同数据集和参数下，热度占比会变，但这几个几乎总在榜上。研究时最该做的是测出你当前实现里 Top 3 热点，而不是泛泛地说“HNSW 主要是距离和图遍历”。
+
+\subsection{案例一：邻接表压缩与紧凑布局}
+如果邻接表是指针数组再指向单独对象，逻辑上很干净，但系统上每个邻居都可能触发额外 indirection。改成紧凑的连续 ID 数组后，扫描邻接表至少会先变成顺序读取。进一步如果节点向量池也是连续布局，那么“扫邻居 ID $\to$ 取向量偏移”就更接近规则路径。这个优化对数学算法几乎没有改动，却能显著改善 cache 行为。
+
+\subsection{案例二：visited 重置成本}
+许多实现里，每个 query 都要清空一个与节点数同规模的 visited 数组。对于百万级甚至更大节点，这种“清空成本”可能非常明显，尤其在查询较轻时更突出。generation-based visited 是典型修复：每个节点存最后一次被访问的 query id 或 epoch，当前 query 只需比较 epoch 而不是全清。系统意义在于：把一个 \emph{O(N)} 的隐性清空，变成热路径中的常数比较。
+
+\subsection{案例三：多线程与 NUMA}
+HNSW 多线程最稳的是 query 间并行，但如果索引跨 NUMA，线程不绑核时会出现明显波动。一个很实用的系统试验是：相同参数下，对比不绑核、绑核但不本地分配、绑核且 first-touch 本地分配三种模式，看 QPS 与 p99 变化。这类实验很能说明“系统层 choices 不是噪声”。
+
+\subsection{案例四：query-aware hints 的系统含义}
+如果你做 query-aware seed 或 warm start，别只看它是否减少 hop 数，还要看它怎样改变访存路径。好的 warm start 不只是更快接近答案，也可能让后续扩展落在更局部、更 cache-friendly 的子图；坏的 warm start 则可能把你带到另一个热点 hub，结果分支和 miss 更多。也就是说，query-aware 方法的收益不只是算法层，而是系统路径也变了。

@@ -1,0 +1,98 @@
+\chapter{Contextual Bandit：让决策依赖查询特征}
+\chapterabstract{很多系统动作的优劣取决于 query 本身，因此比普通 bandit 更合适的是 contextual bandit：在看到上下文后再做动作选择。本章把这套语言直接连接到检索场景中的 query-aware planning。}
+\chapterroadmap{先写 contextual bandit 的形式化，再讨论 LinUCB 和表示学习，接着讨论偏差、反馈与离线评估，最后落到 retrieval 场景。}
+\decisionchapterfocus
+\section{为什么 Context 会决定动作而不只决定分数}
+当不同 query 天生适合不同策略时，普通 bandit 就不够了。你需要让动作选择依赖上下文，例如 query 长度、实体密度、selectivity、LID、embedding entropy 或历史点击模式。这正是 contextual bandit 的用武之地。
+
+它比直接训练一个静态分类器更合适，因为我们并不知道各动作在所有上下文上的真实回报，而是需要边做边学。
+
+\section{上下文、动作与条件回报}
+
+每轮观察上下文 $x_t$，选择动作 $a_t$，得到回报 $r_t(a_t)$。
+目标是最小化
+\[
+R_T = \sum_{t=1}^{T}\Big(r_t(a^\star(x_t)) - r_t(a_t)\Big).
+\]
+在线性 contextual bandit 中，常设
+\[
+\E[r(a)\mid x] = x^\top \theta_a,
+\]
+并用 LinUCB 或线性 Thompson Sampling 做选择。
+
+
+这里的关键变化是：最优动作不再是全局固定，而是依赖上下文。对检索来说，这意味着某些 query 应该 lexical-first，某些应 dense-first，某些应更深 rerank，某些应更大 ef。
+
+contextual bandit 的价值不只在于更聪明，也在于更可解释：你可以检查哪些特征在推动策略切换，从而把 query-aware 机制从经验 heuristics 提升为数据驱动决策。
+
+\decisionlocalrecap
+
+\begin{definition}[Decision-time feature]
+如果一个特征在系统做动作选择的那一刻就能获得，例如 query 长度、实体数、metadata filter selectivity、初始 lexical confidence，我们称其为 \emph{decision-time feature}。只有这类特征才应该进入 contextual bandit 的上下文。
+\end{definition}
+
+\begin{examplebox}[为什么同一 query 长度不代表同一策略]
+设两个 query 长度都为 8。一个是“error code 0x17 after shard rebuild”，另一个是“why hybrid retrieval hurts long-context synthesis”。长度相同，但前者是强 lexical anchor 场景，后者更依赖 dense 与 rerank。contextual bandit 的意义就在于，它不会把“长度一样”误当成“动作也该一样”，而是进一步利用实体密度、OOV 率、embedding entropy 等 decision-time features 区分它们。
+\end{examplebox}
+
+\begin{proposition}[若最优动作依赖上下文 全局 bandit 会遭受结构性 regret]
+若不同上下文区域对应的最优动作不同，而系统仍使用不依赖上下文的全局 bandit 或固定策略，则会产生无法通过单一全局均值估计消除的结构性 regret。
+\end{proposition}
+
+\begin{proof}
+全局 bandit 只能学习每个动作在整体分布下的平均回报，无法区分某个动作在某一类 query 上极强、在另一类 query 上极弱的情形。因此一旦最优动作与上下文相关，忽略上下文就会把本可分开的决策混在一起，形成系统性的平均化误差。
+\end{proof}
+
+\section{特征设计、偏差与策略学习}
+LinUCB 之类的方法适合做第一步，因为它们简单、稳定、易解释。你可以先用一组人工构造的 query 特征建立基线，再考虑更复杂的表征学习。真正的难点通常不在模型，而在反馈偏差和离线评估。
+
+因为 bandit 只观察被选动作的回报，日志数据天然有选择偏差。若过去系统偏爱某策略，其他策略在对应 query 上几乎没有数据，离线训练和评估都会受污染。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 先定义上下文特征，再定义动作，再定义 reward。
+  \item 优先从可解释特征开始，如 query 长度、实体数、LID、selectivity。
+  \item 留意 logging policy 的偏差，必要时做随机探索收集数据。
+  \item 区分实时可得特征与只有事后才能知道的特征。
+  \item 为每个动作维持足够样本量。
+\end{itemize}
+\end{conceptbox}
+
+\section{泄漏与 Logging Bias}
+\subsection{用泄漏特征做上下文}
+如果你把只有事后才能知道的量，例如 reranker 完成后的分数，塞进 contextual bandit 的输入，就等于做了未来信息泄漏。离线会很好看，上线却无法复现。
+
+这在系统论文里是很常见的陷阱，因此必须明确哪些特征在决策时刻真实可用。
+
+\subsection{日志偏差导致伪优策略}
+离线日志中高频出现的动作，往往能得到更准确的回报估计，于是训练出的策略会继续偏爱它们。结果系统看似学到了“最优策略”，其实只是重复旧 policy。
+
+这也是为什么 off-policy evaluation 和少量受控探索非常重要。
+
+\section{Query Feature 怎样进入 Planner}
+contextual bandit 与 retrieval 的结合极其自然：输入是 query 及其统计，动作是策略档位，回报是质量减成本。比起手写规则，它更能适应复杂 workload。
+
+对 filtered ANN 这类问题尤其合适，因为 selectivity、LID、query type 和 metadata pattern 明显会影响最优策略。
+
+\section*{实验与反事实检查}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 做一个离散动作集合，例如 {lexical, dense, hybrid, hybrid+rerank}。
+  \item 对不同上下文特征组合比较 regret，找出最有价值的特征。
+  \item 进行 off-policy evaluation，并报告置信区间。
+  \item 在 workload drift 下比较静态 classifier 与 contextual bandit。
+  \item 分析 learned policy 在 tail queries 上是否更有收益。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 contextual bandit 比普通 bandit 更适合 query-aware 系统？
+  \item 给出一个 retrieval 场景下可在线获得的上下文特征表。
+  \item 什么是 logging policy bias？为什么它会误导离线训练？
+  \item LinUCB 为什么适合作为第一版系统？
+  \item 如何把 selectivity 与 LID 纳入 contextual bandit？
+\end{enumerate}
+
+\keytakeaways{contextual bandit 让系统在看到 query 特征后再做策略选择，非常适合 retrieval 中的 query-aware 控制；但日志偏差和特征可得性是两大难点。}
+
+\researchprompt{值得做的方向是把 search trace 特征也作为上下文，形成 decision-after-peeking 的在线控制框架。}

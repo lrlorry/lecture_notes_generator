@@ -1,0 +1,95 @@
+\chapter{LLM Serving：Prefill, Decode, KV Cache 与 Memory Bottleneck}
+
+\begin{intuitbox}
+这章不是泛泛介绍 Transformer，而是把 LLM serving 放进本书的系统主线里：prefill 与 decode 为什么像两种不同工作负载，KV cache 为什么会把问题从算力转成内存，batching 为什么既是解药也是毒药，以及 retrieval / rerank / generation 在一台机器上如何互相争资源。
+\end{intuitbox}
+
+\section{为什么 model serving 不能只看 FLOPS}
+
+很多第一次接触大模型服务的人，会自然地把它想成 ``巨大的矩阵乘''。这个想法对训练阶段尚且部分成立，对推理服务却常常误导。推理请求有明显的阶段结构、强烈的长度异质性、跨请求共享资源、复杂的调度与缓存问题。结果就是：你在纸面上看到的是张量计算，在机器上看到的却可能是等待、内存搬运、KV cache 命中率、批量边界撕裂和 GPU 空转。
+
+最直观的区别是，训练经常在固定形状的大 batch 上追求设备利用率，而 serving 则必须同时面对在线请求、长度差异、流式输出和 tail SLA。于是系统最重要的问题不再是 ``这层理论 FLOPS 多少''，而是 ``我们是否在正确的时间用正确的批量把正确的数据放进了正确的层级内存''。
+
+\section{Prefill 与 Decode 是两种工作负载}
+
+\subsection{Prefill：更像吞吐问题}
+Prefill 阶段一次性消化输入上下文。其典型特征是：矩阵规模较大，算子较规则，能吃到较好的并行度与设备利用率，因此更接近 ``高吞吐的大规模 tensor 计算''。如果系统主要卡在 prefill，你通常会关心算子融合、张量并行、batch formation、显存带宽与 kernel 吞吐。
+
+\subsection{Decode：更像内存与调度问题}
+Decode 阶段一次只生成少量 token，却要反复访问历史上下文对应的 KV cache。它的典型特征是：每步算子规模小、调用次数高、长度异质性强、tail 放大明显。因此 decode 往往没有你想象中那么 compute-bound，反而经常是 memory-bound 或 coordination-bound。很多系统表面上 ``GPU 利用率不高''，真正原因不是显卡太差，而是 decode 的工作负载结构决定了它很难像 prefill 那样堆满矩阵乘。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small}, node distance=1.2cm]
+\node[draw,rounded corners,fill=green!8,minimum width=3cm,minimum height=0.9cm] (p) {Prefill: large matmuls};
+\node[draw,rounded corners,fill=orange!10,minimum width=3cm,minimum height=0.9cm,right=3cm of p] (d) {Decode: recurrent cache reads};
+\draw[-{Stealth[length=3mm]}] (p) -- node[above]{same model, different system profile} (d);
+\end{tikzpicture}
+\caption{同一个模型的 prefill 与 decode，在系统上更像两类不同 workload。}
+\end{figure}
+
+\section{KV Cache：为什么问题从算力变成了内存}
+
+KV cache 的引入本质上是在用空间换时间：不必每一步都重算历史上下文的 attention key/value，但要持续保存并访问这些历史状态。其系统后果至少有四个。
+
+第一，显存占用会随着 batch 内序列长度和生成步数持续增长。第二，访问模式会变成频繁、小粒度、长度不一的读取，cache 布局与分页策略立刻变重要。第三，请求间共享同一块 GPU 时，不同长度请求会带来严重的内部碎片与调度难题。第四，一旦 KV cache 太大放不下，系统就必须做分页、重组、迁移甚至回收，而这些动作可能让 tail 迅速抬高。
+
+从资源角度看，KV cache 把很多本可归结为 ``模型大'' 的问题，翻译成了 ``内存层级组织得是否足够好''。这就是为什么 paged attention、continuous batching、cache compaction 之类的系统技术在 serving 里如此重要。它们并没有改变模型语义，却大幅改变了 decode 的字节路径。
+
+\section{Paged Attention 与连续批处理}
+
+\subsection{为什么要分页}
+如果把每个请求的 KV cache 都当作连续大块空间管理，长度变化和请求 churn 会很快造成碎片。Paged attention 的思想是：像操作系统管理页那样管理 KV blocks，把连续性假设从物理地址挪到逻辑地址。这样做的系统价值不是 ``更优雅''，而是更容易支撑在线环境下长度不一、到达时间不一、生命周期不一的请求集合。
+
+\subsection{为什么 continuous batching 会既强又脆}
+连续批处理的目标是让新请求能够动态加入，而不是等一个固定批次结束再整体切换。它能显著改善设备利用率，但也会带来更复杂的调度逻辑、更多的 batch churn，以及更敏感的 tail 行为。系统设计因此必须明确回答：吞吐提升来自哪里？等待时间是否被推高？长请求是否拖累短请求？这本书前面的 queueing、并发、资源桶语言，在这里会再次全部派上用场。
+
+\section{Rerank、Retrieval 与 LLM Serving 的资源争夺}
+
+一旦检索、rerank、generation 被放在同一条链里，系统设计会马上面对三个共享问题。
+
+\subsection{GPU 时间片竞争}
+如果 embedding inference、cross-encoder rerank 和 generation 都跑在 GPU 上，最常见的问题不是单个 kernel 太慢，而是多个 stage 之间互相挤占时间片，导致任何一段都拿不到稳定的 batch 和缓存局部性。解决方案往往不是单点微优化，而是更合理的排程、设备分工或将部分阶段下沉到 CPU。
+
+\subsection{上下文长度与候选数耦合}
+检索阶段多拿候选可能提升 rerank 或 answer 质量，但也会把 rerank 序列数和 generation 上下文长度抬高。系统因此必须做一件算法论文里常被忽视的事：\textbf{给质量提升定价}。候选数多 20\%，究竟会让下游多耗多少显存、多少 token、多少排队时间？如果不把这个问题写清楚，所谓 end-to-end 优化就只是局部想当然。
+
+\subsection{host-device copy 与 service boundary}
+许多看似 ``模型'' 的延迟其实消耗在 CPU 端拼装输入、序列化 metadata、在服务间搬 candidate 与 score、把文档 chunk 再次打包成 prompt。对真实系统来说，这些都必须被算进端到端成本模型，而不能简单地归入 ``杂项''。
+
+\section{一个最小的 serving 成本模型}
+
+记
+\[
+T_{\mathrm{serve}} = T_{\mathrm{queue}} + T_{\mathrm{prefill}} + N_{\mathrm{decode}} \cdot T_{\mathrm{step}} + T_{\mathrm{copy}} + T_{\mathrm{sched}},
+\]
+其中 $T_{\mathrm{step}}$ 通常受到 KV cache 读写、batch 形状、长度异质性和小 kernel 启动成本共同影响。这个模型虽然粗糙，但足够说明两个系统事实：第一，decode 的总成本常常不是一个 ``大块''，而是大量小步骤之和；第二，调度与复制开销在在线服务中往往不可忽略。任何只展示 ``单步 kernel 更快'' 的优化，如果不解释 $T_{\mathrm{queue}}$ 和 $T_{\mathrm{sched}}$ 是否上升，就很难说服真正做系统的人。
+
+\section{最常见的误判}
+
+\begin{warningbox}
+\begin{enumerate}
+    \item 把低 GPU utilization 直接解释成 ``模型没吃满卡''。很多时候是 decode 结构、长度异质性或 batch churn 导致。
+    \item 把 KV cache 看成纯容量问题。实际上它同样是布局、分页、迁移与调度问题。
+    \item 只看 tokens/s 不看 tail。在线服务常常输在首 token 延迟和 p95/p99。
+    \item 把 retrieval 看成几乎免费的前处理。对长链路系统来说，retrieval 常常决定后续 prompt 长度与 rerank 负担。
+\end{enumerate}
+\end{warningbox}
+
+\section{如何 profiling 一条 LLM serving 路径}
+
+真正有效的 profiling 不是一上来就打开几十个面板，而是先问三个问题。
+
+第一，瓶颈更像 prefill 还是 decode？如果是前者，先盯大算子与设备吞吐；如果是后者，先盯 KV cache、batch churn、长度分布与 scheduler。第二，端到端时间里究竟有多少花在模型外部？必须把排队、复制、序列化、上下文组织和检索也量出来。第三，当前问题是平均值问题还是 tail 问题？前者更像 steady-state 优化，后者常要回到调度、分页、隔离与 admission control。
+
+\begin{obsbox}
+LLM serving 最实用的一组观测通常包括：batch size 分布、序列长度分布、首 token 延迟、steady-state tokens/s、decode step time、KV cache 占用、page/slot 利用率、GPU memory bandwidth、kernel launch pattern、host-device copy time、队列等待时间。你不需要一次全看，但要知道每项在回答哪一类问题。
+\end{obsbox}
+
+\section{与 Retrieval 章节的连接}
+
+从本书整体看，这章不是为了把 LLM 讲成另一门课，而是为了补上模型服务这一半。第 10 章已经讲了 retrieval and serving 的统一系统视角，这里进一步把 serving 这半边压实。这样做后，你在看 RAG 或 multi-stage retrieval 系统时，就不会再问 ``retrieval 快不快'' 这种局部问题，而会问：检索是否改变了 prefill 负担？rerank 是否在和 generation 争 GPU？KV cache 是否在吞噬原本留给 ANN 的显存？这才是顶级系统讲义该训练的判断力。
+
+\begin{takeawaybox}
+LLM serving 最重要的系统结论不是 ``模型很大''，而是：\textbf{prefill 与 decode 是两类 workload，KV cache 会把很多问题从算力转成内存与调度问题。} 当 retrieval、rerank、generation 共处一条链时，任何局部优化都必须放到端到端资源竞争里重新审视。
+\end{takeawaybox}

@@ -1,0 +1,232 @@
+
+% Slides used:
+% - figs/week04/slide_3.jpg
+% - figs/week04/slide_8.jpg
+% - figs/week04/slide_13.jpg
+% - figs/week04/slide_17.jpg
+% - figs/week04/slide_21.jpg
+% - figs/week04/slide_27.jpg
+
+\section{CNN 与图像分类}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}\par
+这一章是深度学习第一次真正面对“图像这种有空间结构的数据”。上一章的 MLP 已经让我们知道深层非线性表示是有用的，但它仍然把输入当成普通向量处理。CNN 的出现，意味着课程开始正视一个更现实的问题：\textbf{数据不是无结构的，模型应该显式利用数据的几何与局部规律。}
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}\par
+第一，图像不是一般向量；它有空间局部性、平移相关性和层级组合结构。\par
+第二，CNN 的核心不是“卷积核这个算子很酷”，而是\textbf{局部连接 + 权重共享}这两个归纳偏置。\par
+第三，卷积层的作用是提取局部模式，并通过层层堆叠逐步扩大感受野。\par
+第四，pooling、stride、padding 都不是附属设置，而是在控制分辨率、计算量与信息保留方式。\par
+第五，CNN 把图像建模从“参数爆炸的全连接”变成了“利用空间结构的高效表征学习”。
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}\par
+这章想解决的核心矛盾是：\textbf{图像输入维度极高，如果直接用 MLP 处理，参数数量会爆炸，而且还浪费了图像的局部结构；但如果把结构先验压得太死，模型又可能失去灵活性。}\par
+CNN 的答案是：用局部连接和权重共享引入归纳偏置，在参数效率与表达能力之间找到可训练的平衡。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{必须理解}\par
+\begin{enumerate}
+    \item \textbf{为什么 MLP 不适合原始图像。}  
+    一张中等分辨率图像 flatten 后维度就很高，全连接层会导致参数量巨大；同时，flatten 还会破坏空间邻近关系。
+    \item \textbf{卷积的核心不只是滑动窗口。}  
+    更关键的是同一个小滤波器在整张图上复用，也就是权重共享。
+    \item \textbf{feature map 的意义。}  
+    一个卷积核通常对应一种局部模式检测器；多个卷积核形成多个 feature maps，表示不同模式在空间上的响应。
+    \item \textbf{感受野逐层扩大。}  
+    单层卷积只能看局部，但多层堆叠后，后面的神经元能“看见”更大范围的输入区域。
+    \item \textbf{分类 pipeline 不只是 backbone。}  
+    数据集、评价指标、混淆矩阵、micro / macro averaging 共同决定“什么算学得好”。
+\end{enumerate}
+\end{mustknowbox}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}\par
+二维卷积可写成
+\[
+y_{i,j} = \sum_{u,v} K_{u,v}\,x_{i+u,j+v}.
+\]
+
+\textbf{浅层解释}\par
+拿一个小滤波器在图像上滑动，每到一个位置就做局部加权求和。
+
+\textbf{中层解释}\par
+\(x\) 是输入图像或输入 feature map，\(K\) 是卷积核，\(y\) 是输出 feature map。padding、stride 会影响输出尺寸。
+
+\textbf{高层解释}\par
+卷积在几何上是一种局部模式匹配，在统计上引入了“同一种局部模式在不同空间位置都可能出现”的平移相关归纳偏置，在工程上则显著减少了参数量。
+
+输出尺寸公式：
+\[
+H_{\text{out}} = \left\lfloor \frac{H + 2P - K}{S} \right\rfloor + 1,
+\qquad
+W_{\text{out}} = \left\lfloor \frac{W + 2P - K}{S} \right\rfloor + 1.
+\]
+
+\textbf{浅层解释}\par
+输入尺寸、padding、kernel size、stride 一起决定输出 feature map 的空间大小。
+
+\textbf{高层解释}\par
+这条公式其实就是在衡量：你允许卷积核在输入上停多少次。它直接决定了计算量、分辨率和后续层的感受野演化。
+
+感受野的递推直觉：
+\[
+\text{更深层的单元} \Rightarrow \text{更大输入区域的依赖}.
+\]
+
+\textbf{高层解释}\par
+感受野不是单层卷积公式，而是理解 CNN 为什么能从局部边缘一路组合到全局对象的关键概念。
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}\par
+\begin{itemize}
+    \item 会解释为什么图像 flatten 后交给 MLP 会导致参数爆炸。
+    \item 会解释卷积中的局部连接与权重共享分别修复了什么问题。
+    \item 会根据 kernel size、padding、stride 计算输出 feature map 大小。
+    \item 会解释 pooling / stride 的区别与联系。
+    \item 会解释感受野为什么是 CNN 层级表征的关键概念。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}\par
+\begin{itemize}
+    \item \textbf{误区 1：卷积就是更高效的矩阵乘法。}  
+    只说工程实现不够。卷积真正重要的是它引入的结构归纳偏置。
+    \item \textbf{误区 2：CNN 一定平移不变。}  
+    更准确地说，卷积更接近平移等变；加上 pooling、下采样和后续聚合后，分类任务才逐渐获得某种平移不敏感性。
+    \item \textbf{误区 3：pooling 只是降维。}  
+    它还会改变信息保留方式，影响局部细节与鲁棒性之间的平衡。
+    \item \textbf{误区 4：CNN 只适合分类。}  
+    实际上 detection、segmentation 很长时间都建立在 CNN backbone 之上，只是输出头不同。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}\par
+\begin{itemize}
+    \item 给定输入尺寸、kernel、padding、stride，要求计算输出尺寸。
+    \item 问：为什么卷积比全连接更适合图像？
+    \item 问：权重共享和局部连接分别解决了什么问题？
+    \item 给一个小 CNN，要求你分析感受野如何增长。
+    \item 问：micro / macro averaging 什么时候差异显著，为什么？
+\end{itemize}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}\par
+虽然今天 Vision Transformer 很强，但 CNN 的思想并没有过时。局部感受野、参数共享、层级空间表征仍然深刻影响视觉模型设计。很多现代视觉系统不是“抛弃 CNN”，而是在新的 token / attention 框架里重新实现或弱化这些归纳偏置。理解 CNN，等于理解视觉模型设计中“结构先验 vs 通用建模”的一条核心主线。
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}\par
+CNN 的本质，是把“图像有空间结构”这件事实显式写进模型里，从而用更少参数学到更有层次的视觉表示。
+\end{essencebox}
+
+\subsection{为什么不能直接把图像交给 MLP}
+
+课程在这里做了一个非常关键的转折：它不再假定“所有输入都是普通向量”。图像之所以特殊，不只是因为维度高，而是因为它自带空间邻近关系。一个像素是否有意义，往往要看它周围的局部区域；对象是由边缘、纹理、部件逐层组合起来的。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week04/slide_3.jpg}
+    \caption{图像不是无结构向量；空间邻近关系本身就是重要信息。}
+\end{figure}
+
+如果把图像直接 flatten 后交给全连接层，会有两个问题。第一，参数量巨大；第二，空间结构被破坏。模型需要自己重新发现“相邻像素有关”“边缘是局部模式”这类本来就该利用的规律。这不仅低效，而且对数据量提出更苛刻要求。
+
+CNN 的出现，本质上就是在说：\textbf{不要让模型白白重新学习那些显而易见的几何事实。}
+
+\subsection{卷积到底在干什么}
+
+最直观的理解方式是：拿一个小滤波器在图像上滑动，检测某种局部模式，比如水平边缘、垂直边缘、斑点、角点等。每个滤波器都像一个“可学习的模式探针”。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figs/week04/slide_8.jpg}
+    \caption{卷积的直觉是局部模式探测；但它更深的意义是权重共享。}
+\end{figure}
+
+但只讲“滑动窗口”还是不够深。真正的关键是：同一个滤波器参数在所有空间位置复用。也就是说，模型内置了一个强先验——\textbf{如果某个局部模式在左上角重要，那么它在右下角也同样值得被同一套参数检测。}
+
+这就是权重共享的力量。它一方面大幅压缩参数量，另一方面把平移相关性变成模型设计的一部分，而不是让网络靠海量数据自己猜。
+
+\subsection{从卷积核到 feature map：表示开始有空间组织}
+
+单个卷积核产生一张输出 feature map，这张图不是“新的图像”，而是“某种模式在各个位置上的响应强弱图”。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week04/slide_13.jpg}
+    \caption{feature map 的意义是：在空间上保留“某类局部模式出现在哪里”。}
+\end{figure}
+
+多个卷积核就对应多种模式探针，于是输出变成多通道 feature map stack。这个结构非常重要，因为它说明 CNN 并不是直接在做分类，而是在逐层构造越来越丰富的局部到全局视觉表示。
+
+这也解释了为什么 channel 维在 CNN 中如此关键：它不是冗余维度，而是模型“看见了多少种模式”的容量接口。
+
+\subsection{padding、stride、pooling：不是技巧，而是设计选择}
+
+很多初学者会把这些当成实现细节，但它们其实直接决定了模型如何分配计算资源与信息分辨率。
+
+\paragraph{padding}
+它决定边界信息是否被保留，以及输出尺寸是否缩小。
+
+\paragraph{stride}
+它决定卷积核每次移动多远，从而控制下采样力度与计算量。
+
+\paragraph{pooling}
+它通过局部汇聚减少分辨率，同时让表示对微小局部位移更稳健。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week04/slide_17.jpg}
+    \caption{padding、stride、pooling 本质上都在调节“看多细、算多贵、保多少信息”。}
+\end{figure}
+
+从课程主线看，这些设计都在服务同一个目标：\textbf{让网络既能逐层提取更抽象的特征，又不至于在计算上失控。}
+
+\subsection{感受野：为什么局部卷积最后能识别整个对象}
+
+很多人第一次学 CNN 会困惑：单层卷积不是只能看一个小 patch 吗？那为什么最后能识别整只狗或整辆车？
+
+答案就是感受野。前一层的每个位置只看一小块；但后一层看的是前一层的一小块，而前一层那一小块其实已经对应输入里的更大区域。这样层层叠加后，深层神经元的有效观察范围会越来越大。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figs/week04/slide_21.jpg}
+    \caption{感受野解释了 CNN 如何从局部边缘一路组合出全局对象。}
+\end{figure}
+
+感受野概念非常重要，因为它把“局部性”和“全局理解”统一了起来：CNN 不是靠单层直接看全图，而是靠多层组合逐步扩大上下文。
+
+\subsection{分类不只是 backbone：还包括数据与指标}
+
+课程后半也提醒你，图像分类不是“网络最后输出一个标签”这么简单。真正的分类系统还包括：
+
+\begin{itemize}
+    \item 数据集是如何构造的；
+    \item 类别是否平衡；
+    \item 评价指标看 overall accuracy 还是 per-class performance；
+    \item 混淆矩阵里哪些类别最容易相互混淆。
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week04/slide_27.jpg}
+    \caption{分类性能不能只看单一 accuracy；任务设置决定指标含义。}
+\end{figure}
+
+这一步很重要，因为它让 CNN 章节不只停留在“怎么提特征”，而是进一步进入“怎么评价视觉系统”的现实维度。
+
+\subsection{从今天回看 CNN}
+
+今天很多人会直接想到 ViT，甚至认为 CNN 已经过时。但如果站在课程主线看，CNN 仍然是一条极其重要的思想线：它第一次把“归纳偏置”正大光明地写进模型结构里。它告诉你：\textbf{如果数据有明显几何规律，合理的结构先验会极大改善样本效率与优化表现。}
+
+后来的视觉模型，无论是继承、削弱还是替代这种先验，都是在回应 CNN 所提出的问题。

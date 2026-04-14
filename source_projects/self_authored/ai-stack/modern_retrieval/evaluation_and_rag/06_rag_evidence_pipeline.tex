@@ -1,0 +1,101 @@
+\chapter{RAG 检索链路：Chunking、Grounding、Packing 与上下文预算}
+\chapterabstract{RAG 不是“先检索再生成”这么简单。真正决定效果的是整条证据链：如何切 chunk、如何检索、如何 rerank、如何组装上下文、如何保证 groundedness。}
+\chapterroadmap{先拆 RAG 的模块，再说明 chunking/passage design 如何改变检索对象，接着讨论 reranking 与 packing，最后把 retrieval quality 和 answer quality 的关系讲清楚。}
+\retrievalchapterfocus
+\section{为什么回答质量不是 Generator 一家的事}
+RAG 系统最大的错觉，是把生成模型当主角，把检索当配角。实际上，一旦证据没被正确取回或没被正确打包进上下文，生成模型再强也只能在错误证据上做流畅推理。RAG 的核心不是“是否检索”，而是“证据是否以正确粒度、顺序和预算进入生成过程”。
+
+因此 chunking、retrieval、reranking 和 packing 必须被看成一个整体。chunk 太大，噪声多、证据稀释；chunk 太小，语义碎裂、跨句依赖被切断；pack 不好，重要证据被长背景淹没。
+
+\section{从检索质量到回答质量的链式分解}
+
+一个简单的链式视角是
+\[
+P(\text{correct answer}\mid q)
+\approx P(\text{evidence retrieved}\mid q)\cdot
+P(\text{evidence packed}\mid q)\cdot
+P(\text{reason correctly}\mid q,\mathcal C),
+\]
+其中 $\mathcal C$ 为送入模型的上下文。
+若 retrieval recall 低或 packing 丢证据，后续项再强也难以补救。
+
+
+这个分解强调：RAG 成功至少有三个闸门。很多系统只盯最后一个——模型推理能力——却忽视前两个闸门才是高频失败源。尤其在企业知识库、长文 QA 和事实型问答里，retrieval coverage 与 packing order 的影响往往比换一个更大的 LLM 还大。
+
+从这个角度看，retrieval quality 不是抽象排名分数，而是证据可达性。真正重要的指标是：关键证据是否被找回、是否保留到最终上下文、是否以生成模型能利用的形式出现。
+
+\retrievallocalrecap
+
+\begin{definition}[Evidence coverage]
+给定 query $q$ 和最小支持证据集合 $\mathcal E^\star(q)$，若检索与 packing 后进入上下文的证据集合为 $\widehat{\mathcal E}(q)$，则我们把
+\[
+\mathrm{Coverage}(q)=\frac{|\mathcal E^\star(q)\cap \widehat{\mathcal E}(q)|}{|\mathcal E^\star(q)|}
+\]
+称为 evidence coverage。它衡量的不是“像不像相关文档”，而是答案真正需要的证据到底保住了多少。
+\end{definition}
+
+\begin{examplebox}[两种 chunking 策略如何改写同一个问题]
+设一个企业知识库问题需要三段证据：产品版本、权限前提和回滚条件。若按固定 512 token 切块，三段证据可能分散在两个大 chunk 里，文档级 recall 看起来很好，但 packing 时只保留了版本和权限，回滚条件被裁掉。若按结构感知切块，把步骤、限制和异常处理拆成独立 chunk，再做 diversity-aware packing，最终 answer 的 groundedness 会显著提升。这个例子说明，RAG 的瓶颈常常不是“没找到文档”，而是没把关键 span 以可利用形式保住。
+\end{examplebox}
+
+\begin{proposition}[答案上限受 evidence coverage 限制]
+若一个事实型问题的正确回答至少需要支持集合 $\mathcal E^\star(q)$ 中的每个关键证据，而系统最终上下文缺失其中任一不可替代证据，则生成模型无法稳定达到该问题的最优回答率。
+\end{proposition}
+
+\begin{proof}
+生成模型只能在已进入上下文的证据上推理。若某条不可替代证据没有被检索到、没有被保留到最终 packing，模型即使语言能力再强，也只能依赖猜测、默认常识或不完整证据。因此最终回答率存在由 evidence coverage 决定的硬上限。
+\end{proof}
+
+\section{Evidence Coverage、Packing 与 Citation Chain}
+chunking 不是纯预处理，而是检索对象设计。按固定长度切块简单但常常破坏语义边界；按段落或标题切块更自然，但粒度不均；滑窗能提升覆盖，但会带来重复与成本。真正好的 chunking 策略，应根据任务证据粒度、文档结构和上下文预算共同决定。
+
+packing 也不只是按分数排序塞进窗口。你需要控制冗余、覆盖多样性、时间/权限过滤、证据邻接关系和 prompt 顺序效应。对某些任务，前几条上下文的排序甚至会显著改变模型输出。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 单独评测 chunk 级与文档级 recall，不要混淆。
+  \item 报告 evidence hit rate、citation coverage 与 final answer grounding。
+  \item 分析 packing 后实际进入窗口的证据是否与 top-$k$ 检索结果一致。
+  \item 控制上下文冗余，避免同一信息反复占用 budget。
+  \item 把 metadata filter 与权限约束纳入 RAG 评估。
+\end{itemize}
+\end{conceptbox}
+
+\section{证据取到了却没用好的两种方式}
+\subsection{检索到了相关文档，但没取到关键 span}
+这是 RAG 里非常典型的失败：文档主题相关，文档级 recall 也算命中，但具体回答所需的事实片段没有进入窗口。若只看文档级指标，这类失败会被掩盖。
+
+因此 RAG 比传统检索更需要 span-level 或 evidence-level 评估。
+
+\subsection{packing 把好证据挤掉}
+即使 retrieval 本身不错，packing 也可能因为冗余、顺序或长度控制不当，把最关键证据排到窗口外。很多团队误以为这是 LLM 推理问题，实际上是上下文组装问题。
+
+一个成熟系统应该记录每条最终上下文从哪里来、为什么被选中、替换掉了什么。
+
+\section{RAG 怎样反过来重定义 Top-k 成功}
+RAG 检索链路与你的 retrieval 研究并不是分离的。filtered retrieval、large-$k$ coverage、多向量表示、hybrid 与 query-aware planner 都会直接影响 evidence coverage 和 packing 质量。
+
+如果你能把“retrieval ceiling 如何传导为 answer ceiling”讲清楚，你的系统工作说服力会大很多。
+
+\section*{实验与诊断清单}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 分别报告文档命中、chunk 命中、evidence span 命中和最终回答正确率。
+  \item 比较不同 chunking 策略下的检索与回答链路。
+  \item 分析 packing 前后证据损失。
+  \item 测量上下文预算变化对 grounding 的影响。
+  \item 评估 hybrid / multi-vector / rerank 各自对 answer quality 的边际贡献。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么文档级 recall 不能充分代表 RAG 检索质量？
+  \item 比较固定窗口切块与结构感知切块的优缺点。
+  \item 设计一个 packing 策略，在有限窗口里兼顾高分与多样性。
+  \item 如果回答错误，你会如何判断问题在 retrieval、packing 还是 reasoning？
+  \item 如何把 metadata filter 融入 RAG 评估？
+\end{enumerate}
+
+\keytakeaways{RAG 成败取决于整条证据链，而不是单独的 LLM；chunking、retrieval、reranking 与 packing 共同决定 evidence coverage；想真正提升 RAG，必须把回答质量拆回到检索链路上诊断。}
+
+\researchprompt{非常值得做的一条线是 retrieval-to-generation attribution：量化每个检索与 packing 决策对最终回答正确性的贡献。}

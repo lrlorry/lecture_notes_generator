@@ -1,0 +1,83 @@
+\chapter{Worked Examples：把脆弱证据链改写成强证据链}
+
+\section{Worked Example 1：从“我们更快”到“我们在哪些 operating region 更值得用”}
+\textbf{弱版本写法：}
+\begin{quote}
+Our method significantly reduces latency while maintaining comparable quality, demonstrating superior practical performance.
+\end{quote}
+这句话的问题，在于它把至少四件不同的事混在了一起：什么 latency、什么 quality、在什么 budget、以及“practical”究竟指部署价值还是 benchmark 数字。
+
+\textbf{更强版本写法：}
+\begin{quote}
+Under matched hardware and candidate-set budgets, our method reduces median latency by 23\% and p95 latency by 11\% at recall targets between 0.92 and 0.96. Outside this regime, especially under highly skewed query loads, the advantage weakens and occasionally reverses.
+\end{quote}
+更强之处不在于句子更长，而在于它同时补上了协议、公平性、operating region 与边界。读者现在知道：你的改进不是无条件成立，而是在一个明确且可审计的区间内成立。
+
+\section{Worked Example 2：从“机制解释贴标签”到“替代解释判别”}
+\textbf{弱版本写法：}
+\begin{quote}
+The improvement comes from better locality and more efficient navigation.
+\end{quote}
+这类句子看上去像解释，其实只是把结果改写成更技术化的词。除非你真正测到了 locality、navigation path、cache behavior 或其他中间变量，否则它仍然只是标签。
+
+\textbf{更强版本写法：}
+\begin{quote}
+We hypothesize that the gain is partly driven by improved locality rather than by larger effective search budgets. To distinguish these explanations, we fix traversal budgets and measure node reuse, cache hit rate, and path concentration across matched recall targets.
+\end{quote}
+这里真正发生的升级，是从“给现象命名”变成“提出替代解释并说明如何区分”。研究味道由此显著增强。
+
+\section{Worked Example 3：从“average metric 好看”到“slice 真正改变问题理解”}
+\textbf{弱版本写法：}
+\begin{quote}
+Our model achieves the best average NDCG across all benchmarks.
+\end{quote}
+这句话最大的问题，不是 average metric 不能报，而是它隐含地把“总体更高”偷换成了“普遍更好”。
+
+\textbf{更强版本写法：}
+\begin{quote}
+Most of the average NDCG gain comes from frequent short queries. On long-tail and ambiguity-heavy slices, the model trades off ranking quality against calibration and tail latency. We therefore describe the method as high-performing in head regimes, not uniformly superior.
+\end{quote}
+这样的写法看似更保守，实际上更强。因为它开始告诉读者：方法究竟改善了哪里，也牺牲了哪里。
+
+\section{Worked Example 4：从“negative result 很可惜”到“negative result 是研究约束”}
+\textbf{弱版本写法：}
+\begin{quote}
+We also tried a larger controller, but the improvements were limited.
+\end{quote}
+这句几乎没有信息。什么叫 limited？在哪些场景 limited？它对别人下一步有什么启发？
+
+\textbf{更强版本写法：}
+\begin{quote}
+Increasing controller size helps only in high-budget regimes where planning errors dominate. Under tight latency constraints, the larger controller amplifies variance and yields no consistent gain. This suggests that controller expressivity is not the bottleneck in the deployment-relevant region we study.
+\end{quote}
+负结果一旦被这样写，就不再像失败辩解，而像一个新的研究约束：在部署相关区间里，真正的瓶颈不在 controller 大小。
+
+\section{Worked Example 5：从 artifact 描述到审计导向说明}
+\textbf{弱版本写法：}
+\begin{quote}
+Code and data will be released upon publication.
+\end{quote}
+它的问题不是礼貌不足，而是几乎无法帮助读者判断：到底能复现什么、检查什么、审计什么。
+
+\textbf{更强版本写法：}
+\begin{quote}
+The artifact package includes scripts and cached outputs for reproducing the main table, the paired-budget comparison, and the boundary plots that qualify our deployment claims. We also release the configuration ledger needed to audit budget alignment and evaluation splits.
+\end{quote}
+这里的关键升级，是让 artifact 与论文中的关键主张一一对齐，而不是停留在开源承诺层。
+
+\section{一张 before/after 对照表}
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.2\textwidth} p{0.3\textwidth} X}
+\toprule
+常见弱写法 & 真实问题 & 更强改写方向 \\ \midrule
+我们整体更优 & operating region 被省略 & 指出预算、slice、shift 与翻转点 \\ \midrule
+提升来自某机制 & 机制只被命名未被检验 & 加入替代解释与区分实验 \\ \midrule
+效果有限 & 失败没有被结构化 & 写清 regime、原因与研究启示 \\ \midrule
+代码将开源 & artifact 与主张脱节 & 说明哪些 claim 可被复现与审计 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{exercisebox}
+从你自己的摘要或 results section 里挑三句最容易被 reviewer 画问号的话，按本附录的 before/after 方式各重写一次。只要你能把其中两句改写到“协议 + 证据 + 边界”同时在场，整篇稿子的可信度通常就会上一个台阶。
+\end{exercisebox}

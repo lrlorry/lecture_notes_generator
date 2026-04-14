@@ -1,0 +1,44 @@
+
+\section{GPU：CUDA 模型、访存层次、warp divergence、coalescing、PCIe}
+
+\begin{logicbox}
+GPU 不是“更快的 CPU”。它擅长的是海量规则并行：相同操作、相似控制流、连续访存。如果你的 ANN 内核充满不规则分支和随机指针跳转，GPU 不一定天然占优；但如果你能把问题批量化、表格化、块化，GPU 会非常强。
+\end{logicbox}
+
+\subsection{CUDA 编程模型：grid/block/thread/warp}
+CUDA 的基本层次是：很多 thread 组成 block，很多 block 组成 grid；硬件调度时，通常以 warp 为基本执行单位，一个 warp 常包含 32 个线程。这一点对理解 GPU 性能至关重要，因为你写的是线程，硬件真正一起推进的是 warp。只要 warp 内线程控制流分叉严重，就会出现效率损失。
+
+\subsection{Global memory、shared memory、register}
+寄存器最快但最小；shared memory 是 block 内可协作的快存；global memory 最大但最慢。GPU ANN 优化的核心，就是尽量把经常重复用的数据放进 shared/register，把 global memory 访问组织得合并且规则。例如一个 query batch 在比较同一簇的向量时，可以先把 query 块载入 shared memory，再让线程块反复复用。
+
+\subsection{warp divergence}
+如果同一 warp 的线程走不同分支，GPU 必须按路径串行执行，再把结果合并。这就是 warp divergence。图搜索类 ANN 在 GPU 上最大的困难之一，就是不同线程的搜索路径、候选数量、终止条件常常差很多，导致 warp 内分化严重。相比之下，批量距离计算、IVF 簇扫描、PQ 查表就更适合 GPU，因为控制流更规则。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[draw, rounded corners, fill=blue!8] (warp) at (0,0) {Warp of 32 threads};
+\node[draw, rounded corners, fill=green!8] (left) at (-2.5,-1.8) {Path A};
+\node[draw, rounded corners, fill=orange!8] (right) at (2.5,-1.8) {Path B};
+\draw[-{Latex}] (warp) -- (left);
+\draw[-{Latex}] (warp) -- (right);
+\node at (0,-3.0) {硬件需要分别执行 A 和 B，再掩码合并};
+\end{tikzpicture}
+\caption{warp divergence：逻辑上的并行分叉，在硬件上会退化成串行路径切换。}
+\end{figure}
+
+\subsection{Coalesced memory access}
+GPU 最喜欢的是相邻线程访问相邻地址，这样多个线程的请求能合并成少量大事务。如果线程 0 读地址 0，线程 1 读地址 4，线程 2 读地址 8，这很理想；若每个线程都跳去完全随机的位置，就会让 memory transaction 数量暴涨。对 ANN 来说，这意味着：向量、码本、距离表尽量按线程访问模式排布；batching 不只是增加工作量，也是让访问更可合并。
+
+\subsection{PCIe 带宽与 CPU-GPU 传输}
+GPU 加速还有一个常被忽视的问题：数据要不要在 CPU 和 GPU 之间来回搬。若 query 很小、batch 也不大，传输开销可能抵消 GPU 计算优势。因此 GPU ANN 往往适合两类情况：一是数据长期常驻 GPU，只把 query 发进去；二是 batch 足够大，让传输被摊薄。否则你可能在 GPU 上算得飞快，却被 PCIe 变成系统瓶颈。
+
+\subsection{Pinned memory 与异步传输}
+Pinned memory 让主机内存页不被换出，可提高 CPU-GPU 传输效率并支持更稳定的异步传输。异步拷贝则允许传输和计算 overlap。对 ANN，典型做法是：上一批 query 在 GPU 上算的时候，下一批 query 已经在异步搬运；或上一批结果回传时，下一批扫描已开始。系统意义在于：把“搬”和“算”叠起来，而不是一段段串行等待。
+
+\subsection{GPU 更适合哪类 ANN 子问题}
+通常更适合大批量距离计算、IVF coarse quantizer 扫描、PQ/ADC 距离表构建、固定拓扑上的块化比较；较不适合强不规则图遍历、每个 query 搜索路径差异很大的 online 搜索。也正因此，许多 GPU ANN 实现会倾向于更规则的数据组织和更批量化的推理模式。
+
+\begin{takeawaybox}
+GPU 优化最关键的问题不是“把 CPU 代码搬到 CUDA”，而是先问：\textbf{这段 ANN 逻辑能否被重写成规则批处理、共享数据复用、合并访存、低分支发散的形式？} 如果答案是否定的，GPU 可能不是最好的战场。
+\end{takeawaybox}

@@ -1,0 +1,72 @@
+\documentclass[11pt,openany,oneside,fontset=fandol]{ctexbook}
+\usepackage{common/notes-common}
+\setvolumemetadata
+  {AI Stack: Representation Geometry and Retrieval Limits}
+  {Representation learning, embedding geometry, searchability, and retrieval failure modes}
+\begin{document}
+\frontmatter
+\volumefrontmatter
+  {Representation Geometry and Retrieval Limits}
+  {表示几何、表示学习与检索上限}
+  {Representation Geometry, Representation Learning, and Retrieval Limits}
+  {聚焦局部几何、失效边界与可检索性}
+\tableofcontents
+\chapter*{导读}
+本卷把表示学习放回检索系统的第一性位置：表示不是索引之前的附件，而是 retrieval ceiling、filtered search 稳健性与 reranking 负担的源头。全卷围绕一个主线展开：表示如何塑造局部几何，局部几何又如何决定 ANN 可搜索性、hard query 行为与 RAG 证据覆盖。
+\chapter*{如何使用本卷}
+\begin{conceptbox}[先学什么]
+如果你是第一次系统读表示学习与检索几何，优先抓三件事：第一，表示误差比索引误差更根本；第二，局部邻域稳定性比“可视化好看”更重要；第三，范数、角度、密度与各向异性是后续各章反复回来的四个主角。
+\end{conceptbox}
+\begin{insightbox}[建议读法]
+第一轮先读第 1、3、4 章，建立“几何失效模式”的语言；第二轮读第 5、6、7 章，把 filtered search、经验失效与 rerank 负担接上；第三轮再回到第 2 章和第 8 章，整理哪些现象只是经验描述，哪些已经变成可研究的问题。
+\end{insightbox}
+\begin{editorialbox}[本卷编辑标准]
+这卷按同一套 editorial board 收束：\textbf{chief editor} 盯全卷主线，\textbf{pedagogy reviewer} 盯动机与学习顺序，\textbf{example designer} 盯可操作例子，\textbf{systems bridge reviewer} 盯表示几何如何真的传到 ANN、rerank 与 RAG，而不是停在漂亮术语。
+\end{editorialbox}
+\mainmatter
+\part{Representation Priors}
+\include{representation_geometry/primitives/01_representation_priors}
+\include{representation_geometry/primitives/02_contrastive_objectives}
+\part{Geometry Failure Modes}
+\include{representation_geometry/failure_geometry/03_anisotropy_and_hubness}
+\include{representation_geometry/failure_geometry/04_intrinsic_dimension_and_hard_queries}
+\include{representation_geometry/failure_geometry/05_filtering_and_metric_mismatch}
+\include{representation_geometry/failure_geometry/06_failure_atlas}
+\part{System Consequences}
+\include{representation_geometry/system_extensions/07_multivector_and_reranking}
+\include{representation_geometry/system_extensions/08_open_questions}
+\part{Casebook and Exercises}
+\include{representation_geometry/casebook/09_geometry_casebook}
+\include{representation_geometry/casebook/10_geometry_exercises}
+
+\part{Appendices, Laboratories, and Examination Material}
+\appendix
+\include{representation_geometry/appendices/11_measurement_and_diagnostics}
+\include{representation_geometry/appendices/12_mathematical_toolkit_and_proof_sketches}
+\include{representation_geometry/appendices/13_benchmark_construction_and_data_curriculum}
+\include{representation_geometry/appendices/14_design_patterns_antipatterns_and_runbooks}
+\include{representation_geometry/appendices/15_capstone_labs_and_project_studio}
+\include{representation_geometry/appendices/16_oral_exams_research_agenda_and_reading_guides}
+
+\include{representation_geometry/supplements/17_masterclass_topics}
+\include{representation_geometry/supplements/18_problem_book_i}
+\include{representation_geometry/supplements/19_problem_book_ii}
+\include{representation_geometry/supplements/20_case_seminars_and_postmortems}
+\include{representation_geometry/supplements/21_algorithm_and_system_notebook}
+\include{representation_geometry/supplements/22_comprehensive_exam_and_model_answer_outlines}
+\include{representation_geometry/supplements/23_glossary_and_extended_reading}
+\include{representation_geometry/supplements/24_field_manual}
+
+\include{representation_geometry/finalpush/25_seminar_transcripts}
+\include{representation_geometry/finalpush/26_mega_problem_bank}
+\include{representation_geometry/finalpush/27_mega_problem_bank}
+\include{representation_geometry/finalpush/28_project_blueprints}
+\include{representation_geometry/finalpush/29_teaching_notes_and_blackboard_plans}
+\include{representation_geometry/finalpush/30_annotated_negative_results}
+\include{representation_geometry/finalpush/31_dissertation_prospectus_templates}
+\include{representation_geometry/finalpush/32_reading_group_debates}
+\include{representation_geometry/bonus/33_integrative_diagnostics_and_writing_templates}
+\backmatter
+\chapter*{版本与扩写说明}
+本卷现在按“表示先验---几何失效---系统后果”组织，而不是平铺成统一流水线。继续扩写时，优先补强各个 part 内的 worked example、跨 part 的桥接段和 failure atlas，而不是为本卷强行复制别卷的章节配方。
+\end{document}

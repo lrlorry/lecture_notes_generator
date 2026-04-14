@@ -1,0 +1,128 @@
+\chapter{LLM/RAG System Failure Modes：过载、陈旧、弱 grounding 与控制失灵}
+\chapterabstract{系统层面的失败往往比模型层面的失败更常见。队列过载、索引陈旧、权限过滤错误、上下文污染和控制平面失灵，都会让看似很强的模型表现糟糕。}
+\chapterroadmap{先按系统层次分类失败，再说明诊断思路，最后讨论如何建设可观测性与回退机制。}
+\systemschapterfocus
+\section{为什么坏例常常不是模型笨}
+在真实产品里，很多坏例子并不是模型不会，而是系统链路坏了：最新文档没进索引、权限过滤漏了、上下文太长被截断、队列拥堵让超时 fallback 到弱策略。这些问题若不被单独识别，会被误判成模型智力问题。
+
+因此 LLM/RAG 系统研究必须具备运维意识：请求是怎样在索引、缓存、检索器、生成器和控制平面间流动的，哪里可能形成瓶颈与错误。
+
+\section{事故链：错误如何跨层扩散}
+
+若系统由检索、重排、打包、生成、控制五层组成，
+最终失败概率可近似看成多层失败传播的函数：
+\[
+P(E_{\text{final}})=F(E_{\text{index}},E_{\text{retrieve}},E_{\text{pack}},E_{\text{generate}},E_{\text{control}}).
+\]
+这提醒我们：最终坏例通常源于多层交互，而非单点故障。
+
+
+这个表达虽然粗糙，但足以说明一点：可观测性必须分层做。没有分层日志，你根本不知道错误是索引陈旧还是控制策略过度保守。
+
+系统研究里最危险的情况，是最终效果下降，但团队只有最终答案日志，没有中间 trace。
+
+\begin{definition}[Silent degradation regime]
+若系统通过降级、回退或缓存命中维持了平均延迟与部分 head query 的表面质量，但长尾查询、权限敏感查询或新鲜度敏感查询的失败率持续升高，则称系统处于 silent degradation regime。它危险之处在于平均指标看起来可能并不坏。
+\end{definition}
+
+\begin{proposition}[缺少分层 trace 时 容易错修 silent degradation]
+若系统只记录最终答案质量而不记录检索、打包与控制决策 trace，则 silent degradation 往往会被误判为模型或 prompt 问题；即便采取修复，也容易修错层。
+\end{proposition}
+
+\begin{proof}
+silent degradation 的关键在于不同层的故障会在最终答案上表现出相似表象，例如“回答变差”或“某些问题经常超时”。若没有中间层日志，观测者无法区分索引陈旧、候选漏召回、打包截断和控制降级这些不同根因，因此只能在终端表象上盲修。分层 trace 则提供了区分故障位置的必要证据。
+\end{proof}
+
+\begin{examplebox}
+\textbf{一个典型事故链：周一早晨的“突然变笨”}
+
+设企业知识库周日晚更新了 HR 政策，但索引增量任务失败；周一早高峰时，控制平面又为了压住队列，把 rerank 和深检索层级一起降级。用户看到的现象会是：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 回答开始频繁引用旧政策；
+  \item 长问题比短问题更差，因为弱 packing 更容易把关键片段挤掉；
+  \item fallback 路径吞吐更高，于是监控面板上的平均 latency 甚至可能看起来“更好”。
+\end{enumerate}
+如果没有分层 trace，团队很容易把这类事故误判成“模型今天状态差”，但真正坏掉的是\textbf{新鲜度 + 控制降级 + 打包截断}这条组合链。
+\end{examplebox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+用户表象 & 最可能先坏的层 & 第一个该翻的日志 \\
+明明有文档却答旧版本 & 索引新鲜度 / metadata 过滤 & ingest 时间戳、索引版本、文档可见性 \\
+长问题明显更差 & packing / context budget & chunk 选择、截断位置、上下文利用率 \\
+高峰时段质量突降 & 控制平面 / fallback & 路由决策、降级触发、队列长度 \\
+少数权限用户频繁报错 & auth / ACL 过滤 & permission filter 命中、拒绝原因、替代结果 \\
+答案有证据但仍自相矛盾 & rerank / grounding / generation & top-k 候选、引用使用率、生成阶段引用对齐 \\
+\end{tabularx}
+\end{center}
+
+\systemslocalrecap
+
+\section{四类必须长期盯住的监控}
+我建议至少维护四类监控：数据新鲜度、检索覆盖、上下文利用、生成 groundedness。再配合控制决策日志和 tail latency 监控，才算形成基本闭环。
+
+回退机制也很关键。系统一旦检测到索引陈旧、权限异常或生成不确定，就应能退回更保守路径，而不是硬输出一个貌似自信的答案。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 监控索引新鲜度与版本一致性。
+  \item 保留 retrieval / packing / generation trace。
+  \item 记录权限和 metadata 过滤命中。
+  \item 设置 fallback policy 和告警阈值。
+  \item 关注 p95/p99 而不是只看平均。
+\end{itemize}
+\end{conceptbox}
+
+\section{排障顺序：先问哪一层先坏}
+很多团队排查时会直接看最终答案，然后围着 prompt 调半天。更稳的 triage 顺序通常是：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先看\textbf{数据层}：文档是否新、权限是否对、索引是否完整；
+  \item 再看\textbf{检索层}：query 重写、召回、重排有没有把候选带回来；
+  \item 再看\textbf{打包层}：重要证据有没有真的进上下文；
+  \item 最后才看\textbf{生成层}与 prompt：模型是在“没拿到证据”还是“拿到证据却没用好”。
+\end{enumerate}
+这个顺序的关键价值是避免把所有坏答案都误诊成 LLM 本身的问题。
+
+\section{两类最伤系统可信度的故障}
+\subsection{索引陈旧与权限错误}
+企业 RAG 最要命的一类错误，是取回了不该看的文档，或没取回最新文档。这类错误与模型大小几乎无关，却直接决定系统可信度。
+
+因此 metadata 与权限控制绝不是实现细节，而是系统正确性的组成部分。
+
+\subsection{控制平面失灵}
+另一个高频问题是控制策略在高负载或异常输入下失灵，例如为了保吞吐强行降级到弱检索，或错误地跳过 rerank。最终用户只看到回答突然变差，却不知道根因在控制层。
+
+这再次说明策略日志的重要性。
+
+\begin{warningbox}
+\textbf{平均指标会掩盖事故。} 许多系统故障首先伤害的是长尾查询、权限敏感查询或多跳查询；如果你只看整体平均正确率，很可能直到投诉堆积才发现控制层已经长期偏向“便宜但不稳”的路径。
+\end{warningbox}
+
+\section*{这章和 Query-Aware Systems 的关系}
+对你的研究方向，这章的意义在于提醒：任何 query-aware 机制最终都要放进真实系统。若不考虑日志、回退和 drift，论文里的策略很难落地。
+
+同时，它也说明 why systems matter：很多 retrieval ceiling 最终是被系统细节放大或掩盖的。
+
+\section*{故障演练建议}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 做 stage-wise trace 采集与回放。
+  \item 评估索引延迟更新对回答质量的影响。
+  \item 测试异常高负载下控制策略是否稳定。
+  \item 分析权限过滤错误的后果。
+  \item 记录 fallback 触发率与效果。
+\end{itemize}
+
+\section*{排障题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么系统失败常常比模型失败更高频？
+  \item 设计一套 RAG 可观测性面板。
+  \item 索引陈旧会如何影响最终回答？
+  \item 为什么回退机制是系统正确性的一部分？
+  \item 控制平面失灵会以什么形式显现给用户？
+\end{enumerate}
+
+\keytakeaways{LLM/RAG 的很多失败来自系统链路而非模型能力；分层 trace、监控与回退是可用系统的基础；metadata、权限和新鲜度必须被视为一等约束。}
+
+\researchprompt{可做一套 RAG observability framework，把检索、生成、控制和平面日志统一成可诊断视图。}

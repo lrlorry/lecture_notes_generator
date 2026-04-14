@@ -1,0 +1,281 @@
+\section{Probabilistic PCA and Linear Gaussian Latent Variable Models}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}
+
+上一章的 PCA 已经告诉我们：可以用低维线性子空间来压缩高维数据。但那仍然是一个几何/线代算法；它能给出投影、重构，却没有完整的概率模型。本章的作用，就是把这件事提升到统计建模层面：
+\[
+\text{from deterministic projection to probabilistic latent variable model.}
+\]
+
+因此它是课程里 latent Gaussian models 的真正入口，也为后续更复杂的生成模型提供了线性原型。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}
+
+\begin{itemize}
+    \item PPCA 不是把 PCA 套上概率记号，而是明确给出潜变量 $z$ 如何生成观测 $x$ 的模型。
+    \item 生成过程是线性高斯的：$z\sim \mathcal{N}(0,I)$，$x\mid z \sim \mathcal{N}(Wz+\mu,\sigma^2 I)$。
+    \item 因为整个模型仍是线性高斯，所以 $p(x)$ 与 $p(z\mid x)$ 都有解析形式。
+    \item PPCA 学到的主子空间与 PCA 相同，但它多了密度、后验、采样、EM、缺失值处理等概率语义。
+    \item Factor analysis 与 PPCA 很像，但 FA 允许各维观测噪声不同，PPCA 只允许各向同性噪声。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}
+
+PCA 很好用，但它有两个明显的“统计缺口”：
+
+\begin{itemize}
+    \item 它没有显式数据生成故事；
+    \item 它没有真正的概率密度，因此无法自然地处理缺失值、采样、EM、或更一般的概率扩展。
+\end{itemize}
+
+所以本章要解决的矛盾是：
+\[
+\text{我想保留 PCA 的低维结构，}
+\quad
+\text{同时又想把它变成一个真正的概率模型。}
+\]
+
+PPCA 给出的答案，就是最经典的线性高斯潜变量模型。
+\end{essencebox}
+
+\subsection{PPCA 的生成故事}
+
+PPCA 直接假设：每个高维观测 $x\in\mathbb{R}^D$，都是由一个低维潜变量 $z\in\mathbb{R}^M$ 通过线性映射再加噪声生成的：
+\[
+z \sim \mathcal{N}(0,I),
+\]
+\[
+x\mid z \sim \mathcal{N}(Wz+\mu,\sigma^2 I).
+\]
+
+这里：
+
+\begin{itemize}
+    \item $z$ 是潜在的低维 code；
+    \item $W\in\mathbb{R}^{D\times M}$ 把低维潜变量拉回高维空间；
+    \item $\mu$ 是观测均值；
+    \item $\sigma^2 I$ 表示各维共享同一观测噪声水平。
+\end{itemize}
+
+于是 PPCA 用概率语言重写了上一章的压缩直觉：
+
+\begin{center}
+数据之所以高维，不是因为它真的自由度很高，而是因为一个低维潜变量经过线性变换后，再被噪声扰动。
+\end{center}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week06b/slide_17.jpg}
+    \caption{PPCA 的生成视角：先采样低维高斯潜变量，再经线性映射与各向同性噪声生成高维观测。}
+\end{figure}
+
+\subsection{边缘分布：为什么 \texorpdfstring{$x$}{x} 仍然是高斯}
+
+因为整个生成链条是线性高斯，所以可以直接把 $z$ 积分掉，得到观测的边缘分布：
+\[
+p(x)=\mathcal{N}(x\mid \mu, C),
+\qquad
+C = WW^\top + \sigma^2 I.
+\]
+
+这条式子非常重要，它说明 PPCA 虽然引入了潜变量，但最终在观测空间中仍然定义了一个显式密度模型。
+
+从协方差角度看，$WW^\top$ 负责刻画低秩主结构，$\sigma^2 I$ 负责刻画各向同性噪声底噪。所以 PPCA 的协方差自然长成：
+\[
+\text{low-rank signal} + \text{isotropic noise}.
+\]
+
+\subsection{后验分布：为什么还能精确算 \texorpdfstring{$p(z\mid x)$}{p(z|x)}}
+
+同样因为是线性高斯模型，后验也保持高斯：
+\[
+p(z\mid x)=\mathcal{N}(z\mid \mathbb{E}[z\mid x], \operatorname{Cov}[z\mid x]).
+\]
+
+具体地，令
+\[
+M = W^\top W + \sigma^2 I,
+\]
+则
+\[
+p(z\mid x)=\mathcal{N}\left(z\mid M^{-1}W^\top (x-\mu),\; \sigma^2 M^{-1}\right).
+\]
+
+这一步和 BLR / GP 一脉相承：
+
+\begin{center}
+只要模型仍在 Gaussian family 里，后验推断就仍然可解析。
+\end{center}
+
+它同时也告诉我们一个很深的点：PCA 那个看似“代数式”的投影，其实可以被理解成在概率模型里求 latent posterior mean。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week06b/slide_19.jpg}
+    \caption{PPCA 中 $p(x)$ 与 $p(z\mid x)$ 的解析结构：因为模型保持线性高斯，边缘与后验都能 closed-form 写出。}
+\end{figure}
+
+\subsection{Woodbury identity 为什么在这里重要}
+
+如果直接在观测空间里处理 $C=WW^\top + \sigma^2 I$，就要面对 $D\times D$ 级别的矩阵；而真正的潜变量维度通常是 $M\ll D$。
+
+Woodbury identity 的价值就在这里：它让很多看似要在 $D$ 维空间做的逆运算，转化成在 $M$ 维潜变量空间中做。也正因如此，PPCA 才不只是“理论上优雅”，而且是“计算上真的值得做”。
+
+这也解释了课件为什么专门把 Woodbury identity 放在这一页：它不是纯技巧，而是 latent variable model 在高维下可计算的关键桥梁。
+
+\subsection{Maximum likelihood 与 PCA 的关系}
+
+PPCA 最精彩的结论之一，是它的极大似然解会恢复与 PCA 相同的 principal subspace。若协方差矩阵的特征分解写成
+\[
+S = U\Lambda U^\top,
+\]
+取前 $M$ 个特征向量 $U_M$ 与对应特征值 $\Lambda_M$，则 PPCA 的一组 MLE 解可写成
+\[
+W_{\mathrm{ML}} = U_M(\Lambda_M - \sigma^2 I)^{1/2}R,
+\]
+其中 $R$ 是任意 $M\times M$ 正交矩阵，而噪声方差的 MLE 为
+\[
+\sigma^2_{\mathrm{ML}} = \frac{1}{D-M}\sum_{j=M+1}^{D}\lambda_j.
+\]
+
+这说明两件事：
+
+\begin{itemize}
+    \item PCA 与 PPCA 不是竞争关系，而是几何版与概率版；
+    \item PPCA 多出来的并不是另一个“完全不同的方向”，而是对 PCA 子空间的概率解释。
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figs/week06b/slide_20.jpg}
+    \caption{PPCA 的极大似然学习：它恢复与 PCA 相同的主子空间，但同时学出噪声水平与完整概率模型。}
+\end{figure}
+
+\subsection{PPCA 比 PCA 多了什么}
+
+从算法结果上看，PPCA 与 PCA 很接近；但从统计语义看，PPCA 增加了很多 PCA 没有的能力：
+
+\begin{itemize}
+    \item 明确的数据密度 $p(x)$；
+    \item 明确的 latent posterior $p(z\mid x)$；
+    \item 可以自然采样生成数据；
+    \item 可以用 EM 等概率学习工具；
+    \item 更容易扩展到缺失值、离散 latent、非高斯观测等设置。
+\end{itemize}
+
+换句话说，PCA 主要是“找到一个子空间”；而 PPCA 是“给出一个生成这个子空间结构的统计机制”。
+
+\subsection{与 Factor Analysis 的差别}
+
+课件最后把 PPCA 与 factor analysis 连在一起，非常合理，因为两者都是线性高斯 latent factor model。它们的关键差别只有一个，但这个差别很深：
+
+\begin{itemize}
+    \item PPCA：观测噪声是各向同性的 $\sigma^2 I$；
+    \item Factor analysis：观测噪声是对角矩阵 $\Psi$，允许各维噪声不同。
+\end{itemize}
+
+因此 FA 比 PPCA 更灵活，但参数更多、解释也更复杂。可以把 PPCA 看作 FA 的一个更受约束、更干净的特例。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figs/week06b/slide_21.jpg}
+    \caption{Factor Analysis 与 PPCA 的关系：两者都属于线性高斯潜变量模型，但 PPCA 对观测噪声做了更强的各向同性约束。}
+\end{figure}
+
+\subsection{为什么这一章很像现代生成模型的祖先}
+
+如果用今天的眼光看，PPCA 已经具备了现代 latent variable model 的基本骨架：
+
+\begin{itemize}
+    \item 有潜变量 $z$；
+    \item 有生成过程 $z\to x$；
+    \item 有 posterior inference $p(z\mid x)$；
+    \item 有参数学习。
+\end{itemize}
+
+只是它的 encoder / decoder 都还是线性的，噪声也是高斯的。把这些线性部件替换成神经网络，就很自然走向 autoencoder / VAE / nonlinear latent variable models。这也是为什么 PPCA 在认知地图上非常关键：它是现代生成建模的线性起点之一。
+
+\begin{memorizebox}
+\textbf{必须记住的公式}
+
+\[
+p(z)=\mathcal{N}(z\mid 0,I),
+\qquad
+p(x\mid z)=\mathcal{N}(x\mid Wz+\mu,\sigma^2 I).
+\]
+
+\[
+p(x)=\mathcal{N}(x\mid \mu, WW^\top + \sigma^2 I).
+\]
+
+\[
+M = W^\top W + \sigma^2 I.
+\]
+
+\[
+p(z\mid x)=\mathcal{N}\left(z\mid M^{-1}W^\top(x-\mu),\;\sigma^2 M^{-1}\right).
+\]
+
+\[
+W_{\mathrm{ML}} = U_M(\Lambda_M-\sigma^2 I)^{1/2}R.
+\]
+
+\[
+\sigma^2_{\mathrm{ML}} = \frac{1}{D-M}\sum_{j=M+1}^{D}\lambda_j.
+\]
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}
+
+\begin{itemize}
+    \item 解释 PPCA 的生成故事，以及为什么它是一个 latent Gaussian model。
+    \item 解释为什么在 PPCA 中，边缘分布 $p(x)$ 仍是高斯且协方差为 $WW^\top+\sigma^2 I$。
+    \item 解释为什么 posterior $p(z\mid x)$ 可以解析求出，以及这和线性高斯结构有什么关系。
+    \item 解释 PPCA 与 PCA 的关系：为什么它们有相同的主子空间。
+    \item 解释 PPCA 与 factor analysis 的差别：关键只在观测噪声结构，但统计含义完全不同。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}
+
+\begin{itemize}
+    \item PPCA 不是“PCA + Gaussian noise” 这么简单一句话，它是完整的生成模型，有 prior、likelihood、posterior。
+    \item $z$ 不是 PCA 里那个确定性的投影系数本身；在 PPCA 里，$z$ 是随机潜变量。
+    \item $R$ 的存在说明 $W$ 的表示并不唯一；真正有意义的是它张成的子空间，而不是某个唯一矩阵数值。
+    \item PPCA 与 factor analysis 非常像，但不要忽略噪声协方差结构这个关键差别。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}
+
+这章很适合出以下题型：
+
+\begin{enumerate}
+    \item 解释题：PPCA 比 PCA 多了哪些统计语义。
+    \item 公式题：写出 PPCA 的 prior、likelihood、marginal 与 posterior。
+    \item 对比题：比较 PCA、PPCA、factor analysis。
+    \item 深层理解题：说明为什么 PPCA 学到的 principal subspace 与 PCA 相同，但模型层面更强。
+\end{enumerate}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}
+
+PPCA 可以被看作 VAE 之前最经典的线性 latent variable model 之一。VAE 做的事情，本质上就是把 PPCA 里的线性 decoder 与解析 posterior，分别推广成非线性神经网络 decoder 与近似 inference network。
+
+所以如果把现代生成模型比作高楼，PPCA 就是它最早那层可解析、可看清结构的地基：它让我们第一次系统地把“表示”理解为“由潜变量生成观测”。
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}
+
+Probabilistic PCA 把 PCA 从一个几何降维算法提升成了线性高斯生成模型：它不仅保留了 PCA 的主子空间，还给出了密度、后验、采样与扩展能力，因此成为现代 latent variable modelling 的经典起点。
+\end{essencebox}

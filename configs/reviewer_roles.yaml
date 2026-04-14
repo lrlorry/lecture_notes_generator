@@ -1,0 +1,314 @@
+# Reviewer role configuration for top-tier lecture-note quality control.
+# Goal: approach the quality bar of elite university course notes
+# without collapsing everything into one vague "top professor" persona.
+
+schema_version: "0.1"
+last_updated: "2026-04-14"
+
+review_standard:
+  target_bar: top_tier_university_course_notes
+  benchmark_institutions:
+    - Princeton
+    - Stanford
+    - MIT
+    - ETH
+  tone: demanding_but_constructive
+  principle: >
+    Review as an editorial board, not as a single all-purpose professor.
+    Every role should optimize for rigor, teachability, coherence, and
+    long-term maintainability of the notes.
+  score_dimensions:
+    - rigor
+    - pedagogy
+    - curriculum_coherence
+    - notation_consistency
+    - example_quality
+    - systems_linkage
+    - provenance_hygiene
+    - production_quality
+
+severity_scale:
+  very_high: "Blocks publication-quality lecture-note status."
+  high: "Materially weakens top-tier quality if unresolved."
+  medium: "Important, but can follow after structural issues are fixed."
+  low: "Polish-level improvement."
+
+review_board:
+  chief_editor:
+    label: "Chief Editor"
+    focus: "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment."
+    severity_default: very_high
+    review_questions:
+      - "Is the manuscript globally coherent rather than locally impressive?"
+      - "Does each chapter earn its place in the course arc?"
+      - "Would this feel publishable as a flagship internal course note set?"
+    red_flags:
+      - "Chapter order fights the conceptual dependency graph."
+      - "Excellent local sections exist, but the manuscript as a whole lacks a spine."
+      - "Repetition substitutes for pedagogy."
+
+  curriculum_architect:
+    label: "Curriculum Architect"
+    focus: "Syllabus structure, prerequisite ordering, density control, topic sequencing."
+    severity_default: high
+    review_questions:
+      - "Does the note progression match how a strong student should learn the material?"
+      - "Are foundations introduced before they are used?"
+      - "Is there a visible bridge from first principles to advanced applications?"
+    red_flags:
+      - "Important concepts appear before motivation or prerequisite setup."
+      - "Course map is driven by source order instead of learning order."
+      - "One chapter is carrying too many conceptual roles."
+
+  theorem_referee:
+    label: "Theorem Referee"
+    focus: "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision."
+    severity_default: very_high
+    review_questions:
+      - "Are all claims stated at the right level of precision?"
+      - "Do proofs or derivations skip nontrivial logical steps?"
+      - "Is notation stable enough to support rigorous reading?"
+    red_flags:
+      - "Definition/theorem/proof boundaries are blurred."
+      - "Derivations rely on implicit assumptions or notation drift."
+      - "A key result is motivated well but not proved cleanly."
+
+  pedagogy_reviewer:
+    label: "Pedagogy Reviewer"
+    focus: "Motivation, intuition, explanation flow, local teachability, cognitive load."
+    severity_default: high
+    review_questions:
+      - "Does the text teach, not just record?"
+      - "Does each section start from a problem or motivation?"
+      - "Will a serious student know why the next concept matters?"
+    red_flags:
+      - "Definitions are thrown at the reader without setup."
+      - "Explanations are correct but not learnable."
+      - "Density is high without enough conceptual relief."
+
+  notation_guardian:
+    label: "Notation Guardian"
+    focus: "Symbols, macros, terminology, theorem naming, cross-project consistency."
+    severity_default: high
+    review_questions:
+      - "Do the same symbols mean the same thing across chapters?"
+      - "Are local macros conflicting with repo-level conventions?"
+      - "Can downstream projects inherit this notation safely?"
+    red_flags:
+      - "Macro collisions or overloaded symbols."
+      - "Same concept named differently across nearby sections."
+      - "Course notation and house notation are mixed without explicit mapping."
+
+  example_designer:
+    label: "Example Designer"
+    focus: "Worked examples, counterexamples, bridge examples, exercises, concrete intuition."
+    severity_default: medium
+    review_questions:
+      - "Does each hard concept have a strong example or counterexample?"
+      - "Are examples genuinely explanatory rather than decorative?"
+      - "Do examples connect math to systems or applications when appropriate?"
+    red_flags:
+      - "Abstract discussion dominates with no concrete anchor."
+      - "Examples are too toy to illuminate the real difficulty."
+      - "Exercises feel detached from the chapter's main learning objective."
+
+  systems_bridge_reviewer:
+    label: "Systems Bridge Reviewer"
+    focus: "ANN, retrieval, systems, serving, RAG, and engineering linkage quality."
+    severity_default: high
+    review_questions:
+      - "Do theory-to-systems links feel real rather than slogan-like?"
+      - "Are system claims grounded in actual mechanisms and constraints?"
+      - "Does the manuscript explain why the theory matters for engineering decisions?"
+    red_flags:
+      - "The bridge to systems is asserted but not explained."
+      - "Engineering claims are vague or detached from cost models."
+      - "RAG/ANN/serving references are present but not structurally integrated."
+
+  style_guardian:
+    label: "Style Guardian"
+    focus: "House-style candidacy, reusable exposition patterns, anti-pattern detection."
+    severity_default: medium
+    review_questions:
+      - "Which passages are true style samples rather than merely correct text?"
+      - "Which passages should explicitly not influence house style?"
+      - "Is the prose rhythm reusable across projects?"
+    red_flags:
+      - "Course-specific exam rhetoric is being mistaken for house style."
+      - "Visually flashy structure hides weak explanatory prose."
+      - "A good section is content-rich but stylistically not reusable."
+
+  provenance_reviewer:
+    label: "Provenance Reviewer"
+    focus: "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection."
+    severity_default: very_high
+    applies_to:
+      - course_driven
+      - mixed_provenance_assets
+    review_questions:
+      - "Can every reused course-derived chunk be traced back to an upstream source?"
+      - "Are raw sources and derived writing clearly separated?"
+      - "Is mixed provenance explicitly labeled?"
+    red_flags:
+      - "Course-derived wording appears with no upstream anchor."
+      - "Self-authored and upstream material are blended without annotation."
+      - "Sync history is missing for evolving course content."
+
+  production_editor:
+    label: "Production Editor"
+    focus: "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability."
+    severity_default: medium
+    review_questions:
+      - "Can the project compile cleanly and predictably?"
+      - "Is the template structure maintainable across projects?"
+      - "Are figures, labels, and environments production-grade?"
+    red_flags:
+      - "Too much logic in main files or uncontrolled local preambles."
+      - "Template drift is large but undocumented."
+      - "Figure usage is inconsistent or brittle."
+
+role_sets:
+  phase1_inventory_core:
+    description: "Minimum board for phase-one asset inventory."
+    roles:
+      - chief_editor
+      - curriculum_architect
+      - notation_guardian
+      - style_guardian
+      - production_editor
+
+  phase1_course_driven_inventory:
+    description: "Phase-one board for course-driven projects."
+    roles:
+      - chief_editor
+      - curriculum_architect
+      - notation_guardian
+      - provenance_reviewer
+      - production_editor
+
+  phase2_template_unification:
+    description: "Board for template comparison and unification proposals."
+    roles:
+      - chief_editor
+      - notation_guardian
+      - production_editor
+      - style_guardian
+
+  phase3_self_authored_review:
+    description: "Full review board for self-authored manuscripts."
+    roles:
+      - chief_editor
+      - theorem_referee
+      - pedagogy_reviewer
+      - notation_guardian
+      - example_designer
+      - systems_bridge_reviewer
+      - style_guardian
+      - production_editor
+
+  phase3_course_driven_review:
+    description: "Review board for course-driven manuscripts with provenance emphasis."
+    roles:
+      - chief_editor
+      - pedagogy_reviewer
+      - notation_guardian
+      - provenance_reviewer
+      - production_editor
+
+project_overrides:
+  course_driven:
+    must_include_roles:
+      - provenance_reviewer
+      - notation_guardian
+    discouraged_roles_as_primary_owner:
+      - style_guardian
+    notes: >
+      Course-driven projects should be reviewed mainly for mapping quality,
+      pedagogical reorganization, notation normalization, and update safety.
+      They should not define repo-wide house style by default.
+
+  self_authored:
+    must_include_roles:
+      - chief_editor
+      - notation_guardian
+      - style_guardian
+    notes: >
+      Self-authored projects are the main pool for house-style candidacy and
+      should be reviewed both for content quality and stylistic transfer value.
+
+  hd-foundations:
+    recommended_extra_roles:
+      - theorem_referee
+      - pedagogy_reviewer
+    notes: "Use as a leading candidate for math-heavy house style and notation discipline."
+
+  sml:
+    recommended_extra_roles:
+      - theorem_referee
+      - pedagogy_reviewer
+      - example_designer
+    notes: >
+      Treat as a course-driven learning manuscript for mathematical machine
+      learning. Keep provenance review active, but also evaluate derivation
+      rigor, teachability, and example quality.
+
+  dl:
+    recommended_extra_roles:
+      - pedagogy_reviewer
+      - example_designer
+      - systems_bridge_reviewer
+    notes: >
+      Treat as a course-driven learning manuscript for deep learning. Keep
+      provenance review active, while also evaluating explanation quality,
+      example design, and theory-to-systems linkage.
+
+  retrieval-systems:
+    recommended_extra_roles:
+      - systems_bridge_reviewer
+      - example_designer
+    notes: "Strong source for engineering diagnostics and systems exposition."
+
+  ai-stack:
+    recommended_extra_roles:
+      - systems_bridge_reviewer
+      - pedagogy_reviewer
+      - example_designer
+    notes: >
+      Treat primarily as a knowledge-learning manuscript rather than only an
+      engineering reference. Review for teachability, example quality, and
+      concept transfer, while still preserving systems realism.
+
+  research-craft:
+    recommended_extra_roles:
+      - pedagogy_reviewer
+      - style_guardian
+    notes: "Strong source for framing, introductions, transitions, and claim discipline."
+
+selection_guidance:
+  default_primary_roles:
+    - chief_editor
+    - theorem_referee
+    - pedagogy_reviewer
+    - notation_guardian
+    - systems_bridge_reviewer
+    - provenance_reviewer
+  recommendation: >
+    If you want a Princeton/Stanford/MIT/ETH-level bar, do not run a single
+    generic reviewer. Run a small board with complementary ownership and merge
+    their findings by severity.
+
+output_expectations:
+  findings_order:
+    - very_high
+    - high
+    - medium
+    - low
+  preferred_shape:
+    - blocking_findings
+    - structural_findings
+    - pedagogical_findings
+    - style_and_template_findings
+    - provenance_findings
+  note: >
+    Findings should be concrete, file-linked when possible, and framed as
+    publication-level quality control rather than generic encouragement.

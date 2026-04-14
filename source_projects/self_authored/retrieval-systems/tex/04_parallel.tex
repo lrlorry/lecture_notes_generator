@@ -1,0 +1,358 @@
+\chapter{并发与并行}
+
+
+\begin{intuitbox}
+这一章的任务不是给你背定义，而是给你一套\textbf{系统判断框架}：什么机制在起作用，成本从哪里来，什么时候会成为瓶颈，如何观测，如何优化，哪些表象最容易误导你。
+\end{intuitbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.8cm, every node/.style={font=\small}]
+\node[draw,rounded corners,fill=blue!8,minimum width=2.6cm,minimum height=0.7cm] (a) {并发与并行 本体};
+\node[draw,rounded corners,fill=orange!8,minimum width=2.6cm,minimum height=0.7cm,right=0.9cm of a] (b) {成本与拐点};
+\node[draw,rounded corners,fill=green!8,minimum width=2.6cm,minimum height=0.7cm,right=0.9cm of b] (c) {观测与优化};
+\draw[-{Stealth[length=3mm]}] (a)--(b);
+\draw[-{Stealth[length=3mm]}] (b)--(c);
+\end{tikzpicture}
+\caption{并发与并行 一章的统一视角：理解机制、识别成本、建立观测与优化闭环。}
+\end{figure}
+\section{多线程并行搜索：query 间并行}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
+\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {多线程并行搜索：query 间并行 本体};
+\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
+\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
+\draw[-{Stealth[length=3mm]}] (a)--(b);
+\draw[-{Stealth[length=3mm]}] (b)--(c);
+\end{tikzpicture}
+\caption{围绕 多线程并行搜索：query 间并行 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
+\end{figure}
+
+
+\begin{mechbox}
+最自然的并行方式是不同 query 分给不同线程，因为它几乎没有算法层的交叉依赖。
+\end{mechbox}
+
+最自然的并行方式是不同 query 分给不同线程，因为它几乎没有算法层的交叉依赖。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，多线程并行搜索：query 间并行 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
+
+从研究角度看，多线程并行搜索：query 间并行 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
+
+\begin{costbox}
+但 query 间并行并不自动等于线性扩展：它会把共享 LLC、内存带宽、NUMA、调度开销、热点结构竞争统统放大。
+\end{costbox}
+
+但 query 间并行并不自动等于线性扩展：它会把共享 LLC、内存带宽、NUMA、调度开销、热点结构竞争统统放大。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
+
+\subsection{什么时候它会成为瓶颈}
+当单线程很好、多线程上不去时，先怀疑共享资源和调度，再怀疑算法本身。
+
+一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
+
+\subsection{典型性能症状}
+\begin{itemize}
+\item 线程数增加后 QPS 提升早早饱和
+\item 每线程延迟上升、LLC 竞争加剧
+\item 相同 query 在不同线程布置下波动大
+\end{itemize}
+
+这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
+
+\begin{obsbox}
+\begin{itemize}
+\item 用 perf stat -a 或 VTune 看系统级带宽、LLC miss、context switch
+\item 做线程数扩展曲线与 socket 分组实验
+\item 记录每线程绑核、队列长度和尾延迟
+\end{itemize}
+\end{obsbox}
+
+观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
+
+\begin{optbox}
+\begin{itemize}
+\item 按 socket 分桶处理 query
+\item 使用 work stealing 时避免过细粒度任务
+\item 为不同服务级别设置独立线程池，减少互扰
+\end{itemize}
+\end{optbox}
+
+优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
+
+\begin{pitfallbox}
+把“线程越多越快”当默认；很多 ANN 负载先撞带宽墙，再撞 NUMA 墙。
+\end{pitfallbox}
+
+为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
+\section{多线程并行搜索：query 内并行}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
+\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {多线程并行搜索：query 内并行 本体};
+\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
+\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
+\draw[-{Stealth[length=3mm]}] (a)--(b);
+\draw[-{Stealth[length=3mm]}] (b)--(c);
+\end{tikzpicture}
+\caption{围绕 多线程并行搜索：query 内并行 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
+\end{figure}
+
+
+\begin{mechbox}
+对单个 query 进行并行，通常针对大 batch scan、宽 frontiers、长 list 或 GPU/多核下的大规模重排。
+\end{mechbox}
+
+对单个 query 进行并行，通常针对大 batch scan、宽 frontiers、长 list 或 GPU/多核下的大规模重排。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，多线程并行搜索：query 内并行 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
+
+从研究角度看，多线程并行搜索：query 内并行 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
+
+\begin{costbox}
+它的难点不是把工作切开，而是切开后同步、归并、负载均衡的代价会不会吃掉收益。
+\end{costbox}
+
+它的难点不是把工作切开，而是切开后同步、归并、负载均衡的代价会不会吃掉收益。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
+
+\subsection{什么时候它会成为瓶颈}
+当单 query 延迟是核心目标而 query 间并行又不够时，query 内并行才真正值得付出复杂度成本。
+
+一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
+
+\subsection{典型性能症状}
+\begin{itemize}
+\item 多个线程服务同一 query 时有 heap/visited 合并成本
+\item work partition 不均会出现 straggler
+\item 部分线程忙，部分线程等待归并
+\end{itemize}
+
+这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
+
+\begin{obsbox}
+\begin{itemize}
+\item 测单 query 在不同并行粒度下的 speedup
+\item 可视化任务分块大小与同步时间
+\item 用 flamegraph 看归并、锁和 barrier 的占比
+\end{itemize}
+\end{obsbox}
+
+观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
+
+\begin{optbox}
+\begin{itemize}
+\item 选择天然可分的相位：批量候选重排、倒排扫描、距离矩阵块计算
+\item 尽量延迟共享结构写入，先本地聚合再归并
+\item 如果单 query 很短，就不要为了并行而并行
+\end{itemize}
+\end{optbox}
+
+优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
+
+\begin{pitfallbox}
+把 query 内并行当成“更高级的并行”；很多在线检索场景，复杂的单 query 并行反而毁掉 tail latency。
+\end{pitfallbox}
+
+为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
+\section{锁与无锁数据结构}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
+\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {锁与无锁数据结构 本体};
+\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
+\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
+\draw[-{Stealth[length=3mm]}] (a)--(b);
+\draw[-{Stealth[length=3mm]}] (b)--(c);
+\end{tikzpicture}
+\caption{围绕 锁与无锁数据结构 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
+\end{figure}
+
+
+\begin{mechbox}
+锁保护共享不变量；无锁结构则试图通过原子操作、版本号、RCU 等机制把等待时间换成更复杂的协议。
+\end{mechbox}
+
+锁保护共享不变量；无锁结构则试图通过原子操作、版本号、RCU 等机制把等待时间换成更复杂的协议。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，锁与无锁数据结构 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
+
+从研究角度看，锁与无锁数据结构 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
+
+\begin{costbox}
+ANN 在线更新、并发插入、共享 visited 池、缓存管理都可能把锁争用推到台前。
+\end{costbox}
+
+ANN 在线更新、并发插入、共享 visited 池、缓存管理都可能把锁争用推到台前。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
+
+\subsection{什么时候它会成为瓶颈}
+当 lock contention 明显、核数一加就堆在 mutex 上时，问题已经不在算法，而在并发控制协议。
+
+一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
+
+\subsection{典型性能症状}
+\begin{itemize}
+\item 热点锁占用高、context switch 增多
+\item 吞吐增长在争用点前急剧饱和
+\item profiling 显示 futex、pthread\_mutex\_* 进入热点
+\end{itemize}
+
+这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
+
+\begin{obsbox}
+\begin{itemize}
+\item perf sched、Flamegraph、pthread 统计、锁竞争 tracing
+\item 压测不同线程数下的 lock hold time
+\item 对比 coarse-grained 与 sharded lock 的扩展性
+\end{itemize}
+\end{obsbox}
+
+观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
+
+\begin{optbox}
+\begin{itemize}
+\item 分片锁、读多写少时用 RCU/epoch-based reclamation
+\item 对索引更新与查询路径做相位隔离
+\item 尽量缩短临界区，避免在锁内做 cache-miss 密集工作
+\end{itemize}
+\end{optbox}
+
+优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
+
+\begin{pitfallbox}
+看到“无锁”就以为总会更快；无锁把等待转成重试和内存序复杂度，也可能恶化 cache coherence。
+\end{pitfallbox}
+
+为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
+\section{False sharing}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
+\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {False sharing 本体};
+\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
+\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
+\draw[-{Stealth[length=3mm]}] (a)--(b);
+\draw[-{Stealth[length=3mm]}] (b)--(c);
+\end{tikzpicture}
+\caption{围绕 False sharing 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
+\end{figure}
+
+
+\begin{mechbox}
+不同线程写不同变量，但这些变量落在同一 cache line 上，就会因为一致性协议互相把对方 line 打成失效。
+\end{mechbox}
+
+不同线程写不同变量，但这些变量落在同一 cache line 上，就会因为一致性协议互相把对方 line 打成失效。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，False sharing 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
+
+从研究角度看，False sharing 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
+
+\begin{costbox}
+它在 ANN 里常出现于统计计数器、per-thread scratch buffer、visited 标志数组边界、任务状态位。
+\end{costbox}
+
+它在 ANN 里常出现于统计计数器、per-thread scratch buffer、visited 标志数组边界、任务状态位。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
+
+\subsection{什么时候它会成为瓶颈}
+当线程看似各写各的，却随着线程增加出现莫名掉速，false sharing 往往是最容易被忽略的隐形杀手。
+
+一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
+
+\subsection{典型性能症状}
+\begin{itemize}
+\item 线程数一上来性能掉得离谱，但锁并不明显
+\item 每核忙碌，cache coherence traffic 异常
+\item padding 一加速度立刻回升
+\end{itemize}
+
+这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
+
+\begin{obsbox}
+\begin{itemize}
+\item perf c2c、VTune threading/c2c 分析
+\item 对热点结构做 cache line 对齐和地址打印
+\item 构造只写计数器的 microbenchmark 复现实验
+\end{itemize}
+\end{obsbox}
+
+观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
+
+\begin{optbox}
+\begin{itemize}
+\item 给 per-thread state 加 cache-line padding
+\item 避免多个线程频繁写相邻槽位
+\item 把只读共享与频繁写共享分离
+\end{itemize}
+\end{optbox}
+
+优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
+
+\begin{pitfallbox}
+把它误认为锁问题或内存带宽问题；false sharing 是一致性流量，不等于普通 DRAM 流量。
+\end{pitfallbox}
+
+为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
+\section{Thread affinity / 绑核}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
+\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {Thread affinity / 绑核 本体};
+\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
+\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
+\draw[-{Stealth[length=3mm]}] (a)--(b);
+\draw[-{Stealth[length=3mm]}] (b)--(c);
+\end{tikzpicture}
+\caption{围绕 Thread affinity / 绑核 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
+\end{figure}
+
+
+\begin{mechbox}
+线程绑核是让线程尽量稳定地留在预期核心或 NUMA 节点上，减少迁移带来的 cache/TLB 冷启动与远端内存访问。
+\end{mechbox}
+
+线程绑核是让线程尽量稳定地留在预期核心或 NUMA 节点上，减少迁移带来的 cache/TLB 冷启动与远端内存访问。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，Thread affinity / 绑核 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
+
+从研究角度看，Thread affinity / 绑核 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
+
+\begin{costbox}
+ANN 在线服务对尾延迟很敏感，调度器的“善意迁移”常常把本地热状态打碎。
+\end{costbox}
+
+ANN 在线服务对尾延迟很敏感，调度器的“善意迁移”常常把本地热状态打碎。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
+
+\subsection{什么时候它会成为瓶颈}
+当线程迁移频繁、同一 workload 在不同运行中抖动大时，绑核往往能显著提高稳定性。
+
+一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
+
+\subsection{典型性能症状}
+\begin{itemize}
+\item run-to-run variance 大
+\item 相同线程池配置下 p99 波动大
+\item 迁移次数高、本地 cache 命中率下降
+\end{itemize}
+
+这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
+
+\begin{obsbox}
+\begin{itemize}
+\item taskset、sched\_setaffinity、perf sched、numactl 组合实验
+\item 比较绑核/不绑核的 p50/p99 与 remote ratio
+\item 记录线程与内存的 socket 对齐情况
+\end{itemize}
+\end{obsbox}
+
+观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
+
+\begin{optbox}
+\begin{itemize}
+\item 为延迟敏感路径配置固定核心
+\item 按 socket 绑定工作线程与本地分区
+\item 避免 background worker 与 query worker 抢同一物理核心
+\end{itemize}
+\end{optbox}
+
+优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
+
+\begin{pitfallbox}
+把绑核当成“最后的微调”；对多 socket 在线服务，它常常是一级配置项。
+\end{pitfallbox}
+
+为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。

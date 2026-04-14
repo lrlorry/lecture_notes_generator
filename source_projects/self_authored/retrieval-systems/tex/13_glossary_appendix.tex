@@ -1,0 +1,57 @@
+
+\section{附录：术语表、指标表、常见实验模板}
+
+\subsection{术语表}
+\begin{longtable}{p{3.2cm}p{10.2cm}}
+\toprule
+术语 & 面向 ANN 的解释 \\
+\midrule
+SIMD & 用宽寄存器同时计算多维距离，是距离核最直接的 CPU 加速手段。\\
+Branch prediction & CPU 猜 if 走向；图搜索和复杂终止条件容易让它失误。\\
+Instruction pipeline & 指令流水线；访存等待和分支失败都会让它空转。\\
+NUMA & 多 socket 机器上本地内存快、远端内存慢；大索引必须关注。\\
+Cache line & 典型 64B；访问是否连续决定一整行数据是否被有效利用。\\
+L1/L2/L3 & 越近越小越快；热数据要尽量留在上层 cache。\\
+Prefetch & 提前搬数据；规律访问受益最大。\\
+TLB miss & 页翻译缓存失效；大工作集随机访问会放大。\\
+AoS / SoA & 对象式布局 vs 字段式布局，直接影响 SIMD 与局部性。\\
+False sharing & 多线程写不同变量但共用一条 cache line，互相干扰。\\
+Thread affinity & 线程绑核，减少迁移与 NUMA 漂移。\\
+Direct I/O & 绕过页缓存，更适合自己管理 I/O。\\
+Queue depth & 同时挂起多少 I/O 请求，直接影响 NVMe 并行度。\\
+Warp divergence & GPU 同一 warp 线程走不同分支，导致效率下降。\\
+Coalesced access & GPU 相邻线程访问相邻地址，减少 memory transaction。\\
+Roofline & 用算术强度和设备上界分析内核瓶颈位置。\\
+Arithmetic intensity & 每字节数据能做多少运算，判断 compute-bound 或 memory-bound。\\
+\bottomrule
+\end{longtable}
+
+\subsection{指标表}
+\begin{longtable}{p{3cm}p{4cm}p{6.2cm}}
+\toprule
+指标 & 适用层次 & 解释 \\
+\midrule
+IPC & CPU & 每周期完成指令数；很低通常意味着 stall。\\
+branch-miss rate & CPU & 分支预测失败比例；高则控制流不规则。\\
+LLC miss rate & 内存 & 最后一级 cache miss 比例；高说明工作集离得远。\\
+dTLB miss & 内存/页 & 页翻译缓存压力；大索引随机访问时常见。\\
+Bandwidth utilization & 内存/I/O & 距峰值还有多远；判断是否带宽饱和。\\
+Occupancy & GPU & 线程块在硬件上的利用率，但不能单独说明快慢。\\
+Warp execution efficiency & GPU & 分支发散是否严重。\\
+Queue depth & SSD & I/O 并行程度；太低会浪费 NVMe 潜力。\\
+p99 latency & 端到端 & 尾延迟，服务场景中常比平均值更关键。\\
+\bottomrule
+\end{longtable}
+
+\subsection{实验模板}
+\begin{enumerate}
+  \item 先跑单线程热点定位，确定距离核、数据结构或 I/O 哪个最热；
+  \item 单独 microbenchmark 关键内核，如距离核、visited 访问、页读取；
+  \item 对照修改一个系统因素：布局、batch、线程绑定、queue depth；
+  \item 用 profiling 记录瓶颈迁移；
+  \item 最后再回到端到端 QPS/latency，说明优化是怎样形成链路闭环的。
+\end{enumerate}
+
+\begin{takeawaybox}
+附录的价值不在于让你背表，而在于让你做实验时有“最小必查清单”。只要你把每次优化都落实到这些术语和指标上，系统研究就会越来越稳。
+\end{takeawaybox}

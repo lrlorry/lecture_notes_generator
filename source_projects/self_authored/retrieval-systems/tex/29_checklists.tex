@@ -1,0 +1,17 @@
+
+\section{附录册 P：速查表与项目检查单}
+
+\subsection{CPU 检查单}
+热函数是否真的向量化；query 是否常驻；IPC 是否偏低；branch miss 是否偏高；是否存在明显 LLC miss；线程是否绑核；远端内存访问是否过多。
+
+\subsection{内存检查单}
+工作集是否超过 LLC；热点元数据是否紧凑；visited 是否太重；是否存在大量小对象和指针追逐；是否可能通过 batching 或分块改善 locality。
+
+\subsection{I/O 检查单}
+I/O 是否异步；queue depth 是否足够；页布局是否把相关数据放到一起；是否存在 page fault 长尾；是否过度依赖 OS page cache 运气。
+
+\subsection{GPU 检查单}
+数据是否常驻 GPU；batch 是否足够；warp divergence 是否严重；访存是否合并；传输与计算是否 overlap；真正的瓶颈是在 kernel 还是 PCIe。
+
+\subsection{论文检查单}
+是否有端到端图；是否有热点定位；是否解释了为什么快；是否做了 scaling/batching 图；是否说明收益来自算、搬、等还是调度；是否有鲁棒性分析。

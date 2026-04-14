@@ -1,0 +1,363 @@
+% Slides used:
+% - figs/week01/slide_20.jpg
+% - figs/week02/slide_15.jpg
+% - figs/week03/slide_15.jpg
+% - figs/week04/slide_13.jpg
+% - figs/week05/slide_24.jpg
+% - figs/week06/slide_10.jpg
+% - figs/week06/slide_17.jpg
+
+\section{前八周精炼总览：Deep Learning 的主线压缩版}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}\par
+这不是一章新的知识，而是对前六周内容做一次\textbf{高密度主线压缩}。它的作用不是替代后面的详细章节，而是把 Week 1--8 的知识重新压成一张可以反复回看的认知地图：你要知道每一章为什么出现、修复了谁的问题、又留下了什么新问题，以及这些问题如何一路把课程推进到更复杂的现代深度学习系统。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}\par
+第一，前八周不是若干平行知识点，而是一条连续演化链：\textbf{世界观 $\rightarrow$ 基础母语 $\rightarrow$ 线性到 MLP $\rightarrow$ backprop 与优化 $\rightarrow$ CNN $\rightarrow$ detection / segmentation $\rightarrow$ sequence models 与 generation $\rightarrow$ diagnostics $\rightarrow$ attention / transformers。}\par
+第二，这条主线一直在回答同一个问题：\textbf{如何让模型的表达能力不断变强，同时仍然可训练、可泛化、可扩展。}\par
+第三，几乎每一次架构升级，本质上都在修复上一代方法的一个结构性瓶颈：线性不够表达非线性，MLP 不擅长图像结构，分类输出过于粗糙，于是才有 CNN、detection 与 dense prediction；而静态网络不适合处理变长上下文，于是才有 RNN、LSTM 与 autoregressive generation。\par
+第四，Week 7 告诉你“模型训不起来”往往不是一个单纯的架构问题，而是数值、数据、实验设计与诊断方法的问题；Week 8 则告诉你 attention / transformer 如何从根上重写上下文建模方式。\par
+第五，今天的大模型并没有推翻这些内容，而是在\textbf{表示学习 + 可微优化 + 结构归纳偏置 + 自回归建模 + 系统级诊断 + attention 机制}这条轴线上继续放大。
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}\par
+前六周真正贯穿始终的核心矛盾是：\textbf{模型越想理解复杂世界，就越需要更强的非线性表达、更丰富的中间表示和更结构化的输出；但模型一旦更强，就会更难训练、更耗参数、更吃算力，也更容易失稳。}\par
+所以前六周可以被看成四次升级：
+\begin{itemize}
+    \item 从 \textbf{线性决策} 升级到 \textbf{多层表示}；
+    \item 从 \textbf{会表达} 升级到 \textbf{会训练}；
+    \item 从 \textbf{单标签输出} 升级到 \textbf{空间化、结构化、稠密化输出}；
+    \item 从 \textbf{静态感知} 升级到 \textbf{时序上下文建模与自回归生成}；
+    \item 从 \textbf{会训练模型} 升级到 \textbf{会诊断系统、会重写上下文机制}。
+\end{itemize}
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{必须理解}\par
+\begin{enumerate}
+    \item \textbf{Week 1 解决的是世界观与共同母语问题。}  
+    你先要知道 Deep Learning 不是一堆网络名词，而是一套多层表示学习与端到端优化的方法；同时你还要掌握张量、矩阵、batch、broadcasting、参数化函数、损失函数这些整门课共享的表达语言。
+
+    \item \textbf{Week 2 解决的是“为什么必须从线性走向 MLP”。}  
+    线性分类器只能画超平面，遇到 XOR 这种最基础的非线性关系就失效；引入隐藏层与非线性激活以后，模型开始真正学到中间表示。
+
+    \item \textbf{Week 3 解决的是“深层模型怎么训练”。}  
+    网络不是因为写出来就能学会，而是因为可以把损失对参数的梯度高效传回去；backprop、reverse-mode AD、初始化、学习率、SGD / Adam 共同组成了深度学习的训练发动机。
+
+    \item \textbf{Week 4 解决的是“为什么图像不能粗暴 flatten 成向量”。}  
+    图像有局部结构与平移相关性；CNN 通过局部连接、权重共享、感受野和下采样，把这种结构先验直接嵌进模型里。
+
+    \item \textbf{Week 5 解决的是“真实视觉任务需要更结构化的答案”。}  
+    Detection 问的是目标在哪；segmentation 问的是每个像素是什么。于是输出从一个 label 升级到 boxes，再升级到 dense masks，模型也从 classifier 升级为完整的感知系统。
+
+    \item \textbf{Week 6 解决的是“模型怎么处理变长上下文、并一步一步生成”。}  
+    静态前馈网络不天然适合序列；RNN 用递推状态把历史压成上下文，BPTT 让这类模型可训练，LSTM 则缓解长程依赖与梯度退化，language model 则把序列学习推进到自回归生成。
+
+    \item \textbf{Week 7 解决的是“为什么很多失败并不是模型表达力不够，而是系统、数据或实验出了问题”。}  
+    数值稳定性、随机种子、数据划分、信息泄漏、bias / variance、objective / optimization 诊断、error analysis 与 ablation analysis，构成了把模型从“能跑”推进到“可信、可解释、可复现”的工程方法论。
+
+    \item \textbf{Week 8 解决的是“如何不再把所有历史压进单一隐藏状态，而是直接对上下文做可学习的内容寻址”。}  
+    attention 让模型可以按内容读取历史，transformer 则用 self-attention、multi-head、position encoding 与 layer norm 重建了序列建模主干，并进一步扩展到 ViT、DINO、DETR 和现代 LLM 工程。
+\end{enumerate}
+\end{mustknowbox}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}\par
+\textbf{(1) 整门课统一模板}
+\[
+\hat{y}=f(x;\theta),
+\qquad
+\theta^\star=\argmin_{\theta}\frac{1}{N}\sum_{i=1}^{N}\ell\bigl(f(x^{(i)};\theta),y^{(i)}\bigr)+\lambda R(\theta).
+\]
+\textbf{浅层：} 模型把输入变成输出，训练是在数据上最小化任务损失。\par
+\textbf{中层：} \(f\) 是模型，\(\ell\) 是任务目标，\(R\) 是复杂度约束。\par
+\textbf{高层：} 后面所有章节都只是在改写这三件事：模型结构、损失定义、优化路径。
+
+\medskip
+\textbf{(2) 单神经元 / MLP 基本单元}
+\[
+z=Wx+b,\qquad h=\phi(z).
+\]
+\textbf{浅层：} 先做线性变换，再过非线性。\par
+\textbf{中层：} \(W\) 控制方向和缩放，\(b\) 控制平移，\(\phi\) 让模型不再只是超平面。\par
+\textbf{高层：} 没有 \(\phi\)，再深的网络都等价于一个大线性层；有了 \(\phi\)，网络才会真正产生层级表示能力。
+
+\medskip
+\textbf{(3) 反向传播核心链式法则}
+\[
+\frac{\partial \mathcal{L}}{\partial W^{(\ell)}}
+=
+\frac{\partial \mathcal{L}}{\partial h^{(\ell)}}
+\frac{\partial h^{(\ell)}}{\partial W^{(\ell)}}.
+\]
+\textbf{浅层：} 上游损失信号乘上本层局部导数。\par
+\textbf{中层：} 每一层只要会算自己的局部梯度，就能把梯度继续往前传。\par
+\textbf{高层：} 这就是 computation graph 的本质：复杂系统的梯度可由局部规则拼出来。
+
+\medskip
+\textbf{(4) SGD 更新}
+\[
+\theta \leftarrow \theta - \eta \, \nabla_{\theta} \mathcal{L}.
+\]
+\textbf{浅层：} 沿着损失下降方向走一小步。\par
+\textbf{中层：} \(\eta\) 太大不稳，太小收敛慢。\par
+\textbf{高层：} 深度学习不只是“有梯度”，更关键的是能否在高维非凸地形中稳定地用梯度走出有效轨迹。
+
+\medskip
+\textbf{(5) 卷积层输出尺寸}
+\[
+H_{\text{out}}=\left\lfloor \frac{H+2P-K}{S} \right\rfloor + 1,
+\qquad
+W_{\text{out}}=\left\lfloor \frac{W+2P-K}{S} \right\rfloor + 1.
+\]
+\textbf{浅层：} kernel、padding、stride 一起决定 feature map 大小。\par
+\textbf{中层：} \(K\) 大，局部视野更宽；\(S\) 大，下采样更强；\(P\) 控制边界信息保留。\par
+\textbf{高层：} 这不是纯几何 bookkeeping，而是空间分辨率、感受野与计算成本之间的权衡公式。
+
+\medskip
+\textbf{(6) IoU}
+\[
+\mathrm{IoU} = \frac{|B_{\text{pred}} \cap B_{\text{gt}}|}{|B_{\text{pred}} \cup B_{\text{gt}}|}.
+\]
+\textbf{浅层：} 预测框和真实框重叠得有多好。\par
+\textbf{中层：} 分子看交集，分母看并集。\par
+\textbf{高层：} detection 不再只问“分对没分对”，而要问空间定位是否足够准确。
+
+\medskip
+\textbf{(7) RNN / language model 的最小语法}
+\[
+h_t=\phi(W_{hh}h_{t-1}+W_{xh}x_t+b_h),
+\qquad
+p(w_{1:T})=\prod_{t=1}^{T}p(w_t\mid w_{<t}).
+\]
+\textbf{浅层：} 序列模型一边维护上下文状态，一边逐步预测下一个 token。\par
+\textbf{中层：} 左边是状态递推，右边是联合分布的自回归分解。\par
+\textbf{高层：} 这组式子把“记忆”和“生成”统一到一起，也直接通向今天的大语言模型训练范式。
+
+\medskip
+
+\medskip
+
+\textbf{(8) 数值稳定 softmax}
+\[
+\mathrm{softmax}(z)_k
+=
+\frac{\exp(z_k-z_{\max})}{\sum_j \exp(z_j-z_{\max})},
+\qquad
+z_{\max}=\max_j z_j.
+\]
+\textbf{浅层：} 先减最大值，再做指数和归一化。\par
+\textbf{中层：} 这样不会改变 softmax 输出，但能显著缓解 overflow / underflow。\par
+\textbf{高层：} Week 7 的重要提醒是：很多训练崩溃不是“模型不行”，而是数值实现已经坏了。
+
+\medskip
+\textbf{(9) Scaled Dot-Product Attention}
+\[
+\mathrm{Attention}(Q,K,V)
+=
+\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt d}\right)V.
+\]
+\textbf{浅层：} query 看 key，得到注意力权重，再对 value 做加权求和。\par
+\textbf{中层：} \(QK^\top\) 是内容相似度矩阵，\(\sqrt d\) 是尺度校正，softmax 把每一行变成概率分布。\par
+\textbf{高层：} 这条式子把“记忆读取”从单一递推状态，改成了对整个上下文的可学习内容寻址。
+
+\end{memorizebox}
+
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}\par
+\begin{itemize}
+    \item 会解释为什么 \textbf{XOR} 是从线性模型走向 MLP 的标志性例子。
+    \item 会解释为什么没有非线性激活时，多层线性层不会真正增加表达力。
+    \item 会解释为什么深度学习几乎天然偏爱 \textbf{reverse-mode automatic differentiation} 而不是 forward mode。
+    \item 会解释为什么 CNN 的关键不只是卷积算子本身，而是\textbf{局部连接 + 权重共享 + 层级感受野}这组归纳偏置。
+    \item 会解释 one-stage 与 two-stage detection 的权衡：前者更快，后者常更稳更准。
+    \item 会解释 segmentation 与 detection 的根本区别：前者要求\textbf{恢复空间分辨率并做逐像素决策}。
+    \item 会解释为什么 fixed-length 前馈网络不适合变长序列，以及 RNN / LSTM 在修什么问题。
+    \item 会解释 teacher forcing、autoregressive generation、beam search 之间的关系.
+    \item 会解释为什么“调参”不等于“诊断”：bias / variance、objective / optimization、search / score 是不同层面的错误来源。
+    \item 会解释 attention 为什么比单一递推 hidden state 更适合建模长程依赖，以及 transformer 为什么更容易并行。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}\par
+\begin{itemize}
+    \item \textbf{误区 1：} MLP 比线性模型强，只是因为参数更多。\par
+    更准确地说，是因为它引入了\textbf{非线性中间表示}；单纯堆更多线性层并不会改变函数族。
+
+    \item \textbf{误区 2：} backprop 是一种“特殊网络结构”。\par
+    错。backprop 不是层，而是\textbf{在 computation graph 上高效求梯度的方法}。
+
+    \item \textbf{误区 3：} CNN 的优势只是参数少。\par
+    参数少只是表层收益，更本质的是它把图像局部性和平移相关性写进了模型。
+
+    \item \textbf{误区 4：} detection 只是“分类 + 画框”。\par
+    不够。它其实引入了新的输出空间、新的匹配规则、新的评估指标和新的计算瓶颈。
+
+    \item \textbf{误区 5：} segmentation 只是把 detection 做得更细。\par
+    也不对。segmentation 的核心难点是\textbf{dense prediction}：你必须在下采样后重新找回细粒度空间信息。
+
+    \item \textbf{误区 6：} RNN 能处理任意长序列，所以天然擅长长程依赖。\par
+    “能处理”不等于“能记住”；这正是 LSTM、attention 与 transformer 后来要修的地方。
+
+    \item \textbf{误区 7：} 训练效果差就继续盲目调超参数。\par
+    Week 7 强调，很多时候你首先应该做的是诊断：到底是高偏差、高方差、优化失败、目标错了，还是数据泄漏与评估有问题。
+
+    \item \textbf{误区 8：} Transformer 没有 recurrence，所以就“不需要位置”。\par
+    错。没有递推以后，位置信息反而必须显式注入，否则 self-attention 本身对顺序是置换不变的。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}\par
+\begin{itemize}
+    \item \textbf{主线解释题：} 用一句完整叙事串起 Week 1--8，说明每一章各自修复了什么问题。
+    \item \textbf{比较题：} 线性模型、MLP、CNN、RNN 四者在归纳偏置与表达能力上有什么本质差别？
+    \item \textbf{机制题：} 为什么说 backprop 把“深层模型难训练”从不可能问题变成工程问题？为什么 BPTT 又把这个难点重新放大了一次？
+    \item \textbf{设计题：} 为什么 detection 不能直接依靠滑动窗口暴力完成？为什么 sequence model 不能直接依靠 fixed-length classifier 完成？
+    \item \textbf{诊断题：} 给出 train / test 曲线，判断高偏差还是高方差；给出 surrogate loss 与目标指标冲突的例子，判断是优化问题还是 objective 问题。
+    \item \textbf{机制题：} attention、self-attention、cross-attention、multi-head attention 分别在做什么？为什么 transformer 必须配 positional encoding？
+    \item \textbf{辨析题：} “LSTM 本质上就是更复杂的 RNN，所以只是参数更多。”这句话哪里不对？
+\end{itemize}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}\par
+前八周看起来像“从经典到现代的过渡”，但它们仍然是今天所有 foundation models 的地基。MLP 告诉你模型为何需要非线性表征；backprop 告诉你大模型为何能端到端训练；CNN 告诉你结构先验如何提升样本效率；detection / segmentation 则把你带到 structured output 与 dense prediction 的问题域；RNN 与 language modeling 进一步告诉你，\textbf{一旦输入输出变成序列，模型就必须学会上下文、记忆与生成。}\par
+今天很多 SOTA 看起来换了皮：ViT 用 patch + attention 替代卷积主干，SAM 用大规模预训练把 segmentation 变成 promptable perception，LLM 用 Transformer 取代 RNN 处理长上下文，多模态模型把图像、文本、动作放进统一表征空间；与此同时，实验日志、ablation、error analysis、KV cache、FlashAttention 之类的系统细节，也越来越决定模型是否真正“可用”。但底层没有变：\textbf{仍然是在学更好的表示，设计更好的目标，并用更强的优化、诊断与系统工程把它训起来。}
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}\par
+前八周的主线可以压成一句话：\textbf{深度学习先从“会表达非线性关系”开始，再解决“如何把深层网络真正训练起来”，然后学会利用数据结构与输出结构去理解图像、处理序列，并进一步通过诊断方法保证系统可靠，再用 attention / transformer 重写上下文建模。}
+\end{essencebox}
+
+\subsection{一张总图：前六周到底在讲什么}
+
+如果把前六周看成一条连续的工程演化链，那么它其实只有四次大转折。
+
+第一，\textbf{从会判别到会表示。} 线性模型本质上只会在原始空间里画边界；一旦数据的判别规律不是线性的，模型就必须先学一层中间表示，再在表示空间中做决策。这就是从 logistic regression 到 MLP 的本质飞跃。
+
+第二，\textbf{从有模型到会训练。} 你可以写出一个很深的网络，但如果没有 reverse-mode AD、合适初始化、学习率控制和 mini-batch 训练，它就只是一个数学结构，不是一个能工作的系统。Week 3 的意义，是把“深网存在”变成“深网可学”。
+
+第三，\textbf{从单标签到结构化视觉输出。} 图像理解不只是在问“这是什么”，还在问“它在哪”“哪些像素属于它”。于是课程从 classification 走到 detection，再走到 segmentation，输出空间越来越接近真实世界的结构。
+
+第四，\textbf{从静态感知到时序上下文与生成。} 真实世界不仅有空间，还有顺序和时间。于是课程继续走向 sequence models：模型不仅要理解当前输入，还要把历史压成上下文，并一步一步地继续生成未来输出。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figs/week01/slide_20.jpg}
+    \caption{前六周最重要的不是记住每个模型名字，而是看懂课程主线如何层层推进。}
+\end{figure}
+
+\subsection{Week 1--3：表示学习与可训练性的奠基}
+
+Week 1 的价值，不是告诉你“深度学习很火”，而是告诉你整门课的统一句法：模型是参数化函数，训练是损失最小化，数据通过张量进入系统，矩阵乘法与广播机制构成了工程底层。没有这层共同母语，后面的所有模型都只会像特殊技巧。
+
+Week 2 的关键是让你看到：\textbf{非线性不是点缀，而是深度学习存在的前提。} XOR 这个例子之所以经典，不是因为它难，而是因为它很简单，却足以证明单一超平面不够。它逼迫我们接受一个事实：模型必须先把输入映射到新的表示空间，再在那个空间里分开类别。
+
+Week 3 则是深度学习真正的发动机舱。这里最重要的观念不是某个优化器的公式，而是：\textbf{网络之所以能端到端训练，是因为复杂系统的梯度可以通过 computation graph 分解成局部导数的乘积，并由 reverse-mode 高效回传。}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week03/slide_15.jpg}
+    \caption{Week 3 的本质不是背梯度，而是理解为什么深层可微系统的训练终于变得工程可行。}
+\end{figure}
+
+\subsection{Week 4--5：从图像分类到完整视觉理解}
+
+一旦输入从普通向量变成图像，MLP 的问题就暴露了：参数太多，不利用空间结构，对局部模式不敏感。CNN 的革命在于它并没有让模型更“万能”，反而让模型更“有偏见”——假设局部邻域重要、相同模式会在不同位置重复出现。正是这种归纳偏置，换来了参数效率、样本效率和视觉任务上的巨大成功。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week04/slide_13.jpg}
+    \caption{CNN 的关键不是把滤波器名字记住，而是理解局部连接、共享权重与感受野为何适合图像。}
+\end{figure}
+
+但 classification 终究只回答一个粗粒度问题。现实场景里，我们往往需要知道对象的位置、数量、边界和像素范围。于是 Week 5 把问题升级成 detection 和 segmentation。这里的关键认知转折是：\textbf{输出结构决定模型设计。} 你要求的答案越接近真实世界的空间结构，模型就越不能只做一个末端 softmax，而必须携带定位、匹配、上采样、特征融合等机制。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week05/slide_24.jpg}
+    \caption{从 detection 到 segmentation，模型不再只做“分类”，而是在恢复和组织空间信息。}
+\end{figure}
+
+\subsection{Week 6：从静态网络走向上下文、记忆与生成}
+
+到这里，课程的视角再次扩张。前面几章大都处理“看一眼再判断”的问题，而 Week 6 开始处理“边读边记、边记边生成”的问题。真正新的东西有两个：\textbf{递推状态}和\textbf{自回归生成}。
+
+RNN 让模型第一次把历史显式带入当前计算；BPTT 则说明序列模型仍然可以放回可微优化的大框架中；LSTM 进一步告诉你，如果想跨更长时间保留有用信息，就必须结构化地设计记忆通路，而不是指望普通递推自然学会一切。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figs/week06/slide_10.jpg}
+    \caption{Week 6 的关键转折，是把 many-to-one 与 one-to-many 接起来，形成 encoder-decoder 与 sequence generation 的统一视角。}
+\end{figure}
+
+一旦 language model 以 next-token prediction 的形式站稳，生成问题就变得统一起来：翻译、captioning、对话、甚至很多多模态任务，都可以看成“在上下文条件下逐步生成后续 token”的变体。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figs/week06/slide_17.jpg}
+    \caption{当图像特征接入语言解码器后，sequence model 开始成为连接视觉与语言的桥梁。}
+\end{figure}
+
+\subsection{从今天回看：这些内容为什么仍然是底层地基}
+
+你今天看到的 ViT、SAM、CLIP、LLM、multimodal agents，看起来和前六周的内容相距很远，但它们没有脱离这套底层逻辑。
+
+\begin{itemize}
+    \item 没有 MLP 与非线性表示学习，你很难理解 Transformer block 为什么仍然要有 MLP sublayer。
+    \item 没有 backprop 与优化，你很难理解大模型训练为什么是系统工程而不只是“选个架构”。
+    \item 没有 CNN 对局部性与层级特征的讨论，你很难真正比较 convolutional inductive bias 与 attention 的差别。
+    \item 没有 detection / segmentation 的训练，你很难理解现代视觉基础模型为什么如此强调 dense feature、multi-scale feature 与 mask-level prediction。
+    \item 没有 RNN、language modeling 与 beam search，你很难真正理解为什么“上下文建模 + 自回归生成”会成为今天生成式 AI 的统一接口。
+\end{itemize}
+
+所以，前六周不是“旧知识”；它们是今天一切大模型技术的下层操作系统。真正成熟的学习方式，不是把新模型和旧模型割裂，而是始终追问：\textbf{新方法到底继承了什么，又替换了什么。}
+
+\subsection{最后的压缩记忆法}
+
+如果临考前只允许你记七句话，那就记这七句：
+
+\begin{enumerate}
+    \item Deep Learning 的革命，是从 hand-crafted features 转向 learned representations。
+    \item 没有非线性，就没有真正的深度模型；XOR 是最小反例。
+    \item backprop 让深层可微系统的训练从概念变成工程现实。
+    \item CNN 的本质是把局部性、平移相关性和层级感受野写进模型。
+    \item detection 把任务从“是什么”推进到“在哪”；segmentation 再推进到“每个像素是什么”。
+    \item RNN / LSTM 把课程从静态感知推进到上下文、记忆和序列生成。
+    \item 现代 foundation models 没有离开这条主线，只是把它放大到了更大数据、更大模型和更重系统工程的尺度上。
+\end{enumerate}
+
+\subsection{Week 7--8：从“会建模”走向“会诊断、会重写上下文机制”}
+
+到 Week 6 为止，课程已经把你带到了序列建模和自回归生成。但真正到了项目或研究里，你会很快发现：模型效果差，未必是因为网络太弱，也未必是因为论文里那个新模块“不够新”。很多时候，真正的问题出在更底层：数值实现不稳定、数据划分不合理、类别分布失衡、训练与测试泄漏、loss 代理目标和真实指标错位，或者你根本没有做足够好的诊断实验。
+
+Week 7 的核心价值，就是把“训练深度学习”从一个只会调学习率和换优化器的动作，升级成一个\textbf{系统级诊断过程}。你开始学会问：这是 bias 还是 variance？是 objective 错了还是 optimization 没收敛？是搜索错了还是打分函数错了？是数据坏了还是代码坏了？这一周其实是在给你一套研究生和工程师真正会长期使用的方法论。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week07/slide_43.jpg}
+    \caption{Week 7 的代表性认知：先诊断高偏差 / 高方差，再决定该加模型容量、加数据、改正则，还是继续训练。}
+\end{figure}
+
+而 Week 8 则完成了另一条更大的跃迁：\textbf{不再把全部上下文压进单一 hidden state，而是让每个位置按内容去访问整段上下文。} 这就是 attention 的革命。它不仅缓解了 RNN 的长程依赖瓶颈和并行效率问题，还直接统一了 NLP、视觉和多模态建模的主干。于是，从 language transformer 到 ViT、DINO、DETR，再到现代 LLM 的 KV cache 和 FlashAttention，课程正式进入今天 foundation models 的主战场。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figs/week08/slide_19.jpg}
+    \caption{Week 8 的代表性公式：attention 把上下文读取从递推压缩改成了可学习的内容寻址。}
+\end{figure}
+
+如果把前八周压成一条更完整的链条，那么它就是：
+\[
+\text{表示能力} \;\rightarrow\; \text{可训练性} \;\rightarrow\; \text{结构化感知} \;\rightarrow\; \text{序列与生成} \;\rightarrow\; \text{系统诊断} \;\rightarrow\; \text{attention-based foundation models}.
+\]
+这条线一旦看清，后面无论你继续学 generative AI、multimodal models、LLM systems 还是 RLHF，都不会再是碎片化记忆，而是沿着同一条主线继续往前走。
+

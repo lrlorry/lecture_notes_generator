@@ -1,0 +1,67 @@
+\chapter{从现象到证据：一条可复用的 Profiling Workflow}
+
+\begin{intuitbox}
+这一章给的是操作顺序，不是工具清单。真正高效的 profiling 从来不是 ``先把所有计数器都打开''，而是先把问题写成假设，再用最小的一组观测去证伪或证实。读完这章，你应当能把任何 ``感觉这里慢'' 翻成一条可执行的证据链。
+\end{intuitbox}
+
+\section{第一步：先给现象定类}
+
+任何 profiling 都应该从现象分类开始。最常见的四类现象是：
+\begin{enumerate}
+    \item \textbf{平均值变差：} 更像 steady-state 问题，先看资源利用与路径长度；
+    \item \textbf{tail 变差：} 先看队列、冷热切换、长 query、远端分片和状态抖动；
+    \item \textbf{吞吐上不去：} 先看 batch、并发、设备饱和度、copy 和 merge；
+    \item \textbf{局部模块很快但端到端无收益：} 先看协调成本和上下游传染。
+\end{enumerate}
+
+如果你不先给现象定类，就很容易在错误的问题树上浪费时间，例如拿平均值问题的方法去治 tail，或者拿 kernel 级优化去治 service boundary 问题。
+
+\section{第二步：把问题写成资源假设}
+
+一个好的资源假设通常长这样：
+\begin{quote}
+``我怀疑当前退化主要来自 X 类资源，因此应该观察到 Y 计数变化、Z 规模拐点和 W 微基准现象。''
+\end{quote}
+
+例如：
+\begin{itemize}
+    \item ``我怀疑 HNSW tail 主要来自随机访存与 load stall，因此 ef 增大时 LLC miss 和 stall 周期应明显增长。''
+    \item ``我怀疑 IVF/PQ 的退化主要来自 LUT 和 reorder，因此减少重排或缩小 codebook 应显著降低 cache 压力。''
+    \item ``我怀疑 LLM serving 的尾部问题主要来自 decode 调度而非 prefill，因此长短序列混跑时 step time 和 queueing 应明显恶化。''
+\end{itemize}
+
+\section{第三步：只选最小必要观测}
+
+工具不是越多越好。你真正需要的是一组能区分 competing hypotheses 的最小观测。实践中可优先选择：
+\begin{itemize}
+    \item 时间拆账：模块时间、stage 时间、queue 时间；
+    \item 资源计数：cache miss、branch miss、memory bandwidth、PCIe copy、网络时间；
+    \item 形状分布：batch size、query 长度、list 长度、fan-out 数、KV cache 占用；
+    \item 结果分布：mean 之外的 p95/p99。
+\end{itemize}
+
+如果两种假设看同一组计数都能解释，那说明你的观测还不够区分，不是说明 profiling 没用。
+
+\section{第四步：做分层实验而不是单层实验}
+
+高质量系统实验至少分三层：
+\begin{enumerate}
+    \item \textbf{microbenchmark：} 测机制本体；
+    \item \textbf{stage benchmark：} 测某一阶段在真实输入分布下的行为；
+    \item \textbf{end-to-end benchmark：} 测局部收益是否真正传导到了整条链。
+\end{enumerate}
+
+这三层缺一不可。没有 microbenchmark，你很难确认机制本体；没有 stage benchmark，你会把 toy 结论误判成系统结论；没有 end-to-end，你又会把局部改进误判成整体收益。
+
+\section{第五步：把结论写成可迁移模板}
+
+真正值钱的 profiling 不是一次性修 bug，而是能沉淀成模板：
+\begin{center}
+现象 $\rightarrow$ 资源假设 $\rightarrow$ 最小观测 $\rightarrow$ 证据判断 $\rightarrow$ 工程动作 $\rightarrow$ 适用 regime
+\end{center}
+
+你以后做 ANN、retrieval、RAG 或 LLM serving，都可以复用这条模板。它迫使你尊重证据，也迫使你在报告里说清楚 ``这个优化为什么在这里有效，在哪些条件下可能失效''。
+
+\begin{takeawaybox}
+真正的 profiling workflow 不是工具链，而是证据链。\textbf{先定类，再假设，再最小观测，再分层实验，最后写成可迁移模板。} 这套顺序比任何单一 profiler 的命令都更重要。
+\end{takeawaybox}

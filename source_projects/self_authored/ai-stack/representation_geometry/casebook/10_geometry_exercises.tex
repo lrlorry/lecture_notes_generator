@@ -1,0 +1,44 @@
+\chapter{Exercises：表示几何、失效边界与系统后果}
+\chapterabstract{这一章把前面各章压成一组真正可教、可练、可讨论的题目。目标不是凑题量，而是让你把几何语言转成诊断与建模能力。}
+\chapterroadmap{先做基础概念题，再做 failure diagnosis，随后做 system bridge，最后给出开放型研究题。}
+\representationchapterfocus
+
+\begin{exercisebox}[A. 基础概念题]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 用你自己的话解释：为什么“embedding 可视化很好看”不等于“检索几何健康”？
+  \item 设两个模型在全局 recall 上相近，但一个模型的 hard-query recall 明显更高。给出两种可能的几何原因。
+  \item 比较各向异性、hubness 和 intrinsic dimension 这三个概念的区别与联系。
+\end{enumerate}
+\end{exercisebox}
+
+\begin{hintbox}[提示]
+优先把对象分清：一个是全局分布形状，一个是局部候选被谁主导，一个是有效自由度。不要把它们都压成“embedding 不好”。
+\end{hintbox}
+
+\begin{exercisebox}[B. Failure Diagnosis]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 设计一个最小实验，区分“ANN 图搜索失败”和“表示几何导致的 hard query 失败”。
+  \item 某系统在加上 metadata filter 后 recall 暴跌。给出一套诊断顺序，判断问题更像 filtering 改写邻域，还是索引超参没调。
+  \item 说明为什么 multi-vector 的收益往往集中在长文局部证据任务，而不是主题聚类任务。
+\end{enumerate}
+\end{exercisebox}
+
+\begin{designbox}[C. System Bridge]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 给一个 RAG 系统设计“表示几何健康报告”：至少包含 5 个你认为最重要的统计量。
+  \item 设计一个 oracle 四格实验，区分一阶段表示、ANN 搜索和 reranker 各自的上限。
+  \item 如果预算只允许你在“更强 embedding”与“更深 rerank”之间选一个，你会要求团队先补哪些 profiling 再做决定？
+\end{enumerate}
+\end{designbox}
+
+\begin{exercisebox}[D. 开放题]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 试提出一种 filter-aware hard query 定义，使它能同时反映局部密度和部署约束。
+  \item 你会如何把 hub pressure 变成训练时可优化的正则项？
+  \item 对一个多语言系统，讨论“共享空间”与“语言内局部几何”之间可能的张力。
+\end{enumerate}
+\end{exercisebox}
+
+\keytakeaways{如果一份讲义只能让学生记住术语，它还不够；真正的课堂练习应该逼你把各向异性、hard query、filter-aware search 和 rerank 成本连成一条因果链。}
+
+\researchprompt{建议把这组练习继续扩成“profiling practicum”：每题都配一个最小可运行实验。}

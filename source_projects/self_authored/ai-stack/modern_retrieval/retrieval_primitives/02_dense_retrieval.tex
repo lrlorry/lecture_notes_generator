@@ -1,0 +1,116 @@
+\chapter{Dense Retrieval：双塔训练、负样本与 serving 现实}
+\chapterabstract{dense retrieval 的核心不是“把文本编码成向量”这么简单，而是同时解决训练信号、候选覆盖、索引服务和分布迁移。本章把双塔检索从目标函数一路讲到上线 serving。}
+\chapterroadmap{先讲双塔模型与训练目标，再分析负样本与蒸馏，随后讨论 indexing/serving 约束，最后说明 dense retrieval 为什么既强大又脆弱。}
+\retrievalchapterfocus
+\section{为什么 dense 不等于万用语义检索}
+dual-encoder 的魅力在于把 query 和文档分别编码后做快速相似度搜索，从而把复杂语义建模前移到离线编码阶段。但这种设计的代价也很明显：它强迫模型在固定维度向量里预压缩所有后续排序所需的信息，因此训练信号和负样本策略变得极其关键。
+
+你不能把 dense retrieval 看成“神经版 BM25”。它是一种把相关性转写为几何邻近的系统设计：如果空间学得好，就能在大库上高效泛化；学不好，则会出现 hubness、tail 失效、实体错误和 filtered mismatch。
+
+\section{双塔目标与蒸馏信号}
+
+对 dual-encoder，常见打分为
+\[
+s(q,d)=\langle f_\theta(q), g_\phi(d)\rangle.
+\]
+训练目标通常采用对比或 softmax 排序损失：
+\[
+\mathcal L = -\log\frac{\exp(s(q,d^+)/\tau)}
+{\sum_{d\in\{d^+\}\cup \mathcal N(q)} \exp(s(q,d)/\tau)}.
+\]
+若使用 teacher 蒸馏，还可令目标最小化
+\[
+\KL\big(p_{\text{teacher}}(\cdot\mid q)\,\|\,p_{\text{student}}(\cdot\mid q)\big).
+\]
+
+
+dense retrieval 的成功很大程度上来自负样本与 teacher 的质量。若训练只见过容易区分的样本，模型只能学到粗语义；若有高质量 hard negatives 与 pairwise teacher 分数，学生模型才会真正学到细粒度排序边界。
+
+蒸馏的本质不是“把 cross-encoder 压缩一下”，而是把本来只能在 pair 上表达的条件化判断，尽可能投影回单向量空间。这一步天然会有信息损失，因此所有 dense retriever 都有一个表示上限。理解这个上限，比盲目堆更大 encoder 更重要。
+
+\begin{examplebox}
+\textbf{一个最小训练例子：为什么 hard negatives 决定你学到什么}
+
+设 query 是“python list append complexity”。如果负样本只是“足球新闻”“天气预报”这类远离主题的文档，双塔很快就会学会一个粗糙规则：只要主题像编程就行。但真正困难的负样本往往是：
+\begin{itemize}[leftmargin=2em]
+  \item “python dictionary time complexity”；
+  \item “java arraylist insert complexity”；
+  \item “python list append vs extend”。
+\end{itemize}
+这些文档都和 query 高度相关，但只有其中一部分真的回答当前问题。teacher 蒸馏和 hard negative mining 的价值，就在于强迫学生模型把“同主题”进一步压缩成“当前 query 真正想要的证据边界”。
+\end{examplebox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+训练设计点 & 线上最常见症状 & 该优先补哪一块 \\
+负样本过易 & 主题相关但总差最后一口精确性 & 提升 hard negative 质量，尤其实体近邻和同任务近邻 \\
+teacher 太弱或太脏 & student 学到不稳定边界，线上波动大 & 先清 teacher 分数与候选池，而不是盲目换更大 student \\
+只看 exact recall 训练 & 离线漂亮、上线 ANN 检索掉得快 & 在训练和评测里都显式看 ANN budget 下的表现 \\
+文档更新频繁但 retriever 固定 & 新文档 coverage 差、冷启动差 & 补增量编码、版本切换和 drift 监控链路 \\
+\end{tabularx}
+\end{center}
+
+\retrievallocalrecap
+
+\section{训练信号、Negative Mining 与 Serving 约束}
+上线 dense retrieval 时，最常见的工程难点有三类：第一，索引构建和向量更新成本；第二，embedding drift 与版本切换；第三，查询分布和文档分布随时间漂移。很多离线看起来优秀的 retriever，一到线上就因为文档频繁更新、向量回填延迟或索引热分片失衡而掉链子。
+
+因此 dense retrieval 的 serving 不只是 ANN 选型。你需要决定向量维度、量化方式、更新策略、热文缓存、fallback 机制以及与 lexical/hybrid 的协作方式。一个实用系统往往不是追求单模型极致，而是追求在可维护成本下的稳定高覆盖。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 明确 negative 来源与 teacher 来源；这是 dense 检索最核心的实验变量。
+  \item 同时报告 exact retrieval 与 ANN retrieval，分离表示误差和索引误差。
+  \item 记录文档更新频率与索引重建/增量更新策略。
+  \item 在上线前做 drift 评估：旧 query、 新 query、旧文档、新文档各自效果如何。
+  \item 确保有 lexical fallback，尤其在实体型和异常 query 上。
+\end{itemize}
+\end{conceptbox}
+
+\begin{warningbox}
+\textbf{一个很常见的误判是把 exact top-$k$ 当成上线能力。} 如果 exact 检索很好但 ANN 预算下效果明显掉，问题往往不是“表示终于学好了”，而是表示空间的 searchability、量化兼容性或局部密度结构还没有为真实 serving 做准备。
+\end{warningbox}
+
+\section{两种最常见的线上反噬}
+\subsection{语义看起来强，精确证据却弱}
+dual-encoder 经常能找到“主题接近”的文档，却不一定能稳定找到含关键实体、版本号或精确事实的证据。这是因为单向量压缩会优先保留全局语义，而精确 token-level 证据往往需要更细粒度机制。
+
+如果不承认这个结构性限制，就会不断试图让双塔完成本该由 hybrid 或 reranker 完成的任务，最终代价高、收益小。
+
+\subsection{离线好，线上坏}
+很多 dense 系统失败不是模型论文层面的失败，而是 serving 层面的失败：向量版本不一致、索引更新滞后、冷文档编码延迟、查询 drift 后未及时再训练。于是线上坏样例会被误以为是模型“突然不聪明了”，实际是系统链路没有闭环。
+
+这也是为什么 retrieval 研究必须把训练和 serving 放在同一章里讨论。
+
+\begin{insightbox}
+\textbf{Dense retrieval 最成熟的读法，是把它看成 training-for-serving 问题。} 你训练的不只是一个能在静态 benchmark 上拿高分的 embedding，而是一个要在近似搜索、版本切换、文档更新和 hybrid 协作里长期活下去的表示系统。
+\end{insightbox}
+
+\section{Dense 表示怎样决定 Recall Ceiling}
+dense retrieval 与 ANN 是天然耦合的：维度、范数分布、局部密度和 hard query 结构都会影响搜索成本。一个训练时没考虑 searchability 的 retriever，常常需要上线后靠更大的 ef、更深 rerank 或更复杂 hybrid 来补救。
+
+对 RAG 而言，dense retriever 负责主题级候选覆盖，但不应独自承担所有事实定位工作。系统必须明确哪些错误该由 lexical / metadata / reranker 纠正。
+
+\section*{实验与标注建议}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 对不同 negative mining 策略做消融，并报告 ANN fixed-budget recall。
+  \item 比较 student 与 teacher 的 gap，判断单向量压缩损失有多大。
+  \item 按实体型、长尾型、抽象语义型 query 分桶比较 dense 与 hybrid。
+  \item 记录版本切换前后 embedding drift 对线上 query 的影响。
+  \item 在 RAG 中比较 dense retriever 提升是否真的带来 grounded answer 提升。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么说 teacher 蒸馏是在把 pairwise 信息压回单向量空间？
+  \item dense retrieval 为什么特别依赖 hard negatives？
+  \item 如果离线 exact top-$k$ 好而线上 ANN top-$k$ 差，你会优先查什么？
+  \item 设计一个 serving 方案，处理频繁更新知识库的向量索引。
+  \item 你会如何给 dense retrieval 设置 lexical fallback 规则？
+\end{enumerate}
+
+\keytakeaways{dense retrieval 的难点横跨训练与 serving；双塔的表达上限由压缩结构决定；高质量负样本、蒸馏、ANN 兼容性和上线漂移控制共同决定系统成败。}
+
+\researchprompt{可以进一步研究 training-for-serving：在训练中直接加入向量可量化性、searchability 与 drift robustness 约束。}

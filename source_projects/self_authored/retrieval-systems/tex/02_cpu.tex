@@ -1,0 +1,121 @@
+
+\section{CPU 计算层：SIMD、分支预测、流水线、NUMA}
+
+\begin{logicbox}
+CPU 不是“一个会顺序执行 C++ 语句的盒子”，而是一个追求吞吐的并行机器：它希望你给它连续的数据、可预测的控制流、足够长的向量算子，以及尽量少的跨 socket 远端访存。ANN 的距离计算、候选维护、图扩展，恰好经常在这些点上和 CPU 对着干。
+\end{logicbox}
+
+\subsection{为什么 CPU 层决定 ANN 的下限性能}
+
+在内存内 ANN 中，哪怕你没有显式写 SIMD 内联，也几乎一定在用 CPU 的向量单元、流水线和 cache 层次。距离核是最显然的热点；但候选堆、优先队列、访问标记、邻接表扫描也会用掉大量前端和后端资源。CPU 层的优化真正关心的，是如何让 \textbf{每个周期做更多有用工作}，而不是只盯着算法上的“步数更少”。
+
+对于做 ANN 的人，一个实用的心理模型是：一个查询在线程里执行时，CPU 前端要取指、译码、预测分支；后端要发射向量算子、加载数据、等待 cache；一旦数据没有及时到位，整个 superscalar pipeline 就可能挂起。于是，哪怕你的源代码里只有“简单的 for 循环”，底层仍可能因为 cache miss、分支预测失败、依赖链过长而损失大部分吞吐。
+
+\subsection{SIMD：为什么距离计算天然适合向量化}
+
+\subsubsection{什么是 SIMD}
+SIMD 即 Single Instruction, Multiple Data，一条指令同时对多个数据通道做同样的操作。对 ANN 来说，这几乎就是“距离计算硬件加速”的同义词。以 float32 为例，SSE 一次能处理 4 个数，AVX2 处理 8 个，AVX-512 处理 16 个。对于 dot product、L2 distance、cosine similarity 这类维度独立、逐元素累加的问题，SIMD 与问题结构天然匹配。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\foreach \i in {0,...,7} {
+  \node[draw, minimum width=0.8cm, minimum height=0.7cm, fill=blue!8] (a\i) at (\i*0.85,1.1) {$q_{\i}$};
+  \node[draw, minimum width=0.8cm, minimum height=0.7cm, fill=orange!8] (b\i) at (\i*0.85,0) {$x_{\i}$};
+}
+\node[draw, rounded corners, fill=green!8, minimum width=7.2cm, minimum height=0.7cm] at (2.975,-1.05) {AVX2: 一条向量指令并行处理 8 个 lane};
+\draw[-{Latex}] (a0.south) -- (b0.north);
+\draw[-{Latex}] (a7.south) -- (b7.north);
+\end{tikzpicture}
+\caption{SIMD 的直觉：把逐元素独立的距离计算打包成宽向量操作。}
+\end{figure}
+
+\subsubsection{ANN 里哪些核最适合 SIMD}
+最适合的包括：L2 的减乘加、内积、量化后 int8 的乘加、binary 向量的 XOR+popcount、PQ 子空间距离表查表后的批量累加。SIMD 对这些核的加速通常最明显，因为它们有三个特点：数据依赖少、控制流规则、访问模式可连续化。相比之下，图搜索的候选扩展和堆维护则更难完全向量化，因为控制流太多，且往往夹杂指针追踪。
+
+\subsubsection{编译器自动向量化与手写 intrinsic}
+很多同学会问：只要打开 \code{-O3}，编译器不是会自动向量化吗？答案是：有时会，但不要盲信。自动向量化通常依赖以下条件：循环界限清晰、没有潜在 aliasing、数据对齐较好、循环体没有复杂分支、归约模式容易识别。如果你的代码里混入条件判断、指针别名不清、数据结构太复杂，编译器很可能不敢大胆向量化。于是高性能 ANN 内核常见两种做法：一是通过限制接口和数据布局，让编译器更容易自动向量化；二是直接写 intrinsic，明确用 AVX2/AVX-512 指令组织内核。
+
+\begin{engineerbox}
+如果你已经确定距离核是热点，第一件事不是上来手写 AVX-512，而是先看编译器是否真的向量化了：可以用编译器报告、objdump 或 perf annotate 看最终生成的指令。只有在自动向量化不充分、且这个核占比很高时，手写 intrinsic 才值得。
+\end{engineerbox}
+
+\subsubsection{维度与 SIMD 的关系}
+向量化最舒服的情况，是维度正好是 lane 宽度的倍数，或者可以轻松补齐。比如 128 维、256 维在 AVX2/AVX-512 下都比较整齐；但如果维度是 96、100、1536 中带有尾巴的形式，就需要处理 remainder loop。尾部处理本身不一定贵，但会增加代码复杂度。实际工程里常见做法是：对常见维度手写特化 kernel，对其他维度走通用路径。
+
+\subsection{分支预测：为什么频繁 if 会慢}
+
+\subsubsection{CPU 不喜欢不可预测的控制流}
+现代 CPU 为了保持流水线不断，会提前猜下一条分支是走哪边。如果猜对了，执行流继续前冲；猜错了，就要冲掉错误路径上已经发射的指令，再重新取指，这会产生明显代价。ANN 中很多逻辑都可能触发高 branch miss：比如图搜索中“是否访问过”“是否更新 top-$k$”“是否扩展邻居”“是否早停”等等。如果这些条件和数据分布高度相关但难以预测，CPU 前端就会频繁清空管线。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.6cm, font=\small]
+\node[draw, rounded corners, fill=blue!6] (fetch) {取指/译码};
+\node[draw, rounded corners, right=of fetch, fill=green!6] (branch) {预测分支};
+\node[draw, rounded corners, right=of branch, fill=orange!6] (exec) {错误路径已执行一半};
+\node[draw, rounded corners, right=of exec, fill=red!8] (flush) {预测失败，flush pipeline};
+\draw[-{Latex}] (fetch) -- (branch) -- (exec) -- (flush);
+\end{tikzpicture}
+\caption{分支预测失败的代价并不只是“一次 if”，而是把后面已经灌进流水线的工作整段作废。}
+\end{figure}
+
+\subsubsection{ANN 场景中的常见不可预测分支}
+一个典型例子是 visited 检查。对于图搜索，某个邻居有没有访问过与当前图拓扑、query 路径、候选顺序都有关，往往不规则。另一个例子是 top-$k$ 更新阈值。开始阶段几乎所有候选都能进堆，后期则只有很少数能更新阈值。这种阶段性变化会让同一个分支在不同 query 或同一个 query 的不同阶段呈现不同统计行为。再比如 early termination，如果条件依赖动态收益曲线，而收益曲线本身高度 query-specific，分支预测也会不稳定。
+
+\subsubsection{如何减少分支代价}
+第一种方法是把 if 改写成更 branchless 的形式，比如用 mask、条件 move、min/max、位运算、向量比较来表达逻辑。第二种方法是调整数据布局，让条件更规则，比如把常见路径拆到热循环外，把稀有慢路径放到冷分支。第三种方法是分阶段处理：先把可能命中的候选收集出来，再统一批量处理，而不是在热循环里一条一条判断。
+
+\begin{warningbox}
+“分支少”不等于“更快”。如果你为了消掉一个很便宜的分支，反而引入了更多随机访存、更多指令或更差的 cache 行为，整体可能更慢。系统优化永远要看整体热点，而不是迷信某个局部技巧。
+\end{warningbox}
+
+\subsection{指令流水线：为什么打断流水线有代价}
+CPU 会把一串指令分解到多个阶段并行推进。你可以把它想成一个工厂流水线：取指、译码、发射、执行、写回并不是一条指令做完再做下一条，而是很多指令在不同阶段同时前进。这样做的前提，是各条指令之间依赖适中，且前端持续提供足够指令。ANN 里如果出现长依赖链，比如累加器只有一个，或者每一步都要等上一轮随机访问的地址算出来，就会导致流水线利用率下降。
+
+在距离核里，一个常见优化是使用多个累加器，减少单个寄存器上的依赖链。比如一个 128 维 L2 距离，不是把 128 个乘加都串到同一个 accumulator 上，而是拆成四个或八个部分并行累加，最后再归并。这种 unrolling 与多累加器的技巧，和 SIMD 一起，是距离核高性能的基本套路。
+
+\subsection{NUMA 架构：多 socket 上的内存亲和性}
+
+\subsubsection{什么是 NUMA}
+Non-Uniform Memory Access 的意思是：在多 socket 机器上，每个 CPU socket 离自己挂的内存更近，访问本地内存更快，访问别的 socket 上的远端内存更慢。也就是说，\textbf{内存不再是“平的”}。如果你的 ANN 索引建在一个大机器上，线程随意漂移，数据页又被操作系统分散分配，就可能出现线程在 socket A 上跑，却频繁读 socket B 的内存。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[draw, rounded corners, fill=blue!8, minimum width=3cm, minimum height=1.2cm] (s0) at (0,0) {Socket 0\\Threads 0--31};
+\node[draw, rounded corners, fill=blue!8, minimum width=3cm, minimum height=1.2cm] (s1) at (6,0) {Socket 1\\Threads 32--63};
+\node[draw, rounded corners, fill=green!8, minimum width=2.8cm, minimum height=1.1cm] (m0) at (0,-2.2) {Local Memory 0};
+\node[draw, rounded corners, fill=green!8, minimum width=2.8cm, minimum height=1.1cm] (m1) at (6,-2.2) {Local Memory 1};
+\draw[-{Latex}, thick] (s0) -- node[left]{快} (m0);
+\draw[-{Latex}, thick] (s1) -- node[right]{快} (m1);
+\draw[-{Latex}, dashed, red!70, thick] (s0) -- node[above]{远端慢} (m1);
+\draw[-{Latex}, dashed, red!70, thick] (s1) -- node[above]{远端慢} (m0);
+\end{tikzpicture}
+\caption{NUMA 机器上“线程在哪跑”和“数据页分在哪”会直接影响访问延迟。}
+\end{figure}
+
+\subsubsection{ANN 为什么容易踩 NUMA 坑}
+一方面，大索引常常非常大，可能跨多个 NUMA 节点。另一方面，query 并行通常是线程池式的，如果不显式绑核，线程可能被调度器迁移；如果建索引和搜索时的内存分配策略不同，页也可能落在意外的节点上。结果就是：即便你的距离核向量化很好，线程仍可能被远端内存拖住。
+
+\subsubsection{NUMA 上的工程策略}
+最基本的策略是：线程绑核、尽量本地分配、分片执行。也就是说，先把索引按照节点切分，或者至少保证每个 socket 上的线程主要访问本地分片；再用 first-touch 或显式内存策略让页在本地节点上建立；最后避免线程漂移。对于 query 间并行，这很自然；对于 query 内并行，就要更仔细平衡同步与数据 locality。
+
+\subsection{CPU 层的 profiling 指标怎么读}
+做 ANN CPU 优化时，最常见的几个指标是：
+\begin{itemize}
+  \item IPC：每个周期提交多少指令，低 IPC 往往说明在等内存或前端受阻；
+  \item branch-misses：分支预测失败率；
+  \item cycles stalled due to memory：后端因访存等待的周期；
+  \item vector instruction ratio：向量指令是否真的占主体；
+  \item LLC miss：最后一级 cache miss；
+  \item 远端内存访问比例：NUMA 是否在拖后腿。
+\end{itemize}
+
+\begin{checklistbox}
+当你说“ANN 的 CPU 很慢”时，至少应回答：距离核是否向量化；热点循环是否存在高 branch miss；IPC 是不是异常低；线程是否跨 NUMA 漂移；如果你做了优化，热点从哪里转移到了哪里。没有这些证据，优化结论通常不够稳。
+\end{checklistbox}
+
+\begin{takeawaybox}
+CPU 层最关键的思想是：\textbf{把热循环做成连续、可预测、可向量化、低依赖、少远端访问的形式。} 对 ANN 来说，这意味着你不只是“写一个搜索算法”，而是在给 CPU 设计一条吞吐友好的执行路径。
+\end{takeawaybox}

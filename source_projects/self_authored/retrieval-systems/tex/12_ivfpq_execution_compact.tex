@@ -1,0 +1,44 @@
+\chapter{IVF / PQ / Flat 的系统执行路径}
+
+\begin{intuitbox}
+IVF / PQ / Flat 这一类索引的魅力，在于它们比图索引更容易形成规则扫描与查表路径；它们的陷阱，也恰恰在于当 probe、lookup table、重排和过滤堆起来时，系统行为会迅速从 ``规则'' 滑向 ``混合''。本章的重点是看清这种拐点。
+\end{intuitbox}
+
+\section{执行路径画像：什么时候像连续扫描，什么时候不像}
+
+Flat 最接近线性扫描，系统上最友好的点是：访问模式规则、向量布局可控、SIMD 与 batch 很容易发挥作用。IVF 的核心变化，是先做 coarse routing 再扫描若干 list；PQ 的核心变化，是把完整向量替换成更短的 code 和查表。于是这条路径的系统画像常常是：一小段不规则 routing，加上一大段较规则的 list scan 或 code scan，再叠加 top-$k$ 与可选的 re-ranking。
+
+当 probe 少、list 紧凑、codebook 合理、查表能留在 cache 里时，这条路径非常适合吞吐优化；但一旦 probe 数拉高、list 长度分布极不均匀、lookup table 重建频繁、reorder 比例过高，系统瓶颈就会迅速从 ``连续扫描'' 变成 ``带宽与局部性混合问题''。
+
+\section{IVF/PQ 的诊断证据链}
+
+\subsection{现象}
+常见现象是：nprobe 增长后 recall 提升趋缓，但 latency 接近线性上升；或者 batch 很大时吞吐不错，小 batch 时性能却塌得很厉害。
+
+\subsection{假设}
+第一类假设是 coarse routing 太轻，而 list scan 与 top-$k$ 太重；第二类假设是查表与重排导致 L1/L2 压力快速上升；第三类假设是 list 分布偏斜让少数 query 反复撞上长尾 list，拖高 p95/p99。
+
+\subsection{工具}
+优先看：每个 query 访问了多少 list、每个 list 的长度分布、lookup table 构建时间、重排阶段时间占比、内存带宽利用率、SIMD kernel 吞吐、top-$k$ 维护占比。必要时把 routing、scan、reorder 拆成独立微基准。
+
+\subsection{判据}
+如果 probe 增长主要抬高 scan 时间而 routing 几乎不变，那么瓶颈在扫描侧。如果换更紧凑的 code 或更小的 LUT 后性能明显改善，那么问题主要是 cache/带宽。如果 batch 增大后吞吐急升，而单 query 仍然差，说明系统更适合走吞吐友好的批处理路径。
+
+\section{工程动作：先管字节，再管算子}
+
+IVF/PQ 系统优化里，最常见的高价值动作有：
+\begin{itemize}
+    \item 列表和 code 按热冷拆分，避免 metadata 把扫描路径拖脏；
+    \item 优化 LUT 构建与复用，降低每 query 的表准备开销；
+    \item 对 probe 与 reorder 做联合预算，而不是分别调到极致；
+    \item 让 top-$k$ 与 distance kernel 在 batch 维度上更好对齐；
+    \item 在 list 分布偏斜严重时，显式识别并处理长尾 list。
+\end{itemize}
+
+\section{研究者视角：为什么 IVF/PQ 更适合做 budget allocation}
+
+和 HNSW 相比，IVF/PQ 的系统路径更容易分段建模：route、scan、lookup、reorder、top-$k$ 的边界更清楚，因此特别适合做 per-query budget allocation。你可以更自然地问：这个 query 值不值得更大的 nprobe？值得不值得更多 reorder？这种 ``预算显式化'' 恰好是 query-aware retrieval 与系统优化的交叉点。
+
+\begin{takeawaybox}
+IVF / PQ / Flat 的系统本质是：\textbf{把检索问题重写成了 routing + scan + lookup + reorder 的组合。} 真正该盯的不是抽象索引名，而是这些子阶段在不同 regime 下谁开始吃字节、吃 cache、吃 tail。
+\end{takeawaybox}

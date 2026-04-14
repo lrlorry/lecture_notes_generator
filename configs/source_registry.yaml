@@ -1,215 +1,348 @@
-# Source Registry — 项目来源注册表
-# 每个项目的来源属性、状态和路径配置
-# 最后更新：2026-04-14
+registry_version: "0.2"
+last_updated: "2026-04-14"
 
-registry_version: "0.1"
+value_vocab:
+  project_type:
+    - course_driven
+    - self_authored
+  source_type:
+    - course_material_derivative
+    - self_authored_manuscript
+    - self_authored_multivolume_manuscript
+  authorship_status:
+    - derived_from_upstream_materials
+    - self_authored_original
+  style_representativeness:
+    - low
+    - medium
+    - high
+  reusability:
+    - primary
+    - candidate
+    - limited
+    - disallowed
+
+project_order:
+  - sml
+  - dl
+  - hd-foundations
+  - retrieval-systems
+  - ai-stack
+  - research-craft
+
+project_groups:
+  course_driven:
+    - sml
+    - dl
+  self_authored:
+    - hd-foundations
+    - retrieval-systems
+    - ai-stack
+    - research-craft
 
 projects:
-
-  # ============================================================
-  # 课程驱动项目
-  # ============================================================
-
-  - id: sml
-    display_name: "Statistical Machine Learning"
-    type: course_driven
-    path: source_projects/course_driven/sml
-    status: pending_migration  # 待迁移
-
-    upstream:
-      course_name: "Statistical Machine Learning"
-      institution: "待填写"  # e.g., University of Melbourne
-      semester: "待填写"      # e.g., Semester 1, 2026
-      material_types:
-        - ppt
-        - tutor
-        - labs
-        - ipynb
-        - assignments
-      update_frequency: "per_week"  # 每周跟随课程进度
-      last_synced: null             # 迁移后填写
-
-    derived_latex:
-      main_file: null               # 迁移后填写，e.g., main.tex
-      num_chapters: null
-      estimated_pages: null
-      latex_engine: pdflatex        # 或 xelatex
-
-    tags:
-      - statistics
-      - machine_learning
-      - probability
-      - bayesian
-
+  sml:
+    project_name: "Statistical Machine Learning"
+    project_type: course_driven
+    source_type: course_material_derivative
+    authorship_status: derived_from_upstream_materials
+    root_path: source_projects/course_driven/sml
+    project_meta_file: source_projects/course_driven/sml/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/course_driven/sml/derived_latex/main.tex
+    artifact_roots:
+      derived_latex: source_projects/course_driven/sml/derived_latex
+      raw_sources: source_projects/course_driven/sml/raw_sources
+      notes: source_projects/course_driven/sml/notes
+    upstream_material_types:
+      - ppt
+      - tutor
+      - labs
+      - ipynb
+      - assignments
+    needs_upstream_tracking: true
+    style_representativeness: low
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: disallowed
+    update_frequency_guess: weekly_during_teaching_term
+    status: metadata_ready_archive_seeded
+    current_state:
+      raw_sources_imported: true
+      derived_latex_present: true
+      sync_log_seeded: true
+      documented_gaps_present: true
+    editorial_role:
+      primary_function:
+        - course_knowledge_source
+        - course_structure_reference
+      strongest_for:
+        - statistical_ml_topic_coverage
+        - course_aligned_derivation_order
+      avoid_as_default:
+        - house_style_authority
+      extraction_bias:
+        prefer:
+          - knowledge_and_structure_reuse_after_sync
+        avoid_by_default:
+          - style_sampling_before_upstream_import_and_mapping
     notes: >
-      SML 是课程驱动项目，LaTeX 讲义为课程材料的衍生整理。
-      更新策略见 reports/course_project_update_policy.md。
-      符号约定需与 templates/macros.tex 对齐（原课程 PPT 可能有不同约定）。
+      Course-driven derivative manuscript. Default reuse scope is knowledge and
+      structure, not house style.
 
-  # ------------------------------------------------------------
-
-  - id: dl
-    display_name: "Deep Learning"
-    type: course_driven
-    path: source_projects/course_driven/dl
-    status: pending_migration
-
-    upstream:
-      course_name: "Deep Learning"
-      institution: "待填写"
-      semester: "待填写"
-      material_types:
-        - ppt
-        - tutor
-        - labs
-        - ipynb
-        - assignments
-      update_frequency: "per_week"
-      last_synced: null
-
-    derived_latex:
-      main_file: null
-      num_chapters: null
-      estimated_pages: null
-      latex_engine: pdflatex
-
-    tags:
-      - deep_learning
-      - neural_networks
-      - pytorch
-      - backpropagation
-
+  dl:
+    project_name: "Deep Learning"
+    project_type: course_driven
+    source_type: course_material_derivative
+    authorship_status: derived_from_upstream_materials
+    root_path: source_projects/course_driven/dl
+    project_meta_file: source_projects/course_driven/dl/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/course_driven/dl/derived_latex/main.tex
+    artifact_roots:
+      derived_latex: source_projects/course_driven/dl/derived_latex
+      raw_sources: source_projects/course_driven/dl/raw_sources
+      notes: source_projects/course_driven/dl/notes
+    upstream_material_types:
+      - ppt
+      - tutor
+      - labs
+      - ipynb
+      - assignments
+    needs_upstream_tracking: true
+    style_representativeness: low
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: disallowed
+    update_frequency_guess: weekly_during_teaching_term
+    status: metadata_ready_archive_seeded
+    current_state:
+      raw_sources_imported: true
+      derived_latex_present: true
+      sync_log_seeded: true
+      documented_gaps_present: true
+    editorial_role:
+      primary_function:
+        - course_knowledge_source
+        - course_structure_reference
+      strongest_for:
+        - deep_learning_topic_coverage
+        - concept_to_lab_sequence_alignment
+      avoid_as_default:
+        - house_style_authority
+      extraction_bias:
+        prefer:
+          - knowledge_and_structure_reuse_after_sync
+        avoid_by_default:
+          - style_sampling_before_upstream_import_and_code_mapping
+    execution_context:
+      preferred_conda_env: marigold
+      framework_family: pytorch
     notes: >
-      DL 项目包含大量 Jupyter Notebook 代码示例。
-      代码示例基于 PyTorch，版本待记录。
-      不使用 nbconvert 自动转换，代码片段手动整理进 derived_latex。
+      Course-driven derivative manuscript with notebook-linked code examples.
+      Reuse is allowed for knowledge and structure, but not as default house style.
 
-  # ============================================================
-  # 自主主体系项目
-  # ============================================================
-
-  - id: hd-foundations
-    display_name: "High-Dimensional Foundations"
-    type: self_authored
-    path: source_projects/self_authored/hd-foundations
-    status: pending_migration
-
-    upstream: null  # 完全自主创作，无上游来源
-
-    derived_latex:
-      main_file: null
-      num_chapters: null
-      estimated_pages: null
-      latex_engine: pdflatex
-
-    tags:
-      - high_dimensional_geometry
-      - concentration_inequalities
-      - random_projections
-      - johnson_lindenstrauss
-      - curse_of_dimensionality
-
-    priority: high  # 基础性项目，其他项目可能引用
+  hd-foundations:
+    project_name: "High-Dimensional Foundations"
+    project_type: self_authored
+    source_type: self_authored_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/hd-foundations
+    project_meta_file: source_projects/self_authored/hd-foundations/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/hd-foundations/main.tex
+      - source_projects/self_authored/hd-foundations/main_detailed.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/hd-foundations
+      compact_tex: source_projects/self_authored/hd-foundations/tex
+      detailed_tex: source_projects/self_authored/hd-foundations/detailed_tex
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: high
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: periodic_foundational_expansion
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+      multi_edition: true
+    editorial_role:
+      primary_function:
+        - mathematical_rigor_source
+        - theorem_and_derivation_reference
+      strongest_for:
+        - definitions_and_theorem_skeletons
+        - proof_shaped_exposition
+        - notation_decisions_for_math_heavy_projects
+      avoid_as_default:
+        - sole_house_style_authority
+      extraction_bias:
+        prefer:
+          - compact_edition_core_sections
+          - high_signal_theorem_runs
+        avoid_by_default:
+          - repetitive_detailed_expansion_sections
     notes: >
-      体系基础层项目。retrieval-systems 等项目的理论基础来自此项目。
-      模板统一优先级最高。
+      Foundational self-authored project. Use it first for rigor, notation, and
+      derivation scaffolding; sample style selectively because the expanded
+      materials become repetitive in places.
 
-  # ------------------------------------------------------------
-
-  - id: retrieval-systems
-    display_name: "Retrieval Systems"
-    type: self_authored
-    path: source_projects/self_authored/retrieval-systems
-    status: pending_migration
-
-    upstream: null
-
-    derived_latex:
-      main_file: null
-      num_chapters: null
-      estimated_pages: null
-      latex_engine: pdflatex
-
-    dependencies:
-      - hd-foundations  # 理论基础来自此项目
-
-    tags:
-      - vector_retrieval
-      - hnsw
-      - inverted_index
-      - hybrid_retrieval
-      - approximate_nearest_neighbor
-
-    priority: high
+  retrieval-systems:
+    project_name: "Retrieval Systems"
+    project_type: self_authored
+    source_type: self_authored_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/retrieval-systems
+    project_meta_file: source_projects/self_authored/retrieval-systems/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/retrieval-systems/main.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/retrieval-systems
+      chapter_root: source_projects/self_authored/retrieval-systems/tex
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: medium
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: iterative_manual_revision
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+      appendices_present: true
+    editorial_role:
+      primary_function:
+        - systems_knowledge_source
+        - engineering_casebook_source
+      strongest_for:
+        - retrieval_and_ann_system_linkage
+        - diagnostic_appendix_patterns
+        - performance_oriented_chapter_scaffolds
+      avoid_as_default:
+        - sole_global_house_style_authority
+      extraction_bias:
+        prefer:
+          - systems_explanation_sections
+          - execution_casebooks
+        avoid_by_default:
+          - highly_domain_specific_profiling_language_for_global_style
     notes: >
-      与 hd-foundations 关联紧密，模板统一第二优先。
-      注意与 hd-foundations 中的符号保持一致。
+      Self-authored systems manuscript. Strong for engineering structure and
+      diagnostics; use selectively for global house style.
 
-  # ------------------------------------------------------------
-
-  - id: ai-stack
-    display_name: "AI Stack"
-    type: self_authored
-    path: source_projects/self_authored/ai-stack
-    status: pending_migration
-
-    upstream: null
-
-    derived_latex:
-      main_file: null
-      num_chapters: null
-      estimated_pages: null
-      latex_engine: pdflatex
-
-    tags:
-      - mlops
-      - inference_optimization
-      - deployment
-      - toolchain
-      - engineering
-
-    priority: medium
+  ai-stack:
+    project_name: "AI Stack"
+    project_type: self_authored
+    source_type: self_authored_multivolume_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/ai-stack
+    project_meta_file: source_projects/self_authored/ai-stack/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/ai-stack/representation_geometry.tex
+      - source_projects/self_authored/ai-stack/modern_retrieval.tex
+      - source_projects/self_authored/ai-stack/sequential_decision.tex
+      - source_projects/self_authored/ai-stack/llm_rag_systems.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/ai-stack
+      shared_style: source_projects/self_authored/ai-stack/common
+      build_script: source_projects/self_authored/ai-stack/build_all.sh
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: medium
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: rolling_multivolume_development
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+      multi_volume: true
+      shared_style_package: true
+    editorial_role:
+      primary_function:
+        - learning_oriented_knowledge_source
+        - multivolume_structure_source
+      strongest_for:
+        - topic_clustered_knowledge_map
+        - volume_level_learning_arc_design
+        - topic_coverage_planning
+        - engineering_facing_learning_sequences
+      avoid_as_default:
+        - fully_mature_house_style_authority
+      extraction_bias:
+        prefer:
+          - chapter_openings
+          - volume_level_framing
+          - knowledge_map_sections
+        avoid_by_default:
+          - assuming_current_chapters_are_content_complete
     notes: >
-      偏工程向，包含较多代码示例和系统架构图。
-      代码示例风格需要在 house_style.md 中单独定义。
+      Self-authored flagship-style multi-volume project. The directory tree now
+      follows topic clusters instead of a single repeated chapter template.
+      It remains a strong knowledge-map source, but several chapters still need
+      more content and worked examples before the project can carry major
+      house-style weight.
 
-  # ------------------------------------------------------------
-
-  - id: research-craft
-    display_name: "Research Craft"
-    type: self_authored
-    path: source_projects/self_authored/research-craft
-    status: pending_migration
-
-    upstream: null
-
-    derived_latex:
-      main_file: null
-      num_chapters: null
-      estimated_pages: null
-      latex_engine: pdflatex
-
-    tags:
-      - research_methodology
-      - academic_writing
-      - paper_reading
-      - experiment_design
-
-    priority: low
+  research-craft:
+    project_name: "Research Craft"
+    project_type: self_authored
+    source_type: self_authored_multivolume_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/research-craft
+    project_meta_file: source_projects/self_authored/research-craft/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/research-craft/evidence_and_evaluation.tex
+      - source_projects/self_authored/research-craft/problem_framing_and_writing.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/research-craft
+      shared_style: source_projects/self_authored/research-craft/common
+      canonical_volumes:
+        - source_projects/self_authored/research-craft/evidence_and_evaluation
+        - source_projects/self_authored/research-craft/problem_framing_and_writing
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: high
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: irregular_but_batched
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+      canonical_content_in_volumes: true
+      top_level_main_is_navigation_hub: true
+    editorial_role:
+      primary_function:
+        - prose_style_source
+        - framing_and_transition_reference
+      strongest_for:
+        - chapter_openings
+        - section_transitions
+        - argument_flow_and_claim_discipline
+      avoid_as_default:
+        - standalone_template_for_high_density_technical_content
+      extraction_bias:
+        prefer:
+          - introduction_fragments
+          - framing_passages
+          - transition_sections
+        avoid_by_default:
+          - using_prose_strength_as_a_proxy_for_technical_depth
     notes: >
-      以文字为主，数学公式较少。
-      可作为写作风格的参考样本来源。
+      Self-authored methodology and writing project. Best used for framing,
+      transitions, and rhetorical discipline; the organization is healthy but
+      the current content is not yet a complete technical depth template.
 
-# ============================================================
-# 注册表元信息
-# ============================================================
-
-meta:
+summary:
   total_projects: 6
   course_driven: 2
   self_authored: 4
-  all_pending_migration: true
-  next_action: >
-    将各项目文件复制/链接进对应 path，
-    填写每个项目的 project_meta.yaml，
-    更新本文件中的 status 和 derived_latex 字段。
+  house_style_default_blocklist:
+    - sml
+    - dl
+  house_style_candidate_pool:
+    - hd-foundations
+    - retrieval-systems
+    - ai-stack
+    - research-craft

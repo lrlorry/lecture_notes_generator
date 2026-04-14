@@ -1,0 +1,77 @@
+\chapter{案例册：研究证据最常见的崩塌模式}
+
+\section{案例一：平均提升掩盖 ranking flip}
+一种极常见的崩塌模式是：平均指标有提升，于是作者宣称方法更优；但一旦把 budget 或 workload 轴展开，会发现方法排名发生多次翻转。这说明所谓“更优”只在局部 operating point 成立。正确写法不是遮住这些翻转，而是把它们转写成 phase diagram 或 operating-region discussion。研究价值并没有下降，反而上升，因为你开始真正说明方法适用范围。
+
+\begin{proposition}[Failure casebook 的价值在于把尴尬现象转成可复用边界]
+若一个失败案例能够明确指出“哪类默认叙事在什么 regime 下断裂、这会改变谁的设计或评测决策、以及下一步该如何重写问题”，那么它就不再只是经验教训，而是可迁移的研究约束。
+\end{proposition}
+
+\section{案例二：机制解释只停在最终 KPI}
+作者观察到 latency 降低，于是说缓存局部性更好；观察到 recall 提升，于是说导航质量更高；观察到 online uplift，于是说用户更喜欢。所有这些都是危险跳跃。若中间变量、替代解释与预算结算都没跟上，机制故事就只是贴标签。案例课给你的教训是：\term{最终 KPI 最适合建立事实，不适合独自承担机制解释。}
+
+\section{案例三：benchmark 赢分，但问题定义其实没对}
+有些工作在 benchmark 上表现很好，但真正看问题会发现，它优化的是一个 proxy，而不是真正重要的 tension。例如只在固定 recall 下报时延，却完全不讨论 tail risk；只在离线标签上一致，却忽略上线决策链；只在静态均匀 workload 下做比较，却宣称面向真实系统部署。此时最大的问题不是数字，而是问题定义错位。
+
+\section{案例四：negative result 被写成工程事故}
+作者尝试某个方向失败后，正文里只留下几句模糊的“效果有限”。这很浪费。更强的写法是明确指出：失败发生在哪个 regime，可能由哪种结构原因导致，为什么这对社区默认假设构成约束。把失败写成 taxonomy、边界图或 mistake-cost analysis，整篇论文的气质会完全不同。
+
+\section{案例五：图很多，但没有一张真正承担主张}
+论文看上去很丰富：主结果、消融、参数分析、更多分析，一应俱全。但仔细看会发现，没有哪张图真正承担“锚定核心主张”的责任。每张图都像配角，读者看完后仍不知道最关键的 evidence node 是什么。这个案例提醒你：顶级论文的图表必须有主次结构，必须让读者知道哪一张图是在为哪一句话背书。
+
+\section{一张 failure taxonomy 表，比十句懊悔更有用}
+把失败写得有价值，关键不是把过程描述得更惨，而是把失败压缩成可复用结构。最简单的做法，是先填一张 failure taxonomy：
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} p{0.23\textwidth} X}
+\toprule
+崩塌模式 & 审稿人第一问 & 最强修复动作 \\ \midrule
+平均指标掩盖 regime flip & 哪些 operating point 下其实更差？ & 按 budget、query slice、workload 展开 phase diagram \\ \midrule
+机制解释贴标签 & 你如何排除别的解释？ & 加入中间变量、反事实或干预实验 \\ \midrule
+benchmark 赢分但问题错位 & 你的 proxy 与真实目标哪里不一致？ & 补充真实约束、代价模型与部署目标 \\ \midrule
+negative result 被藏起来 & 失败到底发生在哪一类 setting？ & 把失败写成边界图、taxonomy 或 mistake-cost table \\ \midrule
+图多但主图缺席 & 哪一张图真正在撑你的核心 claim？ & 明确主图、机制图、边界图的责任分工 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{案例六：平均 uplift 掩盖高价值 query 的恶化}
+想象一个 retrieval 系统：总体 NDCG 上升了 1.2 点，于是作者准备宣称方法稳定更优。但把 query 按业务价值与难度分层后，会发现高价值长尾 query 的 latency 明显升高，且 evidence chain 更常断裂。此时“平均更优”就不再是一个可以直接写在摘要里的句子。更成熟的写法是：指出 uplift 主要集中在 easy regime，而真正高成本的 hard regime 里，系统出现了 tail risk 上升。这个案例教你的不是更保守，而是更会写 operating region。
+
+\begin{casebox}
+把失败写成知识的一个简单模板是：
+\begin{enumerate}
+  \item 先说失败出现在哪个 regime，而不是先说“效果一般”；
+  \item 再说哪条默认叙事在这里被打破；
+  \item 然后给出最可能的结构原因；
+  \item 最后说明这会改变谁的设计或评测选择。
+\end{enumerate}
+这四步写完，negative result 就不再像尴尬尾注，而更像一条真的可传递给社区的研究约束。
+\end{casebox}
+
+\section{如何把负结果升级成下一篇论文的起点}
+很多人把失败视为停止信号，但顶级研究训练更看重你能否把失败转写成新问题。若一个方法在资源受限 regime 下突然失效，那么下一问可能不是“怎样再调一组参数”，而是“当前代理目标是否与真正任务错位”；若一个 benchmark 上的收益无法迁移到真实 workload，那么下一问可能是“社区评测协议是否在系统性奖励错误行为”。失败最有价值的时候，往往不是它告诉你一个方法不行，而是它告诉你原来的问题定义不够好。
+
+\section{本章小结}
+案例学习的目的不是积累糟糕例子，而是训练一种即时嗅觉：看到一张图、一个段落、一条贡献句时，你能迅速判断它是否过度、是否错位、是否缺少审计路径。更高一层地，你还应学会把这些崩塌模式重新组织成 failure taxonomy、边界图和 reviewer-facing audit note。研究训练做到后面，很大一部分就是这种嗅觉与重写能力的结合。
+
+\section{案例七：artifact 可运行，但无法审计}
+有些论文已经很努力地发布了代码与脚本，但第三方仍很难判断：主表对应哪个脚本、边界图对应哪组配置、预算对齐究竟写在何处。此时 artifact 的问题不是不存在，而是\term{不可审计}。这个案例提醒你：artifact 的成功标准，不是“能跑”，而是“能让外部读者沿着同样的证据链检查主张”。
+
+\section{案例八：rebuttal 里承认了真正边界，正文却没写}
+另一种常见崩塌模式是：作者其实知道自己的方法只在某些 regime 下成立，但这些关键信息直到 rebuttal 才第一次说出来。结果 reviewer 会自然追问：既然你早知道，为什么正文不写？这类问题往往不会被视为谦虚，而会被视为早期过度声称。教训很简单：真正危险的边界，应该在初稿中就被写进论证结构。
+
+\section{案例九：paired evaluation 缺席导致所有提升都变得含糊}
+当 workload、query set、硬件背景或随机性来源同时变化时，平均改善几乎无法解释。作者可能看到了数字更好，但 reviewer 只会看到 uncontrolled comparison。这个案例的核心教训是：许多“好结果”之所以在评审中站不住，并不是因为没提升，而是因为没有 paired evaluation 让提升具备解释权。
+
+\section{一份 casebook 阅读方法}
+阅读 failure casebook 时，不要只把它当成“别人犯过的错”。更有价值的用法是每读完一个案例就问自己三件事：
+\begin{enumerate}
+  \item 我的当前项目里有没有同类征兆；
+  \item 若 reviewer 用一句话指出这个问题，我会最怕哪一句；
+  \item 我能否立刻用一张图、一段协议或一句边界句减少这个风险。
+\end{enumerate}
+当你这样读案例，casebook 就会从例子集变成实时诊断工具。
+
+\begin{checklistbox}
+在投稿前，请至少用本章案例册对照一次自己的稿子：是否存在 regime flip 被平均指标遮住、机制解释仅停在 KPI、benchmark proxy 与真实目标错位、negative result 被埋掉、artifact 不可审计、以及最关键边界只准备留到 rebuttal 再说。只要其中两项成立，稿子就还没收紧。
+\end{checklistbox}

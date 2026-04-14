@@ -1,0 +1,132 @@
+{
+  "project": {
+    "project_name": "Statistical Machine Learning",
+    "project_type": "course_driven",
+    "editorial_role": {
+      "primary_function": [
+        "course_knowledge_source",
+        "course_structure_reference"
+      ],
+      "strongest_for": [
+        "statistical_ml_topic_coverage",
+        "course_aligned_derivation_order"
+      ],
+      "avoid_as_default": [
+        "house_style_authority"
+      ],
+      "extraction_bias": {
+        "prefer": [
+          "knowledge_and_structure_reuse_after_sync"
+        ],
+        "avoid_by_default": [
+          "style_sampling_before_upstream_import_and_mapping"
+        ]
+      }
+    }
+  },
+  "advisory_only": true,
+  "backlog": {
+    "gating_status": "advisory_pilot_only",
+    "recommended_rewrite_mode": "Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only small advisory pilots tied to imported course assets.",
+    "immediate_backlog": [
+      {
+        "task_id": "should_fix-pedagogy_pass-01",
+        "priority": "P1",
+        "workstream": "pedagogy_pass",
+        "title": "Teachability lags behind content density",
+        "objective": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
+        "target_files": [
+          "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex"
+        ],
+        "depends_on": [
+          "sync_and_provenance"
+        ],
+        "success_signal": "dense sections now include motivation, recap, and why-this-matters transitions."
+      },
+      {
+        "task_id": "should_fix-rigor_scaffold-02",
+        "priority": "P1",
+        "workstream": "rigor_scaffold",
+        "title": "Formal scaffolding is light relative to the derivation burden",
+        "objective": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+        "target_files": [
+          "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex"
+        ],
+        "depends_on": [
+          "sync_and_provenance"
+        ],
+        "success_signal": "derivation-heavy sections are clearly split into formal results versus expository narrative."
+      }
+    ],
+    "deferred_backlog": [
+      {
+        "task_id": "should_fix-example_pass-03",
+        "priority": "P1",
+        "workstream": "example_pass",
+        "title": "Example inventory is too thin for a flagship learning manuscript",
+        "objective": "Identify chapter-by-chapter example obligations and tag the best existing worked examples before adding new ones.",
+        "target_files": [
+          "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex"
+        ],
+        "depends_on": [
+          "sync_and_provenance"
+        ],
+        "success_signal": "key concepts have concrete worked examples or example obligations recorded."
+      },
+      {
+        "task_id": "should_fix-pedagogy_pass-04",
+        "priority": "P2",
+        "workstream": "pedagogy_pass",
+        "title": "Too few passages currently model top-tier explanatory rhythm",
+        "objective": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
+        "target_files": [
+          "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex"
+        ],
+        "depends_on": [
+          "sync_and_provenance"
+        ],
+        "success_signal": "dense sections now include motivation, recap, and why-this-matters transitions."
+      },
+      {
+        "task_id": "style_only-editorial_cleanup-01",
+        "priority": "P3",
+        "workstream": "editorial_cleanup",
+        "title": "Transferable style signal is thinner than the manuscript surface suggests",
+        "objective": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
+        "target_files": [
+          "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex"
+        ],
+        "depends_on": [
+          "sync_and_provenance"
+        ],
+        "success_signal": "the issue behind 'Transferable style signal is thinner than the manuscript surface suggests' no longer blocks the next rewrite phase."
+      }
+    ],
+    "pilot_candidates": [
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+        "reason": "Shows motivation-first or contrastive framing.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 863 lines.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      },
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 704 lines.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      }
+    ],
+    "sequencing_notes": [
+      "Burn down P0 items before starting any broad rewrite pass.",
+      "Use deferred tasks to shape the second wave after the first structural pass is stable.",
+      "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+    ],
+    "backlog_summary": "Statistical Machine Learning is currently in `advisory_pilot_only` mode. Its primary value remains course_knowledge_source, course_structure_reference. The backlog now contains 2 immediate tasks, 3 deferred tasks, and 3 pilot candidates."
+  }
+}

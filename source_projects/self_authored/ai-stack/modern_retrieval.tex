@@ -1,0 +1,75 @@
+\documentclass[11pt,openany,oneside,fontset=fandol]{ctexbook}
+\usepackage{common/notes-common}
+\setvolumemetadata
+  {AI Stack: Modern Retrieval Systems}
+  {Classical IR, dense retrieval, hybrid search, reranking, evaluation, and RAG}
+\begin{document}
+\frontmatter
+\volumefrontmatter
+  {Modern Retrieval Systems}
+  {现代检索系统：从经典 IR 到 RAG}
+  {Modern Retrieval Systems: From Classical IR to RAG}
+  {覆盖候选生成、混合检索、重排、评测与证据组装}
+\tableofcontents
+\chapter*{导读}
+本卷按完整 pipeline 来组织 retrieval，而不是把 BM25、dense、hybrid、rerank、RAG 当成彼此隔离的模块。重点不在于背术语，而在于理解：候选生成、分数校准、证据覆盖、上下文组装与最终 answer utility 如何沿同一条链路传导。
+\chapter*{如何使用本卷}
+如果把这卷真的当成一门高级课程来学，最重要的 contract 不是“记住所有模块名”，而是学会把任何 retrieval 系统都压成同一条 evidence chain。你每读一章，都应该追问四件事：这一层负责决定哪一种 candidate quality；它怎样把收益或错误传给下一层；它的成本主要按什么收费；一旦失败，应该优先看 recall、calibration、packing 还是 answer utility。只要这四个问题能被稳定回答，你读 BM25、dense、hybrid、late interaction 和 RAG 时就不会再像在切五门互不相干的小课，而是在学习同一条系统主线的不同接口。
+
+\begin{conceptbox}[先学什么]
+如果你正在补 retrieval 主线，第一轮优先抓三件事：第一，候选生成和最终回答之间并不是两张皮；第二，hybrid 的核心是校准而不是拼接模块；第三，evaluation 必须覆盖多阶段链路而不是只看单点评分。
+\end{conceptbox}
+\begin{insightbox}[建议读法]
+第一轮先读第 1、2、5、6 章，把 classical IR、dense retrieval、evaluation 和 RAG 骨架接起来；第二轮读第 3、4 章，看 hybrid 与 late interaction 怎样改写候选质量；第三轮再读第 7、8 章，把失败地图和研究议程串成完整 pipeline 视角。
+\end{insightbox}
+\begin{editorialbox}[本卷编辑标准]
+这卷按 \textbf{chief editor + pedagogy reviewer + example designer + systems bridge reviewer} 的组合打磨：既要把 IR、dense、hybrid、RAG 串成一条链，也要确保每章都回答“这个模块具体在整条 evidence chain 里负责什么”。
+\end{editorialbox}
+\mainmatter
+\part{Candidate Generation}
+\include{modern_retrieval/retrieval_primitives/01_lexical_retrieval}
+\include{modern_retrieval/retrieval_primitives/02_dense_retrieval}
+\part{Fusion and Interaction}
+\include{modern_retrieval/fusion_and_interaction/03_hybrid_scoring_and_calibration}
+\include{modern_retrieval/fusion_and_interaction/04_late_interaction_models}
+\part{Evaluation and Evidence}
+\include{modern_retrieval/evaluation_and_rag/05_multistage_evaluation}
+\include{modern_retrieval/evaluation_and_rag/06_rag_evidence_pipeline}
+\include{modern_retrieval/evaluation_and_rag/07_failure_atlas}
+\part{Frontier}
+\include{modern_retrieval/frontier/08_frontier_questions}
+\part{Casebook and Exercises}
+\include{modern_retrieval/casebook/09_retrieval_casebook}
+\include{modern_retrieval/casebook/10_retrieval_exercises}
+
+\part{Appendices, Laboratories, and Examination Material}
+\appendix
+\include{modern_retrieval/appendices/11_measurement_and_diagnostics}
+\include{modern_retrieval/appendices/12_mathematical_toolkit_and_proof_sketches}
+\include{modern_retrieval/appendices/13_benchmark_construction_and_data_curriculum}
+\include{modern_retrieval/appendices/14_design_patterns_antipatterns_and_runbooks}
+\include{modern_retrieval/appendices/15_capstone_labs_and_project_studio}
+\include{modern_retrieval/appendices/16_oral_exams_research_agenda_and_reading_guides}
+
+\include{modern_retrieval/supplements/17_masterclass_topics}
+\include{modern_retrieval/supplements/18_problem_book_i}
+\include{modern_retrieval/supplements/19_problem_book_ii}
+\include{modern_retrieval/supplements/20_case_seminars_and_postmortems}
+\include{modern_retrieval/supplements/21_algorithm_and_system_notebook}
+\include{modern_retrieval/supplements/22_comprehensive_exam_and_model_answer_outlines}
+\include{modern_retrieval/supplements/23_glossary_and_extended_reading}
+\include{modern_retrieval/supplements/24_field_manual}
+
+\include{modern_retrieval/finalpush/25_seminar_transcripts}
+\include{modern_retrieval/finalpush/26_mega_problem_bank}
+\include{modern_retrieval/finalpush/27_mega_problem_bank}
+\include{modern_retrieval/finalpush/28_project_blueprints}
+\include{modern_retrieval/finalpush/29_teaching_notes_and_blackboard_plans}
+\include{modern_retrieval/finalpush/30_annotated_negative_results}
+\include{modern_retrieval/finalpush/31_dissertation_prospectus_templates}
+\include{modern_retrieval/finalpush/32_reading_group_debates}
+\include{modern_retrieval/bonus/33_integrative_diagnostics_and_writing_templates}
+\backmatter
+\chapter*{版本与扩写说明}
+本卷现在按“候选生成---融合与交互---评测与证据---前沿问题”组织。继续扩写时，优先让各个模块之间的接口更清楚，比如 recall 如何传到 rerank、evidence assembly 如何反过来决定评测口径，而不是机械补齐同样数量的章节。
+\end{document}

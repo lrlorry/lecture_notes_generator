@@ -1,0 +1,20 @@
+# Review Triage: retrieval-systems
+
+Project type: self_authored
+Advisory only: no
+Rewrite readiness: ready_for_targeted_pilot
+
+## Triage Summary
+Retrieval Systems currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as systems_knowledge_source, engineering_casebook_source while the backlog is burned down.
+
+## Recommended Next Step
+Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.
+
+## Must Fix
+- None
+
+## Should Fix
+- None
+
+## Style Only
+- None

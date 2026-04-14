@@ -1,0 +1,43 @@
+\chapter{分布式 ANN 与网络路径}
+
+\begin{intuitbox}
+分布式 ANN 最容易被误判成 ``单机索引乘以机器数''。系统上更准确的说法是：它在复制单机计算的同时，也把 fan-out、网络 merge、负载偏斜、慢分片和协调成本带进来了。本章的任务，是让你用统一语言把这些成本写清楚。
+\end{intuitbox}
+
+\section{执行路径画像：fan-out, local search, merge}
+
+分布式检索的最常见路径是：请求进入网关，被路由到若干分片；每个分片做本地检索；最后由协调器做 merge、去重、再排序或容错。这条路径的问题不在于某一小段多复杂，而在于任意一段都可能成为 tail 放大器。单机上很小的延迟抖动，一旦乘上 fan-out 数和网络变化，就可能在 p99 里变得很明显。
+
+因此分布式 ANN 的第一原则是：你必须把本地索引成本和全局协调成本同时建模。否则很容易出现这种假象：每个 shard 都很快，但系统整体仍慢，因为 merge、远端分片和网络尾部在拖后腿。
+
+\section{分布式 ANN 的诊断证据链}
+
+\subsection{现象}
+常见现象是：单机 benchmark 漂亮，多分片后吞吐和 tail 都不理想；或者平均延迟能接受，但某些热点 query 经常超时。
+
+\subsection{假设}
+第一类假设是 fan-out 过大，网络和 merge 抵消了本地索引优化；第二类是假分片不均导致少数 shard 成为慢节点；第三类是假全局 top-$k$ merge 和去重逻辑本身就不轻。
+
+\subsection{工具}
+至少要看：每请求命中的 shard 数、各 shard latency 分布、跨机网络时间、merge 时间、热点分布、失败/重试比率、局部 top-$k$ 与全局 top-$k$ 的重叠程度。必要时做单 shard、固定 fan-out、多 shard 三层对比。
+
+\subsection{判据}
+如果单 shard 快、多 shard 慢，且 merge 占比显著，则问题不在本地索引；如果少数 shard 的尾延迟远高于其他 shard，则需要重新看数据分片与热点隔离；如果缩小 fan-out 后 tail 大幅改善，说明网络与协调在主导端到端行为。
+
+\section{工程动作：让分布式系统先稳再快}
+
+\begin{enumerate}
+    \item 分片时不要只追求容量均衡，也要考虑 query locality 与热点隔离；
+    \item merge 与去重逻辑要显式建模，不要把它当成 ``小开销''；
+    \item 端到端实验必须报告 p95/p99，而不是只报告平均值；
+    \item 在允许的场景下，用层级式路由和粗筛减少 fan-out，而不是默认所有 query 全广播；
+    \item 用 admission control 或优先级策略保护关键流量，避免长尾拖垮整体。
+\end{enumerate}
+
+\section{研究者视角：分布式路径逼你尊重系统边界}
+
+单机优化常让人产生一种错觉：只要局部 kernel 足够强，系统就会自然变快。分布式 ANN 恰好是这个错觉的反例。它迫使你把网络、协调、容错、热点、服务边界都纳入模型。这也是为什么很多真正成熟的系统论文，并不迷恋单段最优，而是更重视跨层边界是否被正确处理。
+
+\begin{takeawaybox}
+分布式 ANN 最重要的系统结论是：\textbf{本地索引再快，也必须经过 fan-out、网络和 merge 这三道关。} 端到端系统质量往往输在边界，而不是输在某个 shard 的 kernel。
+\end{takeawaybox}

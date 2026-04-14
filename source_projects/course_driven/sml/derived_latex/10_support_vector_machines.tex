@@ -1,0 +1,544 @@
+\section{Support Vector Machines}
+
+\subsection{这一块在整门课中的位置}
+
+上一周我们从概率分类与 logistic regression 走了一条“概率建模”路线。
+这一章走的是另一条非常有代表性的路线：
+
+\begin{quote}
+不先建模 posterior probability，  
+而是直接追求一个几何上最稳健的 separating boundary。
+\end{quote}
+
+这就是 maximum-margin classifiers，也就是 SVM 的核心世界观。
+
+\subsection{本章必须带走什么}
+
+\begin{enumerate}
+  \item 知道 multiple separator problem：线性可分时分隔超平面不止一个。
+  \item 知道为什么 margin 是自然选择标准。
+  \item 知道 hard-margin SVM 的 primal problem。
+  \item 知道 Lagrange multipliers 与 KKT 在这里起什么作用。
+  \item 知道 dual representation 与 support vectors 的含义。
+  \item 知道 soft margin、slack variables、\(C\) 的作用。
+  \item 知道 hinge loss 和 logistic loss 的关系与差异。
+  \item 知道 SVM regression / \(\epsilon\)-insensitive loss 的基本思想。
+\end{enumerate}
+
+\subsection{从 kernel ridge regression 到 sparse kernel machines}
+
+课件一开始先提醒：
+kernel ridge regression 会依赖全部训练点。
+而 SVM 的一大升级在于：
+
+\begin{quote}
+最后真正影响决策边界的，往往只是一小部分训练点。
+\end{quote}
+
+这就是 sparse kernel machines 的味道。
+
+\subsection{Separating two classes：为什么会有 multiple separator problem}
+
+对于线性可分数据，存在很多组 \((\mathbf{w},b)\) 都能满足：
+\[
+t_n(\mathbf{w}^\top x_n + b)>0.
+\]
+
+这意味着：
+\begin{quote}
+只要求“分开”是不够的，  
+因为能分开的超平面通常不止一个。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04b/slide_4.jpg}
+  \caption{线性可分：存在多个可能的 separating hyperplanes。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week04b/slide_6.jpg}
+  \caption{The multiple separator problem：只要能分开还不够。}
+\end{figure}
+
+\subsection{Maximum margin intuition：为什么 margin 是自然标准}
+
+SVM 的关键想法是：
+
+\begin{quote}
+在所有能分开的超平面中，选那个 margin 最大的。
+\end{quote}
+
+margin 大的直觉是：
+\begin{itemize}
+  \item 对小扰动更稳健；
+  \item 对噪声更不敏感；
+  \item 泛化往往更好。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04b/slide_7.jpg}
+  \caption{Maximum margin classifier：不是随便分开，而是尽量留最大安全带。}
+\end{figure}
+
+\subsection{分类标签为什么改成 \texorpdfstring{$\{-1,+1\}$}{-1,+1}}
+
+SVM 常把二分类标签写成
+\[
+t_n\in\{-1,+1\}.
+\]
+
+这样做的好处是：
+约束可以统一写成
+\[
+t_n y(x_n)>0.
+\]
+
+\paragraph{必须理解}
+这只是数学写法更方便，不会改变 separating hyperplane 的几何位置。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week04b/slide_8.jpg}
+  \caption{Target encoding 改成 \(\{-1,+1\}\) 只是为了表达更简洁。}
+\end{figure}
+
+\subsection{几何距离与最大 margin 目标}
+
+若 separating hyperplane 是
+\[
+y(x)=\mathbf{w}^\top x+b=0,
+\]
+则点到超平面的距离与
+\[
+\frac{y(x)}{\|\mathbf{w}\|}
+\]
+相关。
+
+于是最大 margin 可以写成一个优化问题。
+
+\paragraph{必须理解}
+SVM 的几何核心是：
+\begin{quote}
+不是最大化 raw score，
+而是最大化归一化后的几何间隔。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week04b/slide_9.jpg}
+  \caption{最大 margin objective 的几何来源。}
+\end{figure}
+
+\subsection{等价目标：通过归一化把 margin 问题标准化}
+
+通过约定最靠近边界的点满足
+\[
+t_n y(x_n)=1,
+\]
+可以把最大 margin 问题改写成更标准的形式。
+
+最终 hard-margin SVM 的 primal problem 变成：
+\[
+\min_{\mathbf{w},b}\ \frac12\|\mathbf{w}\|^2
+\quad
+\text{s.t.}\quad
+t_n(\mathbf{w}^\top x_n+b)\ge 1,\ \forall n.
+\]
+
+\paragraph{必须理解}
+这里最关键的一步不是记公式，而是理解：
+
+\begin{quote}
+最大化 margin\\[2pt]
+$\Longleftrightarrow$\\[2pt]
+最小化 $\|\mathbf{w}\|^2$，同时保证所有点在 margin 外。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04b/slide_10.jpg}
+  \caption{通过归一化把几何 margin 问题改写成标准优化问题。}
+\end{figure}
+
+\subsection{Hard-margin SVM 的 primal problem}
+
+这就是 hard-margin SVM 的标准原始问题：
+\[
+\min_{\mathbf{w},b}\ \frac12\|\mathbf{w}\|^2
+\quad
+\text{s.t.}\quad
+t_n(\mathbf{w}^\top x_n+b)\ge 1.
+\]
+
+\paragraph{必须理解}
+它是一个：
+\begin{itemize}
+  \item convex quadratic objective
+  \item linear inequality constraints
+\end{itemize}
+的问题。
+
+也就是说，它不是拍脑袋 heuristic，而是一个很干净的 convex optimisation problem。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week04b/slide_11.jpg}
+  \caption{Hard-margin SVM 的 primal optimisation problem。}
+\end{figure}
+
+\subsection{为什么要引入 Lagrange multipliers}
+
+有约束优化最自然的数学工具就是 Lagrange multipliers。
+
+在 SVM 这里，我们把不等式约束塞进 Lagrangian，
+再通过 stationarity 和 KKT conditions 来求解 dual。
+
+\paragraph{必须理解}
+Lagrange multipliers 在这里不是配角，
+而是把几何 margin 问题转成 dual representation 的桥梁。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week04b/slide_13.jpg}
+  \caption{Lagrange multipliers：约束优化的基础工具。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week04b/slide_14.jpg}
+  \caption{KKT conditions：不等式约束下的核心条件。}
+\end{figure}
+
+\subsection{从 primal 到 dual}
+
+把 primal Lagrangian 对 \(\mathbf{w}\) 和 \(b\) 求导并消元，
+就能把问题改写成对 \(\alpha_n\) 的 dual problem。
+
+最终得到
+\[
+\mathbf{w}
+=
+\sum_{n=1}^{N}\alpha_n t_n x_n.
+\]
+
+\paragraph{必须理解}
+这一步和 kernel 章节的 representer thinking 首尾呼应：
+
+\begin{quote}
+最优解再次写成训练样本的线性组合。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04b/slide_15.jpg}
+  \caption{从 primal 进入 dual 的关键步骤。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04b/slide_16.jpg}
+  \caption{Dual problem：优化变量从 \(\mathbf{w}\) 变成 \(\alpha\)。}
+\end{figure}
+
+\subsection{Prediction function 与 support vectors}
+
+dual 表示下，预测函数可以写成
+\[
+y(x)=\sum_{n=1}^{N}\alpha_n t_n x_n^\top x + b.
+\]
+
+如果后面换成 kernel，就变成
+\[
+y(x)=\sum_{n=1}^{N}\alpha_n t_n k(x_n,x)+b.
+\]
+
+但真正特别的是：
+只有那些 \(\alpha_n>0\) 的点才真正参与预测。
+它们就叫 support vectors。
+
+\paragraph{必须理解}
+support vectors 是：
+\begin{quote}
+最“顶住”边界、真正决定 margin 的那些点。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week04b/slide_17.jpg}
+  \caption{Dual representation 的进一步整理。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week04b/slide_18.jpg}
+  \caption{给定 \(\alpha\) 后如何恢复 \(b\)。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week04b/slide_19.jpg}
+  \caption{KKT conditions 进一步指向 support vectors。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04b/slide_20.jpg}
+  \caption{Support vectors：真正决定分类边界的关键点。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week04b/slide_21.jpg}
+  \caption{Geometric insight for sparsity：为什么最终只剩少数 support vectors。}
+\end{figure}
+
+\subsection{现实问题：如果类分布 overlap 怎么办}
+
+hard-margin SVM 假设数据严格可分。
+现实里往往不成立。
+
+所以要允许：
+\begin{itemize}
+  \item 某些点落到 margin 内；
+  \item 甚至某些点被误分类。
+\end{itemize}
+
+于是引入 slack variables \(\xi_n\)。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04b/slide_23.jpg}
+  \caption{Classes overlap 时，引入 slack variables。}
+\end{figure}
+
+\subsection{Soft-margin SVM}
+
+soft-margin 的优化问题是：
+\[
+\min_{\mathbf{w},b,\xi}\ 
+\frac12\|\mathbf{w}\|^2 + C\sum_{n=1}^{N}\xi_n
+\]
+subject to
+\[
+t_n(\mathbf{w}^\top x_n+b)\ge 1-\xi_n,
+\qquad
+\xi_n\ge 0.
+\]
+
+\paragraph{必须理解}
+参数 \(C\) 控制的是：
+\begin{quote}
+margin 大小和违反 margin 的惩罚之间的 trade-off。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figs/week04b/slide_24.jpg}
+  \caption{Soft-margin optimisation：margin 与 slack penalty 的平衡。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04b/slide_25.jpg}
+  \caption{Soft margin 的约束与 KKT 结构。}
+\end{figure}
+
+\subsection{Soft-margin dual problem}
+
+推导后，soft margin 仍然能得到 dual form，
+只是对 \(\alpha_n\) 的约束多了上界：
+\[
+0\le \alpha_n \le C.
+\]
+
+\paragraph{必须理解}
+这说明 soft-margin 并没有推翻 SVM 的 dual structure，
+只是把“哪些点能多大程度影响边界”限制住了。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week04b/slide_26.jpg}
+  \caption{Soft-margin 的 dual problem。}
+\end{figure}
+
+\subsection{Limitations of SVM}
+
+课件也提醒了 SVM 的局限：
+\begin{itemize}
+  \item 参数调节敏感；
+  \item kernel 选择影响很大；
+  \item 概率输出不天然；
+  \item 大规模数据训练可能不轻。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week04b/slide_27.jpg}
+  \caption{Limitations of support vector machines。}
+\end{figure}
+
+\subsection{Hinge loss：把 SVM 写成损失函数视角}
+
+定义 margin score
+\[
+z_n=t_n y(x_n),
+\]
+则 hinge loss 为
+\[
+\ell(z)=\max(0,1-z).
+\]
+
+于是 soft-margin SVM 也可以被看成：
+\[
+\frac12\|\mathbf{w}\|^2 + C\sum_n \ell(t_n y(x_n)).
+\]
+
+\paragraph{必须理解}
+这是非常重要的统一视角：
+SVM 不只是 constrained optimisation，
+也可以看成 regularised empirical risk minimisation。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04b/slide_29.jpg}
+  \caption{Re-writing SVM objective with hinge loss。}
+\end{figure}
+
+\subsection{Loss functions：hinge 和 logistic 的关系}
+
+hinge loss 和 logistic loss 都在鼓励正确分类，
+但风格不同：
+
+\begin{itemize}
+  \item hinge 更强调 margin
+  \item logistic 更平滑，更偏概率建模
+\end{itemize}
+
+\paragraph{必须理解}
+这也是 SVM 和 logistic regression 的世界观差异：
+
+\begin{itemize}
+  \item SVM：几何 margin 优先
+  \item logistic：概率似然优先
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week04b/slide_30.jpg}
+  \caption{Loss functions：hinge loss 与其他 loss 的比较。}
+\end{figure}
+
+\subsection{SVM for regression：从 hard classification 到 \texorpdfstring{$\epsilon$}{epsilon}-insensitive tube}
+
+SVM 的思想还可以迁移到 regression。
+
+核心想法是：
+\begin{quote}
+如果预测误差落在 \(\epsilon\) 以内，就不罚；
+超出 \(\epsilon\) 才开始罚。
+\end{quote}
+
+这就得到 \(\epsilon\)-insensitive loss。
+
+\paragraph{必须理解}
+SVR 不是在追求每个点都精确贴住，
+而是在追求：
+
+\begin{quote}
+找到一条尽量平滑、同时让大部分点落在 \(\epsilon\)-tube 内的函数。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week04b/slide_32.jpg}
+  \caption{\(\epsilon\)-insensitive error function：SVR 的核心直觉。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week04b/slide_33.jpg}
+  \caption{SVM regression with two sets of slack variables。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week04b/slide_34.jpg}
+  \caption{SVR 的 prediction function。}
+\end{figure}
+
+\subsection{这一章必须记住的公式总表}
+
+\[
+\min_{\mathbf{w},b}\ \frac12\|\mathbf{w}\|^2
+\quad
+\text{s.t.}\quad
+t_n(\mathbf{w}^\top x_n+b)\ge 1
+\]
+
+\[
+\mathbf{w}=\sum_{n=1}^{N}\alpha_n t_n x_n
+\]
+
+\[
+y(x)=\sum_{n=1}^{N}\alpha_n t_n k(x_n,x)+b
+\]
+
+\[
+\min_{\mathbf{w},b,\xi}\ 
+\frac12\|\mathbf{w}\|^2 + C\sum_n \xi_n
+\]
+
+\[
+\ell(z)=\max(0,1-z)
+\]
+
+\subsection{这一章必须会推 / 会解释的内容}
+
+\begin{enumerate}
+  \item 为什么要最大化 margin。
+  \item 为什么最大化 margin 等价于最小化 \(\|\mathbf{w}\|^2\)。
+  \item hard-margin SVM 的 primal problem 怎么来。
+  \item dual representation 与 support vectors 是怎么出现的。
+  \item soft-margin 里的 slack variables 和 \(C\) 分别代表什么。
+  \item hinge loss 为什么能重写 SVM objective。
+  \item \(\epsilon\)-insensitive loss 的直觉是什么。
+\end{enumerate}
+
+\subsection{这一章最容易混淆的点}
+
+\subsubsection*{混淆 1：只要线性可分，任何 separator 都一样}
+不是。margin 不同，鲁棒性和泛化也不同。
+
+\subsubsection*{混淆 2：support vectors 就是所有训练点}
+不是。只有真正卡住边界的点才重要。
+
+\subsubsection*{混淆 3：soft margin 只是允许错分}
+不止。它还在控制“离 margin 违反多少”。
+
+\subsubsection*{混淆 4：SVM 和 logistic regression 只是两个不同公式}
+不止。一个是几何 margin 世界观，一个是概率建模世界观。
+
+\subsubsection*{混淆 5：SVR 只是把分类公式抄到回归里}
+不是。它的核心是 \(\epsilon\)-insensitive tube。
+ 
+\subsection{教授会怎么出题}
+
+\begin{enumerate}
+  \item 问：为什么会有 multiple separator problem？
+  \item 问：为什么最大化 margin 等价于最小化 \(\|\mathbf{w}\|^2\)？
+  \item 让你写 hard-margin primal problem。
+  \item 问：support vectors 为什么会带来 sparsity？
+  \item 问：soft margin 中 \(C\) 的作用是什么？
+  \item 问：hinge loss 和 logistic loss 的差别是什么？
+  \item 问：\(\epsilon\)-insensitive loss 的直觉是什么？
+\end{enumerate}
+
+\subsection{本章一句话总结}
+
+\begin{quote}
+SVM 的核心不是“又一个分类器”，  
+而是把分类问题改写成一个追求最大几何鲁棒性的优化问题。
+\end{quote}

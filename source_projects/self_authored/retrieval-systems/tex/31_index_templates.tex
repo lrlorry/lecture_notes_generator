@@ -1,0 +1,42 @@
+
+\section{附录册 R：按索引类型的实验模板册}
+
+\subsection{模板 1：HNSW 内存内实验表}
+建议记录：数据规模、维度、$M$、efConstruction、efSearch、线程数、单线程 QPS、多线程 QPS、IPC、branch miss、LLC miss、remote access、visited 结构、节点布局。这样的表一旦固定下来，后续任何改动都能稳定落到同一框架里比较。
+\clearpage
+
+\subsection{模板 2：IVF-Flat 实验表}
+建议记录：nlist、nprobe、batch 大小、簇大小分布、coarse center 时间、list 扫描时间、带宽利用率、SIMD 利用率、GPU 时的 occupancy 和 throughput。这样可以把 coarse 路由和簇内扫描分开看。
+\clearpage
+
+\subsection{模板 3：IVF-PQ 实验表}
+建议记录：码长、子空间数、LUT 构建开销、ADC 开销、code 布局方式、cache miss、batch 影响。许多 PQ 实验真正的 insight 不在 recall 曲线，而在 LUT 是否成为近 cache 热点。
+\clearpage
+
+\subsection{模板 4：DiskANN / SSD 实验表}
+建议记录：页大小、queue depth、是否异步、是否 Direct I/O、热层大小、冷层访问数、平均每 query 页读取数、p50/p99、页布局方式。没有这类表，外存 ANN 很容易只剩下端到端时间，解释力不足。
+\clearpage
+
+\subsection{模板 5：GPU ANN 实验表}
+建议记录：batch 大小、query 是否常驻、kernel 时间、传输时间、warp efficiency、memory throughput、occupancy、coalescing 指标。GPU 实验的关键是把“算”和“传”拆开。
+\clearpage
+
+\subsection{模板 6：分布式 ANN 实验表}
+建议记录：shard 数、平均扇出、每 shard 返回数、聚合耗时、网络流量、p99、缓存命中率、是否启用 query locality routing。分布式实验最忌只报总延迟，不报扇出和流量。
+\clearpage
+
+\subsection{模板 7：系统对比图该怎么配}
+一套更完整的图组通常是：端到端吞吐/延迟图、热点火焰图、线程或 batch 扩展图、硬件计数器对比图、一个结构性示意图。这五类图加在一起，系统叙事会非常完整。
+\clearpage
+
+\subsection{模板 8：如何写消融}
+系统消融不是只关心“去掉某技巧会不会慢”，还要写“为什么慢”。比如去掉绑核后 remote access 上升，去掉 batching 后带宽利用率下降，去掉布局优化后 LLC miss 上升。这样的消融比只报一个时间更有研究味。
+\clearpage
+
+\subsection{模板 9：如何写负结果}
+如果某个优化没有收益，系统论文里依然有价值，只要你能说明瓶颈不在那层。比如你尝试更复杂 SIMD 但 QPS 不变，若 profiling 证明程序已 memory-bound，这就是有价值的负结果，因为它帮助后续读者少走弯路。
+\clearpage
+
+\subsection{模板 10：项目收尾检查}
+准备投稿或写报告前，检查是否已经回答：热循环是什么；瓶颈在哪层；方法改变了什么访问模式；优化前后热点怎样迁移；实验是否覆盖了线程、batch、规模、设备几个关键维度。这十个问题答全，你的系统部分就已经很扎实。
+\clearpage

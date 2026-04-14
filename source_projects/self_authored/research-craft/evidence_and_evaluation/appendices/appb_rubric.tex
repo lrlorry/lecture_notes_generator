@@ -1,0 +1,64 @@
+\chapter{课程作业、评分 Rubric 与投稿前自测标准}
+
+\section{为什么本卷最好配一套 rubric}
+如果一本讲义只能让读者“觉得有道理”，它更像随笔；如果它能让读者被一致地训练、评价与纠正，它才更接近课程。本附录的目的，就是把 Volume 7 里的判断压成几套可评分标准，迫使你面对真正的问题：不是你知不知道这些概念，而是你能不能在自己的项目里做出来。
+
+\section{作业一：把一个模糊想法写成 evidence chain}
+\textbf{任务要求：} 选择你当前项目中的一个核心想法，用不超过两页篇幅写出问题、假设、测量、证据节点、主张与边界。
+
+\textbf{评分重点：}
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.25\textwidth} c X}
+\toprule
+评分项 & 分值 & 满分标准 \\ \midrule
+问题定义清晰度 & 20 & 研究对象、单位、外部价值与 tension 被精确写清 \\ \midrule
+假设可反驳性 & 20 & 假设不是口号，而能被设计出的实验直接挑战 \\ \midrule
+测量与主张对齐度 & 25 & 指标真正对应问题，而非方便跑的 proxy \\ \midrule
+边界意识 & 15 & 明确说明什么 setting 下不应外推 \\ \midrule
+证据链完整性 & 20 & 读者能顺着文档理解从现象到结论的跳跃是否被补足 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{作业二：为一组主结果建立 reviewer-facing audit note}
+\textbf{任务要求：} 任选一组核心实验，用一页纸回答审稿人最可能提出的五个问题：公平性、机制、泛化、预算、artifact。你不能只说“我们也讨论了 limitations”，而必须指出每个问题由哪一张图、哪一段协议、哪一条边界句负责。
+
+\section{作业三：把一个负结果写成可复用知识}
+\textbf{任务要求：} 选择项目中的一个失败尝试，不得只描述“效果不好”。你必须说明失败的 regime、被打破的默认叙事、最可能的结构原因、对未来设计的启示。若能把它改写成 taxonomy、phase diagram 或 mistake-cost note，分数更高。
+
+\section{评分 Rubric：什么叫真正做到了“证据更硬”}
+下面是一张可直接用于课程评分、组会评分或自评的总表：
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.19\textwidth} p{0.18\textwidth} p{0.19\textwidth} X}
+\toprule
+维度 & 初级表现 & 合格表现 & 高水平表现 \\ \midrule
+证据链 & 结果多但逻辑跳跃大 & 问题、实验、主张基本连贯 & 每条主张都有清楚证据节点与边界句 \\ \midrule
+公平比较 & baseline 存在预算与调参黑箱 & 主要 baseline 基本公平 & 有明确 budget ledger、paired eval 与不利结果披露 \\ \midrule
+机制解释 & 用 KPI 给机制贴标签 & 有一定中间变量或消融支持 & 主动比较替代解释，并知道何处该收缩口径 \\ \midrule
+评测覆盖 & 只有 aggregate metric & 有基础切片与方差报告 & 知道 operating region、OOD 风险与 offline-online gap 的区别 \\ \midrule
+复现与审计 & 代码可跑但难以理解 & 主表可复现 & 核心 claim 可被第三方审计与扩展 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{投稿前自测：十个必须能回答的问题}
+在你认为稿子“差不多成了”之前，至少要能清楚回答下面十问：
+\begin{enumerate}
+  \item 论文真正回答的问题是什么，而不是做了哪些实验；
+  \item 每条贡献句分别由哪一个证据节点负责；
+  \item 最强 baseline 是否获得了与我们同等级的调参与资源对待；
+  \item 哪一条机制解释最危险，是否已经被替代解释挑战过；
+  \item 你的结果最依赖哪一种 split、slice 或 budget；
+  \item 哪个 operating region 下你的方法其实不值得使用；
+  \item 若 reviewer 问“为什么这不是 benchmark engineering”，你如何回答；
+  \item 若 reviewer 问“为什么这不只是 test-set tuning”，你如何回答；
+  \item 若第三方拿到 artifact，他首先该运行什么来检查主张；
+  \item 若只能删掉一条最危险的强口径句子，你会删哪一句。
+\end{enumerate}
+
+\begin{checklistbox}
+若以上十问有三问以上答不清，说明稿件还没到最终提交状态。此时最值得做的，通常不是再加一张图，而是收缩主张、补齐协议、或把 failure boundary 写出来。
+\end{checklistbox}
+
+\section{教师或合作者如何使用这套 rubric}
+若你在带学生或与合作者共同推进项目，最有效的使用方式不是最后统一打分，而是在每个中间节点就用 rubric 追问：当前最大问题是缺证、错位、过声称，还是缺少审计路径。Rubric 的真正价值，不在于排出高低，而在于尽早暴露哪一层研究动作还没长好。

@@ -1,0 +1,144 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor",
+      "systems_bridge_reviewer",
+      "example_designer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "systems_bridge_reviewer": {
+        "label": "Systems Bridge Reviewer",
+        "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+        "severity_default": "high"
+      },
+      "example_designer": {
+        "label": "Example Designer",
+        "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+      "Strong source for engineering diagnostics and systems exposition."
+    ]
+  },
+  "analysis": {
+    "strengths": [
+      "Substantial manuscript surface already exists (67 tex files).",
+      "The project already contains strong theorem/definition scaffolding.",
+      "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
+      "Metadata already marks the project as a plausible house-style candidate."
+    ],
+    "weaknesses": [],
+    "reusable_sections": [
+      {
+        "file": "source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex",
+        "reason": "High structural density with 10 sections, 2 theorem-like blocks, and 113 lines."
+      },
+      {
+        "file": "source_projects/self_authored/retrieval-systems/tex/19_cross_engine_atlas.tex",
+        "reason": "High structural density with 10 sections, 0 theorem-like blocks, and 120 lines."
+      },
+      {
+        "file": "source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex",
+        "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 630 lines."
+      },
+      {
+        "file": "source_projects/self_authored/retrieval-systems/tex/10f_workloads_evaluation.tex",
+        "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 110 lines."
+      },
+      {
+        "file": "source_projects/self_authored/retrieval-systems/tex/10b_llm_serving.tex",
+        "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 95 lines."
+      }
+    ],
+    "reusable_derivations": [],
+    "reusable_examples": [
+      {
+        "file": "source_projects/self_authored/retrieval-systems/tex/00_preface.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/retrieval-systems/tex/01_overview.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/retrieval-systems/tex/12_case_studies.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/retrieval-systems/tex/14_cpu_playbook.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      }
+    ],
+    "notation_issues": [],
+    "template_like_writing": {
+      "level": "medium",
+      "reason": "Retrieval Systems has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+    },
+    "ann_or_system_linkage_quality": {
+      "level": "high",
+      "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+    },
+    "recommended_actions": [
+      "Tag derivation-heavy sections explicitly so they do not get lost in later refactors.",
+      "Proceed to structured extraction of outlines, notation, and style samples."
+    ]
+  }
+}

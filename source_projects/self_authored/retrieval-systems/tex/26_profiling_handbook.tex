@@ -1,0 +1,14 @@
+
+\section{附录册 M：Profiling 手册（从命令到解释）}
+
+\subsection{perf 使用范式}
+如果你只会 \code{perf stat} 看总 cycles 和 instructions，那么你只用了它很小一部分能力。真正做 ANN profiling 时，至少要分三步：第一步看整体统计，确认 CPU/branch/cache 的大方向；第二步做 \code{perf record + perf report} 找热点函数；第三步在关键函数上用 \code{perf annotate} 看热点指令，确认是不是 load、branch 还是某个特定算子在占时间。这个三步法能把“热点在哪”和“为什么热”初步连起来。
+
+\subsection{VTune 阅读范式}
+VTune 常让初学者觉得信息太多。一个实用办法是只抓四类问题：front-end bound、bad speculation、back-end memory bound、core bound。对 ANN，大多数热点最终会落到 bad speculation 或 memory bound 上。你不一定需要会所有面板，但至少要会把一个热点函数放到这四类里。
+
+\subsection{Nsight 阅读范式}
+GPU profiling 容易陷入“occupancy 很高是不是就很好”。其实不然。ANN GPU kernel 更值得关注的是：memory throughput、warp execution efficiency、branch efficiency、SM active、PCIe overlap。因为很多 ANN kernel 的问题不是线程不够，而是每个线程都在做不规则访存或分支发散。
+
+\subsection{一张 profiling 问题树}
+当性能不理想时，可以按这棵树问下去：先看热点函数，若热点集中在 CPU 距离核，则继续问 SIMD 与带宽；若热点集中在图访问，则继续问 cache、branch、NUMA；若热点在 I/O，则继续问 queue depth、页布局、异步程度；若热点在 GPU，则继续问合并访存、发散、传输。这种问题树能帮助你避免“工具很多但不知道先看什么”的混乱感。

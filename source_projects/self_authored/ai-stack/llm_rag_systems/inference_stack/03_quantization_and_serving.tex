@@ -1,0 +1,124 @@
+\chapter{Quantization、Batching 与 Serving 策略}
+\chapterabstract{推理系统的目标不是单纯压缩模型，而是在可接受质量损失下提高吞吐、降低延迟、减少成本。量化、连续 batching 与调度策略因此必须一起看。}
+\chapterroadmap{先讲量化的基本想法，再讨论 batching 与调度，随后分析质量/成本折中，最后说明如何把这些选择与 RAG 工作负载相协调。}
+\systemschapterfocus
+\section{Serving 优化到底在优化什么}
+量化最容易被误解成“把模型变小一点”。更准确地说，它是用更低精度表示权重或激活，以换取更低内存和更高硬件利用率。但收益是否能兑现，取决于硬件、内核实现和工作负载类型。
+
+同时，serving 性能很大程度上来自 batching 和调度：请求如何合并、prefill 与 decode 如何穿插、短请求与长请求如何共存，这些问题对产品体验影响非常大。
+
+\section{质量、吞吐与延迟的前沿}
+
+可将 serving 优化目标写成
+\[
+\max \; \mathrm{Throughput} - \lambda_1 \mathrm{Latency} - \lambda_2 \mathrm{QualityLoss}.
+\]
+量化实质上是在降低 memory/compute cost，
+但会引入近似误差 $\epsilon_q$，从而影响最终质量。
+
+
+真正的问题不是量化能不能做，而是在哪个层级、什么精度、什么硬件上做最划算。对某些模型，权重量化收益大而质量损失小；对另一些模型，激活或 KV cache 量化更关键。
+
+serving 系统的调度问题也可以视为预算分配：吞吐更高通常意味着单请求排队更久，因此系统必须在整体效率与交互体验间找到平衡。
+
+\systemslocalrecap
+
+\begin{definition}[Effective serving regime]
+若某类优化可以在真实负载下同时改善至少两个端到端指标，例如吞吐与单位成本，或 TTFT 与 GPU 占用，并且不把质量损失推高到产品不可接受范围，我们称其进入了 \emph{effective serving regime}。
+\end{definition}
+
+\begin{examplebox}[两台 GPU 上量化收益为何完全不同]
+设同一模型部署在两台机器上。机器 A 显存紧张、内核对低比特矩阵乘支持成熟，4-bit 权重量化后吞吐显著提升；机器 B 的瓶颈主要在调度与网络开销，量化虽然缩小了模型，却没有降低 tail latency，反而因为 kernel 切换带来额外成本。若只记“4-bit 提升吞吐”这个结论，就会错过真正决定收益的是整个 serving regime，而不是一个静态配置。
+\end{examplebox}
+
+\begin{proposition}[量化收益必须经过系统瓶颈才能兑现]
+若当前系统主要受内存带宽或显存容量约束，且量化内核成熟，则低比特量化更可能转化为端到端收益；若瓶颈主要在调度、网络或请求异质性，单独量化很可能只改变局部算子指标，而难以显著改善产品级 latency。
+\end{proposition}
+
+\begin{proof}
+量化减少的是表示与计算成本，但端到端 latency 由最慢瓶颈决定。只有当内存和算力确实主导总成本时，量化带来的节省才能穿过整个系统链路传到吞吐或 tail latency。若主要瓶颈不在模型算子，量化收益就会被其他环节吞掉。
+\end{proof}
+
+\begin{definition}[Length heterogeneity penalty]
+设同一批次中请求长度分布为 $\{L_i\}_{i=1}^n$，理想分桶调度下的总处理时间为 $T_{\mathrm{bucket}}$，混合调度的总处理时间为 $T_{\mathrm{mixed}}$，定义长度异质性惩罚为
+\[
+\mathrm{LHP}=\frac{T_{\mathrm{mixed}}-T_{\mathrm{bucket}}}{T_{\mathrm{bucket}}}.
+\]
+它衡量的是：仅仅因为把长短请求混在一起，系统额外付出了多少调度代价。
+\end{definition}
+
+\begin{proposition}[连续 batching 的收益会被长度异质性惩罚吞掉]
+若一个 workload 的 $\mathrm{LHP}$ 持续偏高，则单纯提高 batch size 或盲目追求连续 batching，未必改善端到端 latency；更有效的手段通常是长度分桶、prefill/decode 分流或对长上下文请求单独路由。
+\end{proposition}
+
+\begin{proof}
+连续 batching 的收益来自减少设备空转，但当长短请求混合严重时，短请求会被长请求拖住，造成 tail latency 扩大。此时吞吐提升与交互体验改善不再同步。通过分桶或分流降低 $\mathrm{LHP}$，才能把 batching 的理论收益真正兑现到产品级指标上。
+\end{proof}
+
+\section{连续 Batching、分桶与调度}
+连续 batching 的价值在于让请求流而非固定批次进入系统，尽量减少空转并提高设备利用率。但这同时会带来调度复杂度，尤其是当请求长度差异很大时，短请求可能被长请求拖累。
+
+对 RAG 而言，工作负载分布往往比普通聊天更宽：有些请求上下文极长，有些请求还会触发工具调用和多轮补检索。因此 serving 策略不能只在均匀 synthetic benchmark 上验证。
+
+\begin{examplebox}[同样是 4-bit 量化 为什么 FAQ chatbot 和企业 RAG 的结论相反]
+对 FAQ chatbot，大多数请求上下文短、回答短、路径稳定，4-bit 量化带来的显存节省可以直接转化为更高并发；但对企业 RAG，长上下文请求、补检索回路和工具调用让长度异质性显著上升，真正限制体验的往往是 $\mathrm{LHP}$ 与 queueing，而不是权重存储本身。于是量化在前者像“主收益”，在后者更像“必要但不充分条件”。
+\end{examplebox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+瓶颈主导区间 & 更该优先做什么 & 常见误判 \\
+显存 / 带宽受限 & 权重量化、KV cache 压缩、kernel 优化 & 以为只要吞吐升了就说明 tail 也会好 \\
+调度 / 长短混跑受限 & 分桶、prefill/decode 分流、queue policy & 以为继续加 batch 就一定更优 \\
+检索链路引起的长上下文受限 & packing 优化、retrieval 节流、context budget 控制 & 只怪模型太大，不看 retrieval 端是否制造了冗余 token \\
+\end{tabularx}
+\end{center}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 分别评估权重量化、激活量化和 cache 量化。
+  \item 记录 batch 调度对 TTFT 与 tail latency 的影响。
+  \item 在真实长度分布上评测，而不是只用固定长度。
+  \item 把质量损失量化到任务指标上，而不是只说“几乎无损”。
+  \item 在 RAG 场景里单独测长上下文请求。
+\end{itemize}
+\end{conceptbox}
+
+\section{评测里最容易踩的坑}
+\subsection{只看吞吐，不看质量和 tail}
+某些量化和 batching 组合能大幅提升平均吞吐，但会拉高 tail latency 或造成少数任务质量明显下降。若只看均值，很容易误判策略价值。
+
+产品体验往往由最慢的一批请求和最差的一类任务决定。
+
+\subsection{在不真实负载上做评测}
+很多 serving 优化在规则长度、无工具调用的 benchmark 上很好看，但一到真实产品流量就失效，因为真实请求长度和路径差异更大。
+
+这也是为什么 retrieval / RAG 系统必须用真实流量分布做测试。
+
+\section{RAG 工作负载为什么会改写结论}
+RAG 检索链路会直接改变 serving 负载：好的 packing 可以减少上下文长度，好的 retrieval 可以减少重复调用，好的 filtering 可以减少无效 token。这说明 serving 优化与 retrieval 设计应协同。
+
+研究系统的人若只懂一侧，很容易在另一侧掉坑。
+
+\section*{实验设计备忘录}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 在真实请求长度分布上比较不同量化与 batching 策略。
+  \item 同时报告 throughput、TTFT、p95 latency 与任务质量。
+  \item 分析长上下文请求是否受益或受损。
+  \item 测量 cache 量化对 decode 的影响。
+  \item 在 RAG 场景里看 packing 优化是否降低 serving 成本。
+\end{itemize}
+
+\section*{设计题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么量化收益取决于硬件和内核实现？
+  \item 连续 batching 的主要收益和主要风险分别是什么？
+  \item 为什么 serving 评测不能只看平均吞吐？
+  \item RAG 如何改变 serving 负载分布？
+  \item 设计一套更真实的 LLM serving benchmark。
+\end{enumerate}
+
+\keytakeaways{serving 优化是质量、吞吐、延迟三者的折中；量化、batching 与调度必须一起看；RAG 工作负载会显著改变优化结论。}
+
+\researchprompt{可以做 retrieval-conditioned serving policy：根据检索链路预测后续推理负载并动态调度。}

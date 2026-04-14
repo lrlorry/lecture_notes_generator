@@ -1,0 +1,124 @@
+\chapter{Policy Gradient、Actor--Critic 与连续控制}
+\chapterabstract{当动作连续或策略需要直接参数化时，policy gradient 提供了比离散值函数更灵活的工具。本章强调它的直觉、方差问题和在系统中的适用边界。}
+\chapterroadmap{先写 REINFORCE，再讲 baseline 和 actor--critic，接着讨论样本效率与稳定性，最后回到 retrieval/serving 里的实际价值。}
+\decisionchapterfocus
+\section{为什么 RL 不该比问题先出现}
+若动作空间不是简单几档离散预算，而是连续控制变量，例如一个连续的预算系数、阈值或打分门槛，那么 policy gradient 会比离散 bandit / Q-learning 更自然。它直接学习一个参数化策略 $\pi_\theta(a|s)$，让系统在不同状态下输出不同动作分布。
+
+但 policy gradient 的代价是高方差、样本效率低和调参困难。因此在系统问题里，是否值得上它，必须非常谨慎。
+
+\section{REINFORCE 与 Actor--Critic}
+
+目标为最大化
+\[
+J(\theta)=\E_{\tau\sim \pi_\theta}\Big[\sum_{t} \gamma^t r_t\Big].
+\]
+策略梯度基本形式为
+\[
+\nabla_\theta J(\theta)
+= \E\Big[\sum_t \nabla_\theta \log \pi_\theta(a_t|s_t)\, G_t\Big],
+\]
+其中 $G_t$ 是回报。引入 baseline $b(s_t)$ 可得 advantage 形式
+\[
+\nabla_\theta J(\theta)
+= \E\Big[\sum_t \nabla_\theta \log \pi_\theta(a_t|s_t)\, (G_t-b(s_t))\Big].
+\]
+
+
+这个公式最重要的直觉是：那些带来高回报的动作概率要被增大，低回报的动作概率要被减小。baseline 的作用则是减小方差，而不改变期望梯度。
+
+actor--critic 把策略（actor）与值函数（critic）分开，让 critic 估计 advantage，从而显著提升样本效率。但这也引入新的不稳定来源：critic 估计错误会直接误导策略。
+
+\begin{definition}[Control smoothness]
+设连续动作 $a$ 控制系统预算、阈值或 patience，若对大多数状态 $s$，效用函数 $U(s,a)$ 在动作空间上随 $a$ 平滑变化，而不是呈现少数离散台阶，则称该控制问题具有较高的 control smoothness。只有在这种情形下，连续策略的细粒度调节才有机会真正优于离散档位。
+\end{definition}
+
+\begin{proposition}[问题不平滑时 连续策略常只增加训练方差]
+若 $U(s,a)$ 对动作 $a$ 近似呈分段常数，或大多数收益已可由少数离散档位捕获，则用 policy gradient 学连续动作通常不会显著优于离散 bandit，却会引入更高的估计方差和更强的随机种子敏感性。
+\end{proposition}
+
+\begin{proof}
+当效用对动作变化不敏感时，连续动作空间中的大部分微小调整都不会带来稳定收益差异，策略梯度估计得到的增量信号便会被噪声主导。此时把动作离散化为少数有效档位，既不会损失多少最优性，又能减少探索空间和梯度方差，因此更稳、更容易验证。
+\end{proof}
+
+\begin{examplebox}
+\textbf{一个更像系统问题的例子：连续 patience 系数}
+
+设检索系统在每个 query 上都要决定“还要不要再扩展一层搜索”。如果动作不是固定的 \{再搜 10 步, 再搜 20 步, 停止\}，而是输出一个连续 patience 系数 $a_t\in[0,1]$，再映射成“把当前预算放大多少”，policy gradient 就变得自然：
+\begin{itemize}[leftmargin=2em]
+  \item easy query 上学到较小 patience，尽快停；
+  \item hard query 上学到较大 patience，继续给预算；
+  \item reward 同时看 recall 提升、latency 和 candidate waste。
+\end{itemize}
+这个例子也说明了它的危险：如果 reward 只奖 recall，不罚成本，策略会很快学成“永远不想停”。
+\end{examplebox}
+
+\decisionlocalrecap
+
+\section{Credit Assignment、Baselines 与 Offline-to-Online Bridge}
+在系统应用里，policy gradient 适合用于连续门槛控制、连续预算分配、软 gating 等场景。但若动作本来就只有几档离散选择，简单 contextual bandit 往往更稳、更易解释、更容易上线。
+
+所以使用 RL 不应出于“听起来更高级”，而应出于问题结构确实需要。研究者必须先证明连续控制比离散档位带来了真实收益。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X X}
+方法 & 什么时候更合适 & 最大优点 & 最大风险 \\
+离散 bandit / contextual bandit & 动作本来只有几档 & 稳、可解释、易做离线验证 & 粗粒度，可能浪费细节信号 \\
+policy gradient & 动作连续、需要软门控或连续预算 & 能直接学连续控制律 & 高方差、对 reward 和 seed 很敏感 \\
+actor--critic & 连续控制且交互更长 & 样本效率高于纯 REINFORCE & critic 偏差会系统性带偏 actor \\
+\end{tabularx}
+\end{center}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 先证明动作连续性是必要的。
+  \item 一定要做强 baseline：离散 bandit、规则策略、静态阈值。
+  \item 记录训练方差与种子敏感性。
+  \item 把 reward 设计得足够平滑，避免纯稀疏奖励。
+  \item 优先在可模拟环境或离线重放环境中验证。
+\end{itemize}
+\end{conceptbox}
+
+\begin{warningbox}
+\textbf{系统里最危险的不是“学不会”，而是“学歪了还看不出来”。} 如果 reward 把 latency 权重设得太低，策略会越来越激进；若 critic 把 hard query 的长期收益低估，actor 又会被训练成过早停。没有分桶 trace 时，这些偏差很容易被平均值掩盖。
+\end{warningbox}
+
+\section{两种会把 RL 做成噪声的方式}
+\subsection{为了用 RL 而用 RL}
+很多系统论文一看到 sequential decision 就上 PPO，但没有证明离散简化不够。这种做法经常只带来训练复杂度和可复现性问题。
+
+在检索场景里，动作空间常常并没有大到必须用复杂 RL。
+
+\subsection{高方差掩盖真实结论}
+policy gradient 的结果对随机种子、reward scale 和 baseline 很敏感。若论文不报告方差与稳定性，所谓提升可能只是偶然。
+
+对系统研究来说，可复现性尤其重要，因为上线系统需要稳定策略。
+
+\section{哪类 Retrieval Systems 值得上策略梯度}
+对 retrieval 而言，policy gradient 的可能用途在于连续预算系数、连续阈值和多模块软门控，而不是所有问题都应重写成 PPO。
+
+你若以后真要研究搜索过程中连续调整 ef 或 patience，policy gradient 才可能派上用场。
+
+\section*{实验与稳定性检查}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 从离散档位控制做起，再验证连续控制是否额外有益。
+  \item 报告多随机种子结果和方差。
+  \item 比较不同 reward 设计对学习稳定性的影响。
+  \item 分析 learned policy 是否可解释，如预算随 hardness 单调变化。
+  \item 在离线重放环境中先验证再考虑在线。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 baseline 可以降低方差却不改变期望梯度？
+  \item 什么时候连续控制比离散档位更值得？
+  \item 为什么系统问题里 policy gradient 往往需要强 baseline？
+  \item 如果 reward 很稀疏，你会如何改进？
+  \item 讨论 actor--critic 在工程上最大的风险是什么。
+\end{enumerate}
+
+\keytakeaways{policy gradient 适合连续控制，但代价是高方差与训练复杂度；在系统场景里必须先证明问题确实需要连续策略，而不是为了炫技上 RL。}
+
+\researchprompt{可研究连续 patience / stopping 阈值控制，但前提是先建立稳定的离散基线与可模拟环境。}

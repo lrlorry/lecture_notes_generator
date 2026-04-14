@@ -1,0 +1,109 @@
+\chapter{审稿人视角的证据审计}
+
+\section{为什么要用审稿人脑回路重读自己的稿子}
+作者写稿时最容易高估的是连贯性。因为你知道每张图是怎么来的、每个设计是怎么想的，于是很容易在脑中自动补全逻辑空白。审稿人恰好相反：他只看到你真正写出来的东西，而且会优先寻找最薄弱的链路。因此，顶级论文在投稿前通常都会经历一次\term{审稿人式重读}：不是问“我觉得是不是已经够了”，而是问“一个严格但善意的外部读者最可能先打哪里”。
+
+\begin{definition}[Reviewer-facing contract]
+若一篇论文能够让外部 reviewer 在不依赖作者脑内补全的前提下，直接看清问题、证据、边界与最小满意条件，我们称它建立了 \emph{reviewer-facing contract}。没有这一层，自审往往会退化成作者和自己讲道理。
+\end{definition}
+
+\section{审稿人最常审的六个点}
+经验上，绝大多数评审质疑都可压缩到六类：
+\begin{enumerate}
+  \item 问题值不值得；
+  \item 贡献是否被写清；
+  \item 比较是否公平；
+  \item 机制解释是否过度；
+  \item 评测覆盖是否足够；
+  \item 边界与限制是否诚实。
+\end{enumerate}
+你应在投稿前逐类自审，而不是等意见来了再补救。
+
+\section{最小审稿表}
+建议你为每篇论文填写如下问题：
+\begin{enumerate}
+  \item 若 reviewer 只读标题、摘要和图 1，能否准确复述问题；
+  \item 若 reviewer 只看主表，是否会误以为你在声称更大的话；
+  \item 若 reviewer 对 baseline 极熟，他会质疑哪一项调参或预算；
+  \item 若 reviewer 对机制极严，他会在哪一句话上写 \enquote{not sufficiently supported}；
+  \item 若 reviewer 对泛化敏感，他会问你漏了哪一种 regime；
+  \item 若 reviewer 建议收缩口径，你最该收哪一句。
+\end{enumerate}
+
+\section{一页式红队审稿表}
+把自审做强的关键，不是再读一遍全文，而是强迫自己从不同 reviewer 角色进入同一稿件。下面这张表足够覆盖投稿前最常见的硬伤：
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.2\textwidth} p{0.27\textwidth} X}
+\toprule
+Reviewer 角色 & 第一反应问题 & 你必须拿得出的证据 \\ \midrule
+问题导向 reviewer & 这个问题真的值得解决，还是只是 benchmark 局部赢分？ & 价值张力、真实约束、失败代价或部署意义 \\ \midrule
+baseline reviewer & 你的比较是否预算对齐、调参公平、 workload 一致？ & 预算结算表、协议说明、关键 baseline 的调参口径 \\ \midrule
+机制 reviewer & 你说的机制是否只是结果贴标签？ & 中间变量、替代解释判别、边界或干预实验 \\ \midrule
+evaluation reviewer & 这些结果是否在不同 regime 下都成立？ & 切片分析、方差/CI、 regime 翻转点、 failure boundary \\ \midrule
+systems reviewer & 这个结论在真实系统里会不会失效？ & tail latency、负载变化、资源成本、可部署约束 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{提交前 48 小时的 red-team 流程}
+真正有效的自审，不是“有空再看一眼”，而是像系统上线前做故障演练一样，把最后 48 小时切成几个固定动作：
+\begin{enumerate}
+  \item 第一步只看标题、摘要、图 1 和主表，判断主张是否过大；
+  \item 第二步只看协议、baseline 与预算说明，寻找最容易被抓住的公平性漏洞；
+  \item 第三步只看 mechanisms、ablations 和边界图，找出最像故事化解释的句子；
+  \item 第四步站在最苛刻 reviewer 角度，写一页拒稿理由；
+  \item 第五步把拒稿理由重新映射回正文动作：删口号、补协议、加边界、降 claim。
+\end{enumerate}
+这个流程的价值，在于它逼你承认一件事：很多稿子不是结果不够，而是作者没有在投稿前把最容易被质疑的链路主动暴露出来。
+
+\section{将 rebuttal 隐含进初稿}
+真正成熟的稿子，很多时候在初稿里就已经悄悄包含了 rebuttal：主动披露预算对齐，主动写出 failure boundary，主动把最强替代解释拉进来做判别实验。这样做并不会削弱你的稿子，反而会显著减少读者的不信任。高水平论文不是没有漏洞，而是最危险的漏洞已经被作者自己提前看到并处理过。
+
+\section{把审稿意见翻译成可执行改稿动作}
+最没效率的改稿方式，是把 reviewer comment 当作情绪刺激。更强的做法，是先判断每条意见落在哪类故障：
+\begin{itemize}
+  \item \term{误解型}：说明 framing、图表命名或摘要口径不够清楚；
+  \item \term{缺证型}：说明证据链缺节点，必须补实验、补切片或补协议；
+  \item \term{过声称型}：说明主张半径大于证据半径，需要收缩语言；
+  \item \term{边界缺失型}：说明你没有写清方法何时失效、何时不值得用；
+  \item \term{定位错位型}：说明论文原型判断出了问题，results 与 framing 没对齐。
+\end{itemize}
+一旦完成这一步，你就会发现 rebuttal 的关键从来不只是“怎么回”，而是“该删什么、该补什么、该承认什么”。
+
+\begin{checklistbox}
+如果你希望投稿前的自审真正有顶级课程讲义训练感，至少要完成四个动作：一页式红队审稿表、十条假想拒稿理由、主张半径与证据半径对照、以及一张 failure boundary 清单。少了任何一项，很多问题都会被拖到 rebuttal 才第一次被看见。
+\end{checklistbox}
+
+\begin{exercisebox}
+在投稿前，请你扮演一个最苛刻但最专业的 reviewer，写一份不少于十条的假想审稿意见。然后逐条标注：这是误解、缺证、缺写、还是主张过大。只要有三条以上属于后两类，你的稿子还不够稳。
+\end{exercisebox}
+
+\section{claim radius vs. evidence radius：一张必须画的对照图}
+一个非常有效的自审动作，是把\term{主张半径}与\term{证据半径}并排画出来。主张半径指你在摘要、引言、结果中暗示的适用范围；证据半径指你的实验真正覆盖了哪些 split、budget、slice 与 deployment assumptions。多数被拒稿的经验论文，问题不是结果全错，而是主张半径明显大于证据半径。
+
+\section{把潜在拒稿理由预先压成四类严重度}
+建议你在投稿前把所有潜在 reviewer attack point 按严重度分四类：
+\begin{enumerate}
+  \item \term{A级}：会直接击穿主张合法性，例如 budget 不公平、test 泄漏、关键对照缺失；
+  \item \term{B级}：不会直接推翻，但会显著削弱说服力，例如边界未写清、artifact 不可审计；
+  \item \term{C级}：更多是表达或组织问题，例如图表命名含糊、摘要口径不稳；
+  \item \term{D级}：格式与细节问题。
+\end{enumerate}
+这能迫使你优先修补真正伤筋动骨的故障，而不是把最后 24 小时浪费在低价值润色上。
+
+\section{一条实用原则：先删最危险的强句，再补最关键的弱证}
+很多作者的默认策略是：发现 reviewer 可能质疑，就继续堆实验。更高效的策略通常是两步一起做：第一步，先删或收缩最危险的强口径句子；第二步，再补最关键而不是最多的证据节点。这样做的好处是，你的稿子会同时变得更诚实、也更稳。
+
+\section{给每类 reviewer 准备一个“最小满意条件”}
+不要幻想每位 reviewer 都会被全部内容打动。更现实的做法是，为不同 reviewer 想清楚他们的最小满意条件：
+\begin{itemize}
+  \item baseline reviewer 至少要看到预算与调参公平；
+  \item mechanism reviewer 至少要看到替代解释被认真对待；
+  \item evaluation reviewer 至少要看到边界、方差与切片；
+  \item systems reviewer 至少要看到 cost、tail risk 与 deployment relevance。
+\end{itemize}
+一旦这些“最小满意条件”没有被满足，你的 rebuttal 压力就会急剧升高。
+
+\begin{exercisebox}
+请你现在就为当前稿件写一页 \term{anticipated rejection memo}：左边列十条最可能的拒稿理由，右边标注它属于 A/B/C/D 哪一类严重度，以及你准备通过删句、补实验、补协议还是补边界来处理。做完这张表后，再去修稿，效率通常会高很多。
+\end{exercisebox}

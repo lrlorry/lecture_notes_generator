@@ -1,0 +1,52 @@
+\chapter{Casebook：表示几何如何真正传到检索系统}
+\chapterabstract{这一章不再只讲概念，而是把表示几何里的几个典型现象落成完整案例：哪里先坏、为什么坏、最后怎样传到 ANN、rerank 与 RAG。}
+\chapterroadmap{先看各向异性如何制造 hub 文档，再看 filtering 与 metric mismatch 的冲突，最后看 multi-vector 与 rerank 怎样局部补救但又引入新成本。}
+\representationchapterfocus
+
+\section{案例一：Hub 文档为什么会吞掉你的 recall}
+一个常见的误解是：ANN 搜不到，只是索引不够强。很多时候真正先坏的是表示几何。若 embedding 空间存在强各向异性，少数文档会在大量 query 下都显得“还不错”，于是它们反复进入候选，形成 hub 文档。
+
+\begin{definition}[Hub pressure]
+设一个文档在大量不相关 query 的 top-$k$ 候选中反复出现，我们把这种“被无关 query 频繁召回”的倾向称为 hub pressure。它不是索引 bug，而是表示几何把很多 query 压向同一批方向的结果。
+\end{definition}
+
+\begin{examplebox}[术语密集语料里的伪相关文档]
+在一个机器学习论文库里，包含 “benchmark”、“transformer”、“scaling” 等高频术语的综述文档，经常出现在不同 query 的候选前列。即便 query 真正需要的是“late interaction 在长文 QA 上的 span-level evidence”，这些综述也会因整体方向相近而被召回。结果是 ANN profiling 看起来 recall 不低，但 evidence hit rate 很差。
+\end{examplebox}
+
+\begin{proposition}[Hub pressure 会放大 rerank 负担]
+若一阶段候选中存在稳定的 hub 文档，reranker 的主要工作就会从“细化排序”退化为“清除几何伪相关”，因此二阶段成本会被系统性抬高。
+\end{proposition}
+
+\begin{proof}
+hub 文档反复占据候选位，意味着真正相关文档更难进入候选集合。reranker 需要先把这些伪相关样本压下去，才能开始比较真正有竞争关系的候选，因此额外消耗排序深度与算力预算。
+\end{proof}
+
+\section{案例二：Filtering 与 Metric Mismatch}
+许多系统把 filtering 当成工程附加条件，但它常常会改写几何本身。一个简单的 top-$k$ 邻近关系，在加入权限、语言、时间或实体类型过滤后，可能立刻变成另一个问题。
+
+\begin{examplebox}[权限过滤如何改变最近邻]
+设 query 对应的理想文档在全库里排名第 3，但在“用户可见文档子集”里实际排名第 11。若系统仍沿用全库训练出的 dense embedding 与默认 ANN 超参，一阶段会对 filtered candidate set 产生系统性高估。最终你看到的不是“ANN 不够强”，而是 metric mismatch：训练时学到的几何与部署时真正允许搜索的子空间不一致。
+\end{examplebox}
+
+\begin{designbox}[课堂上应该追问什么]
+真正要问的不是“filter 会不会降低 recall”，而是：filter 改写的是候选集合、局部密度，还是 query 的判别维度？这三种变化对应完全不同的补救路径。
+\end{designbox}
+
+\section{案例三：Multi-vector 与 Rerank 的补救边界}
+当 single-vector 已经把关键局部证据压扁时，multi-vector 和 rerank 确实能补一部分，但它们补的是不同层。
+
+\begin{examplebox}[法规问答里的两层补救]
+设 query 为“可撤销的审计日志保留策略”。single-vector 只能抓到“审计日志”这个大主题，导致候选里混入很多泛安全文档。multi-vector 能把 “可撤销” 与 “保留策略” 作为额外局部 witness 保住，于是一阶段 coverage 提升；若候选里仍有多个法规文档相互竞争，cross-encoder rerank 才负责决定哪一段真正满足约束条件。
+\end{examplebox}
+
+\begin{hintbox}[系统视角]
+multi-vector 更像“修一阶段 coverage”，rerank 更像“修同类候选之间的细排序”。课堂讲义最容易讲错的地方，就是把两者都说成“提高精度”的黑箱。
+\end{hintbox}
+
+\section{把三个案例连成同一条主线}
+这三个案例其实回答的是同一个问题：表示几何何时决定系统上限。Hub pressure 说明局部方向结构会扭曲候选集合； filtering 说明部署约束会重写几何； multi-vector 说明粒度不足时，一阶段根本拿不到足够好的证据。
+
+\keytakeaways{表示几何不是检索前的预备知识，而是 recall ceiling、filter-aware search 和 rerank 成本的上游变量；顶级讲义必须把这种“几何先坏，系统后坏”的链路讲透。}
+
+\researchprompt{很值得继续做的是 filter-aware representation profiling：在权限、语言与时间子空间中分别刻画局部密度、hub pressure 和 hard query 比例。}

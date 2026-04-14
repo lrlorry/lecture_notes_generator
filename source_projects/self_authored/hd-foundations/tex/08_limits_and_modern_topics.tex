@@ -1,0 +1,123 @@
+\section{信息论与计算边界，以及现代专题}
+
+\begin{logicbox}
+一门成熟的高维理论，不能只说明“什么有效”，还必须说明“什么根本不可能”“什么理论上可能但计算上困难”，以及“现代过参数化学习又把哪些旧问题重新打开了”。
+\end{logicbox}
+
+\begin{questionbox}
+\begin{itemize}
+  \item 什么是 minimax 下界、Fano、Le Cam 的基本哲学？
+  \item 为什么会存在 statistical-computational gap？
+  \item double descent、benign overfitting、鲁棒高维推断为什么也属于高维理论的延伸而不是旁枝？
+\end{itemize}
+\end{questionbox}
+
+\subsection{信息论下界：先问问题本身值不值得做}
+到前面为止，我们讨论了大量上界：如果矩阵够好、结构够低复杂度、正则化选得合理，那么误差可以多小、恢复如何成功。但研究到这一步还不够，因为你必须再问：
+\begin{center}
+这些上界到底是方法太强，还是问题本身就容易？
+\end{center}
+
+这就引出信息论下界。Fano 方法、Le Cam 两点法、Assouad 方法等，虽然技术形式不同，但思想高度统一：
+\begin{center}
+把估计问题转化为区分若干彼此很像的参数候选，一旦这些候选在观测分布上过于相似，任何算法都不可能可靠地区分它们。
+\end{center}
+
+也就是说，下界不是悲观结论，而是在告诉你：\textbf{不要把数据本身做不到的事，误判成算法不够聪明。}
+
+\subsection{Minimax：问题的理论天花板在哪里}
+高维统计里，一个最成熟的视角就是 minimax：
+\[
+\inf_{\hat\theta} \sup_{\theta\in\Theta} \E\,\mathcal L(\hat\theta,\theta).
+\]
+它问的是，在参数类 $\Theta$ 上，面对最坏情形时，任何估计器都不可能突破的误差底线。这个视角的重要性在于：
+\begin{itemize}
+  \item 它把“某算法表现不错”提升成“这个问题基本也就能做到这里”；
+  \item 它允许你公平比较不同方法是否真正接近最优；
+  \item 它会揭示结构假设本身到底值多少钱。
+\end{itemize}
+
+从世界顶尖课程的角度看，minimax 不是技术性附录，而是研究者的成熟标志：\textbf{你不只会找方法，还会问极限。}
+
+\subsection{统计--计算鸿沟：理论可恢复不等于算法可恢复}
+高维理论发展到一定阶段后，大家发现一个尖锐事实：有些问题在信息论上是可以恢复的，但在现有多项式时间算法下，恢复阈值却明显更差。这就是 statistical-computational gap。
+
+典型例子包括：
+\begin{itemize}
+  \item sparse PCA；
+  \item planted clique；
+  \item 某些张量分解问题；
+  \item 某些社区发现问题。
+\end{itemize}
+
+这类现象非常关键，因为它打破了一个朴素幻想：
+\begin{center}
+不是所有“统计上可学”的东西，都能被高效算法学到。
+\end{center}
+
+于是，高维理论被迫从“几何 + 概率 + 统计”继续延展到“复杂性 + 平均情形困难性 + 计算模型”。
+
+\begin{intuitbox}
+如果说 minimax 在问“宇宙允许的最好结果是什么”，那么 statistical-computational gap 在问“在现实计算预算下，人类真的能碰到那个天花板吗”。这两者都必须问，少一个都不成熟。
+\end{intuitbox}
+
+\subsection{Double descent：经典 bias-variance 图景被重写}
+传统统计里，模型复杂度上升通常意味着偏差下降、方差上升，于是测试误差呈单峰 U 型。但在现代过参数化学习中，人们观察到：当模型容量穿过插值阈值后，测试误差有时会再次下降，这就是 double descent。
+
+这件事为什么属于高维理论？因为它本质上依赖：
+\begin{itemize}
+  \item 特征谱如何分布；
+  \item 样本与参数的比例如何缩放；
+  \item 插值解到底偏向什么隐式低复杂度方向；
+  \item 噪声如何在高维谱结构中被吸收或放大。
+\end{itemize}
+
+换言之，double descent 并不是“深度学习独有奇观”，而是高维线性代数、随机矩阵和统计风险分析在现代制度下重新相遇的结果。
+
+\subsection{Benign overfitting：零训练误差不一定意味着灾难}
+更进一步，某些高维过参数化模型即使把训练数据完全拟合到零误差，测试风险也仍然可能很好。这就是 benign overfitting 现象。它迫使我们修正一个长期教学中的简化说法：
+\begin{center}
+“插值一定过拟合”并不是普适真理；关键在于插值发生在哪种谱结构、噪声结构和隐式正则路径之下。
+\end{center}
+
+这说明高维理论仍在进化：旧时代的偏差--方差直觉不是错，而是只描述了部分制度。现代理论必须能解释什么时候 U 型成立、什么时候双降出现、什么时候零训练误差仍可泛化。
+
+\subsection{鲁棒高维统计：现实数据往往不次高斯}
+经典高维理论常假设次高斯尾、独立样本、干净观测；现实却常常包含：
+\begin{itemize}
+  \item heavy-tailed noise；
+  \item outliers；
+  \item 协方差漂移；
+  \item 非独立结构。
+\end{itemize}
+
+于是，鲁棒高维统计继续追问：在不依赖漂亮尾界的情况下，我们还能保留多少集中、恢复与推断结论？这就引出了 median-of-means、鲁棒协方差估计、抗污染估计器等主题。
+
+这一支线的重要性在于：它提醒我们，\textbf{高维理论不能只在“理想噪声宇宙”里漂亮，必须能在偏离理想假设时优雅退化。}
+
+\subsection{高维推断：不只要估计，还要可信}
+点估计做完并不意味着任务结束。很多时候我们还需要：
+\begin{itemize}
+  \item 置信区间；
+  \item 假设检验；
+  \item 多重比较校正；
+  \item 模型选择后的可靠解释。
+\end{itemize}
+
+高维推断因此面临一个更微妙的问题：正则化和选择步骤本身会引入偏差，如何在保留稀疏/低复杂度优势的同时恢复可解释的置信结论？这就催生了 debiased / desparsified estimators、selective inference 等方向。
+
+\subsection{怎样把现代专题放回总图中}
+不要把这些现代主题看成零散新潮名词。它们在总图中的位置非常清楚：
+\begin{itemize}
+  \item 信息论下界告诉你哪部分困难来自数据本身；
+  \item 统计--计算鸿沟告诉你哪部分困难来自算法约束；
+  \item double descent 和 benign overfitting 告诉你旧有风险图景在哪些制度下需要更新；
+  \item 鲁棒统计和高维推断告诉你从“能学”走向“可信”的路还没有走完。
+\end{itemize}
+
+\begin{takeawaybox}
+真正成熟的高维理论世界观是分层的：
+\begin{center}
+先问能否表示，再问能否集中，再问能否稳定，再问能否估计，再问能否计算，最后再问：即便都可以，我们的结论在现代制度和非理想条件下是否仍然可信。
+\end{center}
+\end{takeawaybox}

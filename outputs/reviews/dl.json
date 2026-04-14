@@ -1,0 +1,205 @@
+{
+  "advisory_only": true,
+  "reviewer_context": {
+    "role_set_id": "phase3_course_driven_review",
+    "role_set_description": "Review board for course-driven manuscripts with provenance emphasis.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "pedagogy_reviewer",
+      "notation_guardian",
+      "provenance_reviewer",
+      "production_editor",
+      "example_designer",
+      "systems_bridge_reviewer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "provenance_reviewer": {
+        "label": "Provenance Reviewer",
+        "focus": "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection.",
+        "severity_default": "very_high"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "example_designer": {
+        "label": "Example Designer",
+        "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+        "severity_default": "medium"
+      },
+      "systems_bridge_reviewer": {
+        "label": "Systems Bridge Reviewer",
+        "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+        "severity_default": "high"
+      }
+    },
+    "project_override_notes": [
+      "Course-driven projects should be reviewed mainly for mapping quality, pedagogical reorganization, notation normalization, and update safety. They should not define repo-wide house style by default.\n",
+      "Treat as a course-driven learning manuscript for deep learning. Keep provenance review active, while also evaluating explanation quality, example design, and theory-to-systems linkage.\n"
+    ]
+  },
+  "role_reviews": [
+    {
+      "reviewer_role_id": "chief_editor",
+      "summary": "chief_editor found no strong blocking issue in Deep Learning, but this remains an advisory read because provenance state is still evolving.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "pedagogy_reviewer",
+      "summary": "pedagogy_reviewer sees Deep Learning as promising but still advisory-only, with the strongest current concern at severity high.",
+      "findings": [
+        {
+          "severity": "high",
+          "title": "Teachability lags behind content density",
+          "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+          "line_hint": "17-24",
+          "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
+          "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections."
+        }
+      ],
+      "residual_risks": []
+    },
+    {
+      "reviewer_role_id": "notation_guardian",
+      "summary": "notation_guardian found no strong blocking issue in Deep Learning, but this remains an advisory read because provenance state is still evolving.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "provenance_reviewer",
+      "summary": "provenance_reviewer found no strong blocking issue in Deep Learning, but this remains an advisory read because provenance state is still evolving.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "production_editor",
+      "summary": "production_editor found no strong blocking issue in Deep Learning, but this remains an advisory read because provenance state is still evolving.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "example_designer",
+      "summary": "example_designer sees Deep Learning as promising but still advisory-only, with the strongest current concern at severity high.",
+      "findings": [
+        {
+          "severity": "high",
+          "title": "Example inventory is too thin for a flagship learning manuscript",
+          "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+          "line_hint": "example coverage",
+          "rationale": "The current scan found little explicit reusable example material, which weakens both pedagogy and later exercise generation.",
+          "recommended_fix": "Identify chapter-by-chapter example obligations and tag the best existing worked examples before adding new ones."
+        },
+        {
+          "severity": "medium",
+          "title": "Example fidelity cannot yet be trusted against upstream course assets",
+          "file": "source_projects/course_driven/dl/project_meta.yaml",
+          "line_hint": "course sync",
+          "rationale": "Code-linked examples may age badly if notebook assumptions are not version-tracked.",
+          "recommended_fix": "Validate examples against imported raw sources once the upstream archive is complete."
+        }
+      ],
+      "residual_risks": []
+    },
+    {
+      "reviewer_role_id": "systems_bridge_reviewer",
+      "summary": "systems_bridge_reviewer sees Deep Learning as promising but still advisory-only, with the strongest current concern at severity high.",
+      "findings": [
+        {
+          "severity": "high",
+          "title": "System-facing examples may drift away from actual executable reality",
+          "file": "source_projects/course_driven/dl/project_meta.yaml",
+          "line_hint": "course sync",
+          "rationale": "Notebook and framework drift can silently break the link between conceptual notes and actual system behavior.",
+          "recommended_fix": "Version-track the notebook and framework assumptions behind system-facing examples."
+        }
+      ],
+      "residual_risks": [
+        "Systems linkage is not the central review axis for this project."
+      ]
+    }
+  ],
+  "merged_findings": [
+    {
+      "severity": "high",
+      "title": "Teachability lags behind content density",
+      "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+      "line_hint": "17-24",
+      "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
+      "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
+      "reviewer_role_id": "pedagogy_reviewer"
+    },
+    {
+      "severity": "high",
+      "title": "Example inventory is too thin for a flagship learning manuscript",
+      "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+      "line_hint": "example coverage",
+      "rationale": "The current scan found little explicit reusable example material, which weakens both pedagogy and later exercise generation.",
+      "recommended_fix": "Identify chapter-by-chapter example obligations and tag the best existing worked examples before adding new ones.",
+      "reviewer_role_id": "example_designer"
+    },
+    {
+      "severity": "high",
+      "title": "System-facing examples may drift away from actual executable reality",
+      "file": "source_projects/course_driven/dl/project_meta.yaml",
+      "line_hint": "course sync",
+      "rationale": "Notebook and framework drift can silently break the link between conceptual notes and actual system behavior.",
+      "recommended_fix": "Version-track the notebook and framework assumptions behind system-facing examples.",
+      "reviewer_role_id": "systems_bridge_reviewer"
+    },
+    {
+      "severity": "medium",
+      "title": "Example fidelity cannot yet be trusted against upstream course assets",
+      "file": "source_projects/course_driven/dl/project_meta.yaml",
+      "line_hint": "course sync",
+      "rationale": "Code-linked examples may age badly if notebook assumptions are not version-tracked.",
+      "recommended_fix": "Validate examples against imported raw sources once the upstream archive is complete.",
+      "reviewer_role_id": "example_designer"
+    }
+  ]
+}

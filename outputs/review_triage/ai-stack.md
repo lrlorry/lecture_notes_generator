@@ -1,0 +1,20 @@
+# Review Triage: ai-stack
+
+Project type: self_authored
+Advisory only: no
+Rewrite readiness: ready_for_targeted_pilot
+
+## Triage Summary
+AI Stack currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as learning_oriented_knowledge_source, multivolume_structure_source while the backlog is burned down.
+
+## Recommended Next Step
+Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.
+
+## Must Fix
+- None
+
+## Should Fix
+- None
+
+## Style Only
+- None

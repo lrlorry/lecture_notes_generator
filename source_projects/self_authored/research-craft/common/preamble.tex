@@ -1,0 +1,152 @@
+\usepackage[a4paper,margin=2.25cm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,multirow,tabularx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{csquotes}
+\usepackage{microtype}
+\usepackage{fontawesome5}
+\pgfplotsset{compat=1.18}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  urlcolor=blue!60!black,
+  citecolor=blue!60!black,
+  pdftitle={Research Craft},
+  pdfauthor={Research Craft}
+}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.28em}
+\linespread{1.10}
+\titleformat{\chapter}[display]
+  {\bfseries\huge}
+  {\filleft\color{black!45}\fontsize{42}{42}\selectfont\thechapter}
+  {1ex}
+  {\titlerule[1pt]\vspace{1ex}\filright}
+  [\vspace{1ex}\titlerule]
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[LO]{\nouppercase{\rightmark}}
+\fancyhead[RE]{\nouppercase{\leftmark}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlist[itemize]{leftmargin=2.0em,itemsep=0.18em,topsep=0.3em}
+\setlist[enumerate]{leftmargin=2.25em,itemsep=0.18em,topsep=0.3em}
+\newtcolorbox{keyidea}[1][]{
+  colback=blue!3,
+  colframe=blue!55!black,
+  title=关键观点,
+  fonttitle=\bfseries,
+  breakable,
+  #1}
+\newtcolorbox{warningbox}[1][]{
+  colback=red!3,
+  colframe=red!60!black,
+  title=高频误区,
+  fonttitle=\bfseries,
+  breakable,
+  #1}
+\newtcolorbox{protocolbox}[1][]{
+  colback=green!3,
+  colframe=green!45!black,
+  title=操作协议,
+  fonttitle=\bfseries,
+  breakable,
+  #1}
+\newtcolorbox{writingbox}[1][]{
+  colback=orange!4,
+  colframe=orange!70!black,
+  title=写作提示,
+  fonttitle=\bfseries,
+  breakable,
+  #1}
+\newtcolorbox{exercisebox}[1][]{
+  colback=gray!4,
+  colframe=black!65,
+  title=训练题,
+  fonttitle=\bfseries,
+  breakable,
+  #1}
+\newtcolorbox{casebox}[1][]{
+  colback=purple!3,
+  colframe=purple!55!black,
+  title=案例框,
+  fonttitle=\bfseries,
+  breakable,
+  #1}
+\newtcolorbox{checklistbox}[1][]{
+  colback=teal!3,
+  colframe=teal!60!black,
+  title=检查清单,
+  fonttitle=\bfseries,
+  breakable,
+  #1}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{remark}[definition]{Remark}
+\newtheorem{example}[definition]{Example}
+\newcommand{\term}[1]{\textbf{#1}}
+\newcommand{\eng}[1]{\textit{#1}}
+\newcommand{\Evidence}{\mathcal{E}}
+\newcommand{\Claim}{\mathcal{C}}
+\newcommand{\Question}{\mathcal{Q}}
+\newcommand{\Hypothesis}{\mathcal{H}}
+\newcommand{\Risk}{\mathcal{R}}
+
+\newcommand{\setresearchcraftmetadata}[2]{
+\hypersetup{
+  pdftitle={#1},
+  pdfauthor={Research Craft},
+  pdfsubject={#2}
+}
+}
+
+\newcommand{\researchcraftfrontmatter}[4]{
+\begin{titlepage}
+\centering
+\vspace*{2.0cm}
+{\Large\scshape Research Craft Lecture Notes\par}
+\vspace{1.0cm}
+{\Huge\bfseries #1\par}
+\vspace{0.8cm}
+{\LARGE #2\par}
+\vfill
+\begin{tcolorbox}[width=0.84\textwidth,colback=blue!3,colframe=blue!55!black,boxrule=0.8pt,arc=1mm]
+\centering
+\Large #4
+\end{tcolorbox}
+\vspace{0.8cm}
+{\normalsize Self-authored handbook on research method, framing, and writing\par}
+\vspace{0.3cm}
+{\normalsize Updated April 2026\par}
+\end{titlepage}
+}
+
+\newtcolorbox{heuristicbox}[1][]{{
+  colback=yellow!4,
+  colframe=yellow!55!black,
+  title=研究启发,
+  fonttitle=\bfseries,
+  breakable,
+  #1}}
+\newtcolorbox{framingbox}[1][]{{
+  colback=cyan!3,
+  colframe=cyan!55!black,
+  title=Framing 要点,
+  fonttitle=\bfseries,
+  breakable,
+  #1}}

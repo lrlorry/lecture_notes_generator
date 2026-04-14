@@ -1,0 +1,78 @@
+
+\chapter{Systems Paper 与 ML Paper 的 Framing 差别}
+
+\section{同一个工作，在不同社区要回答不同问题}
+很多研究跨越 systems 与 ML 两个世界，却仍用单一叙事去投所有 venue，这是非常常见的失误。systems 社区与 ML 社区都重视实证，但它们对“好问题”和“好证据”的直觉并不相同。
+
+\section{Systems paper 更关心什么}
+systems paper 通常更强调：
+\begin{itemize}
+  \item 问题是否来自真实系统约束；
+  \item 设计是否与底层瓶颈同构；
+  \item 测量是否严谨、可复现；
+  \item trade-off 是否说清楚；
+  \item 在真实工作负载下是否有部署意义。
+\end{itemize}
+因此 systems paper 的 framing 常围绕 bottleneck、resource、overhead、tail、scalability、deployment feasibility。
+
+\section{ML paper 更关心什么}
+ML paper 更常关心：
+\begin{itemize}
+  \item 问题设定是否有方法学新意；
+  \item 模型或学习机制是否合理；
+  \item 泛化、稳健性、校准与 slice 行为如何；
+  \item 与现有方法相比是否在关键任务上有一致收益；
+  \item 是否启发了新的学习范式或问题定义。
+\end{itemize}
+因此 ML framing 常围绕 representation、optimization、generalization、inductive bias、evaluation protocol。
+
+\section{同一结果如何双重 framing}
+假设你做了一个 query-aware planner。若投 systems，问题可以写成：默认策略如何在特定负载下浪费资源，planner 如何以低开销改善 tail latency 与 cost-quality trade-off。若投 ML，问题更可能写成：能否学习一个策略把 query 特征映射为更优决策，从而提升跨 workload 的泛化行为。
+
+两者并不是矛盾，而是焦点不同：systems 更强调资源与部署，ML 更强调学习与泛化。
+
+\section{错位 framing 的代价}
+若你把 systems 工作写成纯模型故事，审稿人会问：实现代价、真实负载、测量纪律在哪里。若你把 ML 工作写成纯系统故事，审稿人会问：学习机制、泛化意义、分布外行为在哪里。很多论文被拒，不是因为工作差，而是因为向错误社区回答了错误问题。
+
+\begin{keyidea}
+Framing 不是包装，而是对社区关注点的精确对齐。你的 introduction、contribution、实验、discussion，都要围绕目标社区真正关心的证据组织。
+\end{keyidea}
+
+\section{本章小结}
+systems 与 ML 不是两种语言风格，而是两套问题意识。前者强调约束、测量、资源与部署；后者强调机制、泛化、学习与问题设定。真正高水平的跨界研究者，会在不扭曲工作本质的前提下，把同一项工作放进正确的社区坐标系里。
+
+\section{Systems 论文与 ML 论文为什么经常互相看不顺眼}
+因为它们奖励的东西不同。Systems 社区更在意 protocol、fairness、cost accounting、deployment realism；ML 社区更在意 generalization、representation、objective、data regime 与 statistical validity。跨界论文最容易犯的错，是两边的硬标准都没满足，却只拿一边的审美给自己辩护。
+
+\subsection{systems framing 的重心}
+systems paper 往往要回答：为什么这个问题在真实系统里重要；为什么现有设计不够；你的方法在成本约束下是否真能改善 operating point；边界在哪里。
+
+\subsection{ML framing 的重心}
+ML paper 往往要回答：为什么这个学习问题有普遍性；你的方法为何比现有目标或表示更合理；泛化是否成立；统计评估是否扎实。
+
+\section{混合型工作如何站稳}
+像 retrieval、ANN、reranking、serving controller 这类工作，最好的 framing 通常不是“既像 systems 又像 ML”，而是明确告诉读者：主问题属于哪边，另一边提供什么支撑。例如主问题若是 execution planning，则 ML 模块只是 planner implementation，而不是论文灵魂；反过来，若主问题是 learned representation，则系统实验只是证明该表示不会在部署上崩掉。
+
+
+\section{Systems 与 ML 评审关注的不是同一件事}
+同一个 idea，放在 systems venue 和 ML venue，评审最先追问的东西往往不同。systems 评审通常更敏感于 measurement discipline、resource accounting、end-to-end value、implementation fairness；ML 评审更敏感于 generalization、ablation logic、objective alignment、statistical rigor、representation quality。若 framing 没对齐，你做得再多也会显得“答非所问”。
+
+\section{最危险的是“双边都沾一点”}
+很多交叉论文最大的问题，是 systems 讲得不够硬、ML 又讲得不够深，于是两边 reviewer 都不买账。真正成熟的 framing 通常会先明确：主审稿共同体是谁，次级共同体又从你这里获得什么。也就是说，论文可以跨界，但不能同时含糊。
+
+\section{同一篇工作在不同 venue 的 opening 应该如何改写}
+真正会 framing 的作者，会连 opening paragraph 都跟着社区换焦点。投 systems 时，开篇应更快进入 workload、资源、部署张力；投 ML 时，开篇则更快进入问题设定、学习目标与泛化含义。很多跨界稿被拒，不是技术不对，而是第一页答错了问题。
+
+\section{混合型论文最好的姿势不是两边都讲一点，而是先选主坐标}
+retrieval、ANN、ranking controller 这类工作常同时涉及 learning 与 systems。最糟糕的写法，是 systems 讲一点、ML 讲一点，结果两边 reviewer 都觉得你没答到点。更强的写法是先确定主坐标系，再让另一侧作为必要支撑出现。主坐标不清，是很多跨界论文最大的问题。
+
+
+\section{先选主坐标系，再决定另一侧出现到什么程度}
+交叉型工作最容易犯的错，是试图在一篇稿子里同时满足两套完整审美。更成熟的策略是先选主坐标系：究竟这篇论文最核心的 epistemic contract 属于 systems，还是属于 ML。主坐标一旦确定，另一侧的材料就不再承担“定义论文身份”的任务，而承担“证明主张不会脱离现实”或“说明机制不是黑箱偶然”的支撑任务。这样写出来的稿子，读者会觉得你是有意识地跨界，而不是模糊地沾边。
+
+\begin{checklistbox}
+投 systems 前，先问自己：真实约束是否足够清楚；成本与收益是否在同一张账上结算；主图是否反映 operating point、tail、overhead 与部署边界。投 ML 前，则问：问题设定是否具有一般性；学习机制是否比 baseline 多出清楚结构；泛化、方差与 slice 行为是否足够扎实。若两边问题都答得含糊，说明你尚未选好主坐标。
+\end{checklistbox}
+
+\section{跨社区改写首先发生在 opening，而不是发生在 related work}
+许多作者以为改投不同 venue，只要换一节 related work 就够了。其实真正的改写发生在更前面：标题、摘要第一句、introduction 第一页的 tension 命名、前三张图的责任分配。因为 reviewer 在形成预期时，首先接触到的是这些地方，而不是你后面补充的“我们也关心另一个社区”。主坐标若不在 opening 上锁定，后续任何补充都很难真正纠偏。

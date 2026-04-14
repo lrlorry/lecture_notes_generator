@@ -1,0 +1,89 @@
+\chapter{SLO、成本与容量规划：系统优化为什么必须从服务目标出发}
+
+\begin{intuitbox}
+很多课程把系统优化讲成“把某个 kernel 变快”。真正成熟的服务系统思维恰好相反：\textbf{先明确目标函数，再讨论哪一段值得快。} 对 retrieval and model serving 来说，这个目标函数通常不是单一延迟，而是 SLO、吞吐、云成本、GPU 占用、p95/p99、失败率和多租户公平性共同构成的约束集合。
+\end{intuitbox}
+
+\section{为什么没有 SLO，系统优化就会失真}
+
+系统优化最常见的错觉，是把“某项指标下降”直接理解成“系统更好”。但线上服务从来不是只追一个数字。一个 RAG 系统的目标往往是：在 p95 小于某个阈值、答案质量不低于某个底线、GPU 成本受限、请求失败率可控的前提下，把吞吐做上去。一个向量检索服务则可能更看重稳定性、成本和多租户隔离，而不是极致的单 query latency。
+
+这意味着同一个工程动作，在不同服务目标下可能评价完全不同。增大 batch 往往提高吞吐，但会伤害短请求 p95；提高 retrieval 候选数可能改善答案质量，却会恶化 rerank 和 generation 的 token budget；把更多阶段塞进 GPU 可能提升局部速度，却让多租户下的 tail 更不稳。\textbf{没有 SLO 视角，所谓优化就只是在局部做漂亮动作。}
+
+\section{从端到端延迟预算开始}
+
+把一次请求的总延迟写成
+\[
+T_{\mathrm{e2e}} = T_{\mathrm{queue}} + T_{\mathrm{prep}} + T_{\mathrm{embed}} + T_{\mathrm{retr}} + T_{\mathrm{rerank}} + T_{\mathrm{pack}} + T_{\mathrm{gen}} + T_{\mathrm{coord}}.
+\]
+这里最重要的不是公式本身，而是它迫使你做两件事。第一，承认 \(T_{\mathrm{queue}}\) 和 \(T_{\mathrm{coord}}\) 也是一等公民；第二，承认不同阶段应该有自己的预算上限，而不是都去争同一个“尽量快”。
+
+在设计系统时，可以把端到端 p95 预算先切成粗粒度：例如 20\% 给上游预处理与 embedding，20\% 给 candidate generation，15\% 给 rerank，35\% 给 generation，10\% 给协调与不确定性。这个切分未必最优，但它让你可以系统地判断：某一段的局部改动究竟是在消费预算，还是在节省预算。
+
+\begin{takeawaybox}
+没有延迟预算，端到端系统很容易演化成“所有阶段都认为自己合理，最终整体不合理”。\textbf{预算是跨 stage 对齐的最低成本工具。}
+\end{takeawaybox}
+
+\section{吞吐、成本和容量不是三个独立问题}
+
+许多系统讨论会把 throughput、latency 和 cloud cost 分开写，但在服务世界里三者是同一个容量区域的不同切片。设到达率为 \(\lambda\)，系统可持续处理率为 \(\mu\)。当 \(\lambda \ll \mu\) 时，系统看起来很“宽松”；当 \(\lambda\) 接近 \(\mu\) 时，queueing 和 tail 会突然恶化；当 \(\lambda > \mu\) 时，任何局部优化都救不了端到端体验，只能靠降级、扩容或 admission control。
+
+同样地，成本也不是部署后才看的附加量。一个 retrieval and model serving 系统的边际成本，通常由下列资源共同决定：CPU 核时、GPU 时、DRAM 容量、显存容量、SSD IOPS、网络出入流量、缓存驻留以及副本数。你要做的不是“总成本最小”，而是在 SLO 约束下找到可接受的成本区间。很多真正成熟的架构选择——例如是否把 rerank 下沉到 CPU，是否拆成两级 retrieval，是否让长上下文走另一条模型路径——本质上都是容量规划决策。
+
+\section{头寸、余量与失稳边界}
+
+高水平服务系统设计不会只问“平均负载下能跑多快”，而会问“离失稳边界还有多少 headroom”。这个 headroom 不是抽象留白，而是指：
+\begin{itemize}
+    \item CPU、GPU、DRAM、SSD、network 中谁最先进入陡峭区；
+    \item burst、长 query、冷启动、分片偏斜、cache 抖动时，哪个资源会最先崩；
+    \item 某项局部优化是在增加 headroom，还是只是在正常负载下更漂亮。
+\end{itemize}
+
+例如，continuous batching 能在中等压力下提升 GPU 利用率，但如果没有配套的 queue discipline 和长短请求隔离，它未必会增加 p99 headroom；反而可能让长请求拖住整个调度。又如，增大 IVF 的 probe 数可能让 recall 更稳，但如果这把 CPU 内存带宽压满，那么系统失稳点可能会提前到来。
+
+\section{服务降级梯度：真正的系统成熟度测试}
+
+一条成熟服务链必须提前定义“如果资源紧张，该牺牲什么”。这就是降级梯度。对 retrieval and model serving 而言，典型降级顺序可以是：
+\begin{enumerate}
+    \item 降低 rerank 候选数；
+    \item 缩短 generation 的最大输出或上下文窗口；
+    \item 切换到更轻的模型或更轻的 reranker；
+    \item 调整 retrieval 预算，例如 ef、nprobe、fan-out；
+    \item 对某些请求类型做 admission control。
+\end{enumerate}
+
+最差的系统是“平时什么都不设，一旦压力上来就整体雪崩”。最好的系统则是：在不同压力区间有清晰的退化曲线，而且每一级降级都能被解释为“花更少资源买略低服务”。这其实也是研究系统的一条重要经验：如果你的方法只能在宽松资源条件下工作，却没有资源紧张时的退化策略，它很难成为真正的系统设计。
+
+\section{多阶段预算分配：不是谁都值得多花资源}
+
+把更多资源投给哪一段，取决于那一段对端到端目标的边际影响。以 RAG 为例，提升 retrieval recall 往往有价值，但这种价值要通过 rerank 与 generation 才能兑现；如果 rerank 已经饱和或 context packing 已经成为瓶颈，那么继续抬高 retrieval 候选数可能只是浪费。反过来，如果 generation 模型已经固定，而答案质量主要受上游候选覆盖限制，那么把预算从 decode 挪给 candidate generation 和 rerank 可能更划算。
+
+这类判断的核心不是“直觉”，而是边际收益与边际成本比较。一个成熟课程应当训练你把这种比较写成系统语言：增加一单位 retrieval budget，会带来多少额外候选、多少 rerank 成本、多少 token 开销、多少 p95 变化，以及多少答案质量改善。\textbf{只有这样，预算分配才是系统设计，而不是拍脑袋。}
+
+\section{容量规划实验应该怎么做}
+
+真正像样的容量规划实验不应只报告一个最优点，而应至少给出四类曲线：
+\begin{enumerate}
+    \item 到达率 \(\lambda\) 变化下的 mean/p95/p99 曲线；
+    \item batch 大小或 queue policy 变化下的吞吐—延迟曲线；
+    \item 候选数 / 上下文长度 / 输出长度变化下的成本曲线；
+    \item 多租户或 workload mixture 变化下的 headroom 曲线。
+\end{enumerate}
+
+这类曲线的价值在于，它们显示的是“容量区域”和“失稳边界”，而不是某个被精心挑选的甜点。顶级系统讲义之所以比普通资料更强，就在于它逼你尊重这些边界，而不是只展示最好看的点。
+
+\section{写论文时，怎样把 SLO 与成本讲清楚}
+
+如果你以后写 retrieval / vector DB / model serving 相关论文，系统部分最好不要只写“我们快了多少”。更成熟的写法是：
+\begin{enumerate}
+    \item 先明确服务目标：面向 latency、throughput、quality 还是 cost；
+    \item 说明实验 workload 和 SLO 区间；
+    \item 报告局部加速外，还报告端到端预算、tail、headroom 和资源占用变化；
+    \item 讨论在压力上升或 workload 变化时，这个方法会如何退化。
+\end{enumerate}
+
+这样写的好处是，你的贡献不再像“局部技巧”，而更像“在特定服务目标下改变了容量区域”。这是系统论文和成熟课程共同追求的表达方式。
+
+\begin{takeawaybox}
+\textbf{系统优化的真正出发点不是 kernel，而是 SLO。} 没有 SLO、headroom、降级梯度和容量区域，所谓优化就很容易沦为孤立局部改进。
+\end{takeawaybox}

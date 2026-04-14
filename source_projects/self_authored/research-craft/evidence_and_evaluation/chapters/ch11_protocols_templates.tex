@@ -1,0 +1,144 @@
+\chapter{协议模板：把研究动作规范化}
+
+\section{为什么协议模板值得单列一章}
+研究里很多低级失误并不是概念不会，而是动作不规范：今天这样跑，明天那样跑；今天记日志，明天忘了；今天对齐 budget，明天图省事不对齐；今天用了 paired evaluation，明天又只看平均值。高水平研究者的一个重要特征，就是把关键动作模板化、协议化，让质量不依赖当天状态。
+
+\section{问题定义模板}
+在任何项目开始前，先写一页问题定义卡，至少包含：
+\begin{enumerate}
+  \item 研究问题一句话版本；
+  \item 核心对象与单位；
+  \item 两到三条可反驳假设；
+  \item 一条最强替代解释；
+  \item 如果论文成功，社区会学到什么。
+\end{enumerate}
+这张卡的作用不是形式主义，而是防止问题在项目过程中漂移。
+
+\section{实验计划模板}
+正式跑主实验前，建议固定一张实验计划表：
+\begin{enumerate}
+  \item 主表回答什么；
+  \item 每张补充图表的证据角色是什么；
+  \item 哪些变量必须 sweep；
+  \item 哪些 regime 必须覆盖；
+  \item 哪些 confounders 要在设计时处理，哪些在写作时披露。
+\end{enumerate}
+这样做的最大好处，是你会更早发现“我现在跑的这些实验并不能支撑我想说的话”。
+
+\section{result memo 模板}
+每跑完一批实验，不要只存图。应该写 result memo，内容至少包括：
+\begin{itemize}
+  \item 现象本身；
+  \item 最初预期是否成立；
+  \item 可能的替代解释；
+  \item 下一步要跑的区分实验；
+  \item 当前是否足以进正文。
+\end{itemize}
+长期看，result memo 会比零散截图更有价值，因为它记录了你如何从 observation 走到 question。
+
+\section{写作协议模板}
+每写一节结果，强迫自己回答四个问题：
+\begin{enumerate}
+  \item 这一节的核心 claim 是什么；
+  \item 它由哪两张图表支撑；
+  \item 最强替代解释是什么；
+  \item 这一节最后一句边界句该怎么写。
+\end{enumerate}
+若四个问题答不出来，这一节大概率还没长成。
+
+\begin{checklistbox}
+把下面这张清单贴在你的项目根目录：
+\begin{enumerate}
+  \item 问题卡是否已写；
+  \item confounder 表是否已列；
+  \item budget matching 是否已确认；
+  \item paired evaluation 是否已做；
+  \item boundary plot 是否已准备；
+  \item failure memo 是否已更新；
+  \item 每张主图的角色是否已命名。
+\end{enumerate}
+\end{checklistbox}
+
+\begin{exercisebox}
+给你正在做的项目各创建一份：问题卡、实验计划表、result memo、写作协议。连续做两周后，你会明显感觉研究动作变硬，随机性变小。
+\end{exercisebox}
+
+
+\section{把研究协议写成“可执行对象”}
+好的 protocol 不是提醒事项清单，而是别人接过来就能执行的对象。它应包括问题定义、样本选择规则、参数搜索范围、停止准则、异常处理、统计口径、图表责任分配。研究团队若能把 protocol 写到这个粒度，很多后期争议会在实验开始前就被消掉。
+
+\section{Figure-role matrix：每张图在论文里只承担一个主责任}
+一个非常有用的模板，是为所有主图建一张角色矩阵：图号、要回答的问题、证据角色、潜在替代解释、正文引用位置。这样做能强迫作者删掉那些“看起来挺好但没有角色”的图，也能防止同一张图被过度解释。
+
+\section{预注册思维：即使不正式 preregister，也要提前写下注释}
+在 ML 与 systems 研究里，正式 preregistration 并不总是现实，但\term{预注册思维}非常有价值。你应在真正看到主结果前，先写下：
+\begin{itemize}
+  \item 主要假设；
+  \item 关键指标；
+  \item 停止准则；
+  \item 计划覆盖的 regime；
+  \item 失败后优先检查的替代解释。
+\end{itemize}
+这样做的好处是，事后你更容易分辨哪些分析是 confirmatory，哪些只是 exploratory。把两者混写，是许多研究可信度下降的根源。
+
+\section{Reviewer audit sheet：按审稿人方式预查你的稿子}
+建议在投稿前为自己做一张 reviewer audit sheet，至少检查：
+\begin{enumerate}
+  \item 论文核心问题是否可用一句话明确转述；
+  \item 每条贡献对应的证据节点是否明确；
+  \item 最强 baseline 是否被公平对待；
+  \item 最危险的 confounder 是否已处理或披露；
+  \item failure boundary 是否有专门图表；
+  \item 标题、摘要、引言、结果中的口径是否一致。
+\end{enumerate}
+这张表的用途，不是追求零缺陷，而是让你在审稿人之前先发现那些最容易被击穿的位置。
+
+\section{claim-to-figure mapping}
+每一篇成熟论文都应该存在一张 claim-to-figure map。左列是主张，右列是负责它的图表、实验节和边界段落。只要一条主张找不到稳定图表归属，它就很可能还只是作者的愿望。
+
+\section{预实验 pre-mortem 模板}
+在真正开始跑主实验前，建议做一次 pre-mortem：假设三周后你的实验无法支撑论文，最可能会因为什么失败。至少写下：
+\begin{enumerate}
+  \item 哪个 confounder 最可能污染主表；
+  \item 哪个 baseline 最可能因为调参不充分而引发质疑；
+  \item 哪个 metric 最可能被 reviewer 认为与真实目标错位；
+  \item 哪个 slice 最可能出现 regime flip；
+  \item 哪一条当前最想说的话，最可能最后不得不删掉。
+\end{enumerate}
+pre-mortem 的价值，不在于悲观，而在于让你在最便宜的时候看到最昂贵的问题。
+
+\section{实验 ledger 的最小字段}
+若你愿意把 protocol 做得更硬，建议 experiment ledger 至少包含下面这些字段：
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.24\textwidth} X}
+\toprule
+字段 & 作用 \\ \midrule
+Run ID / 配置名 & 防止图表回溯时失去来源 \\ \midrule
+问题编号 & 明确该实验究竟回答哪一个问题 \\ \midrule
+预算说明 & 对齐 latency、memory、sample size、search budget 等关键成本 \\ \midrule
+数据与 split 版本 & 避免同名结果来自不同切分或预处理 \\ \midrule
+是否进入正文 & 提前区分 exploratory 结果与 confirmatory 结果 \\ \midrule
+最强替代解释 & 强迫每次结果都带着怀疑进入下一轮设计 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{边界图模板：每个主结论至少要有一个不成立区间}
+一个成熟项目，几乎都能画出至少一张 boundary plot：横轴是预算、shift、负载、难度或规模，纵轴是质量、成本或风险。图的意义不是展示“整体更好”，而是明确指出\term{在哪一段区间更好、在哪一段区间失效、在哪一段区间根本不值得比较}。没有 boundary plot 的稿子，往往默认所有 operating point 都一样重要。
+
+\begin{checklistbox}
+投稿前请至少确认以下四张表是否存在：问题定义卡、experiment ledger、claim--figure map、boundary plot 责任表。若缺其中任一张，说明你的 protocol 还没有真正进入可审计状态。
+\end{checklistbox}
+
+\section{从 exploratory 到 confirmatory：需要一条分界线}
+很多研究真正的问题，不是 exploratory 太多，而是没有承认哪些分析仍是 exploratory。更专业的做法，是在 protocol 中明确标记：哪些结果用于发现现象，哪些结果用于确认主张。只有当这条界线被写清，读者才知道你在何处可以更信，何处应保留怀疑。
+
+\section{每周 protocol review 的固定议程}
+建议把组会或个人复盘中最关键的 15 分钟固定给 protocol review，只问四件事：
+\begin{enumerate}
+  \item 这周新结果改变了哪条主张；
+  \item 哪张图表其实还缺公平性说明；
+  \item 哪个 negative result 最值得升级成边界段落；
+  \item 哪个实验虽然看起来漂亮，但实际上不该进入正文。
+\end{enumerate}
+长期坚持这套议程，研究动作会明显更收束。

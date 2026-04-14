@@ -1,0 +1,607 @@
+\chapter{现场手册：LLM 系统与 RAG 工程 的排查顺序、清单与写作模板}
+
+\chapterabstract{最后这一章是 field manual。面向真实项目，它给出最常见现场问题的排查顺序、上线清单、影子评估模板和 postmortem 写法。}
+
+\chapterroadmap{按‘发现异常—定位层次—设计反事实—决定干预—记录复盘’五步组织。}
+
+\systemschapterfocus
+
+\section{现场清单 1：当 planner 成为怀疑对象时}
+
+第一步不是立刻修复 planner，而是确认它是否真在主路径上。很多项目一看到与 planner 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 planner 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 planner 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 2：当 quantization 成为怀疑对象时}
+
+第一步不是立刻修复 quantization，而是确认它是否真在主路径上。很多项目一看到与 quantization 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 quantization 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 quantization 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 3：当 agent trace 成为怀疑对象时}
+
+第一步不是立刻修复 agent trace，而是确认它是否真在主路径上。很多项目一看到与 agent trace 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 agent trace 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 agent trace 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 4：当 verifier 成为怀疑对象时}
+
+第一步不是立刻修复 verifier，而是确认它是否真在主路径上。很多项目一看到与 verifier 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 verifier 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 verifier 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 5：当 token economics 成为怀疑对象时}
+
+第一步不是立刻修复 token economics，而是确认它是否真在主路径上。很多项目一看到与 token economics 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 token economics 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 token economics 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 6：当 fallback policy 成为怀疑对象时}
+
+第一步不是立刻修复 fallback policy，而是确认它是否真在主路径上。很多项目一看到与 fallback policy 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 fallback policy 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 fallback policy 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 7：当 tool loop 成为怀疑对象时}
+
+第一步不是立刻修复 tool loop，而是确认它是否真在主路径上。很多项目一看到与 tool loop 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 tool loop 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 tool loop 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 8：当 batching 成为怀疑对象时}
+
+第一步不是立刻修复 batching，而是确认它是否真在主路径上。很多项目一看到与 batching 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 batching 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 batching 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 9：当 serving observability 成为怀疑对象时}
+
+第一步不是立刻修复 serving observability，而是确认它是否真在主路径上。很多项目一看到与 serving observability 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 serving observability 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 serving observability 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 10：当 evidence quality 成为怀疑对象时}
+
+第一步不是立刻修复 evidence quality，而是确认它是否真在主路径上。很多项目一看到与 evidence quality 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 evidence quality 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 evidence quality 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 11：当 KV cache 成为怀疑对象时}
+
+第一步不是立刻修复 KV cache，而是确认它是否真在主路径上。很多项目一看到与 KV cache 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 KV cache 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 KV cache 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 12：当 cache locality 成为怀疑对象时}
+
+第一步不是立刻修复 cache locality，而是确认它是否真在主路径上。很多项目一看到与 cache locality 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 cache locality 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 cache locality 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 13：当 RAG latency 成为怀疑对象时}
+
+第一步不是立刻修复 RAG latency，而是确认它是否真在主路径上。很多项目一看到与 RAG latency 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 RAG latency 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 RAG latency 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 14：当 decode 成为怀疑对象时}
+
+第一步不是立刻修复 decode，而是确认它是否真在主路径上。很多项目一看到与 decode 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 decode 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 decode 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 15：当 routing 成为怀疑对象时}
+
+第一步不是立刻修复 routing，而是确认它是否真在主路径上。很多项目一看到与 routing 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 routing 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 routing 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 16：当 context packing 成为怀疑对象时}
+
+第一步不是立刻修复 context packing，而是确认它是否真在主路径上。很多项目一看到与 context packing 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 context packing 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 context packing 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 17：当 prefill 成为怀疑对象时}
+
+第一步不是立刻修复 prefill，而是确认它是否真在主路径上。很多项目一看到与 prefill 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 prefill 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 prefill 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 18：当 memory hierarchy 成为怀疑对象时}
+
+第一步不是立刻修复 memory hierarchy，而是确认它是否真在主路径上。很多项目一看到与 memory hierarchy 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 memory hierarchy 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 memory hierarchy 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 19：当 speculative decoding 成为怀疑对象时}
+
+第一步不是立刻修复 speculative decoding，而是确认它是否真在主路径上。很多项目一看到与 speculative decoding 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 speculative decoding 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 speculative decoding 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 20：当 postmortem 成为怀疑对象时}
+
+第一步不是立刻修复 postmortem，而是确认它是否真在主路径上。很多项目一看到与 postmortem 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 postmortem 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 postmortem 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 21：当 planner 成为怀疑对象时}
+
+第一步不是立刻修复 planner，而是确认它是否真在主路径上。很多项目一看到与 planner 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 planner 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 planner 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 22：当 quantization 成为怀疑对象时}
+
+第一步不是立刻修复 quantization，而是确认它是否真在主路径上。很多项目一看到与 quantization 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 quantization 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 quantization 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 23：当 agent trace 成为怀疑对象时}
+
+第一步不是立刻修复 agent trace，而是确认它是否真在主路径上。很多项目一看到与 agent trace 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 agent trace 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 agent trace 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 24：当 verifier 成为怀疑对象时}
+
+第一步不是立刻修复 verifier，而是确认它是否真在主路径上。很多项目一看到与 verifier 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 verifier 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 verifier 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 25：当 token economics 成为怀疑对象时}
+
+第一步不是立刻修复 token economics，而是确认它是否真在主路径上。很多项目一看到与 token economics 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 token economics 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 token economics 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 26：当 fallback policy 成为怀疑对象时}
+
+第一步不是立刻修复 fallback policy，而是确认它是否真在主路径上。很多项目一看到与 fallback policy 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 fallback policy 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 fallback policy 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 27：当 tool loop 成为怀疑对象时}
+
+第一步不是立刻修复 tool loop，而是确认它是否真在主路径上。很多项目一看到与 tool loop 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 tool loop 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 tool loop 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 28：当 batching 成为怀疑对象时}
+
+第一步不是立刻修复 batching，而是确认它是否真在主路径上。很多项目一看到与 batching 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 batching 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 batching 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 29：当 serving observability 成为怀疑对象时}
+
+第一步不是立刻修复 serving observability，而是确认它是否真在主路径上。很多项目一看到与 serving observability 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 serving observability 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 serving observability 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap
+
+\section{现场清单 30：当 evidence quality 成为怀疑对象时}
+
+第一步不是立刻修复 evidence quality，而是确认它是否真在主路径上。很多项目一看到与 evidence quality 相关的告警就直接换模型或加规则，结果把系统变得更复杂，却没有提高解释力。
+
+第二步是找一个最小反事实：冻结无关模块，保留关键 trace，把问题压缩成能在一天内复现的实验。若连这一步都做不到，那么后续任何更大规模迭代都很危险。
+
+第三步才是干预与记录。真正成熟的团队会把关于 evidence quality 的 every incident 都写成组织记忆：问题最初怎样被发现，哪些解释被排除，最终为何选择当前动作。
+
+\begin{warningbox}[Checklist]\begin{itemize}[leftmargin=2em]
+
+\item 先确认 evidence quality 是否位于主瓶颈路径。
+
+\item 先做最小反事实，再谈大规模改造。
+
+\item 所有结论都必须附 query/state/request 级 trace。
+
+\end{itemize}\end{warningbox}
+
+\systemslocalrecap

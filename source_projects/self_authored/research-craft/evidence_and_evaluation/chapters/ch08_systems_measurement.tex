@@ -1,0 +1,149 @@
+
+\chapter{系统测量纪律：性能实验为什么最容易自欺}
+
+\section{系统实验的敌人是“看起来差不多”}
+系统论文里，最容易产生虚假结论的原因不是数学不会，而是测量不严。很多性能差异只有几个百分点，而底层环境的扰动足以轻松吞没它们。若没有严格测量纪律，任何结论都可能只是幻觉。
+
+\section{系统测量的基本原则}
+\subsection{定义测量对象}
+首先要明确你测的到底是什么：end-to-end latency、kernel time、service time、tail latency、steady-state throughput、cold-start time，还是构建开销。不同对象需要不同实验协议，混在一起会让结果不可解释。
+
+\subsection{固定环境}
+固定机器、核数、频率策略、内存容量、NUMA 布局、编译器、依赖版本，是最基本要求。做不到完全固定时，也必须完整报告，并尽量做重复与分层分析。
+
+\subsection{冷热分离}
+cache warm 与 cold、索引构建前后、模型加载前后、steady state 与 transient phase，必须分开测。很多论文故意或无意把这些阶段混在一起，使结果既无法复现，也无法部署解释。
+
+\subsection{测量开销自校准}
+计时器、profiling、日志、trace 都可能引入额外开销。成熟实验要做 instrumentation overhead 校准，至少证明测量工具不会重塑被测系统。
+
+\section{重复、随机顺序与抖动控制}
+系统实验不能只跑一次。至少需要：
+\begin{itemize}
+  \item 多轮重复；
+  \item query 或 job 顺序随机化；
+  \item 去除明显预热阶段；
+  \item 报告运行间波动。
+\end{itemize}
+尤其在共享机器、云环境或高并发场景中，这些操作不是锦上添花，而是最低要求。
+
+\section{microbenchmark 与 end-to-end 的关系}
+很多强论文会同时做 microbenchmark 与 end-to-end。前者用于定位机制，后者用于证明系统价值。二者缺一不可。只有端到端结果，解释常常很弱；只有微观剖析，又很难说明实际收益。
+
+\begin{keyidea}
+系统研究中的黄金证据链常是：
+\begin{quote}
+端到端收益存在 $\rightarrow$ 关键瓶颈被 microbenchmark 定位 $\rightarrow$ 硬件计数器或 trace 支持该解释 $\rightarrow$ 在真实工作负载下仍可复现。
+\end{quote}
+这比只给一张总延迟表强太多。
+\end{keyidea}
+
+\section{硬件计数器与性能归因}
+若你主张性能提升来自更好的缓存局部性、分支行为、SIMD 利用率或 I/O 并行度，就应当测相应计数器，而不是停留在叙事层。常见可观测量包括：cache miss、branch miss、instructions per cycle、stall cycles、memory bandwidth、queue depth、context switch、page fault 等。
+
+但计数器也不是神谕。它们只能支持归因，而不能自动给出归因。因此需要结合程序结构与对照设计解释，而不是机械地贴一堆 perf 输出。
+
+\section{尾延迟与服务级别}
+线上系统最不能忽略的是 tail。许多优化会降低平均延迟，却增加最坏请求的风险。若你的系统面向服务级别目标，就必须报告 p95、p99、超时率、违反 SLO 的比例。只报均值是对真实部署场景的不负责任。
+
+\section{构建成本、内存成本与更新成本}
+不少论文只看查询阶段，把构建、重建、更新、内存膨胀都藏起来。这样很容易得出“查询更快”的片面结论。系统实验应至少说明：
+\begin{itemize}
+  \item 索引构建或预处理时间；
+  \item 内存峰值与常驻占用；
+  \item 更新或插入时的成本；
+  \item 是否需要额外离线训练。
+\end{itemize}
+这些成本决定了方法是否能真正落地。
+
+\section{系统实验的写作风格}
+强 systems paper 的实验写作有一个特点：它会主动交代“这个结果为什么可信”。例如：
+\begin{quote}
+所有结果均在独占机器上完成，固定 CPU governor，绑定线程到单 NUMA 节点；每组实验重复 15 次，随机化查询顺序，并在报告中区分 warm-cache 与 cold-cache 模式。
+\end{quote}
+这类文字看似朴素，却是可信度的来源。
+
+\begin{protocolbox}
+系统测量最低协议：
+\begin{enumerate}
+  \item 记录硬件、软件、编译环境；
+  \item 明确 warm / cold、steady / transient；
+  \item 至少多次重复并报告波动；
+  \item 分开 microbenchmark 与端到端；
+  \item 报告 tail，而不是只报均值；
+  \item 交代构建、内存、更新成本。
+\end{enumerate}
+\end{protocolbox}
+
+\section{本章小结}
+系统实验最怕的不是结果不好，而是测量不干净。只要测量纪律足够强，哪怕收益不大、边界很窄、甚至结果为负，也仍然有研究价值；反之，即便结果惊艳，只要测量协议松散，读者也不会真正相信你。系统研究首先是测量科学，其次才是优化科学。
+
+\section{systems measurement 是一门纪律，不是跑个脚本}
+很多算法论文对 measurement 的态度是：代码跑通，记一下时间，取个平均，结束。但系统研究中，measurement 本身就是实验设计的一部分。若 measurement discipline 不够硬，后面一切精美图表都只是建立在松软地基上。
+
+\subsection{明确你测的是什么时间}
+端到端时间、服务时间、排队时间、冷启动时间、稳态时间、batch 内摊销时间，都是不同对象。论文必须明确自己的 latency 到底包含什么。尤其在 serving 与 retrieval 系统中，用户感知时间和算法内核时间可能相差极大。
+
+\section{throughput--latency 曲线，而不是单点胜负}
+很多系统比较只给一个 QPS 或一个 latency 点，这非常脆弱。真实系统行为往往存在拐点：低负载下差异很小，高负载下排队开始主导，方法排序可能完全改变。因此，高价值的 measurement 往往需要画整条 throughput--latency 曲线或至少多个 operating points。
+
+\section{warm-up、steady-state 与 temporal drift}
+同一个系统在启动后不同阶段的行为可能截然不同。若你测的是热缓存稳态，却在论文里暗示 cold-start 部署收益，读者会被误导；反之亦然。更细致的做法是显式分开报告 warm-up、steady-state 和 cache-polluted 状态。
+
+\section{微基准与端到端基准要一起看}
+只做 microbenchmark 会让你误把局部优化当成总体收益；只做 end-to-end benchmark 又会让你不知道收益来自哪里。最稳妥的组合是：用 microbenchmark 锁定机制，用 end-to-end benchmark 验证综合价值。两者缺一不可。
+
+\begin{protocolbox}
+写 systems result 前，至少回答：
+\begin{enumerate}
+  \item 这个数字是 kernel 级、组件级还是端到端；
+  \item 是单线程、固定线程还是自适应并发；
+  \item 是否处于稳态；
+  \item 是否受到了背景 I/O、热节流或 NUMA 漂移影响；
+  \item 是否同时给出了负载变化下的行为。
+\end{enumerate}
+\end{protocolbox}
+
+\begin{exercisebox}
+从你现有结果中挑一张 latency 图，补上你现在没有记录的 measurement metadata。若补不出来，就说明这张图暂时不具备“证据级”资格。
+\end{exercisebox}
+
+
+\section{系统测量的第一原则：先定义你到底在测什么时间}
+延迟不是一个自然对象，而是一个定义出来的对象。你测的是 client-observed 还是 server-side？包含序列化、网络栈、排队时间吗？是冷启动、暖机，还是稳态？没有这些定义，任何 latency 数字都没有可比性。
+
+因此，一个专业的 systems measurement section 至少要交代：计时边界、同步方式、重复策略、warm-up 协议、资源隔离、是否 pin 线程、是否禁用 turbo、以及是否报告 tail。这些内容不是赘述，而是 measurement semantics。
+
+\section{单机微基准与端到端基准承担不同证据角色}
+微基准适合定位瓶颈：距离计算、cache miss、kernel time、scheduler overhead。端到端基准适合回答最终系统价值：吞吐、尾延迟、SLA 违约率、成本。成熟论文通常两者都需要，但必须明确角色分工。若你只给端到端结果，机制不清；若你只给微基准结果，系统价值不清。
+
+\section{性能图的正确读法：斜率、转折、饱和，而不只是高低}
+系统论文的图表解读不能停留在“谁更高谁更低”。更重要的是看斜率、转折点和饱和区：吞吐何时开始不再线性增加，tail latency 在哪一负载点突然抬头，某优化何时从 compute-bound 变成 memory-bound。能读出这些结构，才算真正读懂了 systems measurement。
+
+\section{systems measurement 的本质是建立测量契约}
+系统论文最怕的不是结果一般，而是别人看不懂你测的到底是什么。高水平 measurement section 会主动建立一份\term{测量契约}：延迟如何定义，吞吐如何测，warm-up 如何做，重试或缓存命中如何处理，是否报告平均、p95、p99，质量约束如何对齐。没有这份契约，再漂亮的主表都带着语义漂移风险。
+
+\section{profile triangulation：不要只用一种量解释系统现象}
+系统机制解释最危险的地方，在于作者拿单一指标讲完整故事。例如仅用端到端 latency 解释 cache locality，仅用 CPU util 解释 scalability，仅用 miss ratio 解释 throughput。这些都过于单薄。更强的方法是做\term{profile triangulation}：至少让三类相关指标共同指向同一解释，例如：
+\begin{itemize}
+  \item 端到端 latency；
+  \item 微架构或系统计数器；
+  \item 请求路径上的阶段性时间分解。
+\end{itemize}
+三角互证并不保证真相，但显著降低了单一 proxy 误导你的概率。
+
+\section{tail discipline：系统价值常常藏在尾部，不在均值}
+在 serving、retrieval、ANN 和 controller 研究里，均值经常掩盖最重要的工程问题。一个方法可能轻微改善 mean，却显著恶化 p99；也可能平均收益有限，但在高负载尾部极大缓解风险。顶级 measurement 习惯不是“顺便报个 p95”，而是从问题定义开始就说明：尾部为什么重要，尾部对应的系统风险是什么。
+
+\begin{warningbox}
+凡是与在线服务、交互体验、SLA、queueing 有关的工作，若只报平均值而不系统检查尾部，基本都存在严重证据缺口。
+\end{warningbox}
+
+\section{latency 论文最常见的四个坏习惯}
+\begin{enumerate}
+  \item 混合 warm 和 cold run；
+  \item 在不同 target quality 下比较 latency；
+  \item 报端到端时间却不披露关键后台开销；
+  \item 使用对自己有利的 batch / thread / affinity 设置，而 baseline 没对齐。
+\end{enumerate}
+这些问题之所以高频，不是因为作者故意作弊，而是因为 latency 太容易受实验细节摆布。正因如此，measurement discipline 才是 systems 论文最值得下功夫的地方之一。

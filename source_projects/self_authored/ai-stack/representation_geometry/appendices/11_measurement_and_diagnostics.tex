@@ -1,0 +1,125 @@
+\chapter{附录：表示几何的测量协议与诊断顺序}
+
+\chapterabstract{这一附录把“表示几何”从抽象直觉改写为一套可以真正复现实验、定位故障、指导建模的测量协议。目标不是再讲一遍 hubness、anisotropy 等名词，而是给出一条从 workload 切分、统计量定义、对照实验，到诊断结论书写的完整顺序。}
+
+\chapterroadmap{先定义测量对象与 workload 切片；再给出八类最常用的几何诊断量及其相互依赖；随后说明如何把这些量映射到 ANN ceiling、filtered retrieval 与 rerank 负担；最后给出实验室执行规程、评分 rubric 与论文写作模板。}
+
+\representationchapterfocus
+
+\section{为什么必须先有测量协议，再谈表示改进}
+
+在表示学习里，很多“模型变好了”的说法其实只是在换一套无法比较的误差口径。一个团队说 recall 提升，另一个团队说 hard query 更稳，但如果 workload 切片、过滤条件、候选预算与 rerank 深度都不同，这些结论几乎不能放在同一张表上比较。顶级课程讲义必须先把测量协议固定下来，原因就在于：研究者真正优化的是一张多维误差地图，而不是单个 leaderboard 数字。
+
+
+对表示几何而言，最危险的不是模型弱，而是诊断顺序错。很多项目一遇到 dense retrieval 失效，就直接更换 encoder、增大 batch 或引入更重的 negative mining，却没有先区分“是范数偏置在作怪，还是局部维数过高，还是属性过滤与语义方向纠缠”。没有这种分解，后续任何改进都很难转化成可累积知识。
+
+
+因此一个成熟协议至少包含四个层次：第一层是 workload card，明确 head、torso、tail、组合查询、过滤查询、多语言查询等切片；第二层是几何卡片，记录 norm、angle、hubness、local ID、stability；第三层是搜索卡片，记录 exact 与 ANN 的差值、图遍历深度、beam 敏感性；第四层是系统卡片，记录 rerank 预算、证据覆盖和最终回答效用。只有这四层放在一起，表示问题才真正被定义。
+
+
+\representationlocalrecap
+
+\section{八个核心统计量与它们的解释边界}
+
+第一类统计量是范数分布。范数不仅影响内积分数，还会决定哪些文档天然更容易成为“普适近邻”。因此报告均值和方差远远不够，必须至少比较 head/tail 文档、不同语种、不同属性桶的范数箱线图，并记录归一化前后的曝光差异。
+
+
+第二类统计量是角度结构，包括同义查询之间的夹角分布、正样本对的角度浓缩程度，以及难负样本在角度上与正样本的重叠区域。角度统计最容易被误读成“语义更清楚”，但真正要问的是 top-k 稳定性是否得到改善，而不是类簇图是否更美观。
+
+
+第三至第八类统计量分别是局部密度与 hubness、local intrinsic dimension、邻域稳定性、属性过滤纠缠度、多跳组合查询的几何可分性，以及一阶段到 reranker 的依赖率。它们共同回答一个问题：当前空间到底是“语义排序已经成形，只是索引在近似”，还是“几何本身就把高效用候选挤出了可达区域”。
+
+
+\representationlocalrecap
+
+\section{从 exact search 到 ANN ceiling 的分层诊断}
+
+诊断表示问题时，第一步永远是 exact search 对照。若 exact top-k 仍无法把高效用文档放进候选集，那么任何 HNSW、IVF、PQ 的优化都只能治标。这一步看似简单，却是研究中最常被跳过的一步，因为很多团队直接在近似索引上比较系统，导致表示误差和索引误差完全缠在一起。
+
+
+第二步是在固定表示下画 latency--recall 曲线，并按查询切片比较曲线形状。一个高质量表示会让 head、tail、filter、multi-hop 查询在增大 beam 时都出现相对平滑的收益；坏表示则常常表现为某些切片几乎不随 beam 改善，说明搜索不是“不够深”，而是“根本搜不到正确 basin”。
+
+
+第三步才是观察 reranker 的边际增益。若 cross-encoder 或 late interaction 在候选集上能带来巨大提升，说明一阶段候选中仍含有高价值文档；若 reranker 增益很低且候选覆盖差，则问题更可能在表示层。顶级课程会把这三步看作表示诊断的最小完整闭环。
+
+
+\representationlocalrecap
+
+\section{过滤检索与属性纠缠的专门协议}
+
+大量真实系统不是纯语义搜索，而是“先满足过滤，再做语义排序”。这意味着表示必须同时服务两个轴：语义相近与属性可分。然而很多模型在训练时并未显式处理属性方向，结果就是过滤一加上去，原本连通的语义邻域瞬间被撕裂，ANN 图的可达性也随之恶化。
+
+
+一个有用的协议是先定义属性纠缠矩阵：对每个属性维度，测量其与主语义方向、文档范数、邻域密度的相关关系；再在 filtered exact search 下估计召回上限；最后比较 filtered ANN 与 unfiltered ANN 的曲线差异。这样才能区分是 planner 问题、索引问题，还是表示把属性与语义捆得过紧。
+
+
+研究写作中应避免含糊地说“filter hurts retrieval”。更精确的说法是：过滤条件改变了局部可达图、改变了 candidate basin 的连通性，并让某些 hard query 的真实邻居从 dense 空间视角变成远邻。这种表述更接近可研究命题。
+
+
+\representationlocalrecap
+
+\section{多语言与跨域漂移下的几何稳定性}
+
+表示空间最容易在跨语言或跨域条件下暴露缺陷。很多双语模型在平均 recall 上看起来不错，但把 query 细分到 code-switching、低资源术语、时间漂移后的新实体时，就会出现局部邻域碎裂。要发现这种问题，必须把多语言或跨域视为单独的测量面，而不是在总表里求平均。
+
+
+具体做法包括：测量语言内与语言间 top-k overlap；比较不同域文档的 norm 漂移；记录新旧时间窗口之间的邻域置换率；并用少量人工标注检查“语义正确但语言不一致”与“语言一致但语义偏离”这两类误差。顶级课程的目标不是给出一个万能 multilingual recipe，而是训练学生如何识别几何不稳定的来源。
+
+
+这种测量也会直接影响系统决策。若跨语言误差主要来自 angle 结构错位，可能需要 alignment 或 distillation；若主要来自范数塌缩，则 calibration 和 normalization 更重要；若主要来自属性过滤与语言方向共线，则需要重构训练采样。
+
+
+\representationlocalrecap
+
+\section{把几何诊断写成可复现论文表格}
+
+成熟的论文或课程项目不应该只给一张总分表，而应至少包含：切片定义、exact/ANN 对照、local geometry 统计、filter-aware 统计，以及 rerank dependency 指标。这样做的目的不是增加表格数量，而是让结论有明确归因。
+
+
+一个推荐模板是：表一报告工作负载与标注协议；表二报告表示统计量；表三报告 searchability 曲线；表四报告端到端 utility。若一个改进同时改善表二和表三，但表四几乎不动，说明改动可能只影响候选但未进入最终证据链；若表四改善明显而表二表三不动，则可能是 reranker 或 prompt 侧在兜底。
+
+
+这种写法也方便同行复现，因为别人能知道你到底改动了哪一层。对教学而言，这种“证据链式写作”本身就是研究训练的一部分。
+
+
+\representationlocalrecap
+
+\begin{designbox}[实验室执行规程]
+
+\begin{enumerate}[leftmargin=2.2em]
+
+  \item 先构建一个最小对照基线：固定编码器与 exact search，导出 query-level 候选列表与人工或弱监督效用标签。
+
+  \item 按 head、tail、filter、multi-lingual、multi-hop 五个切片重算指标，禁止只报告总体平均。
+
+  \item 测量 norm、hubness、local ID 与邻域稳定性，并把统计量写成独立表格，而不是散落在正文叙述里。
+
+  \item 在固定表示的前提下切换 HNSW/IVF/PQ 或不同 beam，画出 recall--latency 曲线，区分表示误差与索引误差。
+
+  \item 最后再接上 reranker，对比一阶段与二阶段增益，写出你的因果判断：哪一层最值得继续投资。
+
+\end{enumerate}
+
+\end{designbox}
+
+\section*{深度题与课程作业}
+
+\begin{exercisebox}[Graduate-level prompts]
+
+\begin{enumerate}[leftmargin=2.2em]
+
+  \item 证明或反驳：在固定 exact search 的条件下，若某模型在所有 workload 切片上的 top-k 稳定性都提高，则其 ANN budget 需求一定下降。给出你认为需要的附加条件。
+
+  \item 设计一个过滤检索基准，使其能够区分“属性纠缠”与“planner 无效”两类失败。要求说明数据构造、统计量、预期图形以及最小可复现实验。
+
+  \item 给出一个多语言 dense retrieval 系统的诊断报告大纲。你的报告必须同时包含几何统计、候选层指标与最终答案层指标，并解释各自的解释边界。
+
+  \item 讨论在工业系统里何时应优先修表示、何时应优先修 ANN、何时应先加 reranker。请给出成本、延迟与迭代周期三个维度的论证。
+
+\end{enumerate}
+
+\end{exercisebox}
+
+\keytakeaways{真正高级的表示研究不是不断更换 encoder，而是先把测量协议做扎实：先分层，再切片，再对照，再归因。这样得到的几何结论才能成为可累积的知识，而不是一次性的 leaderboard 结果。}
+
+\researchprompt{值得继续推进的一条方向，是把 searchability ceiling 直接纳入训练目标：不仅最小化排序损失，还显式约束局部维数、hubness 与 filter-aware 可达性。}

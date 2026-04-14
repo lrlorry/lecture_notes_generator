@@ -1,0 +1,151 @@
+
+\section{预备基础：高维理论反复调用的四块地基}
+
+\begin{logicbox}
+高维理论并不是把线性代数、概率、分析、优化简单拼在一起，而是让这四种语言在同一个问题里同时起作用：线性代数决定方向与谱，概率决定波动与集中，分析决定极限与可交换性，凸性与优化决定几何约束如何变成可计算的估计器。
+\end{logicbox}
+
+\subsection{为什么 detailed manual 仍要从预备基础开始}
+主讲义版本通常会把预备基础压缩成世界观：告诉读者为什么高维值得系统学、哪些概念会反复出现、怎样建立稳定性、复杂度、结构与边界的总视角。详细讲义则必须再往前走一步：不仅说明“这些工具会用到”，还要说明“它们在后文到底以什么形式出现”。
+
+举例来说，随机矩阵理论里几乎所有非渐近结论都在用奇异值、谱范数和二次型语言；高维概率的集中结论往往建立在矩母函数、尾概率和 Lipschitz 控制上；高维统计里的 RSC、RE、oracle inequality、decomposability 则把线性代数、概率和凸性三者压成一根统一骨架。预备基础若只停在术语罗列，读者会在后文一遍遍看到旧知识的影子，却始终说不清哪些是“局部技巧”，哪些是“全书母语”。
+
+所以这一章的任务不是列一个先修清单，而是把后面整本书反复出现的地基钉牢。读完这一章，你至少应当能够回答：为什么奇异值在高维里如此重要，为什么 tail bound 会比中心极限定理更常用，为什么可交换极限是技术分析的隐性关卡，为什么很多高维恢复最终都要绕回 convex relaxation 或 proximal map。
+
+\subsection{线性代数：方向、投影、谱与条件数}
+高维理论对线性代数的依赖，首先体现在它对“方向”的敏感性。低维直觉常让人把向量看成一串坐标，但高维分析更关心一个向量在哪些方向上有能量、一个线性变换在哪些方向上保形、压缩或放大。于是，内积、范数、投影、特征值、奇异值这些对象，决定的不是形式化记号，而是问题的几何骨架。
+
+\begin{definition}
+对矩阵 $A\in \R^{m\times n}$，其谱范数定义为
+\[
+\|A\|_{op}=\sup_{\|x\|_2=1}\|Ax\|_2,
+\]
+其 Frobenius 范数定义为
+\[
+\|A\|_F=\sqrt{\sum_{i,j}A_{ij}^2}=\sqrt{\sum_{k}\sigma_k(A)^2}.
+\]
+这里 $\sigma_k(A)$ 为 $A$ 的奇异值。
+\end{definition}
+
+在高维里，谱范数与 Frobenius 范数的区别非常关键。Frobenius 范数像总能量；谱范数像最坏方向。矩阵集中、协方差稳定性、随机投影保距、RSC/RE 条件，本质上都在控制“最坏方向”是否失控。于是很多看上去像随机平均的对象，最后都要落在谱范数下界或上界上。
+
+\begin{proposition}
+设 $A=U\Sigma V^\top$ 为奇异值分解，则对任意 $x\in \R^n$，有
+\[
+\|Ax\|_2^2 = \sum_{k} \sigma_k(A)^2\, \langle v_k,x\rangle^2.
+\]
+因此，$A$ 对向量的作用完全可以理解为：先把 $x$ 在右奇异向量方向上分解，再按奇异值做各向异性拉伸。
+\end{proposition}
+
+这条分解为什么重要？因为它直接解释了高维世界里许多“稳定性条件”的本体。最小奇异值下界意味着没有 relevant 方向被压得近乎消失；最大奇异值上界意味着没有方向被过度放大；条件数则衡量这两者的比值。无论你是在研究样本协方差、随机设计矩阵还是数值优化，这三类量都在反复出现。
+
+\begin{examplebox}
+在稀疏线性回归里，全局最小特征值常常为零，因为 $p\gg n$。这并不意味着问题注定无解，而是说明“全空间可逆”这个低维条件不再现实。真正需要的是：在稀疏误差锥或模型相关子空间上，矩阵仍有足够好的最小奇异值行为。
+\end{examplebox}
+
+\subsection{概率基础：从均值世界转向尾部世界}
+高维概率的核心转变，是把注意力从“平均表现如何”转到“偏离是否受控”。经典概率课里，期望、方差、中心极限定理常是主角；高维理论里，mgf、tail bound、concentration inequality 则出现得更频繁。这不是审美变化，而是因为高维问题通常需要同时对很多方向、很多坐标、很多候选对象做统一控制。此时，平均意义上的好行为远远不够，必须要有高概率的一致控制。
+
+\begin{definition}
+随机变量 $X$ 称为 sub-Gaussian，如果存在常数 $K>0$ 使得对一切 $t\in\R$，
+\[
+\E e^{t(X-\E X)} \le \exp\!\left(\frac{K^2 t^2}{2}\right).
+\]
+称 $X$ 为 sub-Exponential，如果存在常数 $(\nu,b)$ 使得当 $|t|<1/b$ 时，
+\[
+\E e^{t(X-\E X)} \le \exp\!\left(\frac{\nu^2 t^2}{2}\right).
+\]
+\end{definition}
+
+这两个定义看上去只是 mgf 的不等式，但它们真正编码的是尾部衰减速度。sub-Gaussian 的尾像高斯，sub-Exponential 的尾较厚但仍可控。高维统计与随机矩阵里，很多“样本复杂度为什么是 $\log p$”或“为什么需要 truncation / robustification”的答案，都藏在尾部类别里。
+
+\begin{theorem}[Chernoff 方法的母体形式]
+若对随机变量 $Z$ 的 mgf 有上界，则对任意 $u>0$，
+\[
+\Prob(Z\ge u) \le \inf_{t>0} e^{-tu}\E e^{tZ}.
+\]
+因此，一旦 mgf 可控，尾概率就可以通过优化 $t$ 得到指数型上界。
+\end{theorem}
+
+\begin{proofbox}
+几乎所有标准尾界都在重复同一骨架：
+\begin{enumerate}
+\item 先写 $\Prob(Z\ge u)=\Prob(e^{tZ}\ge e^{tu})$；
+\item 用 Markov 不等式得到 $\Prob(Z\ge u)\le e^{-tu}\E e^{tZ}$；
+\item 再根据 mgf 的具体上界优化 $t$；
+\item 最终得到 Hoeffding、Bernstein、Bennett、sub-Gaussian 或 sub-Exponential 形状的 tail bound。
+\end{enumerate}
+真正不同的地方，不在于第三步之前，而在于 mgf 来自什么结构：独立和、bounded increment、martingale difference、log-concave、或 empirical process 的 symmetrization。
+\end{proofbox}
+
+\subsection{实分析与测度：哪些极限能换，哪些不能换}
+高维理论里最容易被“默认跳过”的地基，其实是分析。许多推导中你会自然地把极限移进积分，把导数移进期望，把 sup 与概率界交换，把经验平均当成极限对象的近似。这样做有时完全正确，有时则会悄悄制造错误。详细讲义不能只说“记住 dominated convergence”，而要让你明白为什么这类问题在高维里更敏感。
+
+原因很简单：高维分析常涉及参数和样本共同增长、函数类复杂度随维数变化、supremum 与随机性耦合。此时，单变量分析里的直觉并不足以保证交换步骤总是合法。特别是在经验过程、链式法、posterior contraction、uniform law of large numbers 这类地方，极限与上确界的交换条件是证明是否站得住的关键。
+
+\begin{theorem}[两个最常见的交换极限工具]
+设 $f_n\to f$ 几乎处处。
+\begin{enumerate}
+\item 若 $|f_n|\le g$ 且 $g$ 可积，则由 dominated convergence 得
+\[
+\int f_n\,d\mu \to \int f\,d\mu.
+\]
+\item 若 $0\le f_n\uparrow f$，则由 monotone convergence 得
+\[
+\int f_n\,d\mu \to \int f\,d\mu.
+\]
+\end{enumerate}
+\end{theorem}
+
+在高维理论中，dominated convergence 的意义常常不是“帮你算极限”，而是“帮你证明某个风险函数、某个 posterior functional、某个 smooth surrogate 确实可以合法地把极限推进去”。这类细节在粗读文献时容易被略过，但一旦自己写证明，就会立即发现它们不是可有可无的修辞，而是结构合法性的边界。
+
+\subsection{凸分析与优化：为什么高维恢复总绕回凸性}
+并不是所有高维问题都必须凸，但一旦你想把“结构先验”写成“可分析、可计算的恢复问题”，凸性就会反复回来。原因在于凸集给出可控的几何，可分解正则给出可控的误差锥，对偶性给出 sharp certificate，proximal 映射则把“理论上的正则项”变成“算法上的一步更新”。
+
+\begin{definition}
+给定凸函数 $f$，其子梯度集合定义为
+\[
+\partial f(x)=\{g:\ f(y)\ge f(x)+\langle g,y-x\rangle,\ \forall y\}.
+\]
+给定适当下半连续函数 $h$，其 proximal 映射定义为
+\[
+\mathrm{prox}_{\lambda h}(v)=\argmin_x \left\{h(x)+\frac{1}{2\lambda}\|x-v\|_2^2\right\}.
+\]
+\end{definition}
+
+子梯度与 proximal map 是现代高维优化最常见的两件小工具。前者让你在不可微点仍能写最优性条件；后者让复杂正则项在迭代中以可分离、可显式或近显式的方式出现。Lasso 的 soft-thresholding、nuclear norm 的 singular value thresholding、本质上都属于 proximal geometry 的具体化。
+
+\begin{theorem}[凸问题的一阶最优性]
+若 $f$ 为可微凸函数，$h$ 为适当闭凸函数，则 $x^\star$ 是
+\[
+\min_x \{f(x)+h(x)\}
+\]
+的最优解，当且仅当
+\[
+0 \in \nabla f(x^\star)+\partial h(x^\star).
+\]
+\end{theorem}
+
+这条条件在高维统计里的地位几乎相当于“牛顿第二定律”在经典力学中的地位。cone condition、dual norm control、support recovery、certificate argument，往往都从这一句出发，再结合结构几何去展开。
+
+\subsection{四块地基是怎样在后文里会合的}
+把这一章真正学透，不是会背四类工具，而是能看见它们怎样在一个问题里同时出现。以 Lasso 为例：设计矩阵的奇异值和 restricted eigenvalue 属于线性代数；噪声项 $\|X^\top w/n\|_\infty$ 的控制来自概率尾界；最优性和误差锥分析调用凸分析与子梯度；而极限性的表述与 uniform control 又隐含分析与测度论视角。
+
+再看随机投影：Johnson--Lindenstrauss 的证明要用随机变量 tail、二次型、净覆盖和 union bound；PCA 要用样本协方差谱稳定、Eckart--Young、spiked model 以及集中工具；最优传输与高维采样则把测度、几何、概率更紧地绑在一起。也就是说，后文各章并不会把四种地基分开使用，而是一次次在不同模型里让它们重新汇合。
+
+\begin{takeawaybox}
+如果你想判断自己是否真正准备好进入后文，一个很实用的问题是：看到一个新对象时，你能否迅速说出它更像“方向问题”“尾部问题”“极限交换问题”还是“几何约束问题”？能做到这一点，说明你已经开始用高维理论的母语思考。
+\end{takeawaybox}
+
+\subsection*{练习与进一步阅读}
+\begin{enumerate}
+\item 证明对任意矩阵 $A$，有 $\|A\|_{op}\le \|A\|_F$，并说明何时两者量级相差很大。
+\item 设 $X_1,\dots,X_n$ 独立且均值为零、绝对值几乎处处不超过 $b$。从 Chernoff 方法出发推导 Hoeffding 型尾界。
+\item 解释为什么 dominated convergence 在经验过程理论中经常不够，还需要 uniform integrability 或更强工具。
+\item 推导 $\ell_1$ 正则的 proximal 映射，并说明它为什么自然产生稀疏。
+\end{enumerate}
+
+\begin{readingbox}
+预备基础若想系统补强，可分别参考：矩阵分析与数值线性代数教材；以 non-asymptotic view 为核心的高维概率教材；以 measure-theoretic probability 为基础的分析书；以及以 convex optimization / convex analysis 为主线的优化教材。读法上不宜平均发力，而应围绕后文最常出现的对象逆向补课：奇异值、tail bound、uniform convergence、subgradient / proximal first。
+\end{readingbox}
+\clearpage

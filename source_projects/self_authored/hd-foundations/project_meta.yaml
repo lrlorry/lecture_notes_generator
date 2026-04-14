@@ -1,53 +1,75 @@
-# project_meta.yaml — hd-foundations 项目元数据
-# 最后更新：2026-04-14
-
-id: hd-foundations
-display_name: "High-Dimensional Foundations"
-type: self_authored
-status: pending_migration
-
-upstream: null  # 完全自主创作，无上游
-
-derived_latex:
-  main_file: null
-  latex_engine: pdflatex
-  num_chapters: null
-  estimated_pages: null
-
-# 在体系中的定位
-system_role:
-  tier: foundation              # foundation | application | engineering
-  description: >
-    体系基础层。retrieval-systems 等项目的高维几何基础来自此项目。
-    模板统一优先级最高。
-  downstream_dependencies:
-    - retrieval-systems         # 直接依赖此项目的理论
-
-# 预期涵盖的核心主题（迁移后核实）
-expected_topics:
-  - curse_of_dimensionality
-  - concentration_of_measure
-  - johnson_lindenstrauss_lemma
-  - random_projections
-  - covering_numbers
-  - metric_embeddings
-  - high_dimensional_geometry
-
-tags:
-  - high_dimensional_geometry
-  - concentration_inequalities
-  - random_projections
-  - johnson_lindenstrauss
-  - foundations
-
-template_unification_priority: 1   # 最高优先级
-
-migration:
-  status: pending
-  steps_completed: []
-  steps_remaining:
-    - copy_latex_files
-    - extract_chapter_outline
-    - extract_notation_list
-    - identify_style_samples
-    - template_audit
+schema_version: "0.2"
+project_id: hd-foundations
+project_name: "High-Dimensional Foundations"
+project_type: self_authored
+source_type: self_authored_manuscript
+authorship_status: self_authored_original
+canonical_entrypoints:
+  - source_projects/self_authored/hd-foundations/main.tex
+  - source_projects/self_authored/hd-foundations/main_detailed.tex
+origin:
+  summary: >
+    A self-authored foundational manuscript on high-dimensional geometry,
+    probability, random matrices, dimension reduction, optimization, and modern
+    links to retrieval and machine learning. The project already has both a
+    compact main edition and a detailed companion edition.
+  provenance_risk: low
+  current_state_note: >
+    This project is internally authored and does not depend on repository-local
+    course archives to establish provenance. The main provenance task is to
+    distinguish original exposition from any later imported citations or reused
+    external examples.
+upstream_materials:
+  tracking_state: no_external_upstream
+  items: []
+needs_upstream_tracking: false
+style_representativeness: high
+reusable_as_knowledge_source: primary
+reusable_as_structure_source: primary
+reusable_as_house_style_source: candidate
+update_frequency_guess: periodic_foundational_expansion
+editorial_role:
+  primary_function:
+    - mathematical_rigor_source
+    - theorem_and_derivation_reference
+  strongest_for:
+    - definitions_and_theorem_skeletons
+    - proof_shaped_exposition
+    - notation_decisions_for_math_heavy_projects
+  weaker_for:
+    - global_house_style_authority
+    - long_form_style_sampling_from_detailed_expansions
+  extraction_bias:
+    prefer:
+      - compact_edition_core_sections
+      - high_signal_theorem_runs
+    avoid_by_default:
+      - repetitive_detailed_expansion_sections
+      - late_stage_duplicate_exposition
+usage_boundary:
+  allowed:
+    - mathematical_knowledge_source
+    - theorem_and_definition_structure
+    - house_style_sampling_for_foundational_exposition
+  caution:
+    - When external textbook or paper material is added later, mark it explicitly so the project does not silently become mixed-provenance.
+    - Use this project to lead notation choices for math-heavy descendants, but do not force its exact pacing onto highly applied engineering volumes.
+  required_when_reused:
+    - Preserve theorem-proof-example discipline when reusing its structure.
+    - Record cross-project notation decisions when downstream projects simplify or rename symbols.
+source_evidence:
+  - file: source_projects/self_authored/hd-foundations/main.tex
+    lines: "34-63"
+    reason: "Shows the theorem environments, box vocabulary, and notation setup used by the compact edition."
+  - file: source_projects/self_authored/hd-foundations/main.tex
+    lines: "65-85"
+    reason: "Shows the canonical compact chapter sequence and its foundational scope."
+  - file: reports/house_style.md
+    lines: "8-83"
+    reason: "Shows that self-authored projects are the intended primary input set for future house-style refinement."
+notes: >
+  This project is best treated as the repository's rigor anchor rather than as
+  the sole house-style authority. Its compact edition contains high-value
+  theorem and derivation scaffolding, but the later detailed expansion material
+  can become repetitive, so style extraction should bias toward compact
+  high-signal sections instead of treating all expanded prose as reusable.

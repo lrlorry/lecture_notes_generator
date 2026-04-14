@@ -1,0 +1,482 @@
+{
+  "sml": {
+    "project": {
+      "project_name": "Statistical Machine Learning",
+      "project_type": "course_driven",
+      "editorial_role": {
+        "primary_function": [
+          "course_knowledge_source",
+          "course_structure_reference"
+        ],
+        "strongest_for": [
+          "statistical_ml_topic_coverage",
+          "course_aligned_derivation_order"
+        ],
+        "avoid_as_default": [
+          "house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "knowledge_and_structure_reuse_after_sync"
+          ],
+          "avoid_by_default": [
+            "style_sampling_before_upstream_import_and_mapping"
+          ]
+        }
+      }
+    },
+    "advisory_only": true,
+    "backlog": {
+      "gating_status": "advisory_pilot_only",
+      "recommended_rewrite_mode": "Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only small advisory pilots tied to imported course assets.",
+      "immediate_backlog": [
+        {
+          "task_id": "should_fix-pedagogy_pass-01",
+          "priority": "P1",
+          "workstream": "pedagogy_pass",
+          "title": "Teachability lags behind content density",
+          "objective": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
+          "target_files": [
+            "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex"
+          ],
+          "depends_on": [
+            "sync_and_provenance"
+          ],
+          "success_signal": "dense sections now include motivation, recap, and why-this-matters transitions."
+        },
+        {
+          "task_id": "should_fix-rigor_scaffold-02",
+          "priority": "P1",
+          "workstream": "rigor_scaffold",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "objective": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "target_files": [
+            "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex"
+          ],
+          "depends_on": [
+            "sync_and_provenance"
+          ],
+          "success_signal": "derivation-heavy sections are clearly split into formal results versus expository narrative."
+        }
+      ],
+      "deferred_backlog": [
+        {
+          "task_id": "should_fix-example_pass-03",
+          "priority": "P1",
+          "workstream": "example_pass",
+          "title": "Example inventory is too thin for a flagship learning manuscript",
+          "objective": "Identify chapter-by-chapter example obligations and tag the best existing worked examples before adding new ones.",
+          "target_files": [
+            "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex"
+          ],
+          "depends_on": [
+            "sync_and_provenance"
+          ],
+          "success_signal": "key concepts have concrete worked examples or example obligations recorded."
+        },
+        {
+          "task_id": "should_fix-pedagogy_pass-04",
+          "priority": "P2",
+          "workstream": "pedagogy_pass",
+          "title": "Too few passages currently model top-tier explanatory rhythm",
+          "objective": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
+          "target_files": [
+            "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex"
+          ],
+          "depends_on": [
+            "sync_and_provenance"
+          ],
+          "success_signal": "dense sections now include motivation, recap, and why-this-matters transitions."
+        },
+        {
+          "task_id": "style_only-editorial_cleanup-01",
+          "priority": "P3",
+          "workstream": "editorial_cleanup",
+          "title": "Transferable style signal is thinner than the manuscript surface suggests",
+          "objective": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
+          "target_files": [
+            "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex"
+          ],
+          "depends_on": [
+            "sync_and_provenance"
+          ],
+          "success_signal": "the issue behind 'Transferable style signal is thinner than the manuscript surface suggests' no longer blocks the next rewrite phase."
+        }
+      ],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "reason": "Shows motivation-first or contrastive framing.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        },
+        {
+          "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+          "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 863 lines.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        },
+        {
+          "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+          "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 704 lines.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Use deferred tasks to shape the second wave after the first structural pass is stable.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "Statistical Machine Learning is currently in `advisory_pilot_only` mode. Its primary value remains course_knowledge_source, course_structure_reference. The backlog now contains 2 immediate tasks, 3 deferred tasks, and 3 pilot candidates."
+    }
+  },
+  "dl": {
+    "project": {
+      "project_name": "Deep Learning",
+      "project_type": "course_driven",
+      "editorial_role": {
+        "primary_function": [
+          "course_knowledge_source",
+          "course_structure_reference"
+        ],
+        "strongest_for": [
+          "deep_learning_topic_coverage",
+          "concept_to_lab_sequence_alignment"
+        ],
+        "avoid_as_default": [
+          "house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "knowledge_and_structure_reuse_after_sync"
+          ],
+          "avoid_by_default": [
+            "style_sampling_before_upstream_import_and_code_mapping"
+          ]
+        }
+      }
+    },
+    "advisory_only": true,
+    "backlog": {
+      "gating_status": "advisory_pilot_only",
+      "recommended_rewrite_mode": "Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only small advisory pilots tied to imported course assets.",
+      "immediate_backlog": [
+        {
+          "task_id": "should_fix-pedagogy_pass-01",
+          "priority": "P1",
+          "workstream": "pedagogy_pass",
+          "title": "Teachability lags behind content density",
+          "objective": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
+          "target_files": [
+            "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex"
+          ],
+          "depends_on": [
+            "sync_and_provenance"
+          ],
+          "success_signal": "dense sections now include motivation, recap, and why-this-matters transitions."
+        },
+        {
+          "task_id": "should_fix-example_pass-02",
+          "priority": "P1",
+          "workstream": "example_pass",
+          "title": "Example inventory is too thin for a flagship learning manuscript",
+          "objective": "Identify chapter-by-chapter example obligations and tag the best existing worked examples before adding new ones.",
+          "target_files": [
+            "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex"
+          ],
+          "depends_on": [
+            "sync_and_provenance"
+          ],
+          "success_signal": "key concepts have concrete worked examples or example obligations recorded."
+        }
+      ],
+      "deferred_backlog": [
+        {
+          "task_id": "should_fix-systems_bridge_pass-03",
+          "priority": "P1",
+          "workstream": "systems_bridge_pass",
+          "title": "System-facing examples may drift away from actual executable reality",
+          "objective": "Version-track the notebook and framework assumptions behind system-facing examples.",
+          "target_files": [],
+          "depends_on": [
+            "sync_and_provenance"
+          ],
+          "success_signal": "theory-to-system claims are tied to concrete mechanisms and engineering constraints."
+        },
+        {
+          "task_id": "should_fix-sync_and_provenance-04",
+          "priority": "P2",
+          "workstream": "sync_and_provenance",
+          "title": "Example fidelity cannot yet be trusted against upstream course assets",
+          "objective": "Validate examples against imported raw sources once the upstream archive is complete.",
+          "target_files": [],
+          "depends_on": [],
+          "success_signal": "raw_sources, sync_log, and source mapping are complete enough for trusted downstream review."
+        }
+      ],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        },
+        {
+          "file": "source_projects/course_driven/dl/derived_latex/09_attention_and_transformers.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Use deferred tasks to shape the second wave after the first structural pass is stable.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "Deep Learning is currently in `advisory_pilot_only` mode. Its primary value remains course_knowledge_source, course_structure_reference. The backlog now contains 2 immediate tasks, 2 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "hd-foundations": {
+    "project": {
+      "project_name": "High-Dimensional Foundations",
+      "project_type": "self_authored",
+      "editorial_role": {
+        "primary_function": [
+          "mathematical_rigor_source",
+          "theorem_and_derivation_reference"
+        ],
+        "strongest_for": [
+          "definitions_and_theorem_skeletons",
+          "proof_shaped_exposition",
+          "notation_decisions_for_math_heavy_projects"
+        ],
+        "avoid_as_default": [
+          "sole_house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "compact_edition_core_sections",
+            "high_signal_theorem_runs"
+          ],
+          "avoid_by_default": [
+            "repetitive_detailed_expansion_sections"
+          ]
+        }
+      }
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "targeted_pilot_after_blockers",
+      "recommended_rewrite_mode": "Run a rigor-first rewrite pass: notation map, theorem scaffolding, then pedagogy cleanup.",
+      "immediate_backlog": [],
+      "deferred_backlog": [],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/hd-foundations/tex/06_statistics.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Matches the project's preferred compact rigor source for reusable sampling.; Aligns with the project's theorem-first extraction bias.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        },
+        {
+          "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Keep theorem and notation cleanup ahead of pedagogy and style cleanup.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "High-Dimensional Foundations is currently in `targeted_pilot_after_blockers` mode. Its primary value remains mathematical_rigor_source, theorem_and_derivation_reference. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "retrieval-systems": {
+    "project": {
+      "project_name": "Retrieval Systems",
+      "project_type": "self_authored",
+      "editorial_role": {
+        "primary_function": [
+          "systems_knowledge_source",
+          "engineering_casebook_source"
+        ],
+        "strongest_for": [
+          "retrieval_and_ann_system_linkage",
+          "diagnostic_appendix_patterns",
+          "performance_oriented_chapter_scaffolds"
+        ],
+        "avoid_as_default": [
+          "sole_global_house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "systems_explanation_sections",
+            "execution_casebooks"
+          ],
+          "avoid_by_default": [
+            "highly_domain_specific_profiling_language_for_global_style"
+          ]
+        }
+      }
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "targeted_pilot_after_blockers",
+      "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+      "immediate_backlog": [],
+      "deferred_backlog": [],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/retrieval-systems/tex/00_preface.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        },
+        {
+          "file": "source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "Retrieval Systems is currently in `targeted_pilot_after_blockers` mode. Its primary value remains systems_knowledge_source, engineering_casebook_source. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "ai-stack": {
+    "project": {
+      "project_name": "AI Stack",
+      "project_type": "self_authored",
+      "editorial_role": {
+        "primary_function": [
+          "learning_oriented_knowledge_source",
+          "multivolume_structure_source"
+        ],
+        "strongest_for": [
+          "topic_clustered_knowledge_map",
+          "volume_level_learning_arc_design",
+          "topic_coverage_planning",
+          "engineering_facing_learning_sequences"
+        ],
+        "avoid_as_default": [
+          "fully_mature_house_style_authority"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "chapter_openings",
+            "volume_level_framing",
+            "knowledge_map_sections"
+          ],
+          "avoid_by_default": [
+            "assuming_current_chapters_are_content_complete"
+          ]
+        }
+      }
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "targeted_pilot_after_blockers",
+      "recommended_rewrite_mode": "Run a learning-first rewrite pass: notation stabilization, then examples, then motivation and recap layers.",
+      "immediate_backlog": [],
+      "deferred_backlog": [],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/ai-stack/sequential_decision.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        },
+        {
+          "file": "source_projects/self_authored/ai-stack/modern_retrieval.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "After notation cleanup, prioritize worked examples and motivation layers before prose polish.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "AI Stack is currently in `targeted_pilot_after_blockers` mode. Its primary value remains learning_oriented_knowledge_source, multivolume_structure_source. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "research-craft": {
+    "project": {
+      "project_name": "Research Craft",
+      "project_type": "self_authored",
+      "editorial_role": {
+        "primary_function": [
+          "prose_style_source",
+          "framing_and_transition_reference"
+        ],
+        "strongest_for": [
+          "chapter_openings",
+          "section_transitions",
+          "argument_flow_and_claim_discipline"
+        ],
+        "avoid_as_default": [
+          "standalone_template_for_high_density_technical_content"
+        ],
+        "extraction_bias": {
+          "prefer": [
+            "introduction_fragments",
+            "framing_passages",
+            "transition_sections"
+          ],
+          "avoid_by_default": [
+            "using_prose_strength_as_a_proxy_for_technical_depth"
+          ]
+        }
+      }
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "targeted_pilot_after_blockers",
+      "recommended_rewrite_mode": "Run a prose-framing rewrite pass: stabilize entrypoints and notation, then refine openings, transitions, and claim discipline.",
+      "immediate_backlog": [],
+      "deferred_backlog": [
+        {
+          "task_id": "style_only-style_curation-01",
+          "priority": "P3",
+          "workstream": "style_curation",
+          "title": "House-style sample pool is still too noisy",
+          "objective": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+          "target_files": [
+            "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex"
+          ],
+          "depends_on": [
+            "notation_map"
+          ],
+          "success_signal": "a small, clean set of reusable style samples exists without obvious anti-pattern bleed."
+        }
+      ],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.; Fits the project's transition-oriented editorial role.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        },
+        {
+          "file": "source_projects/self_authored/research-craft/problem_framing_and_writing/chapters/ch09_titles_abstracts_intros.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Treat framing and transitions as the main reusable asset; do not overread current prose as full technical depth.",
+        "Use deferred tasks to shape the second wave after the first structural pass is stable.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "Research Craft is currently in `targeted_pilot_after_blockers` mode. Its primary value remains prose_style_source, framing_and_transition_reference. The backlog now contains 0 immediate tasks, 1 deferred tasks, and 2 pilot candidates."
+    }
+  }
+}

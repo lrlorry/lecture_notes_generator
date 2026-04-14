@@ -1,0 +1,176 @@
+
+\chapter{机器学习评测纪律：泛化、校准、切分与选择偏差}
+
+\section{机器学习评测最大的风险：把训练成功误当研究成功}
+机器学习工作常见的错觉是：loss 降了、验证集上升了、排行榜前进了，于是认为研究成立。事实上，模型训练成功与研究结论成立之间仍隔着很长一段距离。因为评测不仅要问“有没有提升”，还要问“提升是否泛化、是否稳定、是否来自正确原因”。
+
+\section{数据切分决定你在研究什么}
+随机切分、时间切分、实体切分、域外切分，对应的是完全不同的问题。若任务面向未来预测或线上部署，却只做随机切分，结论往往过于乐观。若任务存在用户、文档、商品、会话等实体相关性，不做 group-wise split，很容易发生信息泄漏。
+
+\begin{keyidea}
+切分不是技术性小事，而是研究问题的 operationalization。你如何切分，就等于你在说“我想让模型对什么泛化”。
+\end{keyidea}
+
+\section{模型选择偏差与验证集过拟合}
+现代研究容易反复试很多超参数、训练 recipe、数据增强与随机 seed。只看最终最好结果，极易把验证集当作隐形训练集。专业做法包括：
+\begin{itemize}
+  \item 报告调参空间而非只报最好点；
+  \item 将模型选择与最终评估严格分离；
+  \item 对重要结果做多 seed 复现；
+  \item 必要时做 holdout benchmark 或外部验证。
+\end{itemize}
+没有这些措施时，“提升”很可能只是搜索出来的偶然峰值。
+
+\section{指标必须与任务目标一致}
+分类任务不应只看 accuracy；检索不应只看 recall；生成不应只看单一 lexical metric；推荐不应只看离线点击 proxy。真正成熟的 ML 评测会把主指标、辅助指标、校准指标与风险指标分层呈现。
+
+例如，一个检索系统若 recall 上升但 calibration 变差，或 reranker 使平均指标提升却恶化 minority slice，那么结果就不是单纯“更好”，而是发生了结构性 trade-off。
+
+\section{Slice 分析与群体异质性}
+平均指标是必要的，但不够。优秀 ML 论文会做 slice analysis：按长度、频次、难度、类别、域别、置信度分层，看效应是否集中在特定子群。没有 slice 的论文，很难说清楚模型到底改善了谁、牺牲了谁。
+
+\section{校准、置信与决策质量}
+很多任务并不只关心预测正确率，还关心分数是否可信。例如在检索、推荐、风险控制、医学辅助中，分数校准决定了系统能否安全下游使用。若你的方法改变了分数分布，就应当检查 calibration，而不是只看 top-1 或 top-k 指标。
+
+\section{OOD、drift 与稳健性}
+模型在分布内表现好，并不意味着面对漂移仍可靠。评测中需要区分：
+\begin{itemize}
+  \item 轻度 distribution shift；
+  \item 明显的 domain transfer；
+  \item label prior 变化；
+  \item 任务目标变化。
+\end{itemize}
+一个研究若声称“更稳健”，却没有清楚定义面对的是哪种 shift，那这个主张通常太大。
+
+\section{ML 评测中的负对照与 sanity check}
+除了强基线，还应做负对照：例如打乱标签、移除关键信息、引入不应起作用的特征、使用明显退化的 recipe。负对照的作用是确认你的 pipeline 不会无缘无故地产生“提升”。这在复杂训练栈中尤其重要。
+
+\section{从排行榜到证据链}
+优秀 ML 论文不会满足于 leaderboard，而会进一步回答：
+\begin{enumerate}
+  \item 提升来自哪里；
+  \item 在哪些 slice 上最明显；
+  \item 是否有校准或公平性代价；
+  \item 对 shift 是否敏感；
+  \item 在真实决策指标上是否值得。
+\end{enumerate}
+只有这样，评测才真正服务于研究，而不是服务于竞赛心态。
+
+\section{本章小结}
+ML 评测的核心不是跑更多数据集，而是把泛化目标、切分策略、模型选择、指标体系、群体异质性与漂移稳健性放进一条统一证据链。你要学会把“训练成功”与“研究成功”分开：前者说明模型学会了某种模式，后者才说明你真正理解了问题空间的一部分。
+
+\section{ML evaluation 的纪律与 systems evaluation 不同，但必须兼容}
+ML 研究强调数据切分、模型选择、泛化与不确定性；systems 研究强调公平对照、资源约束与测量纪律。现代 retrieval、ANN、reranking、serving 恰恰跨在两边，因此最容易出现“双重失范”：既没有守住 ML evaluation，也没有守住 systems measurement。
+
+\subsection{数据切分不是形式主义}
+训练、验证、测试的真正意义，不只是防止 overfitting，而是分离\term{方法开发}与\term{最终评估}。一旦你在测试集上反复看结果、调阈值、删点、改 benchmark，测试集就已经变成开发集。很多看似正规的实验，真正的问题不是没有 test split，而是 test split 已经被用烂了。
+
+\section{ranking metrics 的选择会塑造结论}
+Recall、NDCG、MRR、AUC、calibration、success@k、latency-at-quality，各自对应不同应用承诺。没有哪一个指标天然正确，关键是你是否把指标和决策问题对齐。比如 ANN 若只报 recall@10，但真实下游关心大 k reranking、tail latency 和 filtered constraint，那么这个指标集就过窄。
+
+\section{开发集调参资源必须披露}
+许多论文默认只披露最终最好结果，却不披露为了得到这个结果进行了多少搜索。对 adaptive、planner、learned controller 类方法尤其如此。若你的方法花了大量开发时间训练 scoring function，而 baseline 只用默认参数，比较就不完整。
+
+\section{query-level analysis 比 aggregate metric 更有研究味}
+在 retrieval 与 ranking 中，aggregate metric 往往掩盖了最有价值的结构。你应该习惯去看：哪些 query 赢，哪些 query 输，失败是否集中在某种长度、歧义、过滤强度、局部维度、候选密度。很多真正的研究问题不是从总体分数上看出来的，而是从这些 query-level 切片里看出来的。
+
+\begin{exercisebox}
+拿你当前最重要的一个 aggregate metric，强迫自己做三种切片：按 query 难度、按预算、按数据子域。若结论明显变化，就说明你真正的问题不在平均值上。
+\end{exercisebox}
+
+
+\section{评价指标不是标签，而是研究立场}
+选什么 metric，从来不是中性的。你选 recall@10 而不是 NDCG，选 AUC 而不是 calibration error，选 average latency 而不是 p99，本质上都在表达你认为什么算“好”。因此评价设计首先是立场设计。
+
+成熟研究者会主动写出：当前指标奖励了什么、忽略了什么、以及这会如何影响方法行为。比如 dense retrieval 若只追求 recall@k，模型可能会倾向于扩大候选覆盖而不顾排序细度；若只追求 top-1 accuracy，又可能牺牲整体候选质量。指标选择本身就在塑造方法空间。
+
+\section{分布迁移下的评价必须区分两件事}
+当模型在 shifted regime 里变差时，至少要区分：
+\begin{enumerate}
+  \item 是模型本身失去鲁棒性；
+  \item 还是评价协议不再贴合新环境目标。
+\end{enumerate}
+例如一个 reranker 在长文档场景中指标下降，可能是表示能力变差，也可能是原有截断长度导致 evaluation target 已经失真。若不先区分这两者，所谓 “distribution shift result” 很可能只是 evaluation mismatch。
+
+\section{校准、排序、检索质量经常被混为一谈}
+许多论文把 score 高低直接等同于排序质量，把排序质量又等同于系统价值。这是三个不同层级。校准关注分数是否可解释，排序关注相对次序是否正确，系统价值还要加上代价与约束。高水平评价章节会把它们明确分开，而不是让一个 metric 偷偷承担三种含义。
+
+\section{offline-online gap 不是一句免责声明，而是一条研究链}
+很多 ML 论文在最后一段轻描淡写地说一句“离线指标未必代表在线表现”。这远远不够。真正成熟的 evaluation 会把 offline-online gap 本身当成研究对象：到底是哪一步发生了错配，错配是由 distribution shift、decision policy、feedback loop、user interaction 还是 metric construct mismatch 造成。只有把 gap 结构化，你的 disclaimer 才会变成知识。
+
+\section{模型选择污染比你想象中更普遍}
+在复杂训练栈里，模型选择污染几乎无处不在：开发过程中反复看 test、用 benchmark leaderboard 反馈 recipe、根据 test 上的失误做数据清洗、根据 reviewer 口味调 evaluation slice。结果是，名义上的 test 早已不是 test。顶级讲义要求你对这件事极度敏感，因为一旦 test 泄漏，后续所有 improvement 叙事都会被削弱。
+
+\section{evaluation contracts：让读者知道你的分数代表什么}
+建议为每个关键评测任务写一个 evaluation contract，至少包含：
+\begin{enumerate}
+  \item 评价目标是什么；
+  \item 指标奖励什么、忽略什么；
+  \item 模型开发看过哪些数据；
+  \item 结果是否可用于部署决策；
+  \item 最强的 external validity 风险是什么。
+\end{enumerate}
+这类说明看似朴素，却是让 evaluation 从数字展示升级为研究证据的关键动作。
+\begin{definition}[Evaluation contract]
+若一个结果段落能够明确说明“当前分数是在什么 split、什么 selection budget、什么 metric stack 与什么 deployment assumption 下被测得”，并进一步限定它究竟支撑哪条 claim、不能外推到哪类 regime，我们称这个结果具备 \emph{evaluation contract}。它的作用不是替代实验，而是把实验解释权从“漂亮数字”收回到“清楚边界”。
+\end{definition}
+\begin{proposition}[没有 evaluation contract 的分数很难支撑大主张]
+若一张结果表没有明确的 evaluation contract，那么它通常最多只能证明“在某套未完全说明的协议下出现了指标差异”，却很难稳定支撑更大的研究结论，例如泛化更强、部署更值、或在更广 regime 下更可靠。
+\end{proposition}
+\begin{proof}
+分数本身只是在协议内产生的观测；真正的研究主张需要知道这些观测在何种切分、预算、指标与环境假设下成立。若 contract 缺失，读者无法判断差异究竟来自方法能力、selection budget、slice composition，还是评价协议本身的偏置。因此，缺失 evaluation contract 的结果表并不是毫无价值，而是解释半径天然受限，不足以单独承担更大的结论。
+\end{proof}
+
+\section{把 slice 当成问题发现器，而不是结果装饰}
+很多作者做 slice analysis，只是为了证明“我们在很多 slice 上也不错”。更成熟的用法是把它当作\term{问题发现器}：究竟哪些 slice 在告诉你，当前 framing 本身可能有问题。顶级论文往往不是因为所有 slice 都赢，而是因为某些 slice 清楚暴露了更有价值的新问题。
+
+\section{从 split design 到 deployment story：一份最小评测表}
+为了防止 ML evaluation 只剩下指标堆叠，建议为每个任务维护一张最小评测表：
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.18\textwidth} p{0.23\textwidth} X}
+\toprule
+维度 & 你必须写清什么 & 常见失误 \\ \midrule
+split & 随机、时间、实体或域外切分 & 用最方便的随机切分回答部署问题 \\ \midrule
+selection & 模型选择看过哪些数据、调了哪些超参 & 把验证集反复用成隐形训练集 \\ \midrule
+metric & 主指标、辅助指标、风险指标分别是什么 & 让一个平均指标偷偷承担所有含义 \\ \midrule
+slice & 至少哪三种子群必须展开 & 只在 aggregate metric 上宣布胜利 \\ \midrule
+boundary & 哪类 shift 或 budget 下不应外推 & 在摘要里把局部赢分写成普遍更优 \\ \bottomrule
+\end{tabularx}
+\end{center}
+这张表看似基础，却能快速暴露评测叙事是否已经脱离问题本身。
+
+\section{一个检索任务的 worked protocol}
+假设你在做 retrieval 或 reranking，下面是一份比“跑主表”更成熟的最小 protocol：
+\begin{enumerate}
+  \item 先明确 split 的语义：你要预测未来 query、跨域 query，还是仅在静态样本上比较排序能力；
+  \item 再明确 selection budget：baseline 与你的方法是否都允许相近量级的调参与 early stopping；
+  \item 再决定 metric stack：recall/NDCG 负责质量，ECE 或 calibration 负责分数可信度，latency 或 cost 负责部署约束；
+  \item 至少做三种 slice：head/tail、easy/hard、短/长 query；
+  \item 最后给出 boundary sentence：指出在哪个 regime 下，这个方法不值得使用或需要额外警惕。
+\end{enumerate}
+顶级课程讲义与普通经验分享最大的差别，就是它会强迫你把这五步在写作前就固定下来。
+
+\begin{warningbox}
+ML evaluation 中最危险的写法之一，是在开发阶段不断看 test 表现，却在正文里仍把 test 称为“unseen final evaluation”。这不是术语错误，而是直接伤害可信度的 protocol 失真。
+\end{warningbox}
+
+\section{校准图、风险图与价值图要分开画}
+很多论文把 calibration、ranking quality、system value 画进同一张综合图，结果谁也看不清。更成熟的做法是把三类图明确拆开：
+\begin{itemize}
+  \item \term{质量图}：说明排序或预测本身是否更准；
+  \item \term{风险图}：说明不确定性、误差尾部、minority slice 或 drift 下会发生什么；
+  \item \term{价值图}：说明在真实成本模型里是否值得部署。
+\end{itemize}
+图分得越清楚，论证越不容易偷换。
+
+\section{写结果段落时，先写 evaluation contract}
+在正文写任何主结果之前，先在自己的草稿里写一段 evaluation contract，哪怕最终不全部出现在论文里：
+\begin{quote}
+This evaluation estimates performance under \underline{what split}, rewards \underline{which behavior}, ignores \underline{which costs}, and should therefore be interpreted as evidence for \underline{which claim}, but not beyond it.
+\end{quote}
+只要你写不出这段 contract，你的结果就很可能还没有解释权。
+
+\begin{exercisebox}
+请拿你当前最重要的一个 ML 结果表，额外补做三件事：写一段 evaluation contract、画一张 boundary plot、列一张 model-selection ledger。完成后再看原来的摘要，你会更容易发现哪些句子说大了。
+\end{exercisebox}

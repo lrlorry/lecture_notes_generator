@@ -1,0 +1,107 @@
+{
+  "project": {
+    "project_name": "AI Stack",
+    "project_type": "self_authored",
+    "editorial_role": {
+      "primary_function": [
+        "learning_oriented_knowledge_source",
+        "multivolume_structure_source"
+      ],
+      "strongest_for": [
+        "topic_clustered_knowledge_map",
+        "volume_level_learning_arc_design",
+        "topic_coverage_planning",
+        "engineering_facing_learning_sequences"
+      ],
+      "avoid_as_default": [
+        "fully_mature_house_style_authority"
+      ],
+      "extraction_bias": {
+        "prefer": [
+          "chapter_openings",
+          "volume_level_framing",
+          "knowledge_map_sections"
+        ],
+        "avoid_by_default": [
+          "assuming_current_chapters_are_content_complete"
+        ]
+      }
+    }
+  },
+  "selection": {
+    "pilot_status": "ready_after_blockers",
+    "selected_pilot": {
+      "file": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+      "pilot_mode": "after_blockers",
+      "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+      "rewrite_goal": "Use this chapter to test content thickening: examples, local recaps, and clearer motivation flow.",
+      "focus_points": [
+        "chapter opening and motivation",
+        "worked examples or example obligations",
+        "local recap and transition sentences"
+      ],
+      "success_signal": "The chapter becomes learnable without relying on unstated inferential jumps.",
+      "allowed_after": [
+        "notation_map"
+      ]
+    },
+    "backup_pilots": [
+      {
+        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/casebook/09_systems_casebook.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      }
+    ],
+    "prerequisite_tasks": [
+      {
+        "task_id": "must_fix-notation_map-01",
+        "priority": "P0",
+        "workstream": "notation_map",
+        "title": "Notation consistency is not yet stable enough for cross-project inheritance",
+        "objective": "Create a project-local notation map and resolve the highest-impact macro collisions before content-level cleanup.",
+        "target_files": [],
+        "depends_on": [],
+        "success_signal": "symbol ownership and macro conventions are explicit and stable across the project."
+      },
+      {
+        "task_id": "must_fix-notation_map-02",
+        "priority": "P0",
+        "workstream": "notation_map",
+        "title": "Notation pressure may undermine proof readability",
+        "objective": "Stabilize symbol ownership before deeper theorem-level review so derivations do not silently change meaning across sections.",
+        "target_files": [],
+        "depends_on": [],
+        "success_signal": "symbol ownership and macro conventions are explicit and stable across the project."
+      }
+    ],
+    "first_rewrite_tasks": [
+      {
+        "title": "Rewrite the chapter opening around a clearer problem statement",
+        "objective": "Make the first screen tell the reader what problem the chapter solves and why it matters now.",
+        "scope": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+        "success_signal": "The opening exposes motivation, scope, and downstream payoff in a few paragraphs."
+      },
+      {
+        "title": "Insert at least one worked example or explicit example obligation",
+        "objective": "Turn abstract discussion into a concrete learning anchor.",
+        "scope": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+        "success_signal": "A reader can point to a concrete example path rather than only conceptual exposition."
+      },
+      {
+        "title": "Add local recap and transition sentences between dense sections",
+        "objective": "Reduce inferential jumps and make section boundaries easier to follow.",
+        "scope": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+        "success_signal": "Each dense section has a visible entry and exit ramp."
+      }
+    ],
+    "defer_for_now": [
+      "Defer `Teachability lags behind content density` until after prerequisite blocker workstreams are complete.",
+      "Defer `Project still sits on unresolved template drift` until after prerequisite blocker workstreams are complete.",
+      "Defer `Too few passages currently model top-tier explanatory rhythm` until after prerequisite blocker workstreams are complete."
+    ],
+    "selector_summary": "AI Stack is best treated as a learning_oriented_knowledge_source, multivolume_structure_source. The selected pilot is source_projects/self_authored/ai-stack/representation_geometry.tex, with status `ready_after_blockers`. Current style sample count is 1, so this pilot should be interpreted as a targeted rewrite experiment rather than a final house-style proof."
+  }
+}

@@ -1,0 +1,195 @@
+
+\section{高维几何：为什么空间一升维，人的直觉就开始背叛自己}
+
+高维几何的核心不是"高维里的东西更多"，而是"高维里的结构更集中"。主讲义已经把这个现象的一阶结论讲清楚了——球体积萎缩、质量跑到壳层、随机向量近乎正交。详细讲义的任务是把这些孤立现象编织成一套可以回答"为什么"和"有什么用"的统一语言。
+
+本节围绕三条主线展开。第一条是\textbf{体积与边界的对偶}：高维几何里"内部"与"表面"的权重为什么会发生根本逆转，以及这件事如何通过 Brunn--Minkowski 和等周不等式得到统一的数学刻画。第二条是\textbf{集中与近正交}：高维随机对象为什么更倾向于集中而不是扩散，以及这种集中如何同时解释薄壳现象和向量近正交现象。第三条是\textbf{复杂度的几何语言}：metric entropy、covering number 与 Gaussian width 如何把"集合有多复杂"这一模糊问题转化成可计算的量级。
+
+这三条主线不是独立的章节标题，而是相互支撑的结构：体积与边界决定了集合的几何形态，集中决定了随机对象的典型行为，复杂度语言则把前两者压成可以进入统计和优化证明的工具。后续的概率章、降维章、统计章都会反复调用这里建立的词汇。
+
+\begin{questionbox}
+\textbf{读这一章时先抓三条几何母线：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么高维里的“体积”会往边界和壳层跑，而不是均匀留在内部？
+  \item 为什么随机方向会默认近正交，集中不等式又为什么能把这种现象写成定量结论？
+  \item 当后面章节谈 sample complexity、embedding 和 recovery threshold 时，究竟是这里哪一种复杂度语言在起作用？
+\end{enumerate}
+\end{questionbox}
+
+\subsection{Brunn--Minkowski：体积不等式如何成为高维凸几何的母定理}
+
+Brunn--Minkowski 不等式的表面形式很简洁，但它能做到的事情远比外表显示的多。对非空可测集 $A,B\subset \R^n$ 及 $\lambda\in[0,1]$，不等式断言
+\[
+|\lambda A+(1-\lambda)B|^{1/n}\ge \lambda|A|^{1/n}+(1-\lambda)|B|^{1/n}.
+\]
+直觉上，它说的是体积在 $1/n$ 次方尺度下具有某种凹性：Minkowski 混合总是比线性插值更"丰满"。这与欧氏空间的实际直觉吻合——两个集合的混合体会因为它们各自带来的不同方向上的延伸而获得额外体积。
+
+这条不等式之所以是"母定理"，是因为几乎所有高维凸几何的核心结论都可以看作它的推论或变体。
+
+\textbf{等周不等式}的导出：固定体积，球的表面积最小。这可以从 Brunn--Minkowski 的微分形式导出。设 $K$ 为可测集，$B_\varepsilon$ 为半径 $\varepsilon$ 的球。外平行体 $K+B_\varepsilon = \{x: d(x,K)\le \varepsilon\}$ 满足
+\[
+|K+B_\varepsilon|^{1/n}\ge |K|^{1/n}+|B_\varepsilon|^{1/n}=|K|^{1/n}+\varepsilon\cdot\omega_n^{1/n},
+\]
+其中 $\omega_n=|B_1^n|$。展开左边 $\varepsilon\to 0$ 的一阶项，可以识别出表面积 $|\partial K|$，最终推导出
+\[
+|\partial K|\ge n\omega_n^{1/n}|K|^{(n-1)/n},
+\]
+等号当且仅当 $K$ 为球时成立。等周不等式因此不是独立命题，而是 Brunn--Minkowski 在"体积增长速率"上的一阶投影。
+
+\textbf{Prékopa--Leindler 不等式}：函数版 Brunn--Minkowski。若 $f,g,h:\R^n\to \R_{\ge 0}$ 满足 $h(\lambda x+(1-\lambda)y)\ge f(x)^\lambda g(y)^{1-\lambda}$，则 $\int h\ge (\int f)^\lambda(\int g)^{1-\lambda}$。这把集合的几何不等式升格为积分不等式，成为高斯浓缩和 log-concave 测度理论的入口。
+
+\textbf{log-concavity 的传播}：若 $\mu$ 是 $\R^n$ 上 log-concave 测度（即 $\log \mu(A)$ 在凸集上为凹的），则其 marginal 仍然 log-concave。这个令人惊叹的稳定性正是 Prékopa--Leindler 的直接推论，Brunn--Minkowski 是源头。
+
+\begin{theorem}[Brunn--Minkowski 的等体积等周推论]
+设 $K\subset \R^n$ 为可测集，$B$ 为与 $K$ 等体积的欧氏球。则对任意 $t>0$，
+\[
+|K+tB_2^n|^{1/n}\ge |K|^{1/n}+t\,\omega_n^{1/n}.
+\]
+以 $t\to 0$ 的一阶展开来看，$K$ 的各向同性等周比至少与球相同，等号当且仅当 $K$ 为球。
+\end{theorem}
+
+\begin{proofbox}
+证明骨架分四步：
+\begin{enumerate}
+\item 将 $K+tB_2^n$ 改写为 Minkowski 和 $K+tB$，其中 $B=B_2^n$；
+\item 对 $K$ 与 $tB$ 应用 Brunn--Minkowski：$|K+tB|^{1/n}\ge |K|^{1/n}+|tB|^{1/n}$；
+\item 注意 $|tB|^{1/n}=t\cdot|B|^{1/n}=t\omega_n^{1/n}$；
+\item 对 $t\to 0$ 做一阶展开，左边增量就是 $t\cdot |\partial K|/n|K|^{(n-1)/n}$，右边增量是 $t\omega_n^{1/n}$。等号在球时成立，推出等周不等式。
+\end{enumerate}
+这个证明链条展示了高维几何里一类重要推导模式：先用 Minkowski 和把"混合集合"写成代数形式，再用体积不等式控制增长速率，最后通过一阶展开提取几何含义。
+\end{proofbox}
+
+\subsection{薄壳集中与近正交：高维随机对象的默认行为}
+
+理解高维直觉最快的切入点，是从一个具体计算开始，而不是从抽象原理开始。
+
+\textbf{薄壳定理的精确版本}：设 $X\sim \cN(0,I_n)$。则 $\|X\|_2^2\sim\chi_n^2$，期望为 $n$，方差为 $2n$。因此
+\[
+\frac{\|X\|_2^2-n}{\sqrt{2n}}\xrightarrow{d}\cN(0,1),
+\]
+这意味着 $\|X\|_2$ 的典型偏差只有 $O(n^{-1/2})$ 量级。设 $r = \sqrt{n}$，则高斯向量几乎必然落在
+\[
+\Big\{x: \big|\|x\|_2-r\big|\le r\cdot C/\sqrt n\Big\}
+\]
+这样一个厚度约 $C$ 的薄壳里，而不是分布在整个球体内部。
+
+\begin{examplebox}
+\textbf{数值级验证}：取 $n=1000$。
+\begin{itemize}[leftmargin=2em]
+  \item 典型半径：$r=\sqrt{1000}\approx 31.6$。
+  \item 典型波动：$\mathrm{std}(\|X\|_2)\approx 1/\sqrt{2}\approx 0.71$，远小于 $r$。
+  \item 相对波动：$0.71/31.6\approx 2.2\%$，高维向量的范数以此精度集中。
+  \item 直觉：1000 维空间里，随机高斯向量的长度几乎是确定性的常数，而不是随机变量。
+\end{itemize}
+这种"随机变量行为接近常数"的现象，就是集中不等式要精确刻画的东西。
+\end{examplebox}
+
+\textbf{随机单位向量的近正交性}：设 $u,v$ 独立均匀分布在 $S^{n-1}$ 上。则内积 $\langle u,v\rangle$ 满足
+\[
+\E\langle u,v\rangle=0,\quad \mathrm{Var}(\langle u,v\rangle)=\frac{1}{n},
+\]
+因此 $|\langle u,v\rangle|$ 的典型量级是 $1/\sqrt{n}$。对 $n=1000$，这只有 $0.032$，即使不做任何特殊设计，两个随机方向也几乎正交。
+
+这一事实有深刻的几何含义：高维球面上，"随机"的方向默认彼此近乎不相关。因此高维中可以同时放置大量"几乎正交"的方向，而不需要精心选择。这正是 Johnson--Lindenstrauss 引理、随机特征和稀疏恢复理论的背景条件之一。
+
+\textbf{从个体集中到复杂度集中}：上面是单个向量的集中。对由多个方向组成的集合，集中会通过 union bound 或 entropy 方法传播。这里最重要的跨越是：从"单个随机变量集中"到"函数类的 supremum 集中"，后者是经验过程理论的核心，也是泛化误差、uniform deviation 和高维统计一致性的支柱。
+
+\subsection{Metric Entropy、Covering Number 与 Gaussian Width 的关系}
+
+集合的"复杂度"在高维分析里有三种主要语言，它们回答的问题不同，但相互关联。
+
+\textbf{Covering number 与 metric entropy}：$N(T,d,\varepsilon)$ 表示用 $\varepsilon$-球覆盖集合 $T$（按度量 $d$）所需的最少球数。对数 $\log N(T,d,\varepsilon)$ 称为 metric entropy。它回答的是：用有限精度离散化 $T$ 需要多少信息？在 union bound 和 chaining 证明里，covering number 控制着"取最坏情形"的代价。
+
+\textbf{Gaussian width}：$w(T)=\E\sup_{t\in T}\langle g,t\rangle$，其中 $g\sim\cN(0,I)$。它回答的是：从随机高斯方向看，这个集合有多宽？Gaussian width 天然出现在凸恢复、相变和 Gordon 定理类结论里，因为随机高斯观测在这类问题里是最自然的随机性来源。
+
+\textbf{Statistical dimension}：对凸锥 $C$，统计维数 $\delta(C)=\E\|P_C(g)\|_2^2$，其中 $P_C$ 是到 $C$ 的投影，$g\sim\cN(0,I)$。它量化了"高斯随机方向在锥上的平均能量"，在相变分析里是最直接的复杂度刻画。
+
+\textbf{三者之间的桥梁——Dudley 积分}：对高斯过程 $G_t$ （以伪度量 $d(s,t)=\sqrt{\E(G_s-G_t)^2}$ 定义），Dudley 不等式给出
+\[
+\E\sup_{t\in T}G_t\lesssim \int_0^{\diam(T)}\sqrt{\log N(T,d,\varepsilon)}\,d\varepsilon.
+\]
+左边是 Gaussian width 的形式，右边是 metric entropy 的积分。这说明两种语言之间不是孤立的，而是通过"所有分辨率上的复杂度积分"联系起来的。
+
+\begin{examplebox}
+\textbf{稀疏向量集合的 covering number}：取 $T=\{x\in\R^p:\|x\|_0\le s,\|x\|_2\le 1\}$（$s$-稀疏单位球）。
+\begin{itemize}[leftmargin=2em]
+  \item 选择支撑的方式数：$\binom{p}{s}\le (ep/s)^s$。
+  \item 固定支撑后，$s$-维单位球的 $\varepsilon$-covering number 约为 $(3/\varepsilon)^s$。
+  \item 总 covering number：$N(T,\|\cdot\|_2,\varepsilon)\lesssim (ep/s)^s\cdot(3/\varepsilon)^s$。
+  \item Metric entropy：$\log N\lesssim s\log(ep/s)+s\log(3/\varepsilon)$，即 $O(s\log(p/s))$。
+\end{itemize}
+这个对数量级直接出现在稀疏恢复的 sample complexity 里：$n\gtrsim s\log(p/s)$ 次观测足以恢复 $s$-稀疏向量。复杂度的几何（covering number）和统计边界（sample complexity）在这里完全吻合。
+\end{examplebox}
+
+\textbf{哪种语言用在哪里}：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Union bound 类证明}：优先用 covering number，因为 union bound 的费用直接是 $\log N$。
+  \item \textbf{凸恢复相变}：优先用 statistical dimension，因为它直接给出 Donoho--Tanner 型阈值。
+  \item \textbf{高斯过程的 supremum 控制}：优先用 Dudley 积分或 Gaussian width，因为 Gordon 型比较定理天然用高斯宽度表述。
+  \item \textbf{机器学习泛化界}：优先用 Rademacher complexity，但它与 Gaussian width 之间有已知的量级等价关系。
+\end{itemize}
+
+
+\subsection{球、立方体与等周直觉：极端例子怎样训练高维判断力}
+
+高维几何里最值得反复拿来校准直觉的，不是“一般集合”，而是球与立方体。球给出最强的旋转对称性，立方体给出最强的坐标独立性。很多结论究竟是在说“各向同性世界”还是“乘积世界”，只要拿这两个原型一比，判断就会立刻清楚。
+
+先看体积与半径。单位 Euclidean 球 $B_2^n$ 的体积为
+\[
+|B_2^n|=\frac{\pi^{n/2}}{\Gamma(n/2+1)}
+\approx \frac{1}{\sqrt{\pi n}}\left(\frac{2\pi e}{n}\right)^{n/2},
+\]
+因此当 $n$ 增大时，单位球体积会快速衰减；但这并不意味着“球越来越小所以没意义”，真正的含义是：若你想让球容纳与高维数据同量级的质量，就必须把半径放大到 $\sqrt n$ 量级。与之相对，立方体 $[-1,1]^n$ 的体积是 $2^n$，增长极快，但它的质量并不在“中心体块”里，而是集中在距离原点约 $\sqrt{n/3}$ 的薄层附近。于是球与立方体都在告诉你同一件事：\textbf{高维里的体积往往不在你以为的“中心区域”，而是在某个典型半径附近。}
+
+更值得注意的是，球和立方体代表了两种不同的集中机制。若 $X$ 均匀分布在立方体 $[-1,1]^n$ 上，则各坐标独立且
+\[
+\E X_i^2=\frac13,\qquad \mathrm{Var}(X_i^2)=\frac{4}{45}.
+\]
+因此
+\[
+\|X\|_2^2=\sum_{i=1}^n X_i^2
+\]
+的均值为 $n/3$，方差为 $4n/45$，从而 $\|X\|_2$ 集中在 $\sqrt{n/3}$ 附近，波动只有 $O(1)$。这是一种“坐标独立 $\Rightarrow$ 总能量集中”的机制。反过来，若 $U$ 均匀分布在球面 $S^{n-1}$ 上，则各坐标并不独立，但旋转对称性强到足以推出
+\[
+\E U_1=0,\qquad \E U_1^2=\frac1n,
+\]
+并且一维边缘近似 $\cN(0,1/n)$。这是一种“对称性 $\Rightarrow$ 单坐标很小、整体半径几乎固定”的机制。两种机制不同，但结论都在压缩同一种直觉：\textbf{高维随机对象很少均匀铺满整个可行区域，而是集中在低波动的典型层上。}
+
+\begin{examplebox}
+\textbf{两个最该背下来的数量级：}
+\begin{itemize}[leftmargin=2em]
+  \item 若 $X\sim \mathrm{Unif}([-1,1]^n)$，则 $\|X\|_2\approx \sqrt{n/3}$；例如 $n=900$ 时，典型半径约为 $17.3$，波动仍只是常数量级。
+  \item 若 $U\sim \mathrm{Unif}(S^{n-1})$，则单个坐标 $U_1$ 的典型大小约为 $1/\sqrt n$；例如 $n=900$ 时，单坐标只有约 $0.033$。
+\end{itemize}
+于是“整体长度很大”与“每个坐标都很小”完全可以同时成立。这正是高维几何最常见、也最反直觉的现象之一。
+\end{examplebox}
+
+球之所以在很多不等式里扮演最优对象，还因为它是等周问题的极值形状。高维集中不等式背后常有一条几何母线：\textbf{在给定体积或测度时，最不容易扩张边界的集合具有高度对称性。} 在 Gaussian 空间里，半空间是等周极值；在球面上，球冠是对应的极值。于是对球面上的 1-Lipschitz 函数 $f$，会有
+\[
+\Prob\big(|f(U)-\mathrm{Med}(f)|\ge t\big)\le 2e^{-c n t^2},
+\]
+这说明“维数 $n$ 直接出现在集中指数里”。换句话说，几何上的等周性质最终会变成概率上的集中不等式。
+
+\begin{warningbox}
+\textbf{三个特别常见的误解：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item “单位球体积很小，所以球不重要。”错。重要的不是绝对体积，而是典型半径、边界增长率与线性像下的稳定性。
+  \item “高维向量范数大，所以坐标也会大。”错。球面向量的每个坐标通常只有 $1/\sqrt n$，但总范数仍然是 $1$。
+  \item “立方体体积巨大，说明它比球更分散。”也不准确。立方体的质量同样集中在典型半径附近，只是这种集中来自坐标独立，而不是旋转对称。
+\end{enumerate}
+\end{warningbox}
+
+\begin{connectionbox}
+这一小节是后续三章的前置翻译器：概率章会把“典型半径”写成集中不等式；降维章会把“维数不重要、复杂度才重要”写成 JL 和 Gaussian width；统计章会把“典型层上的几何稳定性”写成 RE/RSC。若你能同时看懂球和立方体在高维里的行为，后面很多工具就不再像互不相干的技巧。
+\end{connectionbox}
+
+
+\begin{readingbox}
+几何章往下读最有价值的三个方向：
+\begin{enumerate}
+  \item \textbf{Brunn--Minkowski 到 Borell--TIS}：从体积集中到高斯过程的 Borell 不等式，这是集中不等式和几何不等式之间最重要的桥梁之一。
+  \item \textbf{Metric entropy 到 chaining}：Dudley 积分只是入口，Talagrand 的 $\gamma_2$ 泛函和 generic chaining 是更精细的语言，读完概率章后可以回来补这段。
+  \item \textbf{Gaussian width 到 restricted isometry}：在降维章和统计章里，Gaussian width 通过 Gordon 定理变成 RIP 型结论的核心工具，把几何复杂度和统计恢复条件真正连起来。
+\end{enumerate}
+\end{readingbox}
+\clearpage

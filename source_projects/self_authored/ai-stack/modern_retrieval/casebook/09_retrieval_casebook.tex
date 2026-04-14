@@ -1,0 +1,40 @@
+\chapter{Casebook：从候选生成到证据组装的三次失手}
+\chapterabstract{现代 retrieval 最难教的地方，是学生很容易把 BM25、dense、hybrid、rerank 和 RAG 看成一堆模块。本章用三个完整案例把它们串成一条 evidence chain。}
+\chapterroadmap{先看 lexical 与 dense 如何各自失手，再看 hybrid 校准如何补救，最后看 RAG 的证据组装为什么会把前面的收益重新吃掉。}
+\retrievalchapterfocus
+
+\section{案例一：Lexical Blind Spot 不是“老方法太弱”}
+一个技术问答系统查询 “segment-level shard rebalancing” 时，BM25 因为 query 用了训练数据里未出现的术语同义替换，召回结果主要是主题相近但缺少关键词的系统设计文档。dense retrieval 补进来了相关候选，但也混入一批“分布式调度”方向的泛相关文档。
+
+\begin{examplebox}[候选互补不是平均意义上的互补]
+在这个例子里，BM25 的 blind spot 来自关键词缺失，dense 的 drift 来自语义过宽。若只看单独 recall，两边都“还行”；一旦要求证据必须包含 shard rebalancing 的具体触发条件，问题就暴露了。hybrid 的价值不是把两个分数平均一下，而是保住两种不同来源的证据线索。
+\end{examplebox}
+
+\section{案例二：Hybrid 失败往往是校准失败}
+很多系统把 hybrid 简化为线性融合，但真正难的是分数的可比性。dense 分数反映语义接近程度，lexical 分数反映词项对齐与稀有性，它们的数值尺度和噪声来源完全不同。
+
+\begin{definition}[Calibration surface]
+给定 query family、候选类型与分数来源，系统把多路信号映射为统一排序决策的规则，称为该系统的 calibration surface。它不是单个权重，而是一整片随 query 条件改变的决策面。
+\end{definition}
+
+\begin{proposition}[Hybrid 的真正收益来自条件化校准]
+若不同 query family 对 lexical 与 dense 的依赖不同，那么固定融合权重通常会把一部分 query 修好，同时把另一部分 query 修坏；因此 hybrid 的长期收益主要来自条件化校准，而不是固定混合。
+\end{proposition}
+
+\begin{proof}
+不同 query family 的信号强弱不同。实体精确匹配型 query 往往更依赖 lexical，对抽象语义型 query 则 dense 更关键。固定权重无法同时适应两种分布，因此只会在平均意义上折中，而条件化校准可以按 query 类型改变决策边界。
+\end{proof}
+
+\section{案例三：RAG 会重新定义“top-$k$ 成功”}
+在一个企业知识助手中，检索 top-$k$ 已经包含正确文档，但最终回答仍然缺少合规条款。原因不是生成模型不够强，而是 packing 把包含限制条件的 chunk 压到了窗口之外。
+
+\begin{examplebox}[一个 evidence chain 的断点]
+top-$k$ 看起来成功，rerank NDCG 也不错，但 final context 里只有高层政策，没有限制条件与例外条款。最终生成模型给出了“原则正确、边界错误”的答案。这个例子说明，retrieval 课程若不把 packing 也讲进去，学生会误以为 top-$k$ 成功就等于问答成功。
+\end{examplebox}
+
+\section{为什么这三个案例必须放在一起讲}
+案例一说明候选生成阶段有互补信息；案例二说明互补信息必须经过 query-aware 校准；案例三说明就算前两步都做对了，证据组装仍可能把收益吃回去。它们共同回答的，是 retrieval pipeline 到底怎样影响最终 answer utility。
+
+\keytakeaways{现代 retrieval 不能分章孤立地学；候选生成、校准、重排和证据组装必须按同一条 evidence chain 来讲，学生才能真正理解为什么系统会在某一层坏。}
+
+\researchprompt{推荐继续扩写 query-family-aware calibration：让 hybrid、rerank 和 packing 都显式依赖 query 类型与证据粒度。}

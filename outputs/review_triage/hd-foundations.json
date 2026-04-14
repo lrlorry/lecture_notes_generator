@@ -1,0 +1,38 @@
+{
+  "project": {
+    "project_name": "High-Dimensional Foundations",
+    "project_type": "self_authored",
+    "editorial_role": {
+      "primary_function": [
+        "mathematical_rigor_source",
+        "theorem_and_derivation_reference"
+      ],
+      "strongest_for": [
+        "definitions_and_theorem_skeletons",
+        "proof_shaped_exposition",
+        "notation_decisions_for_math_heavy_projects"
+      ],
+      "avoid_as_default": [
+        "sole_house_style_authority"
+      ],
+      "extraction_bias": {
+        "prefer": [
+          "compact_edition_core_sections",
+          "high_signal_theorem_runs"
+        ],
+        "avoid_by_default": [
+          "repetitive_detailed_expansion_sections"
+        ]
+      }
+    }
+  },
+  "advisory_only": false,
+  "triage": {
+    "must_fix": [],
+    "should_fix": [],
+    "style_only": [],
+    "rewrite_readiness": "ready_for_targeted_pilot",
+    "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
+    "triage_summary": "High-Dimensional Foundations currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as mathematical_rigor_source, theorem_and_derivation_reference while the backlog is burned down."
+  }
+}

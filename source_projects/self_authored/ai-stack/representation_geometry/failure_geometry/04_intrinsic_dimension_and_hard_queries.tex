@@ -1,0 +1,130 @@
+\chapter{Local Intrinsic Dimension、Hard Query 与局部复杂度}
+\chapterabstract{LID 提供了一个比"数据整体维数"更贴近检索实践的概念：我们真正面对的不是一个统一维度的世界，而是许多局部区域各自拥有不同复杂度。hard query 常常不是因为全局模型错了，而是因为它落在局部维数高、密度稀薄、边界复杂或跨 manifold 的区域。理解 LID 是把"搜索难度"从主观感受转为可测量对象的关键。}
+\chapterroadmap{先介绍 LID 的直觉与估计器推导，再说明局部复杂度为何会转化为检索难度，接着讨论 hard query 的类型学与分桶方法，最后把这些概念连接到 ANN budget 分配、filtered retrieval 与 workload-aware planning。}
+\representationchapterfocus
+\section{为什么 hard query 会在几何上现身}
+"这个数据集是 768 维"这句话对检索帮助有限，因为 ANN 和 retrieval 的真正难点通常来自局部复杂度而不是环境维数。很多查询落在低复杂度 patch 上，附近邻域结构清晰；另一些查询则位于语义交叉口、过滤边界、分布尾部或跨域区域，邻域呈现高分叉、高不确定性和低冗余，这类查询才是系统 latency 与错误的主要来源。
+
+核心困难是：ANN 系统在设计时通常假设数据集有统一的几何性质，用同样的 ef、相同的 beam budget 处理所有查询。但若一部分查询的局部空间是低维流形片段（可以很快找到精确邻居），另一部分则是高维、高密度的"混乱区"（需要大量探索才能找到正确答案），统一预算会导致前者浪费、后者欠缺。这就是 LID 作为 query-level 诊断工具的价值所在。
+
+LID 的价值还在于它把 hardness 从定性分类变成连续可测量：给定 LID 估计，可以构建 hardness predictor、搜索预算 planner 和 curriculum sampler，将系统行为从"对所有 query 一视同仁"升级为"按局部复杂度动态分配"。
+
+\section{LID 的定义、估计与难度解释}
+
+若随机变量 $R$ 表示查询到样本的距离，则局部内在维数常定义为
+\[
+\mathrm{LID}(r)=\lim_{\epsilon\to 0}
+\frac{\log(F((1+\epsilon)r)/F(r))}{\log(1+\epsilon)},
+\]
+其中 $F(r)=\Prob(R\le r)$ 是距离的 CDF。这个定义的直觉是：若将搜索半径放大 $(1+\epsilon)$ 倍，可达点数增长的对数速率。在 $d$ 维均匀分布中，$F(r) \propto r^d$，因此 $\mathrm{LID} = d$，正好等于空间维数。
+
+常见的最大似然估计器（Hill estimator）写为
+\[
+\widehat{\mathrm{LID}}
+  = - \left(
+  \frac{1}{m}\sum_{i=1}^{m}
+  \log \frac{r_i}{r_m}
+  \right)^{-1},
+\]
+这里 $r_1\le \cdots \le r_m$ 是局部最近邻距离。这是对幂律分布的极值估计：若距离 $r$ 的密度正比于 $r^{d-1}$，则 $\log(r_i/r_m)$ 的均值倒数是 $d$ 的一致估计。
+
+理解估计器的偏置很重要：较小的 $m$ 会让估计方差大，较大的 $m$ 会把局部邻域扩展到不再"局部"的范围，从而让 LID 趋向全局维数。实践中 $m \in [10, 30]$ 是常用范围，但应报告对 $m$ 的敏感性。
+
+\begin{examplebox}
+\textbf{LID 与搜索难度的对应：示意计算}
+
+设某查询 $q$ 的 20 个最近邻距离（cosine 距离）为：
+\[
+r_1=0.10, r_2=0.12, \ldots, r_{10}=0.20, r_{11}=0.35, \ldots, r_{20}=0.65.
+\]
+在 $r_{20}=0.65$ 处，$\{r_i/r_{20}\}_{i=1}^{20}$ 的对数均值约为 $-1.1$，从而 $\widehat{\mathrm{LID}} \approx 1/1.1 \approx 0.9$。这说明该 query 的局部邻域高度线性（低维流形），半径内点数增长缓慢，很容易找到精确近邻。
+
+反之，另一个 query 的 20 个邻居距离更均匀分布在 $[0.10, 0.65]$：
+\[
+r_i \approx 0.10 + 0.028 \times (i-1), \quad i=1,\ldots,20.
+\]
+此时对数均值约为 $-0.35$，$\widehat{\mathrm{LID}} \approx 2.9$。半径放大后候选数增长更快，说明局部空间"更像三维体"，竞争者更多，找到正确邻居需要更大搜索预算。
+
+一个典型基准数据集上，easy queries 的 LID 中位数约为 5--10，hard queries 的 LID 可达 20--50+。
+\end{examplebox}
+
+\begin{definition}[Budget mismatch regret]
+给定统一搜索预算 $b$ 与按查询自适应的最优预算 $b^\star(q)$，定义预算错配遗憾为
+\[
+\mathcal R_{\mathrm{budget}}
+=
+\E_q\big[
+U(q, b^\star(q)) - U(q, b)
+\big],
+\]
+其中 $U(q,b)$ 同时衡量 query $q$ 在预算 $b$ 下的质量收益与成本。若高 LID 查询与低 LID 查询混用同一预算，则这部分遗憾通常不可忽略。
+\end{definition}
+
+\begin{proposition}[LID 异质性越强 固定预算越吃亏]
+若查询集合中存在显著的 LID 异质性，且高 LID 查询只有在更大搜索预算下才获得明显质量提升，则任何统一预算策略都会产生非零的 $\mathcal R_{\mathrm{budget}}$；此时基于 LID 的动态预算分配能减少不必要的 easy-query 浪费，并缓解 hard-query 欠搜。
+\end{proposition}
+
+\begin{proof}
+固定预算只能在 easy 与 hard 查询之间取一个折中点。若把预算设低，高 LID 查询 recall 不足；若把预算设高，低 LID 查询的额外开销又难以换来收益。只要不同 LID 分桶上的最优预算不相同，统一预算就无法同时实现两端最优，从而产生预算错配遗憾。按 LID 条件化预算，则能让资源更接近各自的最优点。
+\end{proof}
+
+\representationlocalrecap
+
+\section{估计方法与 workload 标注}
+hard query 至少应分成四类：第一类是局部竞争者很多、距离间隔很小的"排序难"（高 LID、小 margin）；第二类是正确答案极少、证据稀疏的"召回难"（低候选密度）；第三类是语义与属性交织、需要先满足 filter 再谈语义的"约束难"（低 selectivity + 高 LID）；第四类是跨域、OOD 或多跳组合带来的"分布难"。这些类型可能都表现为低 recall，但系统对策并不相同——增大 ef 能缓解第一类，扩充语料能缓解第二类，改进 planner 能缓解第三类，而对第四类则需要重新审视表示学习策略。
+
+在 ANN 里，hard query 的直接表现是：固定 ef 下 recall 下降、不同 seed 的结果波动大、beam 扩展收益递减更慢。换句话说，LID 不是只属于表示层，它会沿着搜索轨迹传导为更高预算需求、更差 early-stop 判据与更高 planner regret。
+
+一种有效的 workload-aware planner 是：先用轻量级特征（query length、embedding norm、LID estimate）训练一个 hardness predictor，再根据预测的 hardness 动态分配 ef。对 easy query（预测 LID $< 8$）用 ef $= 64$，对 medium query（$8-20$）用 ef $= 128$，对 hard query（$> 20$）用 ef $= 256$。这样在相同平均延迟下可以显著提升 hard query 的 recall，代价是对 easy query 浪费更少计算。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 估计 LID 时要报告邻居数 $m$ 的敏感性：至少比较 $m=10, 20, 30$ 的结果。
+  \item 把 high-LID query 与 error analysis 结合，而不是把 LID 当成孤立统计量。
+  \item 区分训练集点的 LID 与查询的 LID；二者不一定同分布，尤其在测试集存在分布 shift 时。
+  \item 和 margin（正负例距离差）、entropy（候选分数分布）、query length、filter selectivity 等特征联合分析 hard query。
+  \item 在 ANN 评测里单独画 high-LID 子集的 latency--recall Pareto 曲线，而不是与 easy query 混合报告。
+  \item 若使用 dynamic ef，报告 budget 节省量（相对于统一最大 ef 的 speedup）与质量损失（recall@10 相对于统一最大 ef 的 gap）。
+\end{itemize}
+\end{conceptbox}
+
+\section{何时 LID 会骗你}
+\subsection{把 LID 当成万能 hardness 指标}
+LID 很有用，但它不是一把万能锤。某些 query 很难，并不是因为局部竞争者爆炸，而是因为正例本身极少、标签缺失或过滤条件把语义近邻全部切掉。此时高 LID 可能缺席，但 query 依旧难。更稳妥的做法是把 LID 与 margin、selectivity、coverage 等量一起组成 hardness profile。
+
+同样地，低 LID 也不保证 easy。若 embedding 把真实近邻压错了方向（比如 contrastive 训练中的 false negative 被过度排斥），局部看起来很清爽，系统却可能稳定地返回错误答案。LID 描述的是局部几何复杂度，不是端到端正确性的充分条件。
+
+一个稳健的诊断流程是：先按 recall@10 把 query 分为 easy（$>0.8$）和 hard（$<0.5$），再分别计算两组的 LID、margin、density 和 filter selectivity 分布，找出 hard 组的主要特征，据此决定优先改进哪个系统组件。
+
+\subsection{估计过程被 ANN 近似本身污染}
+很多实现直接用 ANN 返回的邻居来估计 LID，这会产生闭环偏差：容易搜索的区域被估得更低维，困难区域因为召回不足反而被估错——ANN 在 hard 区域返回的是"能找到的"邻居而不是真正最近的，导致 LID 被低估。
+
+更可靠的流程是在较小子集（万级）上用 exact 邻居校准估计方法（比较 exact-LID 与 ANN-LID 的 Spearman 相关），再在大规模索引上做近似估计并加入校正偏置。若两者的 rank correlation $< 0.8$，说明 ANN 近似对 LID 估计干扰严重，需要更大的 ef 才能得到可靠估计。
+
+\section{难度估计怎样进入 planner 与 index budget}
+对 query-aware ANN 来说，LID 是很自然的预算信号。低 LID 查询可以更早停止或使用更小 ef；高 LID 查询则更适合更深 beam、更多 seeds 或后续 reranking。关键不在于 LID 本身，而在于它让"预算应该因查询而异"拥有了局部几何依据，而不是凭经验拍板。
+
+在 filtered retrieval 中，LID 还有一个更重要的作用：同一语义 query 在不同过滤条件下会暴露出不同局部复杂度。一个本来 easy 的 query，若 filter 把密集中心区裁掉，剩余候选可能突然变成稀疏且边界模糊的 tail 区域，此时 LID 会急剧上升。Planner 若忽略 filter-conditioned hardness，往往会产生很大 regret。可以定义条件化 LID：$\widehat{\mathrm{LID}}(q | f)$，只对满足 filter $f$ 的候选估计 LID，直接作为 filtered planner 的输入信号。
+
+\section*{实验与诊断清单}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 用 exact 邻居（在小子集上）估计 LID，并与 ANN 邻居估计结果做 Spearman rank correlation，验证 ANN 估计的可靠性。
+  \item 把查询按 LID 分桶（$<8$、$8$--$20$、$>20$），比较 fixed-ef recall、p95 latency 与 reranker 边际增益。
+  \item 联合分析 LID 与 filter selectivity：画 LID $\times$ selectivity 的二维热图，着色为 recall，找 failure boundary。
+  \item 比较 LID、margin、query entropy 与 query length 哪个能更准确预测动态预算带来的收益（用 feature importance 或 ablation）。
+  \item 在 large-$k$ 场景里检查高 LID 查询是否更容易发生 candidate waste（高 recall@1000 但 recall@10 差）。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 从 Hill estimator 的推导出发，解释为什么 $\widehat{\mathrm{LID}}$ 本质上在测"半径放大后竞争者增长速度"。邻居数 $m$ 越大，估计会向什么方向偏移？
+  \item 如果一个查询 LID 很高但最优答案与次优答案之间的 margin 也很大，它还一定是 hard 吗？请讨论 LID 与 margin 的关系。
+  \item 为什么用 ANN 邻居估 LID 会有闭环偏差？给出一个具体场景说明偏差的方向，并提出校准方案。
+  \item 设计一个 query planner：输入 LID 估计值与 filter selectivity，输出 ef 和是否触发 reranker 的决策。说明如何用历史 trace 数据训练这个 planner。
+  \item LID 与数据流形假设是什么关系？为什么不能简单把高 LID 等同于"没有低维结构"？给出一个高 LID 但仍有低维结构的例子。
+\end{enumerate}
+
+\keytakeaways{LID 让 hard query 从模糊感觉变成局部复杂度的可测量对象；高 LID 往往意味着近邻竞争者增长快、固定预算更容易失效；但 LID 不是万能指标，需与 margin、selectivity 和分布漂移联合分析；filter-conditioned LID 是 workload-aware planner 的重要输入信号。}
+
+\researchprompt{可以研究 online hardness estimation：在搜索过程中根据 frontier 的距离分布实时更新局部复杂度估计，而不是在查询前一次性预测，并把实时 LID 与 early stopping 判据直接结合，实现 anytime retrieval。}

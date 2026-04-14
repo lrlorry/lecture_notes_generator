@@ -1,0 +1,246 @@
+
+% Slides used:
+% - figs/week02/slide_4.jpg
+% - figs/week02/slide_9.jpg
+% - figs/week02/slide_12.jpg
+% - figs/week02/slide_15.jpg
+% - figs/week02/slide_20.jpg
+% - figs/week02/slide_26.jpg
+
+\section{从线性模型到 MLP}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}\par
+这一章是整门课第一次真正进入“可学习模型”的内部结构。它先从线性分类器开始，让你看到最简单的判别边界长什么样；再引入 logistic regression，把“硬分类”升级为“概率分类”；然后用 XOR 这样的反例逼出 hidden layer 与非线性激活，最终把我们带到 MLP。这是 Deep Learning 叙事里最关键的一次历史转折：\textbf{从线性决策走向表示学习。}
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}\par
+第一，线性分类器的优点是简单、可解释、可优化，但它的表达能力天花板也很低。\par
+第二，logistic regression 本质上仍是线性模型，只是输出从硬标签变成了概率。\par
+第三，MLP 的革命点不是“多加一层”，而是引入了\textbf{可学习的中间表示}与非线性组合。\par
+第四，XOR 不是一个玩具例子，而是说明“仅靠线性边界无法表达简单但本质的组合关系”。\par
+第五，多分类损失和梯度下降把“模型长什么样”与“模型怎么学”第一次接上了。
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}\par
+这章想解决的核心矛盾是：\textbf{简单模型易优化、易解释，但表达力弱；复杂模型表达力强，但训练与理解都会更难。}\par
+从线性分类器走到 MLP，本质上是在回答：我们怎样在保持可训练性的前提下，让模型学到非线性决策边界与层级特征组合。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{必须理解}\par
+\begin{enumerate}
+    \item \textbf{线性分类器学到的是超平面。}  
+    它把输入空间分成两半，决策边界由 \(w^\top x + b = 0\) 给出。
+    \item \textbf{logistic regression 仍然是线性模型。}  
+    sigmoid 只是把线性打分映射成 \((0,1)\) 概率，不会凭空创造非线性边界。
+    \item \textbf{XOR 逼出 hidden layer。}  
+    XOR 的意义在于：即使二维空间里极简单的逻辑关系，也无法被单个线性超平面表示。
+    \item \textbf{hidden layer 的本质是重新表示输入。}  
+    网络前面几层不是在“直接分类”，而是在构造新的坐标系，使得原来不可分的问题在新空间里变得更可分。
+    \item \textbf{激活函数是非线性的来源。}  
+    没有激活函数，再多线性层叠起来仍然等价于一个线性层。
+\end{enumerate}
+\end{mustknowbox}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}\par
+线性分类器的核心打分函数：
+\[
+a = w^\top x + b.
+\]
+
+\textbf{浅层解释}\par
+拿输入和权重做加权求和，再加一个偏置，得到分类打分。
+
+\textbf{中层解释}\par
+若 \(x,w\in\R^d\)，则 \(a\in\R\)；在多分类情形里，\(W\in\R^{K\times d}\)，输出变成 \(a\in\R^K\)。
+
+\textbf{高层解释}\par
+这个线性打分在几何上定义了超平面，在统计上定义了每个特征对判别方向的贡献，在工程上则是最基本的可学习仿射变换。
+
+logistic regression 的概率输出：
+\[
+p(y=1\mid x)=\sigma(a)=\frac{1}{1+e^{-a}}.
+\]
+
+\textbf{浅层解释}\par
+把任意实数打分压到 \(0\) 到 \(1\) 之间，解释成类别为 1 的概率。
+
+\textbf{中层解释}\par
+当 \(a\) 很大时，概率接近 \(1\)；当 \(a\) 很小时，概率接近 \(0\)；\(a=0\) 时概率为 \(0.5\)。
+
+\textbf{高层解释}\par
+sigmoid 并没有改变决策边界的位置，但它把“线性打分”转成了“概率置信度”，使模型能和似然、交叉熵与梯度优化自然接轨。
+
+MLP 的基本写法：
+\[
+h = \phi(W_1 x + b_1), \qquad
+\hat{y} = g(W_2 h + b_2).
+\]
+
+\textbf{浅层解释}\par
+先把输入映射到隐藏表示，再从隐藏表示做最终预测。
+
+\textbf{中层解释}\par
+\(W_1\) 负责从输入空间抽取中间特征，\(\phi\) 提供非线性，\(W_2\) 再把隐藏特征映到输出空间。
+
+\textbf{高层解释}\par
+隐藏层的真正作用不是“多算一步”，而是把原始输入重新编码到一个更容易分离的表征空间中。
+
+多分类 softmax：
+\[
+p(y=k\mid x)=\frac{e^{a_k}}{\sum_{j=1}^K e^{a_j}}.
+\]
+
+\textbf{浅层解释}\par
+把每个类别的打分变成归一化概率。
+
+\textbf{高层解释}\par
+softmax 把模型从“多个独立分数”变成“同一概率单纯形上的竞争性分布”，这对多分类训练非常关键。
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}\par
+\begin{itemize}
+    \item 会解释为什么 logistic regression 虽然带 sigmoid，但本质仍是线性分类器。
+    \item 会解释 XOR 为什么能逼出 hidden layer。
+    \item 会解释“没有激活函数，多层网络仍是线性层”的原因。
+    \item 会解释 MLP 为什么能被视作“先学表示，再做决策”。
+    \item 会解释多分类 softmax 与二分类 sigmoid 的关系与区别。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}\par
+\begin{itemize}
+    \item \textbf{误区 1：sigmoid 让线性模型变成非线性模型。}  
+    在输出值上是非线性的，但决策边界仍由 \(w^\top x+b=0\) 决定，所以空间上的边界仍是线性的。
+    \item \textbf{误区 2：hidden layer 只是为了“增加参数”。}  
+    不完整。更关键的是引入了中间表示与组合式特征。
+    \item \textbf{误区 3：universal approximation theorem 说明一层网络就够了。}  
+    理论上它说明足够宽的网络可以逼近很多函数；但这不等于训练容易、样本效率高，也不等于工程上最优。
+    \item \textbf{误区 4：多分类就是多个二分类拼起来。}  
+    某些设置可以这么近似，但 softmax 建立的是一个归一化的竞争分布，不完全等同于独立二分类。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}\par
+\begin{itemize}
+    \item 画图说明线性分类器、logistic regression 和 MLP 的决策边界差别。
+    \item 问：为什么 logistic regression 虽然有非线性 sigmoid，仍不能解决 XOR？
+    \item 给一个两层网络，要求说明每层在做什么表征变化。
+    \item 问：激活函数为什么是必须的？如果去掉会怎样？
+    \item 问：softmax 与 cross-entropy 为什么是自然配对？
+\end{itemize}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}\par
+今天的大模型看起来离 logistic regression 和 MLP 很远，但这里的思想依然是根基。所有现代网络都还在重复这一章的核心范式：先做线性混合，再加非线性，再堆叠层级表示。Transformer 的前馈网络本质上就是更大、更深、更稳定训练的 MLP；classification head 依然是线性投影 + softmax。可以说，\textbf{MLP 是深度学习的原型机。}
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}\par
+这一章真正完成的转折是：从“直接在输入空间上画线”走向“先把输入变成更有用的表示，再在表示空间里做决策”。
+\end{essencebox}
+
+\subsection{线性分类器：最简单也最诚实的起点}
+
+课程没有一上来就讲深网，而是先从线性分类器起步，这非常合理。因为如果你连最简单的决策边界都没看清，就很难理解后面非线性结构到底修复了什么。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week02/slide_4.jpg}
+    \caption{线性分类器的本质是超平面：把空间切成两半。}
+\end{figure}
+
+线性分类器的优点在于：可解释、可优化、计算便宜。它把“学习”压缩成寻找一个方向 \(w\) 和一个偏置 \(b\)，使正样本和负样本在这个方向上尽量分开。它的局限也同样直接：如果真实边界不是线性的，那么无论怎么调 \(w\) 和 \(b\)，模型都不可能完美表达。
+
+这一步很重要，因为它让“表达能力不足”第一次变成可见问题，而不是抽象口号。
+
+\subsection{logistic regression：从硬打分到概率输出}
+
+在线性分类器基础上，logistic regression 做了一次关键升级：它不再只输出“哪边大”，而是输出“属于某一类的概率有多大”。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figs/week02/slide_9.jpg}
+    \caption{sigmoid 的意义不是改变边界，而是把线性打分变成概率解释。}
+\end{figure}
+
+这一步的历史意义很大。因为一旦你有了概率输出，就能自然写出对数似然、交叉熵损失、梯度更新，也就把分类问题嵌进了更统一的统计学习框架里。
+
+但要小心：概率输出不等于非线性决策边界。很多学生在这里最容易误判，以为“加了 sigmoid 就已经进入深度学习”。实际上还没有。你仍然只是在一个线性打分上套了单调映射，表达能力的瓶颈并未解除。
+
+\subsection{XOR：为什么一个小例子能改变历史叙事}
+
+XOR 之所以经典，不是因为它复杂，而是因为它极其简单，却足以让单层线性模型当场失败。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.74\textwidth]{figs/week02/slide_12.jpg}
+    \caption{XOR 的意义在于：极简单的逻辑关系，也可能超出单个线性边界的表达能力。}
+\end{figure}
+
+这说明一个深刻事实：世界里的很多规律，不是“直接从原始输入到决策”的，而是“要先构造中间概念，再做组合判断”。例如 XOR 可以被理解为：先检测两个局部条件，再把它们组合成最终逻辑。这个思路一旦建立起来，hidden layer 就不再是“多余结构”，而是表达组合关系所必需的内部表示机制。
+
+\subsection{MLP：隐藏层真正隐藏了什么}
+
+MLP 的价值不是多了一层矩阵乘法，而是允许模型构造中间特征。隐藏层之所以叫 hidden，不是因为它神秘，而是因为它不直接对应标签，而是在为更终端的决策准备坐标系。
+
+\[
+h = \phi(W_1x+b_1)
+\]
+
+这一步可以理解成：原始输入 \(x\) 先被映到新的特征空间 \(h\) 中。原来在输入空间里缠在一起的数据，经过这个映射后，可能在隐藏空间里变得更线性可分。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week02/slide_15.jpg}
+    \caption{隐藏层最重要的作用不是“增加深度”，而是重写表示空间。}
+\end{figure}
+
+这就是深度学习的第一块真正基石：\textbf{学习表示，而不是只学习分类边界。}
+
+\subsection{激活函数：网络非线性从哪里来}
+
+如果没有激活函数，多个线性层叠起来仍然等价于一个线性层，因为
+\[
+W_2(W_1x+b_1)+b_2 = (W_2W_1)x + (W_2b_1+b_2).
+\]
+所以网络再深也没有意义。
+
+激活函数提供了“打破线性闭包”的能力。sigmoid、tanh、ReLU 等不同激活函数，都在回答同一个问题：\textbf{如何在不破坏可训练性的前提下引入非线性。}
+
+从课程叙事看，这里真正重要的不只是激活函数种类，而是你要明白：没有非线性，就没有深度学习的表达优势。
+
+\subsection{多分类、损失函数与学习问题的完整闭环}
+
+到这里，模型结构已经有了，但课程不会停在“网络长什么样”，而是继续往下推到“怎么学”。这就是多分类 softmax、cross-entropy 和 gradient descent 出场的原因。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figs/week02/slide_20.jpg}
+    \caption{从二分类走向多分类，本质上是把单一概率扩展为整个类别单纯形上的分布。}
+\end{figure}
+
+你可以把 softmax 看成“把一组分数压成一个总和为 1 的分布”，而 cross-entropy 则是在衡量“模型分布与目标分布之间差多少”。这一步之所以重要，是因为它让“网络表达能力”第一次和“可优化目标”严密接上。
+
+很多学生学到这里会有个误解：以为前半章在讲模型，后半章在讲优化，像两个主题。其实不是。真正的主线是：\textbf{模型结构只有在目标函数与优化路径下才能成为学习系统。}
+
+\subsection{为什么这一章是整个 DL 课程最关键的认知转折之一}
+
+这一章结束时，学生应该完成一次明显的认知升级：
+
+\begin{itemize}
+    \item 不再把分类器看成“在原始输入上直接做决定”的东西；
+    \item 开始接受“模型要先构造内部表示，再在表示上做任务”的思路；
+    \item 知道表达能力为什么是问题，也知道非线性为什么是解决方案；
+    \item 明白 softmax 与 loss 不是附属件，而是学习闭环的一部分。
+\end{itemize}
+
+如果这一步没走通，后面 backprop、CNN、Transformer 都会显得像额外负担；如果这一步走通，后面所有架构都会像自然展开。

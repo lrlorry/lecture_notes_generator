@@ -1,0 +1,63 @@
+
+\section{数据布局：AoS vs SoA、alignment、locality}
+
+\begin{logicbox}
+系统优化里，数据布局不是实现细节，而是访问模式本身。很多 ANN 代码慢，不是算法错，而是“把本来能连着读的东西切碎了”。
+\end{logicbox}
+
+\subsection{为什么数据布局常常比算法小改动更值钱}
+数据布局决定了三个关键结果：一是 SIMD 是否容易吃满，二是 cache line 是否被有效利用，三是预取器能不能猜到你接下来要什么。算法论文经常只写“节点包含向量和邻接列表”，但工程里真正要问的是：这些字段是在一个结构体里交错排布，还是拆成多块数组？热点字段是否放在前面？是否为了泛型灵活性引入了额外 indirection？
+
+\subsection{AoS vs SoA}
+AoS（Array of Structures）是“结构体数组”，SoA（Structure of Arrays）是“数组结构体”。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[draw, rounded corners, fill=blue!6, minimum width=3.8cm, minimum height=2.2cm] (aos) at (0,0) {AoS\\node0:(x,y,z,meta)\\node1:(x,y,z,meta)\\node2:(x,y,z,meta)};
+\node[draw, rounded corners, fill=orange!6, minimum width=3.8cm, minimum height=2.2cm] (soa) at (6.2,0) {SoA\\x:[x0,x1,x2]\\y:[y0,y1,y2]\\z:[z0,z1,z2]\\meta:[m0,m1,m2]};
+\end{tikzpicture}
+\caption{AoS 与 SoA 的典型对比：AoS 便于按对象操作，SoA 便于按字段批量操作。}
+\end{figure}
+
+\subsubsection{AoS 的优点与缺点}
+AoS 的优点是：代码自然，按对象访问时简单，适合“拿到一个节点，把它所有字段都看一遍”。对于图节点管理、对象语义清晰、字段经常一起使用的场景，AoS 很有表达力。但缺点也明显：如果你只想批量读其中一个字段，比如只读向量坐标或只读距离缓存，AoS 会把无关字段也一起拖进 cache line，浪费带宽，并削弱 SIMD。
+
+\subsubsection{SoA 的优点与缺点}
+SoA 则反过来：按字段连续排布，特别适合批量操作同类字段。对于 ANN，中间层面最常见的例子是：把向量数据单独成块、把节点元数据单独成块、把访问频率高的标志位做成 bitset 或紧凑数组。这样距离核读取的是连续维度数据，SIMD 和预取都更舒服。但 SoA 也有代价：如果某个逻辑必须按“对象”取出多种字段，SoA 可能带来更多地址计算与多数组访问。
+
+\subsection{ANN 中常见的混合布局}
+很多高性能 ANN 实现采用混合布局：向量数据近似 SoA 或至少紧凑连续，而图元数据、候选状态等保持更接近 AoS；或者把“热点字段”放成紧凑结构，把“冷字段”挂到旁边。其核心思想不是纯粹教条地选择 AoS 或 SoA，而是问：\textbf{热循环最常连续访问的字段是什么？}
+
+\subsection{内存对齐 alignment}
+SIMD 对齐并非神秘术语，它说的是：数据起始地址最好落在适合向量寄存器宽度的边界上，例如 32B、64B。对齐能减少跨 line 访问、简化加载指令，也让编译器更容易生成高效向量代码。对于 ANN，如果你的向量池、码本表、距离查表数组经常被大批量读取，就应该尽量对齐分配。
+
+\subsubsection{对齐与 padding}
+对齐往往伴随着 padding。比如一个结构体如果要满足 64B 对齐，可能要在末尾填充若干字节。软件工程背景的同学有时会本能地想“这样不是浪费内存吗”。是，但问题在于：对某些热点内核，换来的访存规律和 SIMD 效率往往更值。系统优化从来都是在空间、时间、复杂度之间权衡。
+
+\subsection{空间局部性与时间局部性}
+空间局部性说的是：当前访问一个地址，附近地址很可能马上也要被访问。时间局部性说的是：某个地址刚访问过，短时间内还会再被访问。ANN 中，query 本身、热门 codebook、某些阈值和小表通常有高时间局部性；连续的向量维度、压缩码串有高空间局部性；而图遍历中节点跳转则常常两种局部性都不理想。
+
+\begin{intuitbox}
+数据布局的核心不是“对象设计好不好看”，而是“热点路径上访问的一串地址，在物理上是不是也靠得近”。
+\end{intuitbox}
+
+\subsection{为什么图遍历天然 random access 多}
+图搜索的优势是能够用少量扩展接近高质量候选，但它天然带来不规则访问：下一步访问谁依赖当前节点邻居、query 和候选顺序。这意味着很难像顺序扫描一样让硬件预取器完全猜中。因此做图索引时，数据布局优化就特别关键，例如把邻接表紧凑存储、把节点向量尽量放在容易连续取出的池中、把 visited 结构做成紧凑 bitset 减少额外 miss。
+
+\subsection{visited、候选队列与辅助状态的布局}
+ANN 研究者很容易关注“索引主体”，却忽视辅助状态的布局。事实上 visited 标记、候选队列、top-$k$ 缓冲、临时距离数组，都是热路径上的常客。visited 如果用稀疏 hash set，可能比图本身更拖 cache；若用紧凑 bitmap，则更 cache-friendly。候选队列若频繁 push/pop 且内存分配不稳定，也会导致性能波动。把这些辅助结构做成固定容量、cache-friendly、线程私有的布局，通常收益很高。
+
+\subsection{批处理与数据布局协同}
+batching 的系统意义，不只是把多个 query 一起送进去，而是把原本分散在时间轴上的访问，重组为更连续、更能被 SIMD 和 cache 吃到的模式。比如同时处理一个 batch 的 query 对同一簇或同一向量块做比较，就能共享部分数据搬运成本。要做到这一点，数据布局也必须支持批量读取；否则 batch 只是让更多线程一起乱跳。
+
+\subsection{布局设计时的几个实践问题}
+第一，字段冷热分离：热点字段与冷字段是否分开。第二，节点与向量的耦合程度：把向量嵌在节点对象里，还是只保留偏移量。第三，固定长度与变长数据：邻接表是固定槽位还是变长数组，不同选择对 cache 与空间都有影响。第四，是否为常见维度或常见 $M$ 做特化布局。第五，多线程下是否会因为共享布局引入 false sharing。第六，和磁盘/SSD 页的对齐关系：内存内最优布局未必适合 SSD 页读取。
+
+\begin{engineerbox}
+当你准备改数据布局时，先画出热循环里访问地址的时间顺序图：第 1 步读什么，第 2 步读什么，第 3 步读什么。这比空泛讨论 AoS/SoA 更有用。布局设计的真正问题是：能否让这些地址在物理上尽量相邻，或至少分层合理。
+\end{engineerbox}
+
+\begin{takeawaybox}
+AoS vs SoA 不是教条选择，而是一种“访问模式显式化”的思维。ANN 的高性能实现，往往不是因为某个结构名字高级，而是因为它让 \textbf{热点字段连续、冷字段远离、辅助状态紧凑、访问路径可预测}。
+\end{takeawaybox}

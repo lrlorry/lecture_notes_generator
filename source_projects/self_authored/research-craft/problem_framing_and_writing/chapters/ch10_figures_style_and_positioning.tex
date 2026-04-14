@@ -1,0 +1,92 @@
+\chapter{图表、语言风格与 Positioning}
+
+\section{图表是论证骨架，不是结果插图}
+强论文往往可以只看图表标题和 caption 就大致看懂逻辑，因为图表本身已经承担了论证结构。弱论文则相反：图很多，但标题都很空，例如“Overall results”“Ablation study”“More analysis”。
+
+\subsection{caption 要回答什么}
+一个高质量 caption 不只是解释坐标轴，还要告诉读者：这张图的证据角色是什么、它支持哪条 claim、最重要的观察是什么。caption 写得越像结果句，整篇论文的骨架越明显。
+
+\section{语言风格：克制、锋利、对齐}
+顶级稿子的语言有一个共同点：克制。它们不用过度修饰词，不反复喊 novelty，不靠情绪推论，而是用更精确的限定词、更清晰的对比和更短的逻辑跳跃来建立可信度。锋利不等于夸张，锋利等于每一句都在推进主张。
+
+\subsection{positioning 的核心}
+Positioning 不是往自己脸上贴标签，而是明确告诉社区：你的工作到底要被拿来和哪一类工作对话。是方法论文、诊断论文、benchmark 论文、systems design 论文、learning-based controller 论文，还是 boundary-analysis 论文。定位一旦清晰，reader expectation 才会对齐。
+
+\section{不要让 related work 偷走你的 framing}
+很多作者写完 related work 后，反而把自己写成某个已有分支的次级变体。更强的做法是让 related work 为你的 framing 服务：不是“我们和大家都一样”，而是“现有工作大多解决 A，我们要解决的是 B；两者相关但不相同”。
+
+\begin{checklistbox}
+投稿前最后检查：
+\begin{enumerate}
+  \item 每张主图标题是否暴露了核心发现；
+  \item 每个 caption 是否说明图的角色；
+  \item introduction 与 results 的关键词是否一致；
+  \item related work 是否支持了你的 positioning，而不是稀释了它；
+  \item 全文是否有过度承诺但无证据支撑的形容词。
+\end{enumerate}
+\end{checklistbox}
+
+\begin{exercisebox}
+给你的当前论文做一个极端练习：把正文删到只剩标题、摘要、节标题、图标题和 caption。若读者仍能看出主张与证据链，说明骨架是硬的；若看不出来，说明 narrative 还没真正立起来。
+\end{exercisebox}
+
+
+\section{图表是论文里最接近“可直接验证”的句子}
+正文段落需要读者相信作者，但图表让读者能自己看。因此图表设计首先关乎 epistemic clarity，而不只是美观。一个好图不只是“清楚”，还应当让读者容易读出你真正想让他读出的变量关系、转折点、边界和异常。
+
+\section{图表命名要让 reviewer 不用回忆上下文}
+弱命名喜欢用“Main results”“Additional analysis”；强命名直接写出发现，例如“Planner gains concentrate in high-regret regions” 或“Tail latency rises before mean latency saturates”。命名越具体，图表越能自己站住。
+
+\section{图表计划应在写正文前完成，而不是写完后补插图}
+顶级作者往往先列出 figure program，再写正文。因为一旦图表责任清晰，论文主张就不容易漂。figure program 至少应包含：主表、机制图、边界图、风险图、协议图。没有这套程序，正文很容易一边写一边改主张。
+
+\section{caption 是最被低估的 mini-argument}
+优秀 caption 从不只是解释坐标轴。它是一个最小论证单元：告诉读者这张图的任务、最关键的观察、以及该观察支撑哪条主张。很多稿子明明有好图，却因为 caption 太弱而损失了说服力。
+
+
+\section{Figure program 应在正文成稿前先被设计出来}
+许多弱稿的问题，不是图画得不美，而是图的责任分配在写作后期才临时决定。更强的做法是先写 figure program：哪一张图负责立现象，哪一张图负责给机制，哪一张图负责写边界，哪一张图负责暴露风险，哪一张图负责说明协议或部署意义。figure program 一旦成形，正文其实只是把这套证据程序翻译成 prose。没有 figure program，作者就很容易一边写一边漂移主张。
+
+\begin{checklistbox}
+主图至少要问五次“它的角色是什么”：是立事实，还是立比较；是解释机制，还是暴露边界；是展示总体优势，还是说明代价与限制。若一张图承担了过多角色，往往说明你其实缺图；若一张图没有清楚角色，往往说明它不该出现在主文。
+\end{checklistbox}
+
+\section{Positioning 失败通常表现在读者不知道该拿什么标准来评你}
+定位最危险的状态，不是别人不同意你，而是别人不知道该怎样评价你。读者若无法判断你是在与 method、diagnosis、benchmark 还是 systems design 对话，就无法调动正确的期待，也就更容易把正常边界误判成致命缺陷。Positioning 的价值，正是在论文最前面替读者建立一把正确的尺。
+
+
+\section{一个最小 Figure Program 示例}
+figure program 最有价值的地方，在于它迫使你在写 prose 之前就决定每张主图负责什么。下面给一个适合 systems/ML diagnosis 论文的最小示意。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.12\textwidth} p{0.21\textwidth} p{0.24\textwidth} X}
+\toprule
+图号 & 证据任务 & 应回答的问题 & 常见失败 \\ \midrule
+Figure 1 & 立现象 & 问题真实存在吗，且值得单独命名吗 & 只有总体平均结果，看不见 tension \\ \midrule
+Figure 2 & 给机制或变量轴 & 失败与哪些变量共同出现 & 只给相关性，不给可解释坐标 \\ \midrule
+Figure 3 & 比较替代解释 & 真是你的解释在起作用吗 & 与 strawman 比，不与强替代解释比 \\ \midrule
+Figure 4 & 给边界与代价 & 结论在什么 regime 下成立或失效 & 只展示优势，不展示 trade-off 与 failure boundary \\ \midrule
+Figure 5 & 连接部署或方法含义 & 读者应如何据此改变决策 & 结果停留在 paper 内，没有外部意义 \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+这个表的用途，不是规定每篇论文都必须有五张图，而是让你在成稿前先检查：到底哪张图负责\enquote{立事实}，哪张图负责\enquote{立边界}。一旦两者都没有明确承担者，正文通常一定会漂。
+
+\begin{writingbox}
+caption 最稳的写法，通常由三部分组成：\textbf{这张图的角色}、\textbf{最关键观察}、\textbf{它支撑哪条 claim}。例如：\enquote{Figure 3 diagnoses where routing gains originate. Improvements concentrate in the moderate-selectivity, tight-budget regime, supporting our claim that the benefit comes from boundary-aware routing rather than global average superiority.}
+\end{writingbox}
+
+\begin{definition}[Figure program contract]
+若作者在正文成稿前，已经能为每一张主图明确写出“它负责哪一层证据、最关键观察是什么、以及它最终支撑哪条 claim”，我们称这篇稿子具备 \emph{figure program contract}。它的价值不在于增加图的数量，而在于阻止图表责任在写作后期漂移成“哪里空就塞哪里”。
+\end{definition}
+\begin{proposition}[没有 figure program contract 的论文更容易在结果段落里漂移主张]
+若一篇论文在写正文前没有先固定 figure program，那么结果章节往往会逐渐把图表从“证据节点”用成“结果展示容器”，最终表现为图的角色混乱、caption 只播报现象、而主张边界却没有明确承担者。
+\end{proposition}
+\begin{proof}
+图表是论文中最接近可直接验证的证据对象。若它们的责任在写作前没有被明确分配，作者就会在成稿过程中不断借图去承担临时冒出的论证需求：有时拿总体图去解释机制，有时拿局部分析去承担主结论，有时又把边界图挪成附录补充。这样一来，结果段落就会不断漂移，读者也更难判断每张图到底在证明什么。先固定 figure program contract，等于先固定证据程序，再让 prose 追随证据，而不是反过来让图去追已经漂移的 prose。
+\end{proof}
+
+\begin{exercisebox}
+把你当前论文的主图列成一页 figure program，不准出现 \enquote{overall results}、\enquote{more analysis}、\enquote{additional ablations} 这类空标题。若你必须依赖正文上下文才能解释图的角色，说明这张图还没有被真正设计出来。
+\end{exercisebox}

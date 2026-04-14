@@ -1,0 +1,76 @@
+
+\section{内存层次：Cache line、L1/L2/L3、miss、prefetch、带宽、TLB}
+
+\begin{logicbox}
+大多数 ANN 实现慢，不是因为乘加太慢，而是因为数据来得太慢。你以为你在“算距离”，实际上 CPU 经常在“等 cache line”。
+\end{logicbox}
+
+\subsection{为什么内存层次是 ANN 的核心背景}
+现代处理器的计算速度远高于主存延迟下降的速度，因此性能优化最重要的不是算一条指令要多久，而是数据有没有在你需要的时候已经躺在近处。对于 ANN，这一点尤其致命，因为大量索引都涉及随机访问：图结构要跳邻居、簇内搜索要读不连续的向量、PQ 要查码本和 code、磁盘索引要拉页。只要访问模式没有很好地配合 cache 层次，任何算法上的小改良都可能被 miss 开销淹没。
+
+\subsection{Cache line：数据访问的最小粒度}
+CPU 从内存搬数据，不是一口气只取你想要的那个 float，而是按 cache line 为单位搬。典型 x86 机器上 cache line 常见是 64B。也就是说，哪怕你只读 4 个字节，它也会把周围一整行搬进 cache。如果你的访问是连续的，那么后续元素会“顺手已经在 cache line 里”；如果你的访问是稀疏随机的，则每次都可能浪费大半行带宽。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\foreach \i in {0,...,7} {
+  \node[draw, minimum width=1cm, minimum height=0.8cm, fill=blue!6] (c\i) at (\i*1.05,0) {\i};
+}
+\draw[rounded corners, thick, red!70] (-0.55,-0.55) rectangle (7.95,0.55);
+\node at (3.7,1.0) {一条 64B cache line（示意）};
+\end{tikzpicture}
+\caption{你请求一个地址时，硬件通常按整条 cache line 取数。访问是否顺手利用这一整行，是局部性的核心。}
+\end{figure}
+
+对 ANN 来说，cache line 的直觉特别重要。比如图节点元数据如果只占几十字节，把它们凑紧、让高频字段落在同一行，扫描时会受益很大。相反，如果一个节点的 metadata、邻接表指针、向量地址、visited 标记分散在多个对象上，那么一次逻辑访问就会变成多次 line fetch。
+
+\subsection{L1/L2/L3：容量与延迟的阶梯}
+L1 最小但最快，L2 更大稍慢，L3 共享更大但更慢，主存再慢很多。虽然具体数字因架构而异，但一个工程上很实用的理解是：\textbf{每往下一层，你都会多付一笔数量级上的等待成本}。所以，能否把 query 本身、热点代码、热点元数据留在 L1/L2，往往决定热循环的稳定性；能否让候选批次反复利用 L3，则决定整体吞吐。
+
+\begin{intuitbox}
+你可以把 L1 想成手边桌面，L2 想成身后的抽屉，L3 想成办公室公用柜子，主存则像楼下仓库。ANN 的许多慢点，本质上就是：你每处理一个邻居，都要下楼一次。
+\end{intuitbox}
+
+\subsection{Cache miss：random access 为什么这么贵}
+Cache miss 分成很多层次，但对 ANN 最相关的是：当你要的数据不在当前 cache 层里时，硬件必须去更远处找。随机访问之所以贵，不只是多搬一次数据，而是这次 miss 往往与上一条 miss 没有可重叠性。比如 HNSW 扩展一个邻居时，下一跳要访问哪个节点，通常得等当前节点处理完后才知道地址，这导致 miss 之间缺乏规律和并行性。
+
+对比一下连续扫描和随机图遍历。连续扫描向量数组时，硬件 prefetcher 能提前嗅到模式，CPU 也能把多个加载挂起；随机图遍历则像不断翻一本没有目录、每次都从任意页跳转的书。即使单步做的算术很少，延迟也会一层层叠加。
+
+\subsection{Prefetch：提前把数据搬近}
+\subsubsection{硬件预取}
+硬件 prefetcher 擅长处理简单规律，例如线性扫描、固定步长访问。一旦模式够规则，它会在你真正需要前就把后面的 cache line 搬进来。这就是为什么 batch distance scan、顺序读 compressed codebook、分块扫描 posting list 常常特别受益。
+
+\subsubsection{软件预取}
+当访问模式稍微复杂，但你依然能提前知道未来地址时，可以使用软件预取。典型场景是图搜索中：你在处理当前候选时，已经能看到下一批邻接节点的地址，就可以在正式计算前发一个 prefetch hint。软件预取不是银弹，因为太早会污染 cache，太晚则来不及；但对于某些可批量化的 ANN 内核，它能显著缩短等待。
+
+\begin{warningbox}
+不要把 prefetch 当作救命稻草。访问模式如果本身极度不规则、且未来地址高度数据相关，prefetch 能做的很有限。系统优化的优先级仍是：先让数据布局更连续，再考虑预取；而不是用预取去掩盖糟糕的数据组织。
+\end{warningbox}
+
+\subsection{内存带宽：为什么“算得快”不等于“跑得快”}
+内存带宽是单位时间内最多能搬多少字节。若你的 ANN 内核每做一点计算就要搬大量数据，那最终瓶颈很可能是带宽，而不是 ALU。最简单的判断方式是 arithmetic intensity：
+\[
+\AI = \frac{\text{useful operations}}{\text{bytes moved}}
+\]
+如果这个比值很低，你即便把 SIMD 写得再漂亮，也可能很快被带宽顶住。比如大批量顺序扫描向量库时，向量读取量巨大，AI 可能不高；而 PQ 距离表查表后若大量运算都在 cache 内完成，AI 会更高一些。
+
+\subsection{TLB miss：虚拟地址翻译也会拖后腿}
+很多同学第一次接触 TLB miss 时会觉得“这不就是操作系统的细节吗”。其实对大索引 ANN，它经常很实际。TLB 缓存的是虚拟页到物理页的映射，如果你的工作集特别大、访问跨很多页且局部性很差，TLB 也会 miss。于是每次访问不只是查 data cache，还要额外做页表翻译。对于大图、mmap 文件、海量向量数组，这个开销会在随机访问场景下放大。
+
+\subsubsection{Huge page 的直觉}
+如果页更大，比如 2MB huge page，相同大小的数据需要的页表项更少，TLB 压力也会减轻。它不是总能让程序更快，但在大数组、顺序访问、热点大表等场景下常常有帮助。对于 ANN，如果你的索引是大块数组式组织，而不是无数零散小对象，huge page 的收益更容易出现。
+
+\subsection{缓存友好的 ANN 设计原则}
+把前面这些概念压缩成工程原则，大致有五条。第一，\textbf{让 query 常驻近 cache}：query 会被反复读，应该尽量保持在 L1/L2。第二，\textbf{把高频元数据紧凑化}：入口点、候选状态、阈值、visited bitmap 等，要尽量少跨 cache line。第三，\textbf{把能批量处理的就批量化}：无论是查询 batch，还是把邻居地址收集后再批量加载，批量通常意味着更好的 locality。第四，\textbf{尽量减少指针层数}：每多一级 indirection，就多一次潜在 miss。第五，\textbf{把“每步随机跳一次”改成“每轮集中处理一片”}，哪怕算法逻辑不变，访问模式也会好很多。
+
+\subsection{如何在 perf 里看内存问题}
+对 CPU 来说，你至少要会看：L1-dcache-load-misses、LLC-load-misses、dTLB-load-misses、stalled cycles backend、memory bandwidth counters。如果你发现 IPC 很低、branch miss 不高，但 LLC miss 和 backend stall 很高，通常就是访存瓶颈。如果顺序扫描性能不错，而图遍历性能显著掉下去，也常意味着 locality 问题比算术问题更关键。
+
+\begin{checklistbox}
+评估一个 ANN 内核的 memory 行为时，至少要问：它主要读取的是向量、码字、邻接表，还是小元数据？这些数据是连续的、分块的，还是高度随机的？工作集是否塞得进 L2/L3？TLB miss 是否异常？如果你加了 batching，cache miss 是否真的下降？
+\end{checklistbox}
+
+\begin{takeawaybox}
+内存层次的核心不是记住 L1/L2/L3 的参数，而是形成一种“数据距离感”：同样一段 ANN 逻辑，如果数据离得近、按 cache line 友好地到达，就像顺着桌面滑过去；如果数据离得远、页和 cache line 都乱飞，再漂亮的算法也会在等待中空转。
+\end{takeawaybox}

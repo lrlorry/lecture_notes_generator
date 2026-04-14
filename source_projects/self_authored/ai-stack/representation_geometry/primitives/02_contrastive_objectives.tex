@@ -1,0 +1,128 @@
+\chapter{Contrastive Learning、Alignment--Uniformity 与检索几何}
+\chapterabstract{contrastive learning 之所以对检索有力量，不是因为它听起来像 metric learning，而是因为它直接塑造了"正样本更近、负样本更远、整体分布又不过度塌缩"的几何平衡。本章把 alignment--uniformity 视角与 InfoNCE、温度、负样本分布、硬负采样统一起来讨论，并追溯每个超参数如何影响最终检索空间的几何性质。}
+\chapterroadmap{先写出 contrastive objective 的统一形式并追溯各项的几何含义，再解释 alignment 与 uniformity 的张力与量化度量，接着讨论温度、批大小与 negative mining 如何改变几何，最后把这些结论映射到 dense retrieval 与 ANN 的可搜索性。}
+\representationchapterfocus
+\section{为什么 contrastive objective 不等于更好检索}
+检索训练里最常见的误解之一，是把 contrastive objective 当作一个"默认会好用"的配方。实际上它只是一个分配几何资源的机制：你给它什么正样本、什么负样本、什么温度与批统计，它就会学出与之匹配的空间。没有所谓天然正确的 contrastive space，只有被目标函数和数据分布塑造出来的检索几何。
+
+核心难点在于，用于训练的几何目标（正样本接近、负样本远离）和真正需要的检索目标（top-$k$ 候选覆盖正确答案）之间，存在微妙但关键的错位。contrastive 训练看到的只是采样到的负样本，而检索时面对的是数十亿规模的全库。这个分布差距意味着，在批内表现完美的模型，可能在全库上制造出意想不到的 hubness、塌缩或伪分离。
+
+一个有用的直觉是：alignment 负责把语义相同或任务相关的对象压近，uniformity 负责避免所有点都挤在少数方向。alignment 太弱会导致召回松散，uniformity 太弱会导致塌缩与 hubness；二者的平衡决定了 top-$k$ 邻域究竟是可解释的语义邻域，还是仅仅被批内统计偶然推开的高维假象。
+
+\section{InfoNCE 与 alignment--uniformity 的统一表达}
+
+对一对正样本 $(q,p)$ 与负样本集合 $\mathcal N(q)$，InfoNCE 常写为
+\[
+\mathcal L_{\text{NCE}}
+  = - \log \frac{\exp(s(q,p)/\tau)}
+  {\exp(s(q,p)/\tau) + \sum_{n\in \mathcal N(q)} \exp(s(q,n)/\tau)},
+\]
+其中 $\tau$ 是温度参数。Wang \& Isola (2020) 证明当 $|\mathcal N(q)|\to\infty$ 时，InfoNCE 损失在期望意义上等价于最小化
+\[
+\mathcal L_{\text{align}} + \lambda \mathcal L_{\text{uniform}}
+\quad \text{其中} \quad
+\mathcal L_{\text{align}} = \E_{(q,p)\sim p_{\text{pos}}}\|z_q - z_p\|_2^2,
+\]
+\[
+\mathcal L_{\text{uniform}} = \log \E_{z,z'\sim p_{\text{data}}} e^{-2\|z-z'\|_2^2}.
+\]
+$\mathcal L_{\text{align}}$ 直接度量正对在球面上的均方欧氏距离，越小则正对越近；$\mathcal L_{\text{uniform}}$ 是 Gaussian kernel 均值的对数，用来衡量分布是否在球面上均匀铺开——值越低（即分布越均匀）越好。
+
+温度 $\tau$ 控制的是相对差距被放大的程度。对任意 batch 中的 logits $l_i = s(q, x_i)/\tau$，softmax 的梯度正比于 $\exp(l_i)/\sum_j \exp(l_j)$，因此 $\tau$ 很小时，梯度被最难负样本主导，模型更关注局部分离；$\tau$ 较大时，每个负样本都拿到可观的梯度，训练更像在优化全局均匀性。两者没有绝对优劣，关键看任务是否需要细粒度辨别以及负样本是否足够干净。
+
+批大小与负样本池大小也不是简单"越大越好"。更大批通常带来更强 uniformity 压力，但当负样本里混入大量语义相关却未标注的 false negatives 时，模型会学到过度排斥，导致局部几何撕裂。对检索系统而言，这类撕裂往往在多跳查询、长文档场景和跨域迁移时暴露得最明显。
+
+\begin{examplebox}
+\textbf{温度对梯度分配的影响：数值示例}
+
+设 batch 中 query $q$ 对应 1 个正样本，49 个负样本。正样本相似度 $s_+ = 0.8$，负样本均值相似度 $s_- = 0.2$。
+
+\begin{itemize}[leftmargin=2em]
+  \item $\tau = 0.07$（常用值）：$\exp(s_+/\tau) \approx e^{11.4} \approx 8.8\times10^4$，$\exp(s_-/\tau) \approx e^{2.86} \approx 17.5$。正样本在 softmax 中占比 $\approx 8.8\times10^4 / (8.8\times10^4 + 49\times17.5) \approx 99\%$，负样本梯度极小，几乎只从 hard negatives 学习。
+  \item $\tau = 0.5$：$\exp(s_+/\tau) \approx e^{1.6} \approx 4.95$，$\exp(s_-/\tau) \approx e^{0.4} \approx 1.49$。正样本占比 $\approx 4.95 / (4.95 + 49\times1.49) \approx 6.3\%$，每个负样本均拿到约 $1.4\%$ 的梯度，训练更像全局排序。
+\end{itemize}
+
+结论：$\tau = 0.07$ 把注意力集中在最难负样本上，但当 hard negatives 本身是 false negatives 时，这一聚焦会放大噪声伤害。
+\end{examplebox}
+
+\representationlocalrecap
+
+\begin{definition}[Informative negative]
+若一个负样本足够接近当前 query 的真实决策边界，能迫使模型学习更细的判别结构，同时又不是潜在正样本或几乎等价证据，我们称其为 \emph{informative negative}。它和“最难负样本”并不总是同义。
+\end{definition}
+
+\begin{proposition}[训练分布里的 contrastive 提升不自动转化为全库检索提升]
+若 negative mining 过程与真实部署工作负载分布偏离严重，或者 false negative 比例较高，则 InfoNCE 降低和批内区分能力提升，并不必然转化为全库 recall、ANN searchability 或 RAG evidence coverage 的同步改善。
+\end{proposition}
+
+\begin{proof}
+contrastive 训练只在采样到的正负对上施加几何约束。若采样负样本不能代表部署时真正竞争的候选，模型学到的边界就可能对批内有效、对全库无效；若 hard negatives 中混入大量 false negatives，模型还会把本应接近的证据强行推远，进而伤害局部邻域稳定性与大库召回。因此训练损失下降并不保证部署检索质量同步提升。
+\end{proof}
+
+\begin{example}[批内更容易，不代表全库更容易]
+设训练时每个 batch 都由同一产品域的 query 组成，hard negatives 主要来自措辞相近但答案不同的文档，因此模型很快学会在这一小块分布上把细粒度语义拉开。上线后，query 却要在跨产品、跨版本、跨文档粒度的全库里检索。此时 embedding 虽然在批内取得更低的 InfoNCE loss，却可能因为过度依赖局部 hard negatives 而把跨域近邻撕裂，导致 fixed-budget ANN recall 下降。这个例子最想强调的，不是 contrastive training 没用，而是训练几何与部署几何之间永远隔着一个 candidate universe gap。
+\end{example}
+
+\section{温度、负样本与训练动力学}
+硬负采样是 contrastive learning 的核心杠杆。随机负样本只会教模型分开容易样本，往往很快饱和；语义近但标签不同的 hard negatives 才会逼模型学习真正有用的决策边界。但 hard negative 的价值来自"接近又可区分"，不是来自"越难越好"。过多噪声硬负样本会让模型把真正相关的细粒度邻域也撕开，最终伤害 recall 与 calibration。
+
+在 dense retrieval 中，更成熟的做法通常是多阶段 negative curriculum：先用随机负样本建立粗几何，再用 BM25、旧版 retriever 或 cross-encoder 挖 hard negatives，最后引入 query-type aware 的矿工，让不同 workload 看到不同难度。这样学出来的空间不会只对某一类查询过拟合，也更容易在 ANN index 上保持稳定。
+
+对多向量模型（如 ColBERT）而言，alignment--uniformity 的平衡发生在 token 级别而不是 CLS 级别。这意味着 hard negative 挖掘必须考虑哪些 token 对的相互作用最关键，而不是只看段落级分数。同样地，uniformity 压力若施加在 token 分布上，可能会让模型把句式、虚词等模板化 token 均匀地铺开，而不是把语义负载更大的实词铺开——这是多向量 contrastive 训练独有的失效路径。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 记录 temperature、batch size 与 effective negative pool，不要只在论文正文里写 loss 名称。
+  \item 把 false negative 分析做成单独表格，尤其在问答、法律、医学和长文检索里。
+  \item 比较 random negatives、BM25 negatives、teacher negatives 和 in-batch negatives 的效果分解。
+  \item 检查训练后 embedding 的特征值谱：前 $d/10$ 个特征值占总方差的比例应与 uniformity loss 一起报告。
+  \item 在不同 $\tau$ 下分别测 alignment（正对均方距离）和 uniformity（kernel log-mean），用 alignment--uniformity 图而不是单个 recall 数字描述超参数敏感性。
+  \item 对不同 query family 单独评测，看看 hard-negative curriculum 是否只提升某一小类查询。
+  \item 多向量模型额外检查 token-level uniformity：高频词的 embedding 方差是否远低于低频词。
+\end{itemize}
+\end{conceptbox}
+
+\section{什么时候 alignment 和 uniformity 会反噬}
+\subsection{alignment 太强导致局部塌缩}
+当训练过度强调正样本靠近，而缺少对全局分布的均衡约束时，模型容易把很多细粒度不同但同主题的对象压缩到狭窄区域。表面上看 recall@10 可能还不错，但大 $k$、reranker 前多样性、answer coverage 与 filtered retrieval 会明显受损。
+
+这种塌缩有一个诊断标志：query embedding 和 passage embedding 的协方差矩阵的有效秩（Stable Rank = $\|\Sigma\|_F^2 / \|\Sigma\|_{\rm op}^2$）显著下降。正常训练后 stable rank 应在 $d/10$ 以上；若降至 $d/50$ 以下，说明 uniformity 已经严重不足，空间里存在塌缩的主方向。
+
+这种塌缩在 token-level late interaction 场景里尤其危险，因为多向量检索依赖局部子语义的分离；一旦 passage 的多个语义片段被压成一个平均向量，后续再用 reranker 或 generator 也很难恢复原始证据边界。
+
+\subsection{uniformity 过强导致语义撕裂}
+另一个极端是为了追求"均匀铺开"，把很多本应相邻的语义单元硬推远。其结果是空间看起来很散，但局部真实近邻被打碎，ANN 必须扩大搜索预算才能重新拼回正确候选。你会观察到 fixed-budget recall 下降、路径变长、seed 更敏感。
+
+最可靠的诊断：固定 ANN ef，比较 exact recall 与近似 recall 之间的差距。若差距大于 5\%（在正常训练的模型上通常 $<2\%$），说明 ANN 路径被语义撕裂破坏，候选之间的连通性不足。此时增大 ef 能补部分回来，但代价是延迟上升；真正的修复应该从降低 uniformity 权重或换用更 target-aware 的负样本策略入手。
+
+因此 uniformity 不是美学目标，而是任务约束下的折中。对 retrieval 来说，真正需要的是局部可排序、全局不过度各向异性，而不是每个方向都被均匀占满。
+
+\section{对比学习怎样传到候选召回}
+contrastive learning 学出的几何直接决定了 ANN 是否容易。若 hard negatives 让决策边界更清楚且局部邻域保留，HNSW 会更快进入正确子图；若训练把很多近语义样本强行拉开，ANN 需要更大的 ef 才能跨越人为裂缝。也就是说，训练阶段的温度与负样本策略，最终会体现在图搜索 budget 上。
+
+从系统角度看，这意味着 ANN index 的超参数（ef、M、ef\_construction）不应该只在固定模型上调；当你更换 negative mining 策略或 $\tau$ 时，ANN 的最优超参数也会漂移。最好的做法是把 embedding 几何指标（stable rank、alignment、uniformity）与 ANN 超参数一起纳入监控流水线。
+
+在 RAG 中，contrastive space 还决定了 chunk 与答案之间的覆盖关系。alignment 不足时相关证据进不了候选集；uniformity 失衡时，retriever 可能更偏爱"主题像但证据不完整"的 chunk。于是 generator 表面上读到了相关文档，实际上缺关键 span，最终造成 groundedness 下降。对此的系统性处理是引入 RAGAS 型的 faithfulness 指标闭环，并在发现 faithfulness 下降时优先检查 retriever 的 alignment 质量，而不是首先归咎于生成模型。
+
+\section*{实验与标注建议}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 系统扫描温度 $\tau \in \{0.05, 0.07, 0.1, 0.2, 0.5\}$，同时报告 recall@10、recall@100、alignment 均方距离与 uniformity 核均值，画 alignment--uniformity 二维图。
+  \item 用不同负样本来源（in-batch、BM25、teacher-mined）训练多个 retriever，比较它们在 large-$k$ 与 filtered retrieval 上的差异。
+  \item 报告训练过程中 stable rank 的变化曲线，看 uniformity 是否过早塌缩。
+  \item 在 teacher-mined negatives 中抽样 50 个做人工审查，统计 false negative 比例。
+  \item 比较 single-vector 与 multi-vector 模型对 alignment / uniformity 失衡的敏感度：在相同 contrastive objective 下，多向量模型的 uniformity 是否更容易失控？
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 解释温度参数为什么会改变 hardest negatives 的相对权重，并用数值例子（正负样本各一个）展示 $\tau=0.07$ 与 $\tau=0.5$ 下梯度的数量级差异。
+  \item 为什么"更大的负样本池"并不必然带来更好的检索几何？请从 false negatives 与分布偏差角度回答，并说明在什么条件下扩大负样本池反而有害。
+  \item 设计一个 alignment--uniformity 实验：列出至少 3 个可测量指标，说明如何区分"模型塌缩"与"语义撕裂"。
+  \item 讨论 curriculum negative mining 为什么比一次性挖最难负样本更稳健。请解释 loss landscape 在不同阶段的几何变化。
+  \item 把 contrastive training 与 BM25 硬负结合，你预期 hybrid 检索的哪个阶段最受益？并讨论 BM25 负样本是否天然就是"最优"的 hard negatives。
+\end{enumerate}
+
+\keytakeaways{InfoNCE 不是魔法，而是一种几何预算分配器；temperature、负样本来源与批统计共同决定 alignment 与 uniformity 的平衡；这个平衡最终会在 ANN 难度、RAG 候选覆盖和 reranking 负担上显性出现；用 stable rank 和 alignment--uniformity 图监控训练比只看 recall 更能早期发现问题。}
+
+\researchprompt{值得做的方向是把 hard-negative selection 设计成 workload-aware 过程：不是只挖最难，而是针对 head/tail/filtered/compositional queries 挖不同类型的 informative negatives，并用 query-type conditional alignment-uniformity 指标指导训练。}

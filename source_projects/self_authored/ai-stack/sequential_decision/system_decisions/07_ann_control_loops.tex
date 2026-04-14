@@ -1,0 +1,102 @@
+\chapter{把 RL/Bandit 语言落到 ANN：dynamic ef、planner selection 与 hard query}
+\chapterabstract{本章把前面所有决策工具收束到你最关心的场景：ANN 搜索。核心观点是，很多看似“参数调优”的问题，其实都可以改写为 query-aware 决策：选什么 planner、给多少预算、何时停止。}
+\chapterroadmap{先把 ANN 查询过程拆成决策点，再讨论 bandit / stopping / MDP 分别适合解决什么，最后给出研究设计建议。}
+\decisionchapterfocus
+\section{什么时候 ANN Search 应该被当成决策过程}
+HNSW 或其他 ANN 系统通常把 ef、seed、rerank depth 当作静态参数，但真实查询并不均质。easy query 在小预算下就够，hard query 则可能需要更多扩展、更多 seeds 或后续 reranking。若对所有查询使用同一预算，本质上是在做平均意义上的妥协。
+
+从决策论角度看，ANN 至少有三类问题：查询前的策略选择（如选 planner、选默认 ef 档位）；查询中的动态预算（如 frontier 不理想时增加 ef）；查询后的继续与停止（如是否追加 rerank 或补检索）。
+
+\section{ANN 查询过程的决策化建模}
+
+可将 ANN 的效用写为
+\[
+U(q,b)=\mathrm{Quality}(q,b)-\lambda \,\mathrm{Latency}(q,b),
+\]
+其中 $b$ 表示预算（如 ef、访问节点数、rerank depth）。
+对静态预算选择，可做 contextual bandit：
+\[
+b(q)=\pi(x_q).
+\]
+对搜索过程中动态调整预算，可做 stopping / MDP：
+\[
+a_t \in \{\text{continue},\text{stop},\text{increase budget}\},
+\]
+其状态包含 frontier 统计、已访问节点数、当前候选质量等。
+
+
+这套写法的价值在于，它把“dynamic ef 有没有意义”从口水战变成可实验的问题：只要不同 query 的最优预算存在显著差异，而且过程状态对边际收益有预测力，动态预算就有意义；反之，如果过程状态信息弱，静态预算就足够。
+
+更进一步，hard query 不应只被看成错误例子，而应被看成高价值预算对象：系统可以接受它们更慢，只要整体资源配置更优。
+
+\decisionlocalrecap
+
+\begin{definition}[Oracle budget curve]
+对每个 query，若我们离线扫描一系列候选预算，例如 ef、访问节点数、rerank depth，并记录对应的质量-成本点，则这些点形成的最优前沿称为该 query 的 \emph{oracle budget curve}。它不是可部署策略，但它告诉我们动态控制最多能赢多少。
+\end{definition}
+
+\begin{examplebox}[同一 ef 对 easy 和 hard query 的边际价值完全不同]
+设 easy query 在 ef=48 时就已命中关键文档，继续把 ef 提到 160 只会增加延迟；而某个 filtered hard query 在 ef=48 时只拿到通用背景文档，直到 ef=192 才第一次把受权限限制的关键文档拉进候选。若没有 oracle budget curve，系统会把这两类 query 平均掉，看不见动态预算真正该花在谁身上。
+\end{examplebox}
+
+\begin{proposition}[存在显著 oracle budget 异质性时 动态控制才值得做]
+若不同 query 的 oracle budget curve 彼此接近，则动态控制的上界收益有限；若曲线差异显著，则 query-aware budget predictor 或 process-level controller 才有明确的优化空间。
+\end{proposition}
+
+\begin{proof}
+动态控制的额外收益来自“不同 query 应该花不同预算”。若 oracle 曲线彼此接近，说明所有 query 的最优预算几乎相同，动态化只能增加系统复杂度而难以换来实质收益。只有当曲线异质性明显时，按 query 或按过程状态重新分配预算才有可量化价值。
+\end{proof}
+
+\section{ef、Beam 与 Early Stop 的控制回路}
+我建议把问题分层：第一层，用 contextual bandit 在查询前选一个初始 budget/planner；第二层，在搜索过程中基于 frontier progress、candidate diversity、distance gap 等信号决定是否继续；第三层，在检索后决定是否追加 rerank 或其他通道。这样系统既有稳健的前置决策，也有细粒度在线调整。
+
+研究设计上，最重要的是构造 oracle：对每个 query 离线扫描一系列 ef / depth，找出质量-成本最优点。然后问一个更有意义的问题：简单 query-aware 策略能逼近 oracle 到什么程度？
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 先验证 per-query 最优预算是否存在显著异质性。
+  \item 构造 oracle budget 曲线作为上界。
+  \item 把过程状态特征记录下来，如 frontier 新增收益、distance gap、visit count。
+  \item 同时报告平均性能和 regret against oracle。
+  \item 对 easy / hard / filtered / tail queries 分别分析。
+\end{itemize}
+\end{conceptbox}
+
+\section{动态策略失效的两种路径}
+\subsection{没有预算异质性，却硬做动态策略}
+如果大多数 query 的最优预算都差不多，动态策略很可能只增加复杂度而无显著收益。因此第一步不是上 RL，而是验证 query 之间是否真的存在显著的最优预算差异。
+
+没有这个证据，dynamic ef 很难成立。
+
+\subsection{状态信号太弱}
+即便存在异质性，如果搜索过程中可观察到的信号无法预测边际收益，那么在线调整也不会稳定。此时更好的做法可能是只做 query-level 预算预测，而不做过程级控制。
+
+所以你必须区分 query-before 和 query-during 两类决策。
+
+\section{ANN Control 与 Query-Aware Retrieval 的交界}
+这正是你当前方向最需要的决策语言。无论是 filtered ANN 还是 hard query，真正的问题都不是“有没有某个更聪明的 heuristic”，而是：不同 query 是否需要不同策略、不同预算、不同停止规则。
+
+一旦你把这个问题写成 regret against oracle，你的研究就从经验观察升级成系统性问题定义。
+
+\section*{实验与 Profiling 建议}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 离线回放得到 per-query oracle ef / rerank depth。
+  \item 比较固定预算、query-level predictor 和 process-level dynamic controller。
+  \item 报告 against-oracle regret、平均延迟、p95 延迟和 worst-group recall。
+  \item 分析 high-LID / filtered queries 是否更受益于动态预算。
+  \item 记录动态控制的额外开销，确保收益不是被控制成本吃掉。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 against-oracle regret 是 ANN dynamic budget 的关键指标？
+  \item 怎样判断 dynamic ef 是否值得做？
+  \item 给出一组你认为有希望的过程状态特征。
+  \item 为什么要区分 query-before 与 query-during 决策？
+  \item 如果过程信号很弱，你会如何退回更简单的方案？
+\end{enumerate}
+
+\keytakeaways{ANN 参数调优可以系统化地改写为 query-aware 决策问题；dynamic ef 的意义取决于预算异质性和状态信号强度；against-oracle regret 是最有说服力的评价语言。}
+
+\researchprompt{非常值得做的一条线是：用 exact-oracle budget 曲线定义问题，再做 lightweight dynamic controller，而不是直接上复杂 RL。}

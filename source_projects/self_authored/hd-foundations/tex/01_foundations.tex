@@ -1,0 +1,120 @@
+\section{预备基础与世界观：为什么高维理论值得系统学}
+
+\begin{logicbox}
+高维理论不是额外的一门偏门数学，而是现代机器学习、统计、优化和表示学习共享的底盘。
+\end{logicbox}
+
+\begin{questionbox}
+\textbf{把这一章当作整本书的导航页来读。} 先抓四件事：
+\begin{enumerate}[leftmargin=2.2em]
+  \item ambient、intrinsic、local 这三种维度分别在控制什么？
+  \item 稳定性、复杂度、结构、边界四个关键词为什么会反复回到每一章？
+  \item 后面哪些运行例子会反复承接这里的世界观？
+  \item 自己最容易带着哪一种低维直觉误入高维问题？
+\end{enumerate}
+\end{questionbox}
+
+\subsection{为什么高维理论会让人既害怕又着迷}
+如果你来自软件工程、机器学习或计算机视觉背景，那么第一次接触“高维理论”时常会同时出现两种情绪。一种是敬畏，因为你会感觉这里面既有几何、概率，又有统计、优化和理论计算机科学，看上去像一个非常高门槛的交叉地带。另一种是困惑，因为你可能会本能地想：高维不就是向量坐标多一点吗，为什么会单独形成一整门理论？
+
+真正的答案是：维度一旦和样本、参数、噪声一起上升，低维世界里许多“默认成立”的性质会整体失效。比如你在低维里会习惯性认为球和立方体差别不大，随机方向会各种角度乱飞，样本协方差只要样本够多就会稳定，参数变多只会让模型“更灵活一点”，优化只是算法选型问题。高维理论告诉你，这些直觉都可能错，而且错得很系统。
+
+但高维理论并不只是“坏消息学”。它同时告诉你，随机性会在聚合层面带来集中，凸性会带来秩序，稀疏和低秩等结构会把不可做的问题重新拉回可做区，随机矩阵会在谱意义上提供近似等距，甚至复杂对象在某些随机视角下会变得近欧氏。也就是说，高维不是单向变坏，而是在打碎旧直觉的同时，建立一套新的可控规律。
+
+\subsection{三种维度：ambient、intrinsic、local}
+最该最先分清的，是“维度”本身并不是一个数字，而是一族概念。Ambient dimension 是表示空间的坐标数，例如一个 768 维 embedding 或一个 $224\times224\times3$ 图像展平后的维数。它告诉你数据被放在多大的空间里，但并不一定等于任务真正的自由度。
+
+Intrinsic dimension 则试图回答：对象本身究竟有多少有效自由度。一个经典例子是低维流形嵌入高维空间。即使每个数据点是 512 维向量，如果它们大多落在一个低维曲面附近，那么真正控制复杂度的可能是那个曲面的维数而不是 512。低秩矩阵、稀疏向量、图结构变量同理，表面参数很多，但实际自由度远少于 ambient 规模。
+
+Local dimension 则更进一步提醒我们：复杂度还可能随位置和尺度变化。某些区域像细长管道，局部几乎只有一个前进方向；某些区域像开阔盆地，半径稍微放大就会涌入大量候选状态。这时，局部膨胀率、doubling behavior 或 local intrinsic dimension 会比任何全局维数更贴近真实任务难度。
+
+高维理论成熟的第一步，就是从“多少维”这种单一问法，转向“哪一种维度在控制当前问题”。
+
+\subsection{先修知识应该怎样理解，而不是怎样列目录}
+从形式上看，高维理论似乎要求很多先修：线性代数、概率论、实分析、凸分析、优化方法。但对应用背景学生来说，更重要的是把它们理解成四类基本镜头。线性代数镜头负责看方向、投影、奇异值和条件数；概率镜头负责看波动、集中、尾部和随机和；凸性镜头负责看几何秩序、对偶和可行域形状；优化镜头负责把“理论上可恢复”变成“计算上可求解”。
+
+比如当你学随机矩阵时，你会反复回到奇异值和条件数；当你学集中不等式时，你会不断使用矩母函数和尾概率；当你学 Lasso 时，你会同时用到凸集、对偶和子梯度；当你学压缩感知时，你会看到随机矩阵、锥几何和凸优化一次性全部出现。由此可见，先修知识不是散开的前置课程，而是会在每一章里重新长出来的四种视角。
+
+\subsection{为什么说高维理论的真正主题是稳定、复杂度、结构和边界}
+你可以把整门课压缩成四个反复出现的关键词。第一是稳定：当数据、噪声、采样和参数扰动发生变化时，系统的关键量是否仍然受控？范数集中、协方差集中、最小奇异值下界、RSC 条件，本质上都在回答稳定问题。第二是复杂度：对象究竟有多少可分辨状态？covering number、Gaussian width、statistical dimension 都是在给复杂度定量。第三是结构：高维对象若没有结构，通常不可恢复；稀疏、低秩、图结构、流形结构就是把有效复杂度降下来的方式。第四是边界：什么地方从成功突然进入失败，什么地方从信息可行进入计算困难，什么地方传统偏差-方差故事开始失效。相变、minimax、统计-计算差距全部属于边界语言。
+
+学完整门课以后，你最该带走的不是若干孤立定理，而是这种默认思维：一看见高维系统，就自动问它的稳定性来自哪里、复杂度由什么量控制、低复杂度结构是什么、边界卡在什么位置。
+
+\subsection{贯穿全书的运行例子}
+系统学习高维理论时，最好在脑中长期保留几个运行例子。第一个是高维线性回归，它几乎涵盖参数多于样本、正则化、RSC/RE、oracle inequality 和支持恢复。第二个是压缩感知，它把随机矩阵、凸松弛、稀疏几何和相变全部串在一起。第三个是 PCA 与低秩模型，它帮助你理解协方差集中、谱分离、信号与噪声的边界。第四个是 embedding 或表示学习，它让你始终记得 intrinsic dimension、随机投影和复杂度压缩这些概念并不是纯理论游戏，而是现实系统的底盘。
+
+有了这些运行例子，你会发现概念不再漂浮。covering number 不再只是一个定义，而是“为了在某个精度下描述稀疏向量集合，需要多少代表点”；Gaussian width 不再只是一个新名词，而是“为什么某个锥的恢复阈值和它在随机方向下的宽度有关”；RSC 也不只是一个条件，而是“虽然全空间曲率没了，但在真正可能犯错的那些方向上，损失函数仍然够弯”。
+
+\subsection{从工程背景转向理论背景时最容易踩的坑}
+第一个坑是把高维理论读成纯数学，然后因为看不到和实际系统的联系而快速失去耐心。第二个坑是反过来，只看直觉不看形式化，最后每个现象都觉得“好像懂了”，但一需要定量分析就无从下手。第三个坑是急于一次性啃完整本书，结果主线还没建立，细节先把人压垮。
+
+更稳的方法是分层：第一遍建立世界观，第二遍建立对象和工具，第三遍补证明和定量细节。对应用背景学生来说，只要顺序对，高维理论并没有想象中不可进入；真正可怕的不是难，而是乱。
+
+\begin{takeawaybox}
+预备基础这一讲真正要留下的，不是一个课程目录，而是一种新姿态：从今天开始，看到任何高维系统，都先问它的稳定性、复杂度、结构和边界。
+\end{takeawaybox}
+\clearpage
+
+\subsection*{本章学习提示：怎样判断自己是真的懂了}
+判断是否真正学懂一章，不是看自己能否复述定义，而是看自己能否独立回答以下问题。第一，若让你给一个没学过的人讲 5 分钟，你能否不依赖术语把现象讲出来？第二，若让你给一个已经学过基础的人讲 15 分钟，你能否把对象、工具和结论的因果关系讲清楚？第三，若让你继续深读文献，你是否知道应当去补哪类证明，而不是盲目乱翻？
+
+只要这三个问题有一个答不上来，通常都说明你还停留在“看过”而不是“会用”的阶段。高维理论尤其容易造成这种错觉，因为许多概念名字很新、很亮眼，但真正掌握靠的是把它们放回主线中。
+
+
+
+
+\subsection*{图解补充：三种维度、四个主题与常见误区}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, >=Latex]
+\fill[blue!8] (0,0) circle (2.2);
+\fill[orange!18] (0,0) ellipse (1.45 and 0.55);
+\draw[thick] (0,0) circle (2.2);
+\draw[thick, orange!80!black] (0,0) ellipse (1.45 and 0.55);
+\fill[red!70] (-0.9,-0.05) circle (1.8pt) node[below left=1pt, black] {};
+\fill[red!70] (-0.45,0.03) circle (1.8pt);
+\fill[red!70] (0.0,0.04) circle (1.8pt);
+\fill[red!70] (0.45,-0.02) circle (1.8pt);
+\fill[red!70] (0.9,0.01) circle (1.8pt);
+\draw[thick, red!70!black] (-1.1,0) -- (1.1,0);
+\node[align=center] at (4.2,1.5) {蓝色外球：ambient dimension\\数据被放在的外部空间};
+\node[align=center] at (4.2,0.2) {橙色薄椭圆：intrinsic dimension\\真实变化只活在较低维结构上};
+\node[align=center] at (4.2,-1.1) {红色小线段：local dimension\\在一个局部邻域里，复杂度还会继续变化};
+\end{tikzpicture}
+\caption{三种“维度”的关系：ambient 是背景舞台，intrinsic 是整体有效自由度，local 是某个局部真正的膨胀率。}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  topic/.style={draw, rounded corners=5pt, thick, minimum width=2.7cm, minimum height=1cm, align=center},
+  >=Latex, font=\small
+]
+\node[topic, fill=blue!8] (st) at (0,0) {稳定性\\什么会集中、什么会爆掉};
+\node[topic, fill=green!8] (cx) at (4.2,0) {复杂度\\到底要区分多少状态};
+\node[topic, fill=orange!10] (str) at (8.4,0) {结构\\稀疏、低秩、流形等};
+\node[topic, fill=purple!10] (bd) at (12.6,0) {边界\\什么可恢复、可计算};
+\draw[-Latex, thick] (st) -- (cx);
+\draw[-Latex, thick] (cx) -- (str);
+\draw[-Latex, thick] (str) -- (bd);
+\draw[-Latex, thick, bend left=18] (bd.north) to node[above]{现代问题会逼你回到前面重看} (st.north);
+\end{tikzpicture}
+\caption{整本讲义的四个总主题：稳定性、复杂度、结构、边界。你读任何一章，都可以问它主要在解决哪一个。}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw[thick, rounded corners=6pt] (0,0) rectangle (13,3.8);
+\node[draw, rounded corners=4pt, fill=red!8, minimum width=3.4cm, minimum height=0.95cm] at (2.2,2.9) {误区 1：高维 = 单纯坐标更多};
+\node[draw, rounded corners=4pt, fill=red!8, minimum width=3.4cm, minimum height=0.95cm] at (6.5,2.9) {误区 2：所有范数差不多};
+\node[draw, rounded corners=4pt, fill=red!8, minimum width=3.4cm, minimum height=0.95cm] at (10.8,2.9) {误区 3：只要样本多就能补救};
+\node[draw, rounded corners=4pt, fill=green!8, minimum width=3.4cm, minimum height=0.95cm] at (2.2,1.1) {修正：空间行为会整体改写};
+\node[draw, rounded corners=4pt, fill=green!8, minimum width=3.4cm, minimum height=0.95cm] at (6.5,1.1) {修正：范数编码不同几何偏好};
+\node[draw, rounded corners=4pt, fill=green!8, minimum width=3.4cm, minimum height=0.95cm] at (10.8,1.1) {修正：没有结构，样本会被复杂度吞掉};
+\draw[-Latex, thick] (2.2,2.42) -- (2.2,1.58);
+\draw[-Latex, thick] (6.5,2.42) -- (6.5,1.58);
+\draw[-Latex, thick] (10.8,2.42) -- (10.8,1.58);
+\end{tikzpicture}
+\caption{从工程背景转向高维理论时最常见的三类误区。真正的进步，不是记住新术语，而是修正世界观。}
+\end{figure}

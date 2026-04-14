@@ -1,0 +1,330 @@
+\section{Laplace Approximation and Bayesian Logistic Regression}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}
+
+这一章是 Week 3 概率分类的自然后半段。Week 3 的 logistic regression 已经把分类问题写成了概率模型，但那时主要是在做 MLE / MAP。现在进一步问：
+\[
+\text{如果我要对参数做 Bayesian inference，会发生什么？}
+\]
+
+答案是：一旦似然不再是高斯，共轭性就断了，closed-form posterior 与 predictive distribution 都不再存在。于是这章的地位非常特殊：它是这门课第一次系统引入 \emph{approximate inference}。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}
+
+\begin{itemize}
+    \item Bayesian logistic regression 的困难不在模型表达能力，而在 posterior 不再是 Gaussian。
+    \item Laplace approximation 的对象是 posterior，做法是在 MAP 点附近把 log posterior 二次化。
+    \item Hessian 的负值决定近似高斯的 precision；局部曲率越大，后验越尖锐。
+    \item 即使 posterior 近似成高斯，predictive integral 仍可能不可解析，所以还要再做一次 sigmoid-probit approximation。
+    \item 这一章真正教会我们的不是某个单一模型，而是：后验不可解析时如何继续做系统化推断。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}
+
+在回归里，
+\[
+\text{Gaussian likelihood} + \text{Gaussian prior}
+\]
+意味着 posterior 还是 Gaussian，所以一切都有 closed form。
+
+但在分类里，likelihood 变成了 Bernoulli / sigmoid 形式：
+\[
+p(y_n\mid x_n,w)=\sigma(w^\top \phi_n)^{y_n}\bigl(1-\sigma(w^\top \phi_n)\bigr)^{1-y_n}.
+\]
+
+于是新的核心矛盾变成：
+\[
+\text{我仍然想做 Bayesian inference，}
+\quad
+\text{但 posterior 与 predictive 都算不出来。}
+\]
+
+Laplace approximation 就是这章给出的第一个答案。
+\end{essencebox}
+
+\subsection{Bayesian logistic regression 到底卡在哪里}
+
+模型本身其实很自然：
+\[
+p(w)=\mathcal{N}(w\mid m_0,S_0),
+\]
+\[
+p(y\mid X,w)=\prod_{n=1}^N \sigma(w^\top\phi_n)^{y_n}\bigl(1-\sigma(w^\top\phi_n)\bigr)^{1-y_n}.
+\]
+
+因此后验只需写成
+\[
+p(w\mid y,X) \propto p(w)\,p(y\mid X,w).
+\]
+
+问题在于，右边是“高斯先验 $\times$ sigmoid likelihood 的乘积”，它不是任何简单已知分布族。于是：
+
+\begin{itemize}
+    \item 后验没有 closed form；
+    \item predictive distribution
+    \[
+    p(y_*=1\mid x_*,X,y)=\int p(y_*=1\mid x_*,w)\,p(w\mid y,X)\,dw
+    \]
+    也无法解析求出。
+\end{itemize}
+
+这说明我们已经正式进入了非共轭贝叶斯推断。
+
+\subsection{Laplace approximation 的一般形式}
+
+设有某个未归一化密度
+\[
+f(z) \propto p(z).
+\]
+如果它在 $z_0$ 附近有局部最大值，那么对 $\log f(z)$ 在 $z_0$ 处做二阶泰勒展开：
+\[
+\log f(z) \approx \log f(z_0) - \frac12 (z-z_0)^\top A (z-z_0),
+\]
+其中
+\[
+A = -\nabla\nabla \log f(z)\big|_{z=z_0}.
+\]
+
+指数化之后就得到高斯近似：
+\[
+q(z)=\mathcal{N}(z\mid z_0, A^{-1}).
+\]
+
+这就是 Laplace approximation 的本质：
+
+\begin{center}
+不是把原分布整体改造成高斯，而是在 mode 附近用高斯去逼近它的局部形状。
+\end{center}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week06a/slide_6.jpg}
+    \caption{Laplace approximation 的一般直觉：在 mode 附近用二次曲线逼近负对数密度，因此原密度被局部近似为高斯。}
+\end{figure}
+
+\subsection{把 Laplace 用到 Bayesian logistic regression}
+
+对 Bayesian logistic regression，我们近似的对象是
+\[
+p(\theta\mid y,X).
+\]
+
+先写出负对数后验：
+\[
+-\log p(\theta\mid y,X)
+=
+\frac12(\theta-m_0)^\top S_0^{-1}(\theta-m_0)
+-
+\sum_{n=1}^N\Bigl[y_n\log g_n + (1-y_n)\log(1-g_n)\Bigr] + C,
+\]
+其中
+\[
+g_n = \sigma(\theta^\top\phi_n).
+\]
+
+然后：
+
+\begin{enumerate}
+    \item 先求 MAP 点 $\theta_{\mathrm{MAP}}$；
+    \item 再算 Hessian，得到近似高斯的精度矩阵。
+\end{enumerate}
+
+于是
+\[
+p(\theta\mid y,X) \approx q(\theta)=\mathcal{N}(\theta\mid \theta_{\mathrm{MAP}}, S),
+\]
+并且
+\[
+S^{-1} = -\nabla\nabla \log p(\theta\mid y,X)\big|_{\theta=\theta_{\mathrm{MAP}}}
+= S_0^{-1} + \sum_{n=1}^N g_n(1-g_n)\phi_n\phi_n^\top.
+\]
+
+所以这一步做了两件事：
+
+\begin{itemize}
+    \item mode 告诉你后验中心在哪里；
+    \item Hessian 告诉你 mode 附近有多尖、多扁、各方向相关性如何。
+\end{itemize}
+
+\subsection{为什么这里 Laplace 往往还不错}
+
+课件特意强调，对 Bayesian logistic regression，Laplace 常常 surprisingly decent。原因不是巧合，而是这个 posterior 结构本身就比较友好：
+
+\begin{itemize}
+    \item logistic log-likelihood 是 concave 的；
+    \item 配上 Gaussian prior 后，log posterior 往往仍是单峰、比较规整的；
+    \item 当数据量变大时，posterior 还会越来越集中，局部二次近似更合理。
+\end{itemize}
+
+这背后也和 later 提到的 Bernstein--von Mises / asymptotic Gaussianity 有关系：很多平滑有限维模型，在大样本下后验会越来越像高斯。
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week06a/slide_9.jpg}
+    \caption{为什么 Laplace approximation 在 Bayesian logistic regression 中往往有效：posterior 通常是单峰而且局部曲率规整。}
+\end{figure}
+
+\subsection{Posterior 近似成高斯以后，predictive 还是卡}
+
+即使我们已经得到
+\[
+p(\theta\mid y,X) \approx \mathcal{N}(\theta\mid \theta_{\mathrm{MAP}},S),
+\]
+predictive 仍然是
+\[
+p(y_*=1\mid x_*,X,y)=\int \sigma(\theta^\top \phi(x_*))\,\mathcal{N}(\theta\mid \theta_{\mathrm{MAP}},S)\,d\theta.
+\]
+
+把
+\[
+a = \theta^\top \phi(x_*)
+\]
+当作一个随机变量，则它本身是高斯：
+\[
+a\sim \mathcal{N}(\mu_a,\sigma_a^2),
+\qquad
+\mu_a = \theta_{\mathrm{MAP}}^\top\phi(x_*),
+\qquad
+\sigma_a^2 = \phi(x_*)^\top S \phi(x_*).
+\]
+
+但问题仍在：
+\[
+\int \sigma(a)\,\mathcal{N}(a\mid \mu_a,\sigma_a^2)\,da
+\]
+还是没有简单 closed form。
+
+\subsection{第二层近似：用 probit 逼近 sigmoid}
+
+课程这里用了一个很经典的技巧：
+\[
+\sigma(a) \approx \Phi(\lambda a),
+\qquad \lambda^2 = \frac{\pi}{8},
+\]
+其中 $\Phi$ 是标准正态的 CDF，也就是 probit function。
+
+这么做的好处是，probit 和 Gaussian 积分能凑出解析结果：
+\[
+\int \sigma(a)\,\mathcal{N}(a\mid \mu,\sigma^2)\,da
+\approx
+\sigma\!\left(\kappa(\sigma^2)\mu\right),
+\qquad
+\kappa(\sigma^2)=\left(1+\frac{\pi\sigma^2}{8}\right)^{-1/2}.
+\]
+
+于是 Bayesian logistic regression 的 predictive probability 被近似成：
+\[
+p(y_*=1\mid x_*,X,y)
+\approx
+\sigma\!\left(\kappa(\sigma_a^2)\mu_a\right).
+\]
+
+这条公式非常值得背，因为它有很清楚的直觉：
+
+\begin{itemize}
+    \item 如果 $\sigma_a^2$ 很小，说明参数不确定性小，$\kappa(\sigma_a^2)\approx 1$，预测接近 plug-in 的 sigmoid；
+    \item 如果 $\sigma_a^2$ 很大，说明参数不确定性大，$\kappa(\sigma_a^2)$ 会压缩均值，分类概率更保守，更靠近 $0.5$。
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week06a/slide_12.jpg}
+    \caption{Sigmoid-probit approximation：它的作用不是改模型，而是让 predictive integral 变得可算。}
+\end{figure}
+
+\subsection{这一章真正重要的不是 logistic regression，而是 inference worldview}
+
+如果把这章只理解成“分类里又来了一堆近似公式”，就太可惜了。它真正打开的是一个更 general 的世界观：
+
+\begin{quote}
+当后验分布不可解析时，我们不必放弃 Bayesian modelling；我们可以用系统化近似推断继续向前走。
+\end{quote}
+
+Week 6 后半的 GP classification，就是把同样的问题再提升一次：不只是参数后验不可解析，而是函数后验也不可解析。Laplace 于是从参数空间，走进函数空间。
+
+\begin{memorizebox}
+\textbf{必须记住的公式}
+
+\[
+p(\theta\mid y,X) \approx \mathcal{N}(\theta\mid \theta_{\mathrm{MAP}}, S).
+\]
+
+\[
+S^{-1} = -\nabla\nabla \log p(\theta\mid y,X)\big|_{\theta=\theta_{\mathrm{MAP}}}.
+\]
+
+\[
+a = \theta^\top\phi(x_*),
+\qquad
+\mu_a = \theta_{\mathrm{MAP}}^\top\phi(x_*),
+\qquad
+\sigma_a^2 = \phi(x_*)^\top S\phi(x_*).
+\]
+
+\[
+\sigma(a) \approx \Phi(\lambda a),
+\qquad \lambda^2 = \pi/8.
+\]
+
+\[
+\int \sigma(a)\,\mathcal{N}(a\mid \mu,\sigma^2)\,da
+\approx
+\sigma\!\left(\left(1+\frac{\pi\sigma^2}{8}\right)^{-1/2}\mu\right).
+\]
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}
+
+\begin{itemize}
+    \item 解释为什么 Bayesian logistic regression 的 posterior 不是高斯、predictive 也不可解析。
+    \item 解释 Laplace approximation 的三步：找 mode、算 Hessian、写出局部高斯。
+    \item 解释 Hessian 在近似中扮演什么角色，以及为什么它给出 precision 而不是 covariance 本身。
+    \item 解释为什么 posterior 近似成高斯以后，predictive integral 仍然没有直接 closed form。
+    \item 解释 probit 近似后的 $\kappa(\sigma^2)$ 为什么会让不确定时的预测更保守。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}
+
+\begin{itemize}
+    \item Laplace approximation 不是在近似 likelihood，而是在近似 posterior。
+    \item 近似中心是 MAP，不是 posterior mean。
+    \item “posterior approximately Gaussian” 不等于 “predictive automatically closed-form”；这两个步骤是两层不同的难点。
+    \item probit approximation 不是因为 probit 更本质，而是因为它和 Gaussian 配合时积分更好算。
+    \item Laplace 是局部近似；多峰 posterior、明显偏斜 posterior 时，它可能并不靠谱。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}
+
+这章高频考点通常是：
+
+\begin{enumerate}
+    \item 解释题：为什么 Bayesian logistic regression 不像 Bayesian linear regression 那样有 closed-form posterior。
+    \item 推导题：写出 Laplace approximation 的一般形式，并指出 $A$ 是什么。
+    \item 结构题：说明 Bayesian logistic regression 的 posterior 近似与 predictive 近似各自做了什么。
+    \item 直觉题：解释 $\kappa(\sigma^2)$ 的作用，以及为什么 uncertainty 会把分类概率往 $0.5$ 拉。
+\end{enumerate}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}
+
+Laplace approximation 直到今天仍然没有过时。它常出现在 Bayesian deep learning、last-layer uncertainty、二阶近似、posterior calibration 里。当然，现代更常见的还包括 variational inference、expectation propagation、HMC / NUTS、SG-MCMC 等。
+
+但从教学角度，Laplace 的价值无可替代：它是最清楚、最直接、最能让人真正看见“后验局部形状”是什么的近似推断工具。
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}
+
+Bayesian logistic regression 的关键不是又换了一个分类模型，而是第一次逼着我们正视一个事实：一旦失去共轭性，贝叶斯推断就必须依赖近似，而 Laplace approximation 给出了最经典的第一步。
+\end{essencebox}

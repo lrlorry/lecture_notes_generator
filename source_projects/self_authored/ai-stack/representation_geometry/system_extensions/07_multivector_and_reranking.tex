@@ -1,0 +1,112 @@
+\chapter{从单向量到多向量：Late Interaction、Reranking 与表示层细粒度恢复}
+\chapterabstract{单向量表示的优点是快，但它一定会丢局部结构。多向量检索、late interaction 与 cross-encoder reranking 的本质，是在不同成本级别上恢复这部分被压缩掉的细粒度信息。本章讨论它们究竟恢复了什么，又为什么不能被简单看成"多上一层模型就行"。}
+\chapterroadmap{先说明单向量压缩的结构性损失，再写出 multi-vector 与 reranking 的统一打分形式，接着分析各层级与 ANN 的接口约束，最后讨论什么时候应在表示层而不是 rerank 层解决问题，以及如何量化每一层的边际增益。}
+\representationchapterfocus
+\section{什么时候 single-vector 已经不够}
+把整段文档压成一个向量，本质上是把多粒度证据、局部关键词、组合条件和结构关系平均到一个小表示里。这个压缩在很多任务上足够高效，却天然会损失细粒度对齐能力：文档可能整体主题相关，但关键答案 span 并不突出；也可能 query 的多个子意图分别对应文档不同位置，单向量难以同时保留。
+
+更深层的问题是，单向量模型的训练信号本身也是文档级别的，没有 token-level 的配对监督。这意味着模型学到的是"整篇文档的平均语义方向"，而不是"query 中哪个词对应文档中哪个 span"。当检索任务需要精确事实定位时，这个平均化的特性会产生系统性偏差。
+
+这就是为什么 late interaction 与 reranking 会持续有效。它们不是神秘的"二阶段黑盒"，而是在更高算力预算下，把单向量压缩掉的 token-level 或 pairwise information 部分找回来。关键问题在于：恢复多少、花多少钱、哪些错误根本恢复不了（例如正确文档根本没进候选集）。
+
+\section{统一打分形式：single-vector、multi-vector 与 conditional scoring}
+
+单向量检索通常写为
+\[
+s_{\text{sv}}(q,d)=\langle z_q,z_d\rangle.
+\]
+多向量 late interaction（以 ColBERT 为代表）可写成
+\[
+s_{\text{mv}}(q,d)=\sum_{i=1}^{|q|}\max_{j\le |d|}\langle q_i,d_j\rangle,
+\]
+其中 $q_i,d_j$ 是 token-level 向量，MaxSim 算子取每个 query token 与所有文档 token 的最大相似度，再求和。
+
+更昂贵的 cross-encoder reranking 则可表示为
+\[
+s_{\text{ce}}(q,d)=h_\phi([q;d]),
+\]
+即直接在 query--document 对上做条件化打分，$h_\phi$ 是在拼接输入上 fine-tuned 的打分头。
+
+这三个层级对应着不同的信息保留策略与计算资源需求：
+\begin{itemize}[leftmargin=2em]
+  \item 单向量：$O(|\mathcal D|)$ 内积，离线存储 1 个向量/文档，适合全库 ANN；
+  \item 多向量：$O(|q| \times |\mathcal D| \times L_d)$ MaxSim（$L_d$ 为文档 token 数），存储 $L_d$ 个向量/文档，适合候选深度缩减后的精排；
+  \item Cross-encoder：$O(B \times (|q| + L_d)^2)$（transformer 注意力）× 候选数 $B$，无法做 ANN，只用于 top-$B$ 重排。
+\end{itemize}
+
+从表示角度看，late interaction 的关键优点是把"局部证据存在"从平均向量里解放出来。即使整段文档主题很广，只要其中某些 token 与 query 强匹配，文档仍有机会被召回。这对多跳问答、长文证据定位、专业术语检索和 large-$k$ coverage 都特别重要。
+
+\begin{examplebox}
+\textbf{single-vector 与 late interaction 差距的诊断：oracle 实验设计}
+
+在 100 个 tail queries 上：
+\begin{enumerate}
+  \item 用 exact single-vector search 取 top-100，记 recall@10 $= R_{\text{sv}}$。
+  \item 用 exact multi-vector (ColBERT) search 在全库取 top-10，记 recall@10 $= R_{\text{mv}}$。
+  \item 用 cross-encoder 对 sv top-100 重排，记 recall@10 $= R_{\text{ce|sv}}$。
+  \item 用 cross-encoder 对 mv top-100 重排，记 recall@10 $= R_{\text{ce|mv}}$。
+\end{enumerate}
+
+若 $R_{\text{mv}} \gg R_{\text{sv}}$，说明单向量表示本身不足；若 $R_{\text{ce|sv}} \approx R_{\text{mv}}$，说明 cross-encoder 能补上单向量损失；若 $R_{\text{ce|sv}} \ll R_{\text{mv}}$，说明单向量的一阶段覆盖不足，cross-encoder 也无法弥补。这 4 个数字完整拆分了表示层与 rerank 层的贡献。
+\end{examplebox}
+
+\representationlocalrecap
+
+\section{多向量表示、Late Interaction 与重排分工}
+但不能把 reranker 当万能补丁。若一阶段单向量表示已经把正确文档排在非常靠后甚至根本没进候选，cross-encoder 无法凭空修复。换句话说，reranker 的增益上限由一阶段候选覆盖决定，而候选覆盖又由表示几何与 ANN budget 决定。这个"上限"可以用 oracle recall（exact search 的 recall）与实际 ANN recall 的差距来量化：若 oracle recall@100 $= 0.85$ 而 ANN recall@100 $= 0.60$，那么一阶段已经"丢掉"了 $25\%$ 的正例，reranker 再强也找不回来。
+
+真正成熟的 pipeline 会问一个更尖锐的问题：当前错误是"需要更多局部信息（表示粒度不够）"还是"需要更好的一阶段可搜索性（几何或 ANN 问题）"？前者适合 multi-vector/reranking，后者更应该回到表示学习与负样本构造。很多系统在这一步做错了，于是不断堆更贵 reranker，却没有解决根因。
+
+multi-vector 存储成本是显著代价：ColBERT 每文档存储约 $L_d \times d$ 维向量（$L_d \approx 128$，$d=128$），比单向量多约 128 倍。Token pruning（如只保留 non-stopword token）、dimension compression（PCA/product quantization）和 late interaction 近似（如用 PLAID 做粗筛）是降低代价的常用手段，但会引入各自的精度损失。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 在选择 multi-vector 或 reranker 之前，先做 oracle 实验拆分一阶段覆盖与 rerank 层的贡献。
+  \item 评估 multi-vector 时同时报告质量提升、存储成本（GB）与推理延迟（p99）。
+  \item 画出 reranker gain vs candidate depth 曲线（X 轴为候选数量，Y 轴为 recall@10 提升），判断一阶段覆盖是否已经足够。
+  \item 不要把 cross-encoder 全部提升都算作 reranker 功劳；用 oracle 对比区分"reranker 真正增益"与"弥补一阶段欠债"。
+  \item 对于长文检索，记录 evidence span coverage（正确 span 出现在候选 top-$k$ 中的比例），而不只是文档级 recall。
+  \item 比较 token pruning 前后的 MaxSim 质量：分别在 head/tail query 上测，确保 pruning 不过度伤害 tail 场景。
+\end{itemize}
+\end{conceptbox}
+
+\section{两种最贵的二阶段错配}
+\subsection{一阶段覆盖不足，二阶段再强也无济于事}
+这是多阶段检索最基本却最常被忽略的事实。若正确文档压根不在 top-100 候选里，reranker 再聪明也没有对象可排。很多团队看到 reranker 提升有限，就以为 reranker 不够强，实际上问题出在一阶段表示和 ANN 策略。
+
+做二阶段研究时，应该先画出 reranker gain vs candidate depth 曲线。若随着候选深度从 50 增加到 200，gain 持续上升（说明每扩大候选集都能找到更多正例），那就是一阶段覆盖不足；若 gain 在候选数 $= 50$ 时就已饱和，说明问题更多在 pairwise scoring 本身（reranker 已经能充分利用这 50 个候选）。
+
+一个常见的误区是把"cross-encoder 比 bi-encoder 强很多"解读为"bi-encoder 不好"。正确的解读是：在相同候选集上，cross-encoder 因为建模 q-d 交互更强；但若 bi-encoder 无法把正例召回进候选集，cross-encoder 只是在"比 bi-encoder 更好地利用了一个不完整候选集"。
+
+\subsection{多向量存储成本与噪声匹配}
+multi-vector 保留了局部信息，但也引入更多索引成本和噪声匹配风险。某些高频 token（"the"、"is"、标点符号）、模板短语或句法片段会形成大量廉价匹配，导致召回候选膨胀或排序被无关匹配主导。若没有良好的 token pruning、IDF reweighting 或 score normalization，late interaction 可能质量上升有限，成本却显著增加。
+
+诊断方法：对 late interaction 的高分文档做 token-level attribution 分析，统计高分匹配主要来自哪些 token。若大量高分来自高频词或停用词（而非 query 的关键术语），说明噪声匹配问题严重，需要加强 token 过滤或引入 IDF 加权。
+
+\section{一阶段、二阶段与存储预算的联动}
+对 ANN 研究者而言，多向量检索是理解表示上限的重要镜子。若换成 late interaction 后 large-$k$、tail query 或 filtered retrieval 明显改善，说明单向量压缩本身就是瓶颈，系统优化应优先投资表示粒度；若提升有限，则问题可能在知识库、标签或 query formulation 而不只是表示粒度。
+
+对 RAG 系统而言，late interaction 往往比单纯加大生成模型更划算，因为它直接改善证据召回和 span coverage。Generator 的推理能力再强，也需要首先见到对的证据片段。一个值得做的对照实验是：对同样的 RAG pipeline，分别用 single-vector + strong generator 和 multi-vector + weaker generator，比较成本（FLOPs、latency）与最终答案质量（faithfulness、accuracy）的帕累托关系。
+
+\section*{实验与 Profiling 提示}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 做 oracle 四格实验（第二节 examplebox 的 2×2 设计），完整拆分一阶段与 rerank 层的贡献。
+  \item 画出 reranker gain vs candidate depth 曲线，找到 gain 饱和点，作为一阶段是否足够的判据。
+  \item 比较 single-vector、multi-vector、cross-encoder 在 large-$k$ 与 evidence span coverage 上的差异。
+  \item 记录多向量索引的存储量（GB）、build time、QPS 与 p99 latency，做 quality-cost Pareto 分析。
+  \item 分析 late interaction 的高分匹配 token，统计来自高频词的比例，评估 token pruning 的必要性。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么说 multi-vector 是对单向量压缩损失的部分恢复？从信息论角度（单向量是否丢了哪些信息）和实践角度（哪类 query 最受益）分别回答。
+  \item 设计一个实验判断当前系统更该升级一阶段表示还是更该上 stronger reranker：画出你的实验流程图并说明判断标准。
+  \item late interaction 的 MaxSim 为什么既有优势（局部对齐）也会带来噪声匹配（高频词污染）？如何在两者之间取得平衡？
+  \item 如果 cross-encoder gain 很大，你能否直接据此断言一阶段表示差？请给出一个 gain 大但一阶段不是问题的反例场景。
+  \item 从 large-$k$ coverage 角度比较单向量与多向量：在什么 $k$ 范围内两者差距最大，为什么？
+\end{enumerate}
+
+\keytakeaways{single-vector、multi-vector 与 cross-encoder 构成一个信息恢复梯度，对应不同的计算成本与精度上限；reranker 的增益上限由一阶段候选覆盖决定；oracle 四格实验能精确分离两阶段的贡献；若错误根源在表示压缩或 ANN 可搜索性，就应回到上游而不是无限堆更贵模型。}
+
+\researchprompt{可以系统研究 representation granularity vs search budget 的 Pareto 前沿：对不同 workload（head/tail、filtered、large-$k$）分别确定最优的表示粒度与计算分配，尤其关注 filter-aware multi-vector 在条件化检索中是否比 single-vector + stronger reranker 更具成本优势。}

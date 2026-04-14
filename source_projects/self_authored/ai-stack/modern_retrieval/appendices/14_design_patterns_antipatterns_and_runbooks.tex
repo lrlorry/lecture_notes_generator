@@ -1,0 +1,97 @@
+\chapter{附录：现代检索系统的设计模式、反模式与工程 Runbook}
+
+\chapterabstract{主章负责讲原理，这一附录负责把原理变成工程动作：什么时候该加模块，什么时候该退回基线，什么时候必须写 postmortem。}
+
+\chapterroadmap{先整理八个值得保留的设计模式；再列出高频反模式；最后给出 incident runbook、上线检查表与 postmortem 模板。}
+
+\retrievalchapterfocus
+
+\section{问题定义与解释边界}
+
+研究 现代检索系统 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 检索 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+
+
+因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 lexical fallback、hybrid 融合 还是 evidence packing 上。只有这样，团队才知道应该优先修哪一层。
+
+
+顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
+
+
+\retrievallocalrecap
+
+\section{关键对象与测量面}
+
+在 现代检索系统 里，最需要同时观察的测量面通常包括：lexical fallback、hybrid 融合 与 evidence packing。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
+
+
+更进一步，还要把 rerank triage 与 observability 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
+
+
+因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
+
+
+\retrievallocalrecap
+
+\section{常见失效与因果误判}
+
+现代检索系统 最常见的误判，是把 lexical fallback 的改善误读为整个系统的改善，或者把 rerank triage 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
+
+
+另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
+
+
+本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
+
+
+\retrievallocalrecap
+
+\section{课程项目与研究写作要点}
+
+若把 现代检索系统 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
+
+
+研究写作上，建议始终把 lexical fallback、hybrid 融合、evidence packing 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
+
+
+优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
+
+
+\retrievallocalrecap
+
+\begin{designbox}[执行与训练清单]
+
+\begin{enumerate}[leftmargin=2.2em]
+
+  \item 为 现代检索系统 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
+
+  \item 至少保留一个最小完整对照，使你能独立观察 lexical fallback 与 hybrid 融合 的变化。
+
+  \item 把 evidence packing、rerank triage 与 observability 纳入实验日志，避免只在最终报告时事后补写。
+
+  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
+
+\end{enumerate}
+
+\end{designbox}
+
+\section*{深度题与课程作业}
+
+\begin{exercisebox}[Graduate-level prompts]
+
+\begin{enumerate}[leftmargin=2.2em]
+
+  \item 给出一个关于 现代检索系统 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
+
+  \item 为什么只看平均指标会掩盖 rerank triage 类问题？请给出具体场景。
+
+  \item 如何把 lexical fallback 与 hybrid 融合 的关系写成一个更可研究的问题，而不是经验描述？
+
+  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
+
+\end{enumerate}
+
+\end{exercisebox}
+
+\keytakeaways{现代检索系统 的高级理解，不在于知道更多术语，而在于能把 lexical fallback、hybrid 融合、evidence packing、rerank triage 与 observability 放进同一条证据链。}
+
+\researchprompt{值得推进的方向，是检索 runbook 的自动化：系统自己提出下一步该测哪一层。}

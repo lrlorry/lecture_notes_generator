@@ -1,0 +1,155 @@
+
+\chapter{Benchmark 病理：为什么很多好成绩其实不能说明问题}
+
+\section{Benchmark 不是中立容器}
+benchmark 往往被误认为是客观中性的评价环境。事实上，benchmark 自身也有偏置、病理与诱导效应。一个 benchmark 会通过数据分布、任务定义、指标口径、默认超参数、系统接口与可观测字段，悄悄决定什么样的方法看起来更强。
+
+因此，成熟研究者不会把 benchmark 当裁判，而会把 benchmark 也当研究对象：它偏向什么；它遗漏什么；它会不会把重要现象平均掉；它与真实部署是否同构。
+
+\section{常见 benchmark 病理}
+\subsection{分布过于单一}
+若所有数据都来自相似域、相似密度、相似噪声模式，那么 benchmark 只能评价局部能力，不能支撑一般性结论。
+
+\subsection{工作负载不真实}
+很多系统 benchmark 用均匀 query、固定 batch、温和缓存状态，这与真实线上长尾、burst、冷热切换完全不同。方法在这种平滑负载下很好，不代表线上可靠。
+
+\subsection{指标过于单薄}
+只看平均 recall 或平均 latency 会掩盖 trade-off。本来应该 jointly 看 quality、cost、tail、stability、memory、preprocessing overhead，却被压缩成单一数字，导致评价严重失真。
+
+\subsection{默认配置诱导}
+有些 benchmark 的默认参数、基线实现或评价脚本本身就带偏向。若作者不审查默认设置，而是直接继承，这种偏向会被误写成科学结论。
+
+\section{好 benchmark 的设计原则}
+一个好的 benchmark 不只是“大而全”，而应满足四点：
+\begin{enumerate}
+  \item \term{覆盖关键结构轴}：不是只多，而是刻意覆盖决定结论的 regime；
+  \item \term{指标多视角}：质量、成本、最坏分位、内存与构建都要有；
+  \item \term{实现透明}：数据处理、脚本、参数空间、硬件环境可复现；
+  \item \term{允许失败被看见}：不要把所有结果压成平均排行榜。
+\end{enumerate}
+
+\section{Benchmark 与论文结论的对应关系}
+论文结论能写多大，取决于 benchmark 覆盖多广。若 benchmark 只覆盖静态离线任务，你就不该把结论写成“适用于真实在线场景”。若 benchmark 没有 tail、没有 drift、没有资源竞争，你就不该写“系统鲁棒”。很多 rebuttal 的核心，就是指出作者把 benchmark 支撑不了的外推硬写进结论。
+
+\begin{keyidea}
+Benchmark 的职责不是让方法看起来赢，而是让问题空间被切开，让结论边界被看见。一个能暴露失败边界的 benchmark，往往比一个只会产出排行榜的 benchmark 更有研究价值。
+\end{keyidea}
+
+\section{Benchmark pathology 的写法}
+若你发现社区常用 benchmark 有病理，不要只抱怨“它不 realistic”。你应把病理写成一个研究对象：
+\begin{enumerate}
+  \item 病理是什么；
+  \item 它如何扭曲比较；
+  \item 你如何构造更健康的评测；
+  \item 用新旧 benchmark 对比，展示结论如何改变。
+\end{enumerate}
+这类工作若写得好，本身就是高质量论文，因为它提升了社区的证据标准。
+
+\section{Offline / Online gap}
+离线与在线之间存在多重鸿沟：
+\begin{itemize}
+  \item 线上分布会 drift；
+  \item 请求到达是 bursty 的；
+  \item 系统存在共享资源竞争；
+  \item 用户目标可能不是 benchmark 指标本身；
+  \item 更新、缓存老化、容错与回退逻辑都会改变真实效果。
+\end{itemize}
+因此，offline win 不能直接等价于 online value。最成熟的研究会主动讨论这一 gap，并说明哪些结论仅限离线，哪些更可能迁移到线上。
+
+\section{Benchmark 结果应如何呈现}
+不要只给一个 overall leaderboard。建议采用三层呈现：
+\begin{enumerate}
+  \item 总览：告诉读者整体格局；
+  \item 分层：按关键 regime 展开；
+  \item 失效案例：展示 benchmark 中最有信息量的失败模式。
+\end{enumerate}
+这种结构会让 benchmark 从“比分板”变成“研究显微镜”。
+
+\section{本章小结}
+benchmark 不是被动环境，而是研究证据结构的一部分。你要学会诊断 benchmark 的病理：分布偏、负载假、指标窄、默认配置诱导、offline / online gap。真正高级的研究，不是顺从 benchmark，而是利用 benchmark 去揭示方法与问题空间之间的真实关系。
+
+\section{Benchmark 的病理：为什么它既必要又危险}
+Benchmark 是研究共同语言，但也是最容易制造幻觉的装置。它能帮助社区共享问题、共享 baselines、共享指标；同时，它也会悄悄固化一些不现实的分布、过时的 cost model 和隐性 shortcut。于是很多论文赢的不是问题，而是 benchmark 的空子。
+
+\subsection{常见病理类型}
+最常见的 benchmark pathology 包括：
+\begin{enumerate}
+  \item 分布过于干净，缺少真实 workload 的偏态、漂移与 burstiness；
+  \item 标签或任务构造带泄漏，让简单启发式也能“很强”；
+  \item cost model 单一，只看离线精度，不看在线成本；
+  \item 基线陈旧，默认配置失真；
+  \item query mix 与生产负载严重偏离；
+  \item 评测协议过于方便作者，而不是反映真实决策场景。
+\end{enumerate}
+
+\section{benchmark card 与 benchmark intent}
+一个成熟 benchmark 不只是数据和脚本，还应该有 benchmark card：这个 benchmark 想衡量什么、不想衡量什么、最可能误导什么、最适合比较哪些方法、最不适合比较哪些方法。没有 intent 的 benchmark 很容易被滥用。
+
+\section{离线领先不等于部署优势}
+检索与系统论文中最常见的坑之一，是把 offline 排名优势自动外推出 online 效益。事实上，在线收益还受到队列、缓存、预算、查询重试、服务端并发、用户行为反馈等因素影响。benchmark 若只保留离线静态切片，就回答不了部署问题。
+
+\begin{casebox}
+很多 planner、adaptive、query-aware 方法在 benchmark 上看起来很强，是因为 benchmark 只看平均静态 query，而没有把 online 队列耦合、tail risk 和 controller mistake cost 纳入协议。一旦协议更接近真实部署，方法排序可能翻转。
+\end{casebox}
+
+\section{benchmark 作为研究对象}
+高级研究不只是在 benchmark 上参赛，还会把 benchmark 本身当作研究对象：它有哪些 shortcut、哪些 regime 从未被覆盖、哪些指标在鼓励错误行为、哪些默认值在掩盖 failure boundary。这类工作常常比又一个小增益方法更有长期价值。
+
+\begin{exercisebox}
+请挑一个你最常用的 benchmark，写一页 benchmark pathology memo：它最可能高估谁、低估谁、忽略哪些成本、隐藏哪些边界。这个练习会直接提高你的研究品味。
+\end{exercisebox}
+
+
+\section{Benchmark 的第一病理：覆盖面与宣称面不一致}
+Benchmark 最危险的地方，不是它不真实，而是它的\term{覆盖面}与论文的\term{宣称面}不一致。你可能只测了均匀分布 query，却在结论里谈“通用 retrieval workload”；你可能只测了离线单机，却在摘要里暗示在线服务价值。许多 benchmark 争议，本质都来自这个错位。
+
+因此设计 benchmark 时，必须先写一句：\enquote{它覆盖的 regime 是什么，不覆盖的 regime 又是什么。} 这句话若写不出来，benchmark 就还没设计清楚。
+
+\section{Leaderboard 驱动会反向塑造研究行为}
+一旦 benchmark 变成 leaderboard，研究者行为就会被它塑形：大家开始围绕指标作弊、围绕固定协议过拟合、围绕众所周知的 hidden quirks 调 recipe。于是 benchmark 不再测社区能力，而开始测社区对 benchmark 本身的熟悉程度。
+
+高水平讲义要提醒你：benchmark 不是神谕，而是测量装置。任何测量装置都会诱导行为，因此 benchmark 设计者也必须对这种行为反馈负责。
+
+\section{离线--在线断裂通常来自三个缺口}
+Offline/online gap 往往不是一句“分布变了”就能解释。更具体地，它通常来自三类缺口：
+\begin{enumerate}
+  \item \term{目标缺口}：离线指标与在线业务目标不一致；
+  \item \term{交互缺口}：用户反馈会改变未来数据分布；
+  \item \term{系统缺口}：在线有并发、缓存、队列、冷启动、故障转移，离线没有。
+\end{enumerate}
+当你能把 offline/online gap 拆成这三类，研究与部署讨论才会从空泛变具体。
+
+\section{Benchmark 的病理首先是构念错配}
+benchmark 最深的风险，不是样本量不够，而是\term{construct validity} 出问题。也就是说，你以为 benchmark 在测 A，实际上它只测到了 A 的一个偏窄 proxy。检索和系统研究中尤其常见：
+\begin{itemize}
+  \item 用单一 recall 指标替代真实 end-to-end utility；
+  \item 用静态 workload 替代真实时变负载；
+  \item 用均匀查询分布替代高度偏斜流量；
+  \item 用离线相似度替代在线可用性。
+\end{itemize}
+一旦构念错配，benchmark 再标准，也只能支持非常局部的结论。
+
+\section{benchmark 生命周期：生成、冻结、被优化、被污染}
+理解 benchmark 的一个好方式，是把它看成有生命周期：
+\begin{enumerate}
+  \item 设计者根据某种现实或学术 tension 构造 benchmark；
+  \item 社区围绕它形成默认 protocol；
+  \item 方法开始针对 benchmark 进行局部优化；
+  \item 某些本不重要的 proxy 被持续放大；
+  \item benchmark 最终被“学会”，而不再代表原始问题。
+\end{enumerate}
+顶级论文常常在第四、第五阶段切入，不是为了推翻 benchmark，而是澄清它还能说明什么、已经不能说明什么。
+
+\section{病理类型表}
+建议把 benchmark pathology 明确分类，而不是泛泛说“benchmark 不完美”。一个有用分类是：
+\begin{enumerate}
+  \item \term{coverage pathology}：关键 regime 缺失；
+  \item \term{measurement pathology}：指标或协议与真实目标错配；
+  \item \term{optimization pathology}：方法开始专门迎合 benchmark；
+  \item \term{comparability pathology}：不同论文协议细微不一致却被当作可比；
+  \item \term{interpretation pathology}：读者把局部结果误当成广泛规律。
+\end{enumerate}
+一旦分类清楚，你的 benchmark 章节就从抱怨升级为分析。
+
+\section{benchmark 研究最值钱的，不是拆台，而是重建使用说明}
+成熟的 benchmark critique 最后不应停在“这个 benchmark 有问题”，而应给出更精确的使用边界：哪些主张可以继续用它支持，哪些主张必须补充其他协议，哪些 regime 需要新 benchmark 或 stress suite。也就是说，你不是来破坏比较秩序，而是来重建更可信的比较秩序。

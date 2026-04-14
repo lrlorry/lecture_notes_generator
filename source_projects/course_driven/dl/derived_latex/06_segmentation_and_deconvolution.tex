@@ -1,0 +1,242 @@
+
+% Slides used:
+% - figs/week05/slide_24.jpg
+% - figs/week05/slide_28.jpg
+% - figs/week05/slide_31.jpg
+% - figs/week05/slide_34.jpg
+% - figs/week05/slide_38.jpg
+% - figs/week05/slide_40.jpg
+
+\section{分割、上采样与反卷积}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}\par
+如果说目标检测让视觉系统从“整图一个标签”走向了“多个对象 + 位置”，那么这一章则把任务再往前推了一步：\textbf{不仅要知道对象在哪，还要知道每个像素属于什么。} 这就是 dense prediction 的世界。它要求模型在保持高层语义理解的同时，恢复细粒度空间分辨率。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}\par
+第一，segmentation 是像素级预测任务，输出复杂度远高于分类和检测。\par
+第二，semantic segmentation 与 instance segmentation 是两个不同问题：前者区分类别，后者还要区分同类实例。\par
+第三，卷积 backbone 在不断下采样时会损失空间细节，因此 dense prediction 必须解决“怎么把分辨率补回来”的问题。\par
+第四，上采样、unpooling、bilinear interpolation、transposed convolution 都是在尝试恢复空间分辨率，但信息恢复能力与计算代价不同。\par
+第五，U-Net、Mask R-CNN、SAM 代表了 segmentation 从医学 / FCN 时代到实例级再到 foundation model 时代的重要转折。
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}\par
+这章想解决的核心矛盾是：\textbf{高层语义需要大感受野和下采样，但像素级预测又要求精细空间分辨率。}\par
+也就是说，模型一边要“看得远”，一边又要“画得细”。Dense prediction 的本质难点就在于如何同时保留语义抽象能力与空间定位精度。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{必须理解}\par
+\begin{enumerate}
+    \item \textbf{分割的输出是 dense label map。}  
+    不是一张图一个标签，也不是少量框，而是每个像素或每个位置都要给出预测。
+    \item \textbf{semantic vs instance segmentation。}  
+    semantic 只关心“这个像素是什么类”，instance 还要区分同类对象是否属于不同实例。
+    \item \textbf{FCN 的关键思想。}  
+    把原本只用于分类的 CNN 改造成全卷积结构，使其能输出空间化的预测图。
+    \item \textbf{上采样并不等于凭空创造细节。}  
+    它更多是在把低分辨率语义图投回高分辨率坐标系；细节恢复是否到位，还依赖 skip connections 等结构。
+    \item \textbf{skip connection 在分割里意义很大。}  
+    它把浅层高分辨率细节与深层强语义特征结合起来，是 dense prediction 非常自然的结构设计。
+\end{enumerate}
+\end{mustknowbox}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}\par
+像素级分类可写成：
+\[
+p(y_{i,j}=k\mid x)=\text{softmax}(a_{i,j})_k.
+\]
+
+\textbf{浅层解释}\par
+对每个空间位置 \((i,j)\)，都输出一个类别分布。
+
+\textbf{高层解释}\par
+分割把“整图一个预测”扩展成“每个位置一个预测”，因此 loss 通常也是在整个空间网格上求和或求平均。
+
+转置卷积输出尺寸常见形式：
+\[
+H_{\text{out}} = (H_{\text{in}} - 1)S - 2P + K + \text{output\_padding}.
+\]
+
+\textbf{浅层解释}\par
+转置卷积通过插入空位再卷积的方式扩大空间尺寸。
+
+\textbf{高层解释}\par
+它不是“卷积的逆运算”，而是一种可学习的上采样方式，允许网络在放大分辨率时学习更复杂的局部重建模式。
+
+U-Net 式跳连的核心直觉：
+\[
+\text{decoder feature} = \text{upsampled semantic feature} \oplus \text{encoder detail feature}.
+\]
+
+\textbf{高层解释}\par
+这表达的是 dense prediction 的根本策略：用深层语义告诉你“是什么”，用浅层细节告诉你“在哪里”。
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}\par
+\begin{itemize}
+    \item 会解释为什么分类 backbone 不能直接拿来做高质量分割。
+    \item 会解释 semantic segmentation 与 instance segmentation 的差异。
+    \item 会解释 nearest / bilinear / transposed convolution 的区别。
+    \item 会解释 skip connection 为什么在 U-Net 里这么重要。
+    \item 会解释 Mask R-CNN 与 SAM 在分割历史中分别代表什么阶段。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}\par
+\begin{itemize}
+    \item \textbf{误区 1：上采样就是把图放大。}  
+    不完整。上采样在网络里是把低分辨率语义特征映回高分辨率坐标，是否恢复边界和细节要看结构设计。
+    \item \textbf{误区 2：转置卷积就是卷积的逆。}  
+    不是。它名字里有“transposed”，是因为和某个线性算子的矩阵转置相关，不等于恢复原输入。
+    \item \textbf{误区 3：分割只是在检测基础上更细一点。}  
+    远不止。输出空间和结构复杂度都明显更高。
+    \item \textbf{误区 4：U-Net 只属于医学图像。}  
+    U-Net 的具体成功场景很多，但它所代表的“encoder--decoder + skip connection”思想非常普遍。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}\par
+\begin{itemize}
+    \item 问：semantic segmentation 和 instance segmentation 有什么本质区别？
+    \item 问：为什么 dense prediction 需要上采样？
+    \item 比较 bilinear interpolation、unpooling、transposed convolution 的优缺点。
+    \item 问：转置卷积为什么容易引入 checkerboard artifacts？
+    \item 问：U-Net 的 skip connection 修复了什么问题？
+\end{itemize}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}\par
+这一章和今天的视觉 foundation models 关系非常直接。SAM 这样的模型把分割推向了 promptable segmentation，意味着分割不再只是一个固定类别任务，而是变成“给提示、返回 mask”的通用能力。但它仍然没有跳出本章的核心矛盾：如何在强语义理解和精细空间边界之间取得平衡。U-Net 的跳连、Mask R-CNN 的实例级 mask head、SAM 的大规模预训练，都只是不同历史阶段给出的答案。
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}\par
+分割的本质，是让模型在“看懂整张图”的同时，仍然能对每个像素做出精细而一致的判断。
+\end{essencebox}
+
+\subsection{为什么检测之后自然会走向分割}
+
+目标检测已经能告诉我们“哪里有什么”，看起来似乎很强了。但 bounding box 本质上仍然是粗粒度位置表达：它只能圈出一个大致矩形区域，却无法精确描述对象边界。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week05/slide_24.jpg}
+    \caption{从 detection 到 segmentation，是从粗粒度位置到像素级结构理解的升级。}
+\end{figure}
+
+真实场景里，很多任务恰恰需要边界级信息：自动驾驶里的可行驶区域、医学影像里的病灶范围、图像编辑里的精确抠图。于是任务自然升级到 segmentation：不再给一张框，而是给一张与图像同尺寸的 label map 或 mask。
+
+\subsection{semantic segmentation 与 instance segmentation}
+
+这里有一个必须分清的概念：semantic segmentation 与 instance segmentation 不是一个任务的轻微变体，而是两个输出目标明显不同的问题。
+
+\paragraph{semantic segmentation}
+每个像素都被赋予一个类别标签，例如“路面”“天空”“车”“人”。同类对象之间不区分实例。
+
+\paragraph{instance segmentation}
+除了知道像素属于哪一类，还要区分是不是不同个体。例如同样都是人，要知道左边这个人和右边那个人是两个实例。
+
+这个区别非常关键，因为它决定了模型输出与训练目标的复杂度。instance segmentation 往往需要结合 detection 思路，而 semantic segmentation 更接近纯 dense labeling。
+
+\subsection{为什么分类网络不能直接拿来做分割}
+
+分类 backbone 的目标是最终输出一个全局标签。为此，它通常会不断下采样，让 feature 越来越抽象、分辨率越来越低。这样做对分类很好，因为分类更关心“图里有什么”，不那么关心“精确在哪”。
+
+但分割恰恰相反。它要求高空间精度。所以，如果你直接把分类 CNN 搬过来，最后得到的往往是强语义但粗糙模糊的预测图。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figs/week05/slide_28.jpg}
+    \caption{dense prediction 的核心难点：下采样带来语义，却也带走了空间细节。}
+\end{figure}
+
+这就是分割任务最本质的张力：\textbf{语义抽象和空间细节在标准 backbone 里往往此消彼长。}
+
+\subsection{FCN：第一次把分类 CNN 改造成 dense predictor}
+
+FCN 的意义，不只是“全卷积”这几个字，而是它第一次明确告诉大家：卷积网络完全可以不依赖固定长度全连接尾部，而直接输出空间化预测图。
+
+这一步很关键，因为它把 CNN 从“做整图分类的工具”扩展成了“做任意空间位置预测的 backbone”。换句话说，FCN 不是一个小修改，而是把视觉网络的输出观念改了。
+
+\subsection{为什么必须学会“把分辨率补回来”}
+
+一旦你接受 dense prediction，就必须正视上采样问题：低分辨率特征图如何恢复到接近原图尺寸？
+
+最简单的方法是 nearest 或 bilinear interpolation。它们没有可学习参数，优点是稳定、便宜，缺点是恢复能力有限，往往只能做平滑放大。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figs/week05/slide_31.jpg}
+    \caption{上采样不是附属操作，而是 dense prediction 架构设计的核心环节。}
+\end{figure}
+
+unpooling 则试图借助池化阶段保留下来的位置信息，把稀疏激活放回更大网格。它比纯插值更结构化，但仍然不够灵活。
+
+于是，transposed convolution 出现了：让上采样本身也变成可学习操作。这样模型就不仅是在“放大”，而是在学习“如何在更高分辨率上组织局部模式”。
+
+\subsection{转置卷积：为什么它重要，又为什么容易被误解}
+
+转置卷积经常被误叫成“反卷积”，但这个名字容易误导。它并不是把原卷积真正逆回来，而是对应某个线性算子的转置结构。更直观地看，它是在较低分辨率特征图之间插入空位，再用可学习卷积核做融合，从而得到更大尺寸输出。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figs/week05/slide_34.jpg}
+    \caption{转置卷积提供了可学习上采样，但也可能引入棋盘格伪影。}
+\end{figure}
+
+它的优点是灵活；它的代价是更容易出现 checkerboard artifacts，也更依赖仔细设计 kernel / stride 组合。所以这里一定要建立正确理解：\textbf{transposed convolution 不是魔法恢复器，而是一种可学习的分辨率扩张机制。}
+
+\subsection{U-Net：为什么 skip connection 在分割里如此自然}
+
+U-Net 是这一章最值得记住的结构之一，因为它把 dense prediction 的根本矛盾解得非常优雅。编码器一路下采样，获得越来越强的语义；解码器一路上采样，恢复空间分辨率；而关键就在于 skip connection，把浅层高分辨率特征直接传给解码器。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{figs/week05/slide_38.jpg}
+    \caption{U-Net 用 skip connection 把“深层语义”和“浅层细节”接了起来。}
+\end{figure}
+
+它之所以自然，是因为 dense prediction 本来就需要两种信息：
+\begin{itemize}
+    \item 深层语义：告诉你这个区域大体是什么；
+    \item 浅层细节：告诉你边界到底落在哪。
+\end{itemize}
+
+U-Net 的成功，本质上就是把这两类信息在结构上显式融合。
+
+\subsection{从 Mask R-CNN 到 SAM：分割能力如何继续扩张}
+
+Mask R-CNN 代表的是实例级分割路线：先检测实例，再对每个实例预测 mask。它延续了 detection 的思路，把实例集合与 mask 预测结合起来。
+
+而 SAM 则把问题进一步推到 foundation model 语境：不是只做固定类别分割，而是做\textbf{promptable segmentation}。给它一个点、一个框、一个粗提示，它就返回相应 mask。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week05/slide_40.jpg}
+    \caption{SAM 把 segmentation 从特定数据集任务推向了通用、可提示的视觉能力。}
+\end{figure}
+
+这背后的历史意义是：分割不再只是某个下游任务，而开始变成通用视觉基础能力的一部分。
+
+\subsection{这一章真正要你留下的理解}
+
+学完这一章后，你应该真正明白：
+
+\begin{itemize}
+    \item dense prediction 的难点不只是输出更大，而是语义与空间精度之间存在根本张力；
+    \item 上采样方法的选择直接影响边界质量、伪影、参数量与可学习性；
+    \item skip connection 不是“加条线”，而是在信息论意义上把浅层细节重新注入高层语义；
+    \item segmentation 的历史，是从任务特定结构逐渐走向可提示、可泛化的通用能力。
+\end{itemize}
+
+这会为后面你理解更高级视觉模型，甚至多模态 grounding 与生成式编辑，打下非常扎实的基础。

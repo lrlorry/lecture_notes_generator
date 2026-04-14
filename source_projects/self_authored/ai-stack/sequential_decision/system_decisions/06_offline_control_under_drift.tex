@@ -1,0 +1,96 @@
+\chapter{Offline RL、POMDP 与 Non-stationarity：现实系统里的难处}
+\chapterabstract{把 RL 用到真实检索系统时，最大的难点往往不是算法公式，而是现实不满足教科书假设：反馈有限、状态不全、环境会漂移。本章讨论 offline RL、部分可观测性和非平稳性。}
+\chapterroadmap{先讲离线学习的诱惑与风险，再说明 POMDP 视角，随后讨论 workload drift，最后给出对系统研究更务实的建议。}
+\decisionchapterfocus
+\section{为什么离线日志很容易教坏策略}
+真实检索系统很少允许你大规模在线随机探索，因此大家自然想到 offline RL：先用日志学策略，再小心上线。但离线日志不是中立样本，它来自旧 policy，自带选择偏差与覆盖缺口。
+
+与此同时，系统可见状态往往不完整。用户真实需求、未来文档变化、隐藏约束都不可完全观测，这让问题更接近 POMDP 而非普通 MDP。更麻烦的是，query 分布和知识库内容还会持续漂移。
+
+\section{离线数据、部分可观测与漂移}
+
+在离线 RL 中，我们只能访问由行为策略 $\beta$ 收集的数据集 $\mathcal D_\beta$，
+目标却是学习新策略 $\pi$。若 $\pi$ 访问了 $\mathcal D_\beta$ 很少覆盖的动作区域，
+则价值估计会不可靠。
+POMDP 中只能观察到观测 $o_t$，隐藏真实状态 $s_t$，策略实际依赖
+\[
+\pi(a_t \mid h_t),\qquad h_t=(o_1,a_1,\dots,o_t).
+\]
+非平稳环境下，转移或奖励还会随时间改变。
+
+
+离线 RL 的核心危险是 out-of-distribution action evaluation：你想学的新策略可能会选择日志里很少试过的动作，而你根本不知道它们真实效果如何。这在 retrieval 系统里非常常见，因为旧系统往往从不探索某些昂贵或激进策略。
+
+POMDP 视角则提醒我们：很多“策略看起来不稳定”，其实是因为状态信息不全。比如 query 当前的隐藏意图、用户真正需要的证据粒度、知识库最新更新情况，都可能是未观测变量。
+
+\decisionlocalrecap
+
+\begin{definition}[Safe deployment envelope]
+若一个新策略 $\pi$ 的动作大多落在历史日志中已有足够覆盖、并且可以被 fallback policy 及时接管的区域内，我们称其处在 \emph{safe deployment envelope} 中。超出这个区域的上线动作，往往意味着高外推风险。
+\end{definition}
+
+\begin{examplebox}[一个 retrieval planner 的漂移故事]
+某检索系统在节假日前用过去三个月日志训练 planner，学到“高价值 query 倾向走 dense + rerank”。节后知识库结构改变，新文档大量采用模板化标题，dense recall 反而下降，而 lexical filter 变得更重要。由于新策略缺少 drift monitor，系统在一周内持续高成本调用 reranker，却没有把证据命中率拉回来。这个例子说明，离线日志给出的最优动作，一旦离开 safe deployment envelope，就会快速失效。
+\end{examplebox}
+
+\begin{proposition}[何时 contextual bandit 比 offline RL 更稳]
+若系统动作主要影响单轮收益，状态转移弱，且离线日志覆盖不足以支持长时序外推，那么把问题收缩为 contextual bandit 并配合 drift-aware recalibration，通常比直接部署重型 offline RL 更稳妥。
+\end{proposition}
+
+\begin{proof}
+当长期状态影响弱时，offline RL 的额外价值主要来自对未来回报的建模。但若日志覆盖不足，长时序估值会放大外推误差。此时把决策问题简化为单轮上下文选择，保留保守更新与漂移重校准，往往能换来更小的部署风险和更高的可解释性。
+\end{proof}
+
+\section{OPE、Partial Observability 与 Drift Handling}
+对系统研究者来说，最务实的做法通常不是直接上重型 offline RL，而是：先做受限动作空间、强保守策略、离线重放评估，再逐步增加在线探索。漂移场景下，还应监控策略价值是否随时间下降，并保留 fallback policy。
+
+非平稳性也意味着你不能把一次训练出的 planner 永久使用。query-aware 系统需要持续校准，甚至要有 drift detector 触发再训练或策略切换。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 明确日志来自哪个行为策略。
+  \item 检查动作覆盖度，避免离线学习过度外推。
+  \item 区分可观测特征与隐藏变量。
+  \item 部署 drift monitor，跟踪策略效果随时间变化。
+  \item 保留保守 fallback。
+\end{itemize}
+\end{conceptbox}
+
+\section{两类最常见的离线幻觉}
+\subsection{离线看起来很强，上线后崩}
+这通常是因为新策略在离线数据未覆盖区域做了过度外推。离线估计把这些动作想得太好，上线后真实回报却很差。
+
+保守策略学习和小步上线是必要的工程防线。
+
+\subsection{把漂移误判成模型噪声}
+当 query 或文档分布缓慢变化时，系统性能下降可能看起来像随机波动。若没有时间维度监控，你很难及时识别非平稳性。
+
+对检索产品来说，这种缓慢退化非常常见。
+
+\section{离线 Planner 何时能 Safely 上线}
+对 retrieval 来说，offline / partial / drift 这三件事几乎是现实默认条件。任何想把 RL 用到 planner、budget 或 fusion 上的工作，都必须正视它们。
+
+这也说明：很多时候，contextual bandit + drift-aware recalibration 可能比重型 offline RL 更实际。
+
+\section*{实验与回放建议}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 做 off-policy evaluation，并报告行为策略覆盖范围。
+  \item 按时间切片分析策略性能，检测漂移。
+  \item 在受限动作空间中测试保守策略学习。
+  \item 设计 fallback 触发规则。
+  \item 比较静态策略与定期再校准策略。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 offline RL 特别容易在系统场景里过度外推？
+  \item POMDP 视角对 retrieval planner 有什么启发？
+  \item 如何区分漂移与普通随机波动？
+  \item 为什么保守策略在上线前很重要？
+  \item 给出一个 drift-aware planner 更新方案。
+\end{enumerate}
+
+\keytakeaways{现实系统中的 RL 面临离线偏差、部分可观测和环境漂移三重挑战；很多时候，简单而保守的策略比复杂 RL 更可靠。}
+
+\researchprompt{值得做的是把 drift-aware contextual decision 作为主线，而不是直接跳到大而复杂的 offline RL。}

@@ -1,0 +1,548 @@
+\section{Curve Fitting and Model Selection}
+
+\subsection{这一块在整门课中的位置}
+
+这一块是 SML 的第一个真正“进入建模”的知识块。
+
+它回答的不是“某个高级算法怎么用”，而是更基础、也更重要的问题：
+
+\begin{itemize}
+  \item 给定一组带噪声的数据，什么叫做“拟合”？
+  \item 为什么模型在训练集上表现很好，却在新数据上崩掉？
+  \item 模型复杂度应该如何控制？
+  \item 我们到底该依据什么来选模型？
+\end{itemize}
+
+从课程结构上看，这一块先用最简单的 \emph{polynomial curve fitting} 建立直觉，
+后面线性回归、贝叶斯回归、分类、核方法，基本都在重复这几个母问题：
+\textbf{模型是什么、目标函数是什么、复杂度怎么控制、泛化怎么评估。}
+
+\subsection{本章必须带走什么}
+
+学完这一块，至少要带走下面几件事：
+
+\begin{enumerate}
+  \item 知道什么是 \textbf{model}，什么是 \textbf{loss / error function}。
+  \item 知道 \textbf{underfitting} 和 \textbf{overfitting} 的本质。
+  \item 知道模型复杂度上升时，为什么训练误差会下降，但测试误差不一定下降。
+  \item 知道两种最基本的抗过拟合方法：\textbf{更多数据} 与 \textbf{regularisation}。
+  \item 知道 \textbf{model selection} 不能靠训练误差，而要靠验证集或交叉验证。
+  \item 知道 \textbf{test set} 的角色是最后汇报泛化性能，不是反复拿来调参。
+\end{enumerate}
+
+\subsection{为什么课程从 toy curve fitting 开始}
+
+这门课故意从一个非常小的 toy 例子开始，不是因为它简单，而是因为它足够透明。
+
+我们可以看见：
+\begin{itemize}
+  \item 数据点（蓝点）
+  \item 潜在真实函数（绿色曲线）
+  \item 拟合结果（红色曲线）
+\end{itemize}
+
+这使得很多在高维任务里很难看清的问题，在这里变得一眼可见：
+\begin{itemize}
+  \item 模型容量不够时会发生什么
+  \item 模型容量太强时会发生什么
+  \item 噪声是怎么被“记住”的
+  \item 为什么训练误差和泛化误差不是一回事
+\end{itemize}
+
+\paragraph{关键认识}
+toy data 不是玩具，而是理解模型行为的显微镜。
+在 SML 里，\textbf{会设计 toy example，本身就是一种研究能力。}
+
+% 建议插图 1：toy data + 绿色真实曲线
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figs/week01/curvefit_toy_data.jpg}
+  \caption{课程用 toy sinusoid 数据说明 curve fitting 的基本问题。}
+\end{figure}
+
+\subsection{从数据到模型：机器先“看见”了什么}
+
+设训练集为
+\[
+\mathcal{D}=\{(x_n,t_n)\}_{n=1}^N,
+\]
+其中 $x_n \in \mathbb{R}$ 是输入，$t_n \in \mathbb{R}$ 是目标值。
+
+在这个例子里，我们假设模型是一个 $M$ 阶多项式：
+\[
+y(x,\mathbf{w}) = w_0 + w_1 x + w_2 x^2 + \cdots + w_M x^M
+= \sum_{j=0}^{M} w_j x^j.
+\]
+
+这里最重要的不是“多项式”本身，而是下面这个建模套路：
+
+\begin{quote}
+先选一个函数族，再在这个函数族里寻找最适合数据的那个函数。
+\end{quote}
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item $M$ 决定模型复杂度。
+  \item $\mathbf{w}$ 是待学习参数。
+  \item 学习不是“发明函数”，而是在预先规定的函数族里选参数。
+\end{itemize}
+
+\paragraph{必须记住的公式}
+\[
+y(x,\mathbf{w}) = \sum_{j=0}^{M} w_j x^j
+\]
+
+\paragraph{易混点}
+\begin{itemize}
+  \item 这里“模型复杂度”主要由多项式阶数 $M$ 控制，不是由数据量 $N$ 控制。
+  \item 这里虽然看起来是“非线性曲线”，但它对参数 $\mathbf{w}$ 仍然是线性的。
+\end{itemize}
+
+% 建议插图 2：The machine sees / M-th order polynomial
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week01/polynomial_model_definition.jpg}
+  \caption{把 curve fitting 写成参数化模型：数据、参数与多项式阶数。}
+\end{figure}
+
+\subsection{什么叫“拟合得好”：误差函数}
+
+课程先采用最经典的平方误差：
+\[
+E(\mathbf{w})=\frac{1}{2}\sum_{n=1}^{N}\left(y(x_n,\mathbf{w})-t_n\right)^2.
+\]
+
+它的含义非常直接：
+\begin{quote}
+让拟合曲线在每个训练点上的预测值，尽量接近真实观测值。
+\end{quote}
+
+平方的作用有两层：
+\begin{itemize}
+  \item 防止正负误差相互抵消；
+  \item 对大误差惩罚更重。
+\end{itemize}
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item 误差函数是“学习在优化什么”的明文定义。
+  \item 一旦你改了误差函数，你就在改模型偏好。
+\end{itemize}
+
+\paragraph{必须记住的公式}
+\[
+E(\mathbf{w})=\frac{1}{2}\sum_{n=1}^{N}\left(y(x_n,\mathbf{w})-t_n\right)^2
+\]
+
+\paragraph{必须会解释}
+为什么前面有一个 $\frac12$？  
+因为后面求导时会把平方项的系数 $2$ 消掉，公式更整洁。
+
+% 建议插图 3：What is a good fit
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.55\textwidth]{figs/week01/good_fit_error_function.jpg}
+  \caption{平方误差的几何意义：每个点到曲线的竖直偏差。}
+\end{figure}
+
+\subsection{模型复杂度：从欠拟合到过拟合}
+
+当我们让多项式阶数 $M$ 从小到大变化时，会看到典型现象：
+
+\begin{itemize}
+  \item $M$ 太小：模型太僵硬，抓不住真实趋势，称为 \textbf{underfitting}；
+  \item $M$ 适中：既能描述主趋势，又不过度追噪声；
+  \item $M$ 太大：模型开始追逐训练集中的偶然扰动，称为 \textbf{overfitting}。
+\end{itemize}
+
+\paragraph{本质理解}
+过拟合不是“模型学得太认真”，而是：
+\begin{quote}
+模型把本该视为噪声的随机波动，也当成了稳定规律。
+\end{quote}
+
+这时模型在训练集上几乎完美，但在新数据上会失真。
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item 欠拟合对应高偏差（bias 大）；
+  \item 过拟合通常对应高方差（variance 大）；
+  \item 但“高 bias / high variance”和“underfit / overfit”不是严格同义词，不能机械等号。
+\end{itemize}
+
+\paragraph{易混点}
+\begin{itemize}
+  \item 过拟合不是“训练误差大”，而往往恰恰是训练误差很小。
+  \item 欠拟合和过拟合说的是 \textbf{泛化行为}，不是只看某一个误差数字。
+\end{itemize}
+
+% 建议插图 4：M=0,1,3,9 四张拟合图
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week01/polynomial_orders_compare.jpg}
+  \caption{不同多项式阶数对应的欠拟合、合适拟合与过拟合。}
+\end{figure}
+
+\subsection{为什么训练误差和测试误差会分叉}
+
+课程用训练集与独立测试集画出了两条曲线。
+随着模型复杂度 $M$ 增大：
+
+\begin{itemize}
+  \item 训练误差几乎单调下降；
+  \item 测试误差先下降后上升。
+\end{itemize}
+
+这就是泛化问题最经典的图像。
+
+为了更方便比较，讲义使用了 RMSE：
+\[
+E_{\mathrm{RMS}} = \sqrt{\frac{2E(\mathbf{w}^*)}{N}}.
+\]
+
+\paragraph{必须记住的公式}
+\[
+E_{\mathrm{RMS}} = \sqrt{\frac{2E(\mathbf{w}^*)}{N}}
+\]
+
+\paragraph{必须会推}
+由
+\[
+E(\mathbf{w})=\frac12\sum_{n=1}^N (y(x_n,\mathbf{w})-t_n)^2
+\]
+可得平均平方误差为
+\[
+\frac{2E(\mathbf{w})}{N},
+\]
+再开方即得到 RMSE。
+
+\paragraph{教授很爱考的点}
+这里图上横轴不是“训练轮数”，也不是“训练样本数”，而是\textbf{模型复杂度 $M$}。  
+所以这张图虽然讲义里写了 ``learning curves''，但它和很多人习惯理解的 learning curve 不是一回事。
+
+% 建议插图 5：training/test error vs M
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figs/week01/train_test_rmse_vs_M.jpg}
+  \caption{训练误差与测试误差随模型复杂度变化的典型分叉。}
+\end{figure}
+
+\subsection{为什么高阶多项式会变得危险}
+
+在这个 toy 例子里，真实函数与 $\sin(2\pi x)$ 有关。
+从函数逼近角度看，高阶多项式当然有能力逼近它；
+但在小样本、带噪声条件下，高阶模型往往会出现两个问题：
+
+\begin{enumerate}
+  \item 系数绝对值迅速变大；
+  \item 曲线在数据点之间和边界附近产生剧烈震荡。
+\end{enumerate}
+
+这说明模型不是在学习稳定结构，而是在利用过强自由度去“穿针引线”地记忆样本。
+
+\paragraph{一句话抓本质}
+\begin{quote}
+不是高阶模型不能表达真函数，而是当前数据规模不足以约束这么强的模型。
+\end{quote}
+
+% 建议插图 6：系数表 Table 1.1
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figs/week01/polynomial_coefficients_table.jpg}
+  \caption{随着多项式阶数增加，参数量级迅速膨胀。}
+\end{figure}
+
+\subsection{抗过拟合的第一种办法：更多数据}
+
+讲义给出的第一个 cure 很朴素：\textbf{More data}。
+
+直觉上，更多数据会让真正稳定的模式重复出现，而偶然噪声彼此抵消，
+于是高复杂度模型就更难靠“记忆几个偶然点”来获胜。
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item 更多数据不是让模型更简单；
+  \item 更多数据是让估计更稳定，让“噪声伪规律”更难站住脚。
+\end{itemize}
+
+\paragraph{易混点}
+\begin{itemize}
+  \item 更多数据不保证彻底消除过拟合；
+  \item 但它通常会显著减弱高方差问题。
+\end{itemize}
+
+% 建议插图 7：More data cure
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week01/more_data_cure.jpg}
+  \caption{相同高复杂度模型下，数据更多时过拟合显著减轻。}
+\end{figure}
+
+\subsection{抗过拟合的第二种办法：正则化}
+
+第二种 cure 是 regularisation。
+讲义引入的正则化误差函数为
+\[
+\tilde{E}(\mathbf{w})
+=
+\frac{1}{2}\sum_{n=1}^{N}\left(y(x_n,\mathbf{w})-t_n\right)^2
++
+\frac{\lambda}{2}\|\mathbf{w}\|_2^2.
+\]
+
+其中 $\lambda \ge 0$ 是正则化强度。
+
+\paragraph{它到底在做什么}
+前一项要求拟合数据，后一项惩罚过大的参数。
+所以正则化的本质是：
+
+\begin{quote}
+在“把训练集拟合好”与“保持模型平滑/简单”之间做权衡。
+\end{quote}
+
+\paragraph{必须记住的公式}
+\[
+\tilde{E}(\mathbf{w})
+=
+\frac{1}{2}\sum_{n=1}^{N}\left(y(x_n,\mathbf{w})-t_n\right)^2
++
+\frac{\lambda}{2}\|\mathbf{w}\|_2^2
+\]
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item $\lambda=0$：无正则化；
+  \item $\lambda$ 很大：参数被强力压小，模型更平滑，但也更容易欠拟合；
+  \item 正则化控制的不是数据，而是参数空间中的可接受解。
+\end{itemize}
+
+\paragraph{必须会说清楚}
+为什么正则化能缓解过拟合？  
+因为过拟合常常依赖“又大又互相抵消的参数”去制造局部摆动；
+而 $\|\mathbf{w}\|_2^2$ 会抑制这种不稳定解。
+
+% 建议插图 8：regularised objective
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figs/week01/regularised_error_function.jpg}
+  \caption{L2 regularisation：在数据拟合项之外增加参数范数惩罚。}
+\end{figure}
+
+% 建议插图 9：不同 lambda 下的拟合结果
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week01/regularisation_effect_examples.jpg}
+  \caption{正则化强度变化如何改变拟合曲线。}
+\end{figure}
+
+\subsection{从“按阶数选模型”到“按正则强度选模型”}
+
+前面我们让横轴是多项式阶数 $M$；
+现在也可以固定模型阶数，例如固定 $M=9$，转而调整 $\lambda$。
+
+这两种做法本质上都在做同一件事：
+\begin{quote}
+控制模型复杂度。
+\end{quote}
+
+只是一个通过改变\textbf{模型族大小}，一个通过改变\textbf{模型偏好}。
+
+\paragraph{非常重要的统一视角}
+\begin{itemize}
+  \item 选 $M$：改 hypothesis class
+  \item 选 $\lambda$：改 objective / inductive bias
+\end{itemize}
+
+两者都属于 \textbf{model selection}。
+
+\paragraph{易混点}
+\begin{itemize}
+  \item 阶数 $M$ 和正则强度 $\lambda$ 都会影响泛化；
+  \item 所以二者都不是“训练出来的普通参数”，而是需要外层选择的 \textbf{hyperparameter}。
+\end{itemize}
+
+% 建议插图 10：RMSE vs ln lambda
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.68\textwidth]{figs/week01/rmse_vs_lambda.jpg}
+  \caption{固定模型阶数时，测试误差也会随正则化强度呈现先降后升。}
+\end{figure}
+
+\subsection{模型选择：为什么不能只看训练误差}
+
+讲义明确指出：
+\begin{quote}
+最小化训练平方误差，或者最大化训练数据似然，并不能可靠代表新数据表现。
+\end{quote}
+
+原因就是过拟合。
+
+所以真正的问题不是：
+\begin{quote}
+谁在训练集上最好？
+\end{quote}
+而是：
+\begin{quote}
+谁在未来未见数据上最好？
+\end{quote}
+
+这就是 \textbf{generalisation}，也是 model selection 的目标。
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item 训练集用于学习参数；
+  \item 验证集用于选模型/调超参数；
+  \item 测试集用于最终一次性评估。
+\end{itemize}
+
+\paragraph{必须记住}
+\[
+\hat{M}=\arg\min_M E_{\mathrm{val}}(M), 
+\qquad
+\hat{\lambda}=\arg\min_\lambda E_{\mathrm{val}}(\lambda).
+\]
+
+这里的公式不是讲义中的编号公式，但它表达了 model selection 的核心动作。
+
+% 建议插图 11：train/val/test split
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week01/train_val_test_split.jpg}
+  \caption{训练、验证、测试三者职责分离。}
+\end{figure}
+
+\subsection{为什么需要交叉验证}
+
+如果数据不大，只切一个 validation set 可能不稳定：
+\begin{itemize}
+  \item 这次切分选出来的最好模型，不一定下次还最好；
+  \item 验证结果可能强烈依赖具体抽到哪些样本。
+\end{itemize}
+
+因此引入 $K$-fold cross validation：
+
+\begin{enumerate}
+  \item 把数据切成 $K$ 份；
+  \item 每次拿其中 1 份做验证，其余 $K-1$ 份做训练；
+  \item 重复 $K$ 次；
+  \item 最后把 $K$ 次验证结果取平均。
+\end{enumerate}
+
+\paragraph{必须理解}
+交叉验证的本质不是“更高级”，而是：
+\begin{quote}
+用多次不同切分，降低一次偶然切分带来的评估波动。
+\end{quote}
+
+\paragraph{教授会怎么问}
+为什么 multiple folds 比单次 validation split 更可靠？  
+标准回答：因为它减少了评估对单一切分的依赖，让模型选择更稳健。
+
+% 建议插图 12：k-fold cross validation
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week01/kfold_cross_validation.jpg}
+  \caption{$K$-fold cross validation：轮流验证，最后取平均。}
+\end{figure}
+
+\subsection{这一章最容易混淆的点}
+
+\subsubsection*{混淆 1：训练误差低 = 模型好}
+错。训练误差低只能说明模型更会拟合训练集，不能直接推出泛化更好。
+
+\subsubsection*{混淆 2：测试集可以拿来反复挑模型}
+错。测试集一旦参与调参，它就不再是干净的最终评估。
+
+\subsubsection*{混淆 3：高 bias / high variance 与 underfit / overfit 完全等价}
+不完全等价。二者密切相关，但前者是统计分解视角，后者是泛化行为视角。
+
+\subsubsection*{混淆 4：regularisation 只是“让数变小”}
+不止如此。它是在显式注入一种偏好：\textbf{偏好更平滑、更简单、更不极端的解。}
+
+\subsubsection*{混淆 5：所谓 learning curve 一定是样本量作横轴}
+不一定。本讲里至少出现了两种：
+\begin{itemize}
+  \item 横轴是模型阶数 $M$
+  \item 横轴是正则化强度 $\ln\lambda$
+\end{itemize}
+这正是讲义里故意提醒你要批判性理解图的地方。
+
+\subsection{教授会怎么出题}
+
+\begin{enumerate}
+  \item 给出 $M=0,1,3,9$ 四张拟合图，问哪张 underfit，哪张 overfit，为什么。
+  \item 给出 training / test RMSE 随 $M$ 的曲线，问最佳复杂度应如何选择。
+  \item 问：为什么训练误差继续下降而测试误差反而上升？
+  \item 问：more data 和 regularisation 分别通过什么机制缓解过拟合？
+  \item 问：为什么不能用 test set 选 $\lambda$？
+  \item 问：为什么交叉验证比单次切分更稳健？
+  \item 问：正则化项 $\frac{\lambda}{2}\|\mathbf{w}\|^2$ 在几何/统计上意味着什么？
+  \item 问：图中所谓 ``learning curve'' 的横轴到底是什么，为什么这点重要？
+\end{enumerate}
+
+\subsection{这章必须记住的公式总表}
+
+\[
+y(x,\mathbf{w})=\sum_{j=0}^{M} w_j x^j
+\]
+
+\[
+E(\mathbf{w})=\frac{1}{2}\sum_{n=1}^{N}\left(y(x_n,\mathbf{w})-t_n\right)^2
+\]
+
+\[
+E_{\mathrm{RMS}}=\sqrt{\frac{2E(\mathbf{w}^*)}{N}}
+\]
+
+\[
+\tilde{E}(\mathbf{w})
+=
+\frac{1}{2}\sum_{n=1}^{N}\left(y(x_n,\mathbf{w})-t_n\right)^2
++
+\frac{\lambda}{2}\|\mathbf{w}\|_2^2
+\]
+
+\[
+\hat{M}=\arg\min_M E_{\mathrm{val}}(M),
+\qquad
+\hat{\lambda}=\arg\min_\lambda E_{\mathrm{val}}(\lambda)
+\]
+
+\subsection{这章必须会推的内容}
+
+这一章建议你至少能独立推或解释下面三件事：
+
+\begin{enumerate}
+  \item 从平方误差定义推出 RMSE 形式。
+  \item 解释为什么加入 $\frac{\lambda}{2}\|\mathbf{w}\|_2^2$ 会压制大参数、让曲线更平滑。
+  \item 解释为什么 model selection 必须依赖 validation / cross validation，而不是训练误差。
+\end{enumerate}
+
+\paragraph{备注}
+normal equation、MLE 与 least squares 的严格对应、MAP 与 L2 的严格对应，
+更适合放到后面的 \texttt{03\_linear\_regression\_core.tex} 和
+\texttt{04\_bayesian\_linear\_regression.tex} 里系统展开。
+
+\subsection{与后续章节的衔接}
+
+这一章结束后，后面几章其实是在回答这里遗留下来的三个更深问题：
+
+\begin{enumerate}
+  \item 为什么平方误差这么自然？它和概率模型有什么关系？
+  \item regularisation 背后是不是某种概率先验？
+  \item 我们能不能不只给一个点预测，而是给出预测不确定性？
+\end{enumerate}
+
+于是自然过渡到：
+\begin{itemize}
+  \item \texttt{02\_probability\_gaussian\_mle\_toolkit.tex}
+  \item \texttt{03\_linear\_regression\_core.tex}
+  \item \texttt{04\_bayesian\_linear\_regression.tex}
+\end{itemize}
+
+\subsection{本章一句话总结}
+
+\begin{quote}
+Curve fitting 这一讲真正要教你的，不是“怎么画一条曲线”，而是：
+\textbf{机器学习从第一天开始，就是在拟合能力与泛化能力之间做权衡。}
+\end{quote}

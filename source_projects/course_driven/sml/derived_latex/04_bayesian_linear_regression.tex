@@ -1,0 +1,553 @@
+% =========================
+% 04_bayesian_linear_regression.tex
+% =========================
+
+\section{Bayesian Linear Regression}
+
+\subsection{这一块在整门课中的位置}
+
+前一章我们已经得到两条关键桥梁：
+\[
+\text{least squares} \approx \text{MLE},
+\qquad
+\text{regularisation} \approx \text{Gaussian prior on } \mathbf{w}.
+\]
+
+这一章继续向前走，不再只求一个最优参数点 $\mathbf{w}_{ML}$ 或 $\mathbf{w}_{MAP}$，
+而是直接求整个参数后验分布：
+\[
+p(\mathbf{w}\mid \mathbf{t}).
+\]
+
+这代表一个根本升级：
+
+\begin{quote}
+参数不再只是“一个未知常数”，而是“一个带不确定性的随机变量”。
+\end{quote}
+
+\paragraph{本章最重要的一句话}
+Bayesian linear regression 的真正升级，不是换了一个模型，
+而是从 point estimate 走向 posterior distribution。
+
+\subsection{本章必须带走什么}
+
+\begin{enumerate}
+  \item 知道 Bayesian regression 的目标是后验分布 $p(\mathbf{w}\mid \mathbf{t})$。
+  \item 知道 Gaussian prior + Gaussian likelihood $\Rightarrow$ Gaussian posterior。
+  \item 知道 posterior mean 与 posterior covariance 各自表达什么。
+  \item 知道 predictive distribution 不是单个预测值，而是
+  \[
+  p(t\mid x,\mathbf{t},\alpha,\beta).
+  \]
+  \item 知道 predictive variance 由观测噪声与参数不确定性两部分构成。
+  \item 知道 MAP 只是 posterior 的一个点，而 Bayesian regression 保留整个 posterior。
+\end{enumerate}
+
+\subsection{为什么这一章前半段先讲多维 Gaussian}
+
+这一讲先补四个前置工具：
+
+\begin{itemize}
+  \item multi-dimensional Gaussian
+  \item conditional Gaussian
+  \item completing the square
+  \item Bayes theorem for Gaussian variables
+\end{itemize}
+
+因为 Bayesian linear regression 的后验推导，本质上就是在 Gaussian 世界里做：
+
+\begin{itemize}
+  \item 乘法
+  \item 条件化
+  \item 配方
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week02b/slide_5.jpg}
+  \caption{多维 Gaussian：Bayesian linear regression 的语言底座。}
+\end{figure}
+
+\subsection{多维 Gaussian：从一维钟形到椭球几何}
+
+多维 Gaussian 写作
+\[
+\mathcal{N}(\mathbf{x}\mid \boldsymbol{\mu}, \Sigma).
+\]
+
+其中：
+\begin{itemize}
+  \item $\boldsymbol{\mu}$ 控制中心位置；
+  \item $\Sigma$ 控制尺度、方向与相关性；
+  \item 二维里的等密度曲线一般是椭圆。
+\end{itemize}
+
+\paragraph{必须理解}
+一维里的“宽窄”，在多维里变成了：
+\begin{quote}
+不同方向上可以有不同尺度，而且方向之间还可能相关。
+\end{quote}
+
+\subsection{Partitioned Gaussian：为 marginal 和 conditional 做准备}
+
+当联合 Gaussian 被分块写成
+\[
+\mathbf{x} =
+\begin{pmatrix}
+\mathbf{x}_a\\
+\mathbf{x}_b
+\end{pmatrix},
+\qquad
+\Sigma=
+\begin{pmatrix}
+\Sigma_{aa} & \Sigma_{ab}\\
+\Sigma_{ba} & \Sigma_{bb}
+\end{pmatrix},
+\]
+我们就能系统地讨论：
+
+\begin{itemize}
+  \item marginal distribution
+  \item conditional distribution
+  \item cross-covariance
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week02b/slide_8.jpg}
+  \caption{Partitioned Gaussian：把联合 Gaussian 分块，是后面 marginal / conditional 的入口。}
+\end{figure}
+
+\subsection{条件分布与边缘分布：为什么 conditioning 会降低不确定性}
+
+如果联合分布是 Gaussian，那么：
+\begin{itemize}
+  \item marginal 仍然是 Gaussian；
+  \item conditional 仍然是 Gaussian。
+\end{itemize}
+
+这正是 tractability 的来源。
+
+\paragraph{必须理解}
+条件化的直觉是：
+\begin{quote}
+观察到更多信息以后，不确定性通常会下降。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figs/week02b/slide_10.jpg}
+  \caption{联合 Gaussian 的 marginal 与 conditional 直觉图。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week02b/slide_14.jpg}
+  \caption{Conditioning reduces uncertainty：观察到条件后，分布通常更窄。}
+\end{figure}
+
+\subsection{Completing the square：后验推导的机械核心}
+
+Gaussian 指数项的核心是二次型。
+当 prior 与 likelihood 相乘后，我们常得到形如
+\[
+-\frac12 \mathbf{w}^\top A \mathbf{w} + \mathbf{b}^\top \mathbf{w} + \mathrm{const}
+\]
+的表达式。
+
+通过配方，可以把它重新写成标准 Gaussian 的形式。
+
+\paragraph{必须理解}
+completing the square 不是数学花活，而是在做一件很实用的事：
+
+\begin{quote}
+把“看起来像 Gaussian 的指数项”整理成“标准 Gaussian 参数”。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.70\textwidth]{figs/week02b/slide_12.jpg}
+  \caption{Completing the square：把 Gaussian 指数项改写成标准二次型。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week02b/slide_13.jpg}
+  \caption{通过配方推 conditional Gaussian 的均值与协方差。}
+\end{figure}
+
+\subsection{Bayes theorem for a linear Gaussian system}
+
+这是 Bayesian linear regression 的母结构。
+
+若
+\[
+p(\mathbf{x})=\mathcal{N}(\mathbf{x}\mid \boldsymbol{\mu}, \Lambda^{-1}),
+\qquad
+p(\mathbf{y}\mid \mathbf{x})
+=
+\mathcal{N}(\mathbf{y}\mid A\mathbf{x}+\mathbf{b}, L^{-1}),
+\]
+那么：
+\begin{itemize}
+  \item $p(\mathbf{y})$ 仍为 Gaussian；
+  \item $p(\mathbf{x}\mid \mathbf{y})$ 仍为 Gaussian。
+\end{itemize}
+
+\paragraph{一句话抓本质}
+\[
+\text{Gaussian prior} + \text{linear Gaussian likelihood}
+\Longrightarrow
+\text{Gaussian posterior}
+\]
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figs/week02b/slide_15.jpg}
+  \caption{线性 Gaussian 系统下的 Bayes theorem：为 Bayesian regression 直接铺路。}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week02b/slide_18.jpg}
+  \caption{Bayes theorem for Gaussian variables：边缘与后验都保持 Gaussian。}
+\end{figure}
+
+\subsection{Conjugate prior：为什么这套组合这么顺手}
+
+如果 prior 和 posterior 属于同一家族，就称这个 prior 是 conjugate prior。
+
+这里：
+\begin{itemize}
+  \item likelihood 是 Gaussian；
+  \item prior 也选 Gaussian；
+  \item posterior 仍然是 Gaussian。
+\end{itemize}
+
+\paragraph{必须理解}
+conjugacy 的意义不是抽象优雅，而是：
+\begin{quote}
+后验有 closed-form，计算 tractable。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week02b/slide_19.jpg}
+  \caption{Conjugate prior：选择合适 prior 后，posterior 仍留在同一分布家族。}
+\end{figure}
+
+\subsection{Bayesian regression 的目标：估计整个后验，而不是只求一个最优点}
+
+回到回归本体，模型仍是
+\[
+y(x,\mathbf{w})=\mathbf{w}^\top \boldsymbol{\phi}(x),
+\]
+likelihood 仍是
+\[
+p(t_n\mid x_n,\mathbf{w},\beta)
+=
+\mathcal{N}(t_n\mid \mathbf{w}^\top \boldsymbol{\phi}(x_n), \beta^{-1}).
+\]
+
+但这次目标不再只是
+\[
+\mathbf{w}_{ML}
+\quad \text{or} \quad
+\mathbf{w}_{MAP},
+\]
+而是
+\[
+p(\mathbf{w}\mid \mathbf{t}).
+\]
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week02b/slide_21.jpg}
+  \caption{Bayesian regression 的目标：估计后验分布 $p(\mathbf{w}\mid \mathbf{t})$。}
+\end{figure}
+
+\subsection{Change of variables：把一般 Gaussian 结论搬进回归问题}
+
+讲义里一个很重要的动作是变量替换：
+\[
+\mathbf{x}\rightarrow \mathbf{w},
+\qquad
+\mathbf{y}\rightarrow \mathbf{t},
+\qquad
+A,\mathbf{b}\rightarrow \Phi.
+\]
+
+这说明：
+\begin{quote}
+Bayesian linear regression 不是从零另起炉灶，
+而是前面线性 Gaussian 系统 Bayes 定理的一个直接实例。
+\end{quote}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week02b/slide_22.jpg}
+  \caption{把一般线性 Gaussian 系统中的变量改写成回归语境。}
+\end{figure}
+
+\subsection{Isotropic Gaussian prior：对参数施加“不要太大”的先验偏好}
+
+令 prior 为
+\[
+p(\mathbf{w})
+=
+\mathcal{N}(\mathbf{w}\mid \mathbf{0}, \alpha^{-1}I).
+\]
+
+其含义是：
+\begin{itemize}
+  \item 先验中心在零；
+  \item 各方向同等看待；
+  \item 偏好参数不要太大。
+\end{itemize}
+
+\paragraph{必须理解}
+这是前一章 L2 regularisation 的 Bayesian 版本。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week02b/slide_23.jpg}
+  \caption{Isotropic Gaussian prior：对参数大小施加各向同性先验约束。}
+\end{figure}
+
+\subsection{Posterior distribution：Bayesian regression 的核心公式}
+
+在 Gaussian prior 与 Gaussian likelihood 下，
+\[
+p(\mathbf{w}\mid \mathbf{t})
+=
+\mathcal{N}(\mathbf{w}\mid \mathbf{m}_N,S_N),
+\]
+其中
+\[
+S_N^{-1}=\alpha I+\beta\Phi^\top\Phi,
+\qquad
+\mathbf{m}_N=\beta S_N\Phi^\top \mathbf{t}.
+\]
+
+\paragraph{必须记住的公式}
+\[
+S_N^{-1}=\alpha I+\beta\Phi^\top\Phi
+\]
+\[
+\mathbf{m}_N=\beta S_N\Phi^\top \mathbf{t}
+\]
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item $\mathbf{m}_N$ 是 posterior mean；
+  \item $S_N$ 是 posterior covariance；
+  \item 前者给中心，后者给不确定性。
+\end{itemize}
+
+\subsection{Bayesian regression vs regularisation}
+
+优化视角里：
+\begin{itemize}
+  \item regularisation = 在 objective 上加 penalty
+\end{itemize}
+
+概率视角里：
+\begin{itemize}
+  \item regularisation = 在参数上加 prior
+\end{itemize}
+
+于是：
+\[
+\text{regularised least squares}
+\approx
+\text{MAP with Gaussian prior}.
+\]
+
+但要注意：
+\[
+\text{MAP} \neq \text{full Bayesian treatment}.
+\]
+
+\paragraph{本质区别}
+MAP 只取 posterior 的 mode；  
+Bayesian regression 保留整个 posterior。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week02b/slide_24.jpg}
+  \caption{Bayesian regression 与 regularisation 的关系：同一结构的两种语言。}
+\end{figure}
+
+\subsection{Sequential Bayesian learning：后验可以不断接力}
+
+Bayesian 学习一个特别漂亮的性质是 sequential update：
+
+\begin{itemize}
+  \item prior + data batch 1 $\rightarrow$ posterior 1
+  \item posterior 1 当作下一轮 prior
+  \item 再吃进新数据，得到 posterior 2
+\end{itemize}
+
+\paragraph{必须理解}
+Bayesian learning 的核心不是重训，而是：
+\begin{quote}
+持续更新当前信念。
+\end{quote}
+
+随着数据越来越多：
+\begin{itemize}
+  \item posterior 往往更集中；
+  \item 参数不确定性下降；
+  \item 预测更稳定。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figs/week02b/slide_25.jpg}
+  \caption{Sequential Bayesian learning：新数据不断把 prior 推成更集中的 posterior。}
+\end{figure}
+
+\subsection{Predictive distribution：Bayesian regression 最值钱的输出}
+
+给一个新输入 $x$，我们真正想要的不是单点
+\[
+y(x,\mathbf{m}_N),
+\]
+而是完整预测分布
+\[
+p(t\mid x,\mathbf{t},\alpha,\beta)
+=
+\int p(t\mid x,\mathbf{w},\beta)\,p(\mathbf{w}\mid \mathbf{t})\,d\mathbf{w}.
+\]
+
+在 Gaussian 情况下，它仍然是 Gaussian：
+\[
+p(t\mid x,\mathbf{t},\alpha,\beta)
+=
+\mathcal{N}\!\left(
+t\mid \mathbf{m}_N^\top \phi(x),
+\beta^{-1}+\phi(x)^\top S_N\phi(x)
+\right).
+\]
+
+\paragraph{必须记住的公式}
+\[
+p(t\mid x,\mathbf{t},\alpha,\beta)
+=
+\mathcal{N}\!\left(
+t\mid \mathbf{m}_N^\top \phi(x),
+\beta^{-1}+\phi(x)^\top S_N\phi(x)
+\right)
+\]
+
+\paragraph{必须理解}
+predictive variance 包含两部分：
+
+\begin{itemize}
+  \item $\beta^{-1}$：观测噪声
+  \item $\phi(x)^\top S_N\phi(x)$：参数不确定性传播到新点上的结果
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week02b/slide_27.jpg}
+  \caption{Predictive distribution：对新输入点给出的是分布，而不是单个数。}
+\end{figure}
+
+\subsection{看图理解 predictive distribution}
+
+这一组图最值钱，因为它直观看出：
+
+\begin{enumerate}
+  \item 训练数据少时，posterior over $\mathbf{w}$ 还很散；
+  \item 远离训练点时，predictive uncertainty 会更大。
+\end{enumerate}
+
+\paragraph{必须理解}
+为什么远离训练数据时更不确定？  
+因为很多不同的参数都还能解释现有数据，
+但它们在远处给出的函数值差异会更大。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figs/week02b/slide_28.jpg}
+  \caption{Predictive distribution 与 posterior samples：数据越少、越远离训练点，不确定性越大。}
+\end{figure}
+
+\subsection{这一章必须记住的公式总表}
+
+\[
+p(\mathbf{w})=\mathcal{N}(\mathbf{w}\mid \mathbf{0},\alpha^{-1}I)
+\]
+
+\[
+p(\mathbf{t}\mid \mathbf{w},\beta)
+=
+\prod_{n=1}^N
+\mathcal{N}(t_n\mid \mathbf{w}^\top \phi(x_n),\beta^{-1})
+\]
+
+\[
+p(\mathbf{w}\mid \mathbf{t})
+=
+\mathcal{N}(\mathbf{w}\mid \mathbf{m}_N,S_N)
+\]
+
+\[
+S_N^{-1}=\alpha I+\beta\Phi^\top\Phi
+\]
+
+\[
+\mathbf{m}_N=\beta S_N\Phi^\top \mathbf{t}
+\]
+
+\[
+p(t\mid x,\mathbf{t},\alpha,\beta)
+=
+\mathcal{N}\!\left(
+t\mid \mathbf{m}_N^\top \phi(x),
+\beta^{-1}+\phi(x)^\top S_N\phi(x)
+\right)
+\]
+
+\subsection{这一章必须会推的内容}
+
+\begin{enumerate}
+  \item 为什么 Gaussian prior 和 Gaussian likelihood 相乘后仍然是 Gaussian。
+  \item 如何通过配方得到 posterior 的 $S_N$ 和 $\mathbf{m}_N$。
+  \item 为什么 MAP 只是 posterior 的一个点，而 Bayesian regression 保留整个 posterior。
+  \item 为什么 predictive variance 会分成噪声项与参数不确定性项。
+\end{enumerate}
+
+\subsection{这一章最容易混淆的点}
+
+\subsubsection*{混淆 1：Bayesian regression 只是 regularisation 的另一种说法}
+不完全是。MAP 只给一个点，Bayesian regression 给整个 posterior。
+
+\subsubsection*{混淆 2：posterior mean 就等于 predictive distribution}
+不是。一个在参数空间，一个在输出空间。
+
+\subsubsection*{混淆 3：预测不确定性只来自数据噪声}
+不是。还来自参数后验的不确定性。
+
+\subsubsection*{混淆 4：只要用了 Bayesian，哪里都一样确定}
+不是。远离训练数据时不确定性通常更大。
+
+\subsection{教授会怎么出题}
+
+\begin{enumerate}
+  \item 问：Bayesian linear regression 和 ordinary least squares 的根本区别是什么？
+  \item 问：为什么 Gaussian prior 是 conjugate prior？
+  \item 让你写 posterior 的形式以及 $S_N,\mathbf{m}_N$。
+  \item 问：predictive distribution 为什么要对 $\mathbf{w}$ 积分？
+  \item 问：predictive variance 的两部分分别代表什么？
+  \item 问：为什么 conditioning 一般会降低不确定性？
+  \item 问：为什么远离训练数据时预测区间会变宽？
+\end{enumerate}
+
+\subsection{本章一句话总结}
+
+\begin{quote}
+Bayesian linear regression 真正带来的升级，不是把回归变复杂，
+而是让模型从只会给答案，升级成同时给答案和置信度。
+\end{quote}

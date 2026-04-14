@@ -1,0 +1,704 @@
+\section{Probability, Gaussian, and the MLE Toolkit}
+
+\subsection{这一块在整门课中的位置}
+
+这一块不是单独教一堆概率公式，而是在给整门 SML 搭“语言层”。
+
+前一章我们已经看到：
+\begin{itemize}
+  \item 机器会拟合数据；
+  \item 会出现 underfitting / overfitting；
+  \item 需要 model selection 与 regularisation。
+\end{itemize}
+
+但前一章仍然主要是“函数拟合视角”。
+这一章开始，课程把同一件事改写成“概率视角”：
+
+\begin{quote}
+数据不是死点，参数不是死数，预测也不是一个唯一答案；
+它们都可以被看成随机变量、分布、似然与不确定性的问题。
+\end{quote}
+
+所以这一章真正要做的是：
+
+\begin{enumerate}
+  \item 建立概率规则的最小工具箱；
+  \item 建立均值、方差、协方差这些“统计摘要”的正确理解；
+  \item 建立 Gaussian 为什么如此核心的直觉；
+  \item 建立 maximum likelihood 作为“从数据反推参数”的基本范式；
+  \item 为后面的线性回归、贝叶斯回归、分类模型打语言基础。
+\end{enumerate}
+
+\subsection{本章必须带走什么}
+
+学完这一块，至少要带走下面这些东西：
+
+\begin{enumerate}
+  \item 会写、会解释 sum rule、product rule、Bayes theorem。
+  \item 知道离散概率和连续概率密度的区别。
+  \item 会写 expectation、variance、covariance，并知道“expectation 是对谁取的”。
+  \item 知道 Gaussian 分布的参数分别控制什么。
+  \item 知道 maximum likelihood 在做什么：\textbf{选一组参数，让观测数据最“像是”由这个模型生成的。}
+  \item 会推 univariate Gaussian 的 MLE，至少会推 $\mu_{ML}$。
+  \item 知道 estimator bias/variance 和 model bias/variance 不是一回事。
+  \item 知道为什么 Gaussian 在 SML 里反复出现。
+\end{enumerate}
+
+\subsection{为什么这一章重要}
+
+这一章之后，你会开始反复看到这些模式：
+
+\begin{itemize}
+  \item 用 Bayes theorem 把先验和观测结合起来；
+  \item 用 Gaussian 假设把问题写成 tractable 的形式；
+  \item 用 likelihood 把“拟合数据”变成一个优化问题；
+  \item 用 bias / variance 去讨论估计器和模型的稳定性。
+\end{itemize}
+
+所以这一章不是“复习概率论”，而是：
+\begin{quote}
+把概率论重新锻造成机器学习里的工作语言。
+\end{quote}
+
+\subsection{第一部分：概率规则不是装饰，而是后面所有模型的语法}
+
+\subsubsection*{1. Sum rule}
+
+边缘概率来自对联合概率求和：
+\[
+p(X)=\sum_Y p(X,Y).
+\]
+
+它表达的不是技巧，而是：
+\begin{quote}
+如果你不关心另一个变量，就把它“消掉”。
+\end{quote}
+
+\subsubsection*{2. Product rule}
+
+联合概率可以拆成条件概率和边缘概率：
+\[
+p(X,Y)=p(Y\mid X)p(X).
+\]
+
+这是概率建模里最重要的拆解动作之一：
+\begin{quote}
+复杂联合分布，往往先拆成“先有谁，再在此条件下有谁”。
+\end{quote}
+
+\subsubsection*{3. Bayes theorem}
+
+由 product rule 立刻得到：
+\[
+p(Y\mid X)=\frac{p(X\mid Y)p(Y)}{p(X)}.
+\]
+
+\paragraph{必须理解}
+Bayes theorem 不是一个孤立公式，而是一种方向反转：
+
+\begin{itemize}
+  \item $p(X\mid Y)$：若世界状态是 $Y$，会看到怎样的数据 $X$
+  \item $p(Y\mid X)$：看到了数据 $X$ 以后，世界状态 $Y$ 有多可信
+\end{itemize}
+
+也就是：
+
+\begin{quote}
+从“生成数据”反推“解释数据”。
+\end{quote}
+
+\paragraph{易混点}
+\begin{itemize}
+  \item $p(X\mid Y)$ 和 $p(Y\mid X)$ 不是一回事；
+  \item 分母 $p(X)$ 的作用是归一化，不让后验“爆表”；
+  \item 很多学生会背公式，但不会说出它到底在做什么方向变换。
+\end{itemize}
+
+\paragraph{必须记住的公式}
+\[
+p(X)=\sum_Y p(X,Y), \qquad
+p(X,Y)=p(Y\mid X)p(X), \qquad
+p(Y\mid X)=\frac{p(X\mid Y)p(Y)}{p(X)}.
+\]
+
+% 建议插图：概率规则
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week01/probability_rules.jpg}
+  \caption{概率规则的最小语法：sum rule 与 product rule。}
+\end{figure}
+
+% 建议插图：Bayes theorem
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figs/week01/bayes_theorem_discrete.jpg}
+  \caption{Bayes theorem 的离散直观图示。}
+\end{figure}
+% p22
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.68\textwidth]{figs/week01/bayes_theorem_restated.jpg}
+  \caption{Bayes theorem 的另一种写法与连续情形过渡。}
+\end{figure}
+
+\subsection{第二部分：从离散概率到连续概率密度}
+
+离散情形里，概率是直接加起来的。  
+连续情形里，一个点的“概率”通常是 0，我们讨论的是 \textbf{probability density}。
+
+连续随机变量的核心条件是：
+\[
+p(x)\ge 0, \qquad \int p(x)\,dx = 1.
+\]
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item 离散：单点可以有正概率；
+  \item 连续：单点概率通常为 0，要看一个区间上的积分；
+  \item 所以密度高，不等于某一点本身“有大概率”，而是附近小区间总概率更大。
+\end{itemize}
+
+\paragraph{易混点}
+\begin{itemize}
+  \item 概率 density 不是 probability 本身；
+  \item 图像的“高度”不直接等于概率，面积才对应概率。
+\end{itemize}
+
+
+\subsection{第三部分：Summary statistics 是压缩，但不是全部}
+
+这一讲专门提醒：均值、方差、协方差很重要，但数据远不止 summary statistics。
+
+\subsubsection*{1. Expectation}
+
+对随机变量 $x \sim p(x)$，
+\[
+\mathbb{E}[f(x)] = \sum_x p(x)f(x)
+\]
+或连续情形
+\[
+\mathbb{E}[f(x)] = \int f(x)p(x)\,dx.
+\]
+
+特别地，
+\[
+\mathbb{E}[x]
+\]
+给出平均位置。
+
+\paragraph{必须理解}
+\begin{quote}
+Expectation 一定是“相对于某个分布”取的。
+\end{quote}
+
+这是老师特别容易问的点：  
+\textbf{expectation taken over what?}
+
+\subsubsection*{2. Variance}
+
+\[
+\mathrm{var}[x]=\mathbb{E}\big[(x-\mathbb{E}[x])^2\big]
+=\mathbb{E}[x^2]-\mathbb{E}[x]^2.
+\]
+
+它度量的不是“是否大”，而是“围绕均值有多分散”。
+
+\subsubsection*{3. Covariance}
+
+\[
+\mathrm{cov}[x,y]
+=
+\mathbb{E}\big[(x-\mathbb{E}[x])(y-\mathbb{E}[y])\big].
+\]
+
+它描述的是两个变量如何一起变化。
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item mean：中心位置；
+  \item variance：单变量波动；
+  \item covariance：双变量联动。
+\end{itemize}
+
+\paragraph{教授会爱问}
+\begin{itemize}
+  \item expectation 是对哪个分布取的？
+  \item variance 和 covariance 什么时候可能不存在？
+  \item 为什么只看 summary statistics 不足以刻画数据？
+\end{itemize}
+
+% 建议插图：summary statistics
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.76\textwidth]{figs/week01/summary_statistics_evc.jpg}
+  \caption{Expectations, variance, covariance：最核心的 summary statistics。}
+\end{figure}
+
+% 建议插图：datasaurus
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week01/data_more_than_summary_stats.jpg}
+  \caption{数据远不止均值、方差这些 summary statistics。}
+\end{figure}
+
+\subsection{第四部分：为什么 Gaussian 如此核心}
+
+一维 Gaussian 写作
+\[
+\mathcal{N}(x\mid \mu,\sigma^2)
+=
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left(
+-\frac{(x-\mu)^2}{2\sigma^2}
+\right).
+\]
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item $\mu$ 控制中心位置；
+  \item $\sigma^2$ 控制分布宽窄；
+  \item 指数里的平方项意味着“离中心越远，惩罚越快”。
+\end{itemize}
+
+\paragraph{一句话直觉}
+Gaussian 是“最平滑、最自然、最容易算”的不确定性模型之一。
+
+\paragraph{为什么它总出现}
+这一讲给了几个线索：
+
+\begin{itemize}
+  \item 中心极限定理（CLT）
+  \item 最大熵
+  \item 数学上极其 tractable
+\end{itemize}
+
+所以 Gaussian 在 SML 里不是“因为世界一定高斯”，而是因为：
+
+\begin{quote}
+它经常是复杂随机现象在大样本、弱假设、可计算条件下的最自然近似。
+\end{quote}
+
+\paragraph{必须记住的公式}
+\[
+\mathcal{N}(x\mid \mu,\sigma^2)
+=
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left(
+-\frac{(x-\mu)^2}{2\sigma^2}
+\right)
+\]
+
+% 建议插图：The Gaussian Distribution
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.60\textwidth]{figs/week01/gaussian_distribution.jpg}
+  \caption{一维 Gaussian 分布：位置由均值控制，宽度由方差控制。}
+\end{figure}
+
+% 建议插图：Gaussians again why cool
+% figs/week01/gaussian_why_cool.jpg
+
+\subsection{第五部分：Maximum Likelihood 到底在做什么}
+
+设我们观测到数据
+\[
+x_1,\dots,x_N
+\]
+并假设它们独立同分布来自某个参数化分布 $p(x\mid \theta)$。
+
+Maximum likelihood 的目标是：
+\[
+\theta_{ML}
+=
+\arg\max_{\theta}\prod_{n=1}^{N} p(x_n\mid \theta).
+\]
+
+更常见地，取对数后写成
+\[
+\theta_{ML}
+=
+\arg\max_{\theta}\sum_{n=1}^{N}\ln p(x_n\mid \theta).
+\]
+
+\paragraph{必须理解}
+它不是在问：
+
+\begin{quote}
+参数本身有多可能？
+\end{quote}
+
+而是在问：
+
+\begin{quote}
+哪组参数最能让已经看到的数据显得“合理”？
+\end{quote}
+
+\paragraph{为什么取 log}
+\begin{itemize}
+  \item 把连乘变连加；
+  \item 求导更容易；
+  \item 不改变最大值位置。
+\end{itemize}
+
+\paragraph{易混点}
+\begin{itemize}
+  \item likelihood 不是对数据变量归一化的概率分布；
+  \item 把数据固定以后，它是参数的函数。
+\end{itemize}
+
+\paragraph{必须记住的公式}
+\[
+\theta_{ML}
+=
+\arg\max_{\theta}\prod_{n=1}^{N} p(x_n\mid \theta)
+=
+\arg\max_{\theta}\sum_{n=1}^{N}\ln p(x_n\mid \theta)
+\]
+
+% 建议插图：maximum likelihood for univariate Gaussian
+% p28
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week01/mle_univariate_gaussian.jpg}
+  \caption{Univariate Gaussian 的 maximum likelihood 直觉。}
+\end{figure}
+
+\subsection{第六部分：Univariate Gaussian 的 MLE}
+
+假设
+\[
+x_n \sim \mathcal{N}(x\mid \mu,\sigma^2), \qquad n=1,\dots,N
+\]
+且独立同分布。
+
+那么 likelihood 为
+\[
+p(\mathcal{D}\mid \mu,\sigma^2)
+=
+\prod_{n=1}^{N}\mathcal{N}(x_n\mid \mu,\sigma^2).
+\]
+
+取对数后，对 $\mu$ 求导并令其为 0，可得：
+\[
+\mu_{ML}
+=
+\frac{1}{N}\sum_{n=1}^{N}x_n.
+\]
+
+对方差求解可得：
+\[
+\sigma^2_{ML}
+=
+\frac{1}{N}\sum_{n=1}^{N}(x_n-\mu_{ML})^2.
+\]
+
+\paragraph{必须会推}
+这一章最少要能独立推出 $\mu_{ML}$。  
+最好能把 $\sigma^2_{ML}$ 也推出来，并顺手解释为什么是除以 $N$ 而不是 $N-1$。
+
+\paragraph{必须理解}
+\begin{itemize}
+  \item MLE 的均值估计就是样本均值；
+  \item MLE 的方差估计是样本围绕样本均值的平均平方偏差；
+  \item 但这个方差 MLE 不是无偏估计，这正好连接到后面的 estimator bias。
+\end{itemize}
+
+\paragraph{教授会怎么考}
+\begin{itemize}
+  \item 直接让你推 $\mu_{ML}$；
+  \item 问为什么先取对数再求最大值；
+  \item 问 $\mu_{ML}$ 为什么是样本均值；
+  \item 问 $\sigma^2_{ML}$ 是否无偏。
+\end{itemize}
+
+% 建议插图：MLE for univariate Gaussian
+% figs/week01/mle_univariate_gaussian.jpg
+
+\subsection{第七部分：Estimator bias / variance 与 model bias / variance 不是一回事}
+
+讲义在这里特意提醒：
+\begin{quote}
+“bias” 在统计里首先是 estimator 的性质。
+\end{quote}
+
+如果估计器 $\hat{\theta}$ 满足
+\[
+\mathbb{E}[\hat{\theta}] = \theta,
+\]
+就称它对参数 $\theta$ 是无偏的。
+
+\paragraph{必须理解}
+这里的 bias 指的是：
+
+\begin{quote}
+如果你重复做很多次实验，这个估计器的平均值是否等于真参数。
+\end{quote}
+
+这和前面讲 model underfitting / overfitting 时说的 high bias / high variance 相关，但不是同一个层面。
+
+\paragraph{一定要分清两套 bias-variance}
+
+\begin{itemize}
+  \item \textbf{Estimator bias/variance}：讨论参数估计器本身的统计性质；
+  \item \textbf{Model bias/variance}：讨论模型预测误差如何分解。
+\end{itemize}
+
+\paragraph{最容易混淆的点}
+\begin{itemize}
+  \item “unbiased estimator” 不等于“好模型”；
+  \item “high bias model” 也不等于“某个参数估计器有偏”；
+  \item 这是两套不同语境。
+\end{itemize}
+
+% 建议插图：maximum likelihood = unbiased
+% p29
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week01/mle_unbiased.jpg}
+  \caption{Estimator bias 的统计学含义：maximum likelihood 与 unbiasedness。}
+\end{figure}
+
+% 建议插图：high bias variance question
+% p30
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.70\textwidth]{figs/week01/bias_variance_vs_overfitting_question.jpg}
+  \caption{Estimator bias/variance 与 model overfitting 不是同一语境。}
+\end{figure}
+
+\subsection{第八部分：Bringing it together --- curve fitting 的概率重写}
+
+这一讲最关键的转折不是再学一个新公式，而是认知切换：
+
+前一章你看到的是：
+\[
+E(\mathbf{w})=\frac12\sum_{n=1}^{N}(y(x_n,\mathbf{w})-t_n)^2
+\]
+
+这一章开始你会意识到：
+
+\begin{quote}
+如果目标值是在函数输出基础上再加 Gaussian noise 产生的，
+那么最小二乘，其实就是 maximum likelihood。
+\end{quote}
+
+这就是为什么讲义说：
+\begin{quote}
+Gaussians - 1D, MLE, bias-variance \(\rightarrow\) and how this helps curve-fitting.
+\end{quote}
+
+\paragraph{这一节该写什么}
+这里先不需要把全部线性回归推完，那是 	exttt{03\_linear\_regression\_core.tex} 的工作。  
+这一节只需要建立一句最重要的话：
+
+\begin{quote}
+平方误差不只是一个拍脑袋选的 loss；它等价于某个概率假设下的 MLE。
+\end{quote}
+
+这句话一旦建立，后面：
+\begin{itemize}
+  \item least squares
+  \item Gaussian noise model
+  \item MLE
+  \item MAP
+  \item Bayesian regression
+\end{itemize}
+就会连成一条线。
+
+% 建议插图：bringing it together curve fitting with maximum likelihood
+% p31
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figs/week01/curve_fitting_with_mle.jpg}
+  \caption{把 curve fitting 重新写成 maximum likelihood 问题。}
+\end{figure}
+
+\subsection{第九部分：Bernoulli, Binomial, Exponential Family 应该怎么放}
+
+这一块我建议在 	exttt{02} 里只做“轻量收口”，不要展开太深。
+
+\subsubsection*{1. Bernoulli 与 Binomial}
+
+Bernoulli：一次二元试验。  
+Binomial：$N$ 次独立 Bernoulli 的计数模型。
+
+\paragraph{这一节作用}
+不是为了本章主体，而是为后面分类模型埋伏笔：
+\begin{itemize}
+  \item regression 常配 Gaussian
+  \item classification 常配 Bernoulli / Binomial
+\end{itemize}
+
+\subsubsection*{2. Exponential family}
+
+这里不要展开定义推导，只做一个 very short preview：
+
+\begin{quote}
+Gaussian、Bernoulli、Binomial 等很多常用分布都可以放进 exponential family 这个统一模板里，
+这就是为什么它们在 SML 里既“够表达”，又“够好算”。
+\end{quote}
+
+\paragraph{建议策略}
+这部分写成“Preview / 先有印象”，不要抢主线。
+真正用到 exponential family 时，再在分类那边回扣。
+
+% 建议插图：from Bernoulli to Binomial
+% p34
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week01/bernoulli_to_binomial.jpg}
+  \caption{从 Bernoulli 到 Binomial：二元试验到独立重复计数。}
+\end{figure}
+
+% 建议插图：gaussian again why cool
+% p36
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week01/gaussian_why_cool.jpg}
+  \caption{为什么 Gaussian 总出现：CLT、最大熵与 tractability。}
+\end{figure}
+
+% 建议插图：exponential family
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figs/week01/exponential_family.jpg}
+  \caption{Exponential family：很多常用分布的统一视角。}
+\end{figure}
+
+\subsection{这一章必须记住的公式总表}
+
+\[
+p(X)=\sum_Y p(X,Y)
+\]
+
+\[
+p(X,Y)=p(Y\mid X)p(X)
+\]
+
+\[
+p(Y\mid X)=\frac{p(X\mid Y)p(Y)}{p(X)}
+\]
+
+\[
+\int p(x)\,dx=1
+\]
+
+\[
+\mathbb{E}[f(x)] = \int f(x)p(x)\,dx
+\quad \text{or} \quad
+\sum_x p(x)f(x)
+\]
+
+\[
+\mathrm{var}[x]
+=
+\mathbb{E}[(x-\mathbb{E}[x])^2]
+=
+\mathbb{E}[x^2]-\mathbb{E}[x]^2
+\]
+
+\[
+\mathrm{cov}[x,y]
+=
+\mathbb{E}[(x-\mathbb{E}[x])(y-\mathbb{E}[y])]
+\]
+
+\[
+\mathcal{N}(x\mid \mu,\sigma^2)
+=
+\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left(
+-\frac{(x-\mu)^2}{2\sigma^2}
+\right)
+\]
+
+\[
+\theta_{ML}
+=
+\arg\max_\theta \prod_{n=1}^{N} p(x_n\mid \theta)
+=
+\arg\max_\theta \sum_{n=1}^{N}\ln p(x_n\mid \theta)
+\]
+
+\[
+\mu_{ML}
+=
+\frac{1}{N}\sum_{n=1}^{N}x_n
+\]
+
+\[
+\sigma^2_{ML}
+=
+\frac{1}{N}\sum_{n=1}^{N}(x_n-\mu_{ML})^2
+\]
+
+\subsection{这一章必须会推的内容}
+
+建议你至少能独立推下面这些：
+
+\begin{enumerate}
+  \item 用 product rule 推出 Bayes theorem；
+  \item 从定义推出
+  \[
+  \mathrm{var}[x]=\mathbb{E}[x^2]-\mathbb{E}[x]^2;
+  \]
+  \item 推导 univariate Gaussian 的 $\mu_{ML}$；
+  \item 最好再推一遍 $\sigma^2_{ML}$；
+  \item 解释为什么取 log 不改变 argmax。
+\end{enumerate}
+
+\subsection{这一章最容易混淆的点}
+
+\subsubsection*{混淆 1：概率和概率密度是一回事}
+不是。连续情形讨论的是 density，概率来自积分面积。
+
+\subsubsection*{混淆 2：Bayes theorem 只是个背诵公式}
+不是。它真正重要的是“从生成方向反推解释方向”。
+
+\subsubsection*{混淆 3：expectation 不需要说明对谁取}
+错。一定隐含了某个分布。
+
+\subsubsection*{混淆 4：样本均值只是经验技巧}
+不是。它正是 Gaussian 均值参数的 MLE。
+
+\subsubsection*{混淆 5：MLE 就是在求参数本身的概率}
+错。MLE 把数据固定，把参数当作变量。
+
+\subsubsection*{混淆 6：estimator bias 和 model bias 是一回事}
+不是。这是本章最容易串台的地方之一。
+
+\subsection{教授会怎么出题}
+
+\begin{enumerate}
+  \item 给联合分布，要求写出 marginal 与 conditional。
+  \item 直接问 Bayes theorem 的来历，不是背公式，而是从 product rule 推。
+  \item 问 expectation 是对什么分布取的。
+  \item 问 variance 与 covariance 的定义与直觉。
+  \item 让你写出 Gaussian pdf，并解释 $\mu,\sigma^2$ 各控制什么。
+  \item 让你对 univariate Gaussian 推 $\mu_{ML}$。
+  \item 问：为什么 maximum likelihood 可以先取 log？
+  \item 问：$\sigma^2_{ML}$ 是否 unbiased？
+  \item 问：high bias / variance 和 overfitting / underfitting 是不是一回事？
+  \item 问：平方误差为什么会和 Gaussian 假设扯上关系？
+\end{enumerate}
+
+\subsection{与后续章节的衔接}
+
+这一章结束后，会自然分成三条后续主线：
+
+\begin{enumerate}
+  \item \texttt{03\_linear\_regression\_core.tex}  
+  把“Gaussian noise + MLE = least squares”完整推成线性回归。
+
+  \item \texttt{04\_bayesian\_linear\_regression.tex}  
+  把 Bayes theorem、Gaussian、conjugacy、posterior、predictive distribution 连起来。
+
+  \item \texttt{05/06\_classification\_*.tex}  
+  把 Bernoulli / Binomial / exponential family 的语言迁移到分类。
+\end{enumerate}
+
+\subsection{本章一句话总结}
+
+\begin{quote}
+这一章真正建立的是：\textbf{机器学习里的“拟合”，本质上可以被改写成一个概率推断问题。}
+\end{quote}

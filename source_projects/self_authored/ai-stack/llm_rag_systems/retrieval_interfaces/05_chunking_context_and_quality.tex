@@ -1,0 +1,132 @@
+\chapter{Chunking、Packing 与 Retrieval Quality vs Answer Quality}
+\chapterabstract{很多人知道 chunking 很重要，却说不清它为什么重要。本章聚焦一个核心事实：chunking 和 packing 改变的不是表面格式，而是证据对象本身，因此会直接重塑 retrieval ceiling 和 answer ceiling。}
+\chapterroadmap{先讲 chunk 作为检索对象的含义，再讨论 packing 对上下文利用的影响，随后分析回答质量与检索质量之间的非线性关系，最后给出评估方法。}
+\systemschapterfocus
+\section{检索对象是怎样被定义出来的}
+当你决定怎么切 chunk 时，其实是在定义“什么东西可以被检索出来”。若一个关键事实总被埋在很长 chunk 的中间，retriever 可能永远只学到粗主题而不是精确证据；若切得太碎，模型又看不到必要上下文。这说明 chunking 是检索对象设计，不是预处理杂活。
+
+packing 也类似。上下文窗口不是简单容器，而是一个极有限的注意力资源池。你把哪些 chunk 放进去、按什么顺序放、允许多少重复，都会改变模型最终能否正确引用证据。
+
+\section{证据覆盖、噪声与窗口预算}
+
+设关键证据集合为 $\mathcal E^\star(q)$，最终上下文为 $\mathcal C(q)$，
+可粗略定义证据覆盖率
+\[
+\mathrm{Cov}(q)=\frac{|\mathcal E^\star(q)\cap \mathcal C(q)|}{|\mathcal E^\star(q)|}.
+\]
+回答质量并不一定与 retrieval score 线性相关，而更接近
+\[
+\mathrm{AnsQual}(q)=f(\mathrm{Cov}(q),\mathrm{Noise}(q),\mathrm{Order}(q)),
+\]
+其中 $f$ 往往是非线性的。
+
+
+这提醒我们：提高检索分数不一定提高回答质量。如果新增的候选只是重复背景、噪声或弱相关信息，甚至可能稀释模型对关键证据的注意力。
+
+反过来，有时只需把一小段关键证据送进窗口，回答质量就会显著跃升。这就是为什么 evidence-centric evaluation 比单纯 top-$k$ 分数更贴近 RAG 真相。
+
+\begin{examplebox}[固定 token 预算下的两个 packing 策略]
+设系统最多只能给 generator 1200 token 证据预算。现在有两种 packing 方式：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{策略 A}：塞进 6 个高分但高度重复的 chunk，总体 retrieval score 很漂亮，但关键证据只覆盖到问题所需事实的 1/2。
+  \item \textbf{策略 B}：塞进 4 个高分 chunk + 2 个互补 chunk，单个分数略低，但关键证据覆盖率接近 1。
+\end{itemize}
+这时策略 B 往往给出更好的答案，即使它的“平均检索分数”更差。原因不是 generator 更聪明，而是它终于看到了真正互补的证据组合。
+\end{examplebox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+设计选择 & 主要收益 & 最典型的失败方式 \\
+大 chunk & 保留长程上下文与结构完整性 & 关键证据被背景噪声淹没，召回对象过粗 \\
+小 chunk & 提高精确证据命中率与局部可检索性 & 推理链被切断，窗口里充满碎片化证据 \\
+高分优先 packing & 提升表面 retrieval score & 冗余 chunk 挤占窗口，多样性和互补性不足 \\
+多样性优先 packing & 提高证据覆盖与互补性 & 若约束不当，可能引入过多弱相关噪声 \\
+\end{tabularx}
+\end{center}
+
+\systemslocalrecap
+
+\begin{definition}[Evidence granularity mismatch]
+若任务真正需要的证据粒度与系统定义的 chunk 粒度系统性不一致，例如答案只依赖一句话但系统总按大段落检索，或答案需要长程结构但系统只保留碎片化小块，我们称其为 \emph{evidence granularity mismatch}。
+\end{definition}
+
+\begin{proposition}[固定 chunk 粒度不可能同时对所有证据任务最优]
+若 query family 在所需证据粒度、互补证据数量和上下文预算上存在显著差异，则单一固定 chunk 大小与固定 packing 规则通常无法同时对所有 family 最优。
+\end{proposition}
+
+\begin{proof}
+小粒度 chunk 有利于精确命中单个事实，但会切断长程依赖；大粒度 chunk 能保留上下文，却会稀释局部关键 span 并占用更多窗口预算。由于不同任务对这两类收益和代价的权衡不同，一个固定粒度只能在部分 query family 上接近最优，而会在其余 family 上产生系统性 mismatch。
+\end{proof}
+
+\section{Chunking 策略与 Packing 策略}
+好的 chunking 通常要同时考虑语义边界、证据粒度、结构信息和元数据。好的 packing 则要平衡高分、去重、多样性、邻接和预算。很多实际系统会加入 chunk merging、parent-child retrieval 或 window expansion，就是为了在细粒度召回和上下文完整性之间找平衡。
+
+如果任务需要多段证据联合推理，packing 还应显式考虑互补性，而不只是逐条高分。
+
+\begin{insightbox}[chunking 决定“检索对象”，packing 决定“推理对象”]
+这两个步骤常被并在一起讨论，但它们分别控制不同层面：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{chunking} 决定索引里到底存的是什么单位，因此直接塑造 retriever 能看见什么。
+  \item \textbf{packing} 决定 generator 最终拿到哪组证据，因此直接塑造模型能推什么、能引用什么。
+\end{itemize}
+所以一个系统即使 retriever 做对了，若 packing 仍然让冗余块占满窗口，最终答案一样会失败。
+\end{insightbox}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 对 chunk 级、文档级和证据级分别评测。
+  \item 分析 packing 后的去重与多样性。
+  \item 记录关键证据是否真正进入最终窗口。
+  \item 比较不同 chunk 粒度对 retrieval 与 answer 的双重影响。
+  \item 在多证据任务中测试互补性。
+\end{itemize}
+\end{conceptbox}
+
+\section{坏例排查：为什么 Recall 升了答案没升}
+\subsection{高分冗余占满窗口}
+检索结果里常有许多高分但信息重复的 chunk。若 packing 不去重，它们会一起挤进窗口，把真正互补的证据排掉。
+
+这类错误在平均检索分数上不显眼，却会显著伤害回答完整性。
+
+\subsection{chunk 粒度与证据粒度错位}
+某些任务答案依赖一句话或表格单元格，但系统用的大 chunk 让关键证据被背景噪声淹没；另一些任务需要长程上下文，过小 chunk 又切断推理链。
+
+因此 chunk 粒度必须与任务证据粒度匹配。
+
+\begin{warningbox}[看到 retrieval recall 提升却 answer quality 不动时，先查这三件事]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 新增候选里到底是新证据，还是旧证据的重复表达；
+  \item packing 后关键证据是否真的进入了最终窗口；
+  \item generator 失败是因为证据没进来，还是证据进来了但顺序/组织方式不好。
+\end{enumerate}
+这能避免把“证据组织问题”误判成“模型理解能力问题”。
+\end{warningbox}
+
+\section{它为什么会反过来改写 Retrieval 研究}
+这章和 retrieval 研究的关系非常直接：若你不知道 evidence granularity，就不知道该追求什么样的表示、late interaction 或 hybrid 检索。chunking 与 packing 其实定义了 retrieval 成功的对象。
+
+对系统优化而言，pack 好证据往往比换更大的 LLM 更划算。
+
+\section*{实验与标注建议}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 比较不同 chunk 粒度在 retrieval recall 与 answer grounding 上的差异。
+  \item 测 packing 前后关键证据覆盖率。
+  \item 量化冗余 chunk 占比。
+  \item 分析多证据任务的上下文互补性。
+  \item 在固定 token 预算下比较不同 packing 策略。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 chunking 本质上是在定义检索对象？
+  \item 设计一个 packing 策略兼顾高分、去重和多样性。
+  \item 解释为什么 retrieval score 提升未必带来 answer quality 提升。
+  \item 在多证据问答中，你会如何评价上下文互补性？
+  \item 什么情况下 parent-child retrieval 会有价值？
+\end{enumerate}
+
+\keytakeaways{chunking 与 packing 直接决定证据能否被取回并被模型利用；回答质量与检索分数并非线性关系；evidence coverage 是连接 retrieval 与 generation 的关键桥梁。}
+
+\researchprompt{值得做 evidence-centric chunking：针对答案证据粒度自适应生成检索单元。}

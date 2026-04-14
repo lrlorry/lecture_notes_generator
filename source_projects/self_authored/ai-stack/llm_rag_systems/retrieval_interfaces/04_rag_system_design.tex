@@ -1,0 +1,138 @@
+\chapter{RAG Architecture：Retriever、Reranker、Generator 与控制平面}
+\chapterabstract{RAG 不是三块模块简单串联，而是一个带控制平面的系统：何时检索、检多少、是否再检、怎样重排、怎样与工具调用协同，都需要统一设计。}
+\chapterroadmap{先画出 RAG 的结构层次，再说明每层职责，接着讨论控制平面与观测信号，最后讲系统级失败来源。}
+\systemschapterfocus
+\section{为什么 RAG 不是三模块流水线}
+把 RAG 画成 retriever-reranker-generator 的三段结构是有帮助的，但还不够。真实系统里还存在一个隐形的第四层：控制平面。它决定是否触发检索、使用哪个检索器、检多少、是否追问、是否调用工具、如何回退。这一层常常比底层模型本身更决定产品体验。
+
+如果没有控制平面，RAG 往往会退化成“每次都检、固定 top-$k$、固定 packing、固定 prompt”的僵化系统，对不同 query 几乎没有适应性。
+
+\section{三层架构与 Query-Aware 策略}
+
+可将 RAG 策略写为
+\[
+\pi(q)=\big(\pi_{\text{retrieve}},\pi_{\text{rerank}},\pi_{\text{pack}},\pi_{\text{generate}}\big),
+\]
+并优化
+\[
+\max_{\pi}\E[\text{answer utility}]
+-\lambda_1 \E[\text{retrieval cost}]
+-\lambda_2 \E[\text{inference cost}].
+\]
+
+
+这个写法强调，RAG 不应被拆成互不通信的模块。retrieval cost 会影响 inference cost，packing 会影响 answer utility，而控制策略必须在这些量之间权衡。
+
+控制平面因此不是工程补丁，而是系统核心：它负责把 query 特征、retrieval 置信度和模型状态转成动作。
+
+\begin{examplebox}[一个最小 query-aware control policy]
+考虑三类 query：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{easy factual query}：高 lexical confidence、低歧义，策略可以走“轻检索 + 轻重排 + 短上下文”。
+  \item \textbf{multi-hop / synthesis query}：需要多段证据联合推理，策略应增加 top-$k$、保留多样性并允许更强 rerank。
+  \item \textbf{tool-heavy query}：光靠文本证据不够，策略应优先触发工具或外部 API，而不是盲目增加 chunk 数。
+\end{itemize}
+这三个 query 若都走同一条固定流水线，要么在 easy query 上浪费成本，要么在 hard query 上证据不足。控制平面的任务，就是把“query 长什么样”翻译成“系统今天该花多少钱、走哪条路”。
+\end{examplebox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+平面 & 典型状态信号 & 最关键的失效风险 \\
+数据平面 & 文档新鲜度、权限、metadata、索引状态 & 检到过期或无权限证据，或压根没有可用证据 \\
+模型平面 & retriever/reranker/generator 分数与置信度 & 模块彼此目标不一致，局部最优拖坏全局答案 \\
+控制平面 & query 类型、预算、失败日志、回退触发信号 & 一刀切策略、不可观测路由、无法调试的黑盒决策 \\
+\end{tabularx}
+\end{center}
+
+\systemslocalrecap
+
+\begin{definition}[Control-plane observability]
+若系统能够记录一次 query 为什么走了某条检索路径、为什么增加或减少 top-$k$、为什么触发工具或回退，我们称该 RAG 架构具备 \emph{control-plane observability}。没有这一层，可变 pipeline 很快就会退化成不可审计的黑盒。
+\end{definition}
+
+\begin{proposition}[固定 pipeline 很难同时在异质 query 上达到成本和质量最优]
+若 easy factual query、multi-hop synthesis query 和 tool-heavy query 的最优检索深度、重排强度和上下文预算明显不同，则任何固定 top-$k$ 加固定 rerank 深度的 pipeline 都难以同时达到 Pareto 最优。
+\end{proposition}
+
+\begin{proof}
+固定 pipeline 等价于把所有 query 映射到同一个预算点。对 easy query，这通常意味着过度检索和过度重排；对 hard query，这又意味着证据不足或上下文预算不够。由于不同 query family 的最优成本-质量权衡不同，单一路径无法同时逼近所有 family 的 Pareto 前沿。
+\end{proof}
+
+\begin{example}[同一个 top-$k$ 为什么会同时过度和不足]
+设客服知识库里存在两类 query。第一类是“退款政策第 7 条是什么”这类 easy factual query，正确证据往往集中在极少数 anchor-heavy 文档里；第二类是“这个故障是否可能由索引刷新、权限过滤和缓存过期共同造成”这类 multi-hop diagnosis query，需要多段证据拼接。若系统统一采用 top-$k=8$ 加固定 rerank depth，那么第一类 query 往往会为无关 chunk 额外支付 rerank 与 packing 成本，第二类 query 却可能因为 evidence coverage 不够而让 generator 在缺证据状态下强行作答。这个例子说明，固定 pipeline 的问题不只是“平均不够好”，而是会在不同 query family 上同时制造浪费与不足。
+\end{example}
+
+\section{数据平面、模型平面与控制平面}
+成熟的 RAG 架构至少应分三层：数据平面（文档、索引、缓存、metadata）、模型平面（retriever/reranker/generator/tool models）、控制平面（策略、路由、预算、监控）。很多系统失败，是因为这三层责任不清，最终所有问题都被推给大模型。
+
+在企业或专业知识库里，控制平面还要承担权限、时间、新鲜度与审计责任。这些因素都与普通 open-domain QA 很不同。
+
+\begin{insightbox}[把控制平面写成 bandit/MDP 会更清楚]
+若你已经接受“不同 query 该走不同路径”，那控制平面就不该再被写成一堆 if-else。更自然的视角是：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{bandit 版本}：每次 query 只在若干固定 pipeline 里选一条，优化质量/成本回报。
+  \item \textbf{MDP 版本}：系统允许“先检一下看看，不够再补检、再 rerank、再 tool call”，则每一步动作都会改变后续可见状态与预算。
+\end{itemize}
+这就是为什么 RAG architecture、query-aware control 和前面 decision 章节其实是同一条主线。
+\end{insightbox}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 明确每个模块的职责与输入输出。
+  \item 设计控制平面时保留可观测信号与日志。
+  \item 将权限、时效性和 metadata 作为一等公民。
+  \item 为无检索、轻检索、重检索设置不同路径。
+  \item 构建回退机制与人工审计接口。
+\end{itemize}
+\end{conceptbox}
+
+\section{两类最贵的架构错误}
+\subsection{所有 query 一刀切}
+固定 top-$k$、固定 prompt、固定 rerank depth 让系统实现简单，但会在 easy query 上浪费成本，在 hard query 上又不够用。RAG 最大的改进空间之一，就是摆脱这类一刀切。
+
+这正是控制平面存在的意义。
+
+\subsection{控制平面不可观测}
+很多系统有复杂路由和策略，但几乎不记录为什么走了这条路径。出了问题只能模糊猜测是检索器坏还是 prompt 坏。
+
+没有可观测性，复杂控制只会变成黑盒负担。
+
+\begin{warningbox}[如果你要上 adaptive RAG，至少先记录这 5 类日志]
+\begin{enumerate}[leftmargin=2.2em]
+  \item query 被判成了哪一类；
+  \item 实际触发了哪条检索/重排/工具路径；
+  \item 为什么没有走更重或更轻的路径；
+  \item 最终上下文里保留了哪些证据、丢掉了哪些证据；
+  \item answer failure 发生时，是检不到、排不好、pack 不好，还是 generator 没用好证据。
+\end{enumerate}
+没有这些日志，adaptive pipeline 往往只会在 paper 里看起来聪明，在生产里却很难维护。
+\end{warningbox}
+
+\section{把控制平面写成决策问题}
+这章与你的 query-aware 思维是完全同频的。RAG 需要的不是固定 pipeline，而是 query-aware control。retrieval planner、dynamic top-$k$、adaptive packing 都是控制平面的组成部分。
+
+因此你以后写 RAG 系统时，完全可以沿着 bandit/MDP 语言组织叙事。
+
+\section*{实验与日志设计}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 比较固定 pipeline 与 adaptive pipeline 的质量/成本。
+  \item 记录控制平面的决策日志和触发率。
+  \item 分析哪些 query 需要 heavy retrieval。
+  \item 评估 metadata / freshness 路由对回答正确性的影响。
+  \item 建立 end-to-end 失败追踪。
+\end{itemize}
+
+\section*{架构题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 RAG 里必须显式讨论控制平面？
+  \item 给出一个最小 RAG 控制策略设计。
+  \item 固定 top-$k$ 为什么会同时导致浪费与不足？
+  \item 如何让控制平面保持可观测？
+  \item 比较 open-domain RAG 与企业 RAG 在架构上的差异。
+\end{enumerate}
+
+\keytakeaways{RAG 是带控制平面的系统，而不是三模块流水线；真正高质量的设计需要同时考虑检索、重排、生成和预算控制。}
+
+\researchprompt{值得研究的是 retrieval control plane：把 query-aware planner、packing 与 tool routing 放进同一策略层。}

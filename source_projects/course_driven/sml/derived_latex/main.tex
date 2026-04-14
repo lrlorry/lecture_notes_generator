@@ -1,0 +1,70 @@
+
+\documentclass[11pt,a4paper]{ctexart}
+\input{sml_style.tex}
+
+\begin{document}
+
+\maketitle
+\vspace{-1.0em}
+
+\begin{roadmapbox}
+\textbf{本版原则}
+\begin{itemize}
+  \item 以原始版本为底稿，尽量保留原来的知识密度与展开层次。
+  \item 主要优化排版、样式统一、目录结构与可编译性；只删明显重复或信息量很低的句子。
+  \item 额外附上一份“精炼版本：SML 主线压缩稿”，作为考前/复盘用的高密度导航。
+  \item 图片若本地缺失，将自动显示占位框，方便后续再逐步补图，而不会阻断整份工程编译。
+\end{itemize}
+
+\vspace{0.25em}
+\textbf{五条显式复习主线}
+\begin{itemize}
+  \item A：拟合 vs 泛化
+  \item B：MLE / MAP / Bayesian
+  \item C：回归 vs 分类
+  \item D：线性 vs 非线性
+  \item E：精确推断 vs 近似推断
+\end{itemize}
+\end{roadmapbox}
+
+\tableofcontents
+\clearpage
+
+\section*{课程地图}
+\addcontentsline{toc}{section}{课程地图}
+
+\begin{itemize}
+  \item \textbf{Week 1:} 世界观、curve fitting、model selection、probability、Gaussian
+  \item \textbf{Week 2a:} linear regression、least squares、MLE、MAP、bias-variance
+  \item \textbf{Week 2b:} multidimensional Gaussian、Bayesian linear regression、predictive distribution
+  \item \textbf{Week 3:} classification、decision theory、perceptron、generative vs discriminative、logistic、Laplace
+  \item \textbf{Week 4:} kernels、nonparametric intuition、information theory、maximum margin、SVM
+  \item \textbf{Week 5:} Gaussian process regression、weight-space vs function-space、kernel hyperparameters
+  \item \textbf{Week 6a:} Bayesian logistic regression revisited、Laplace approximation、Gaussian process classification
+  \item \textbf{Week 6b:} PCA、probabilistic PCA、latent variable models
+\end{itemize}
+
+\clearpage
+\input{00a_sml_compact_master_review.tex}
+
+\clearpage
+
+\input{00_sml_worldview.tex}
+\input{01_curve_fitting_and_model_selection.tex}
+\input{02_probability_gaussian_mle_toolkit.tex}
+\input{03_linear_regression_core.tex}
+\input{04_bayesian_linear_regression.tex}
+\input{05_classification_foundations.tex}
+\input{06_probabilistic_classification.tex}
+\input{07_kernel_dual_representation.tex}
+\input{08_kernel_functions_and_nonparametric_intuition.tex}
+\input{09_information_theory_toolkit.tex}
+\input{10_support_vector_machines.tex}
+\input{11_gaussian_process_regression.tex}
+\input{12_laplace_approximation_and_bayesian_logistic_regression.tex}
+\input{13_gaussian_process_classification.tex}
+\input{14_principal_component_analysis.tex}
+\input{15_probabilistic_pca_and_latent_variable_models.tex}
+\clearpage
+
+\end{document}

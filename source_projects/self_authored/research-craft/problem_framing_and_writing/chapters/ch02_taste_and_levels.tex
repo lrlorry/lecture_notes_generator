@@ -1,0 +1,101 @@
+
+\chapter{Heuristic、Trick、Method、Principle：研究品味的层级}
+
+\section{为什么要区分层级}
+研究里最常见的误判之一，是把不同层级的东西混为一谈。一个小技巧被包装成原理，一种工程修补被包装成范式，一种经验规则被写得像普适机制。这不仅会让论文显得浮夸，也会让你自己误判工作的真实价值。
+
+\section{四个层级}
+\subsection{Heuristic}
+heuristic 是启发式规则：它通常有经验有效性，但缺乏强解释与强迁移保证。它的价值在于实用，但边界往往较窄。
+
+\subsection{Trick}
+trick 更偏工程或 recipe：可能解决了一个具体痛点，但常依赖上下文。trick 可以很聪明，但若无法抽象出更一般结构，就很难成为高质量 research contribution 的核心。
+
+\subsection{Method}
+method 是一套相对完整的解决路径：它通常包括问题设定、核心机制、实现方式与评测对象。好的 method 不只是“比别人多一个模块”，而是对问题做了更有组织的处理。
+
+\subsection{Principle}
+principle 是更高层的认识：它告诉人们在什么条件下该怎样思考问题。例如“预算应依 query 难度动态分配”如果能被系统证据与机制分析支撑，就比一个具体调度器更接近 principle。
+
+\begin{keyidea}
+研究品味的一大能力，是诚实判断自己的工作处在哪一层，并决定该如何写。不是所有工作都必须是 principle；但若只是 heuristic，就不要硬写成 paradigm shift。
+\end{keyidea}
+
+\section{Patch 与 paradigm 的区别}
+patch 修补的是局部缺陷；paradigm 改变的是看问题的方式。区分二者时可问：
+\begin{enumerate}
+  \item 若没有这个具体实现，核心思想是否仍成立；
+  \item 它是否改变了社区对问题结构的理解；
+  \item 它是否引入了新的评价维度或问题分解方式；
+  \item 后续工作能否围绕它继续积累，而不是只重复调参。
+\end{enumerate}
+多数工作其实介于两者之间：不是纯 patch，也远谈不上 paradigm。专业写法应准确定位，而不是自我陶醉。
+
+\section{如何提升工作层级}
+把低层级工作提升到更高层，往往靠三件事：
+\begin{itemize}
+  \item 提炼成立边界；
+  \item 识别与命名一个更一般的 failure mode；
+  \item 用更广的证据说明它不依赖某个具体实现细节。
+\end{itemize}
+例如一个看似局部的缓存技巧，若你能证明它揭示了“高重用查询与导航路径重叠之间的系统性关系”，它就不再只是 trick，而开始接近 method 甚至 principle。
+
+\section{写作中的层级错位}
+最糟糕的论文常犯两种错：
+\begin{enumerate}
+  \item 明明只是 heuristic，却写成理论定律；
+  \item 明明已经发现了 principle，却仍把全文写成一个局部 engineering tweak。
+\end{enumerate}
+前者会被审稿人认为夸大，后者则会让你失去本可获得的更高评价。研究品味就是在两者之间找到准确位置。
+
+\section{本章小结}
+研究不是只有“有用”与“没用”两种状态。更重要的是：它处在 heuristic、trick、method 还是 principle 的哪一层；它是 patch 还是更一般认识的入口。会做这层判断的人，才能真正学会 framing，也才能避免把精力花在低层级重复劳动上。
+
+\section{研究品味的核心：看清你做的是 trick、method、principle 还是 paradigm}
+很多作者的问题不是工作不努力，而是层级感混乱。一个局部 heuristic 被包装成 general principle，一个工程 patch 被写成新范式，一个 benchmark-specific tweak 被说成 broad insight。研究品味的第一步，就是识别工作所处的层级。
+
+\subsection{一个实用层级表}
+\begin{itemize}
+  \item \term{trick}：只在很窄 setting 有效，缺少可解释边界；
+  \item \term{method}：有较清晰输入输出与适用条件；
+  \item \term{principle}：能解释一类现象，并指导不同方法设计；
+  \item \term{paradigm}：改变社区如何表述问题与组织解法。
+\end{itemize}
+很多论文本来只需要诚实地做 method 或 diagnosis，却因为硬往 principle 或 paradigm 写，反而显得飘。
+
+\section{taste 不等于保守，而是知道什么值得升维}
+所谓品味，不是嫌弃“小问题”，而是知道什么时候该在局部机制之上再问一层：这个现象是否揭示了更一般的结构？这个 patch 背后是否藏着某种 failure boundary？如果没有，再小的问题也可以做得很硬；如果有，就要敢于升维重写问题。
+
+
+\section{从 trick 到 principle：研究层级的上升通道}
+许多工作起点只是一个 trick，这并不可耻。真正关键的是，你能否把 trick 往上推成更一般的东西：一种稳定模式、一类机制、一条设计原则，甚至一个新范式。高水平 taste 的核心能力，不是天生只做 principle，而是能判断一个局部技巧有没有上升空间。
+
+一个实用判断链是：
+\begin{center}
+heuristic $\rightarrow$ trick $\rightarrow$ method $\rightarrow$ mechanism $\rightarrow$ principle
+\end{center}
+每往右一步，你都需要更一般的证据与更克制的语言。很多稿子的问题不是只有 heuristic，而是把 heuristic 用 principle 的口气写出来。
+
+\section{品味不是玄学，而是对可累积性的敏感}
+所谓 taste，往往就是你对“这件事未来还能不能长”的敏感度。一个高品味问题，通常会自然长出后续问题、数据集、基准、诊断工具、理论问题、系统问题；而低品味问题常常在当前指标赢了以后就没有后续生命力。这种对可累积性的判断，比单次 novelty 更接近真正的学术品味。
+
+\section{抽象阶梯：什么时候该升一层}
+研究品味的重要组成部分，是知道什么时候该把问题往上抽一层，什么时候该老老实实停在 method。一个实用阶梯是：
+\begin{center}
+实例现象 $\rightarrow$ 局部技巧 $\rightarrow$ 方法机制 $\rightarrow$ 一般原则 $\rightarrow$ 问题重写
+\end{center}
+每上一层，要求的证据更强、语言更克制、边界更清楚。很多稿子的问题不是抽象太低，而是抽象上去了，证据却没跟上。
+
+\section{taste 也体现在“删掉什么”}
+许多人以为品味体现在你加了多少聪明内容。其实更常见的情况是：品味体现在你敢删掉什么。删掉多余贡献、删掉没有证据角色的图、删掉只会稀释主线的 related work、删掉听起来更大但站不住的话。这种减法能力，比加法更接近顶级写作。
+
+
+\section{层级上升意味着证据要求同步上升}
+从 trick 写到 method，再从 method 写到 principle，不只是换一个更大的词。每升一层，你都在向读者索取更高等级的信用：你不仅要证明“这个东西有效”，还要证明“它为什么有效、何时失效、为何不依赖某个实现偶然性”。因此，层级上升必须伴随证据升级：更广的 setting、更清楚的边界、更强的反例审计、更克制的语言。没有这些，所谓升维只是修辞，不是研究品味。
+
+\begin{checklistbox}
+在把工作往更高层写之前，先逐项检查：第一，核心结论是否跨至少两个 setting 稳定成立；第二，是否存在一个不利 case 被你正面解释而不是回避；第三，删去当前具体实现后，你的核心说法是否仍然成立；第四，读者是否能据此改变未来设计决策。四项里若只满足一项，通常最多只能写成 method，而不应贸然写成 principle。
+\end{checklistbox}
+
+\section{真正的品味也包括“拒绝升维”}
+很多时候，成熟判断恰恰体现在你知道某项工作不该被升到更高层。一个局部 heuristic 若已经很好地解决了一个清楚问题，并且你能诚实写清其适用边界，那么把它写成精确而有用的 heuristic paper，常常比勉强包装成 paradigm 更高级。品味不是逢事都拔高，而是让语言高度与证据厚度严格匹配。

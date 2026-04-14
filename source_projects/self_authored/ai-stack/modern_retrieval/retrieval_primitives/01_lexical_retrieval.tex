@@ -1,0 +1,103 @@
+\chapter{Classical IR 的思想骨架：从词项匹配到概率排序}
+\chapterabstract{现代 dense retrieval 再热，也不能跳过 classical IR。倒排索引、词项加权、概率相关性与多阶段排序不是过时历史，而是今天 hybrid、reranking 与 RAG 依然在复用的骨架。}
+\chapterroadmap{先回到 classical IR 的问题设定，再写出 TF--IDF、BM25 与概率排序的直觉，接着讨论倒排索引和候选生成的工程性，最后说明这些思想为何仍是 dense retrieval 与 hybrid 的基底。}
+\retrievalchapterfocus
+\section{为什么 lexical retrieval 还没有过时}
+IR 最早处理的不是“学一个万能 embedding”，而是一个更朴素却至今没失效的问题：怎样在超大文本集合中快速找出与查询词项真正相关的少数文档。倒排索引、term weighting 和 ranking function 的核心价值，在于它们把“可搜索性”与“相关性”同时纳入考虑。今天 dense retrieval 往往只强调语义泛化，但在高精度、可解释和稀有词检索上，classical IR 仍然是不可替代的。
+
+理解 classical IR 最重要的收获，是学会把检索拆成两层：一层是候选生成，要求快、覆盖高；另一层是排序，要求把真正有用的证据放到前面。这个分层思想后来几乎原封不动地进入了 BM25+rerank、dense+cross-encoder、hybrid fusion 乃至 RAG pipeline。
+
+\section{TF--IDF、BM25 与概率相关性}
+
+经典 BM25 评分常写为
+\[
+\mathrm{BM25}(q,d)=\sum_{t\in q}\mathrm{IDF}(t)\cdot
+\frac{f(t,d)(k_1+1)}{f(t,d)+k_1\left(1-b+b\frac{|d|}{\mathrm{avgdl}}\right)}.
+\]
+其核心思想是：词项贡献随词频增加而边际递减，并用文档长度归一化控制长文偏置。
+从概率排序原理看，理想排序应按
+\[
+\mathrm{score}(q,d)\propto \log \frac{P(R=1\mid q,d)}{P(R=0\mid q,d)}
+\]
+进行。
+
+
+BM25 长寿的原因不是它完美，而是它几乎把词项检索里最重要的工程折中都抓住了：稀有词更重要、词频有饱和、文档长度要校正。它没有 dense 模型那样的语义泛化，但对精确命名实体、数字、代码、产品型号和法律条款这类 token-level 证据极其可靠。
+
+概率排序原理则提供了更高层的视角：无论你最后用的是手工公式、学习排序还是神经模型，目标都应是按相关概率或效用排序。经典 IR 的真正遗产不是某个具体公式，而是这种把检索看成 ranking under uncertainty 的框架。
+
+\retrievallocalrecap
+
+\begin{definition}[Lexical anchor]
+若一个 query 中存在少量不可替代的 token，例如实体名、版本号、报错码、法规条款或产品型号，而这些 token 的精确匹配几乎决定了证据是否可信，我们称它们为该 query 的 \emph{lexical anchor}。一旦 anchor 没对上，再强的语义泛化也很难补救。
+\end{definition}
+
+\begin{examplebox}[为什么版本号常常决定检索成败]
+设用户问“如何在 \texttt{v3.4.7} 里关闭异步索引回填”。dense 模型很容易找到“关闭回填”或“索引配置”相关文档，但若没有精确命中版本号，就可能把旧版本策略和新版本策略混在一起。BM25 在这类场景里的价值，不是语义更深，而是它能把 \texttt{v3.4.7} 这样的 lexical anchor 稳稳保住，让后续 rerank 至少从正确版本的候选里开始。
+\end{examplebox}
+
+\begin{proposition}[当 lexical anchor 主导证据时 BM25 更像下界保护]
+若一个 query 的正确证据依赖少量不可替代的 lexical anchor，而且这些 anchor 在错误文档里极少出现，则 BM25 或其他 lexical retriever 往往提供了比 dense retrieval 更稳的一阶段下界保护。
+\end{proposition}
+
+\begin{proof}
+dense retrieval 会把 query 压成连续语义表示，因此当版本号、代码标识或稀有实体只占 query 的一小部分时，它们更容易被整体主题相似性稀释。lexical retrieval 则直接把这些 anchor 写进匹配机制，只要正确文档包含该 anchor，相关分数通常就能显著拉开与伪相关文档的差距。因此在 anchor 主导的场景中，BM25 提供的是“先别跑错库”的下界保护。
+\end{proof}
+
+\begin{example}[Lexical anchor 决定 rerank 的起跑线]
+设企业知识库里同时存在 \texttt{index-backfill-v2} 与 \texttt{index-backfill-v3} 两套运维文档，而 query 是“v3 backfill 卡在 compaction 之后怎么办”。若一阶段候选没有先用 lexical anchor 把版本号钉住，那么 reranker 即便理解“compaction”与“backfill”的语义，也只能在一批已经混入旧版本文档的候选上做二次排序。此时 dense rerank 的任务不再是精排正确证据，而是在错误候选池里做无望补救。这个例子说明，lexical retrieval 的价值往往不是最后一击，而是确保系统从正确证据子空间起跑。
+\end{example}
+
+\section{倒排索引、候选生成与系统代价}
+倒排索引是 classical IR 的工程灵魂。它让系统能在大库中按 query term 直接定位候选列表，并用跳表、压缩 posting、文档上界剪枝等技术控制访问代价。你可以把它理解成 lexical 世界里的 ANN：不是靠几何导航，而是靠离散证据直接跳到潜在相关区。
+
+现代 dense retrieval 很多时候之所以输给 BM25，不是因为语义模型不聪明，而是因为候选生成层忽视了精确证据的价值。真正成熟的系统通常不会抛弃 classical IR，而是让 lexical matching 成为 dense 的补足：dense 提供语义覆盖，BM25 提供精确锚点。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 对包含实体、数字、代码、缩写的任务，一定要保留 lexical baseline。
+  \item 不要把 BM25 当作“过时 baseline”；它常常是解释 dense 失败的最重要参照。
+  \item 研究倒排索引时同时关注 posting traversal、压缩、跳跃和 top-$k$ 提前终止。
+  \item 将候选生成与最终排序分开分析，避免把二者混成一个分数。
+  \item 在 hybrid 系统里记录 lexical 命中的 query 类型。
+\end{itemize}
+\end{conceptbox}
+
+\section{两种误读 BM25 的方式}
+\subsection{把 lexical 看成纯表面匹配}
+BM25 不是简单数词频。它背后有一整套关于稀有词、长度归一化和相关概率的经验与理论。如果把它贬成“只会字面匹配”，就会低估它在高精度证据定位中的价值，也会错过 hybrid 检索真正该利用的强项。
+
+尤其在 RAG 里，很多回答错误不是因为语义不懂，而是因为实体、日期、版本号、产品名没对上。dense 模型在这类场景里常常不如 lexical 稳。
+
+\subsection{只在平均指标上比较 BM25 与 dense}
+很多论文说 dense 超过 BM25，但只看平均分。真正应该问的是：在哪些 query family 上 dense 赢，在哪些 family 上 lexical 依旧更强。若不做这种切分，hybrid 设计就会停留在经验拍脑袋。
+
+一个简单原则是：任何带强稀有 token 约束的 query，都值得先问 BM25 能否提供更安全的锚点。
+
+\section{从 lexical 骨架到 hybrid 系统}
+classical IR 对现代 retrieval 最大的贡献，是提醒我们：候选生成、排序、可解释性和系统代价必须一起考虑。dense retrieval 若忽略这些，只会在某些 benchmark 上看起来漂亮，而在真实系统里不断依赖 lexical 兜底。
+
+对你的研究方向来说，classical IR 还有一个启发：pre-filter 与 post-filter 的取舍，本质上和倒排索引时代的候选生成权衡是同类问题，都是在思考“先缩小空间还是先保留召回”。
+
+\section*{实验与论文入口}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 把 query 按实体密度、数字密度、长度和组合性分桶，比较 BM25 与 dense。
+  \item 记录 lexical-only 成功而 dense 失败的样例，分析它们的证据类型。
+  \item 在 hybrid 系统里评估 BM25 对 top-$k$ coverage 的独立贡献。
+  \item 研究倒排候选深度与最终 reranking 质量之间的关系。
+  \item 在 RAG 任务中单独测 citation hit rate，而不是只测回答流畅度。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 BM25 里的词频需要饱和，而不是线性增长？
+  \item 倒排索引为什么可以被看作 lexical 世界里的高效候选生成器？
+  \item 设计一个实验说明 dense 模型在实体型 query 上为何可能输给 BM25。
+  \item 从概率排序原理看，BM25 与学习排序有什么共同点？
+  \item 你会如何向只懂 dense 的同学解释 classical IR 为什么仍然重要？
+\end{enumerate}
+
+\keytakeaways{classical IR 不是旧时代遗留物，而是现代 retrieval 的骨架；倒排索引与 BM25 依旧在高精度候选生成、可解释性与实体型 query 上极具价值；hybrid 系统正是建立在这一骨架之上。}
+
+\researchprompt{可以做一套更细的 lexical-vs-dense failure taxonomy，把 query 类型、证据类型与 hybrid 增益对应起来。}

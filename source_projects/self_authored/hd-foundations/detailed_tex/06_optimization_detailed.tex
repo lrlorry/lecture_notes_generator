@@ -1,0 +1,221 @@
+
+\section{高维优化与相变：怎样把结构恢复变成可计算程序}
+
+高维优化和高维统计的界面在于：统计章回答"什么是可恢复的"，优化章回答"什么是可计算的"。主讲义梳理了凸松弛、梯度下降和 proximal 方法的基本框架；详细讲义要深入到三个问题：凸松弛为什么有效（而不只是"好优化"），recovery 几何如何成为松弛成功的几何解释，以及非凸问题在什么条件下变得 benign。
+
+\begin{questionbox}
+\textbf{读这一章时要持续区分三件事：}
+\begin{itemize}[leftmargin=2em]
+  \item 凸松弛到底是在近似原结构，还是只是提供一个方便算法？
+  \item 成功来自算法收敛，还是来自下降锥与零空间的几何分离？
+  \item 非凸问题是本来就好做，还是只在特定随机/低秩结构下 benign？
+\end{itemize}
+\end{questionbox}
+
+\subsection{凸松弛：结构代理，不只是算法妥协}
+
+凸松弛最常见的误解是"$\ell_0$ 太难所以换 $\ell_1$，rank 太难所以换 nuclear norm"，把它读成一种迫不得已的退而求其次。更深的理解是：好的凸松弛是对原始结构几何的\textbf{保真代理}，而不只是一个方便求解的替代品。
+
+\textbf{$\ell_1$ 是 $\ell_0$ 的凸包}：在 $[-1,1]^p$ 这个约束立方体上，$\ell_1$ 范数单位球恰好是 $\{x:\|x\|_0\le 1\}$ 的凸包——这是 $\ell_1$ 在稀疏恢复里有效的几何原因，而不只是因为它"可微且凸"。
+
+\textbf{证书（certificate）的存在}：一个好的凸松弛能产生可验证的最优性证书。对 $\ell_1$-minimization，若存在对偶变量 $v=\Phi^\top\nu$（$\nu\in\R^m$）满足：在 $S$ 上 $v_j=\mathrm{sign}(\beta_j^\star)$，在 $S^c$ 上 $|v_j|<1$，则 $\beta^\star$ 是唯一最优解。这种\textbf{null space certificate}（对偶可行性）是凸松弛正确性的可验证条件，这在组合优化里通常是不可能的。
+
+\textbf{Nuclear norm 的类比}：对低秩矩阵，nuclear norm $\|M\|_\ast=\sum_i\sigma_i(M)$ 是 rank 函数在谱范数单位球上的凸包。最优性证书是存在矩阵 $Z$ 满足 $Z=U V^\top$（在奇异值空间上）并对其他成分有范数约束。这套语言与稀疏情形完全平行，只是"坐标"换成了"奇异值"。
+
+\begin{examplebox}
+\textbf{为什么 $\ell_2$ 正则化不做稀疏恢复}：Ridge 回归用 $\ell_2$ 惩罚，也是凸的，但不能恢复稀疏结构。几何上，$\ell_2$ 球是圆滑的，与 $\ell_2$ 约束切到的点通常不在坐标轴上（即非稀疏）；而 $\ell_1$ 球在坐标轴上有尖点（角点），与线性约束 $\{Ax=b\}$ 相切时倾向于在稀疏点成立。这个几何差异就是为什么 $\ell_1$ 而不是 $\ell_2$ 能做稀疏恢复。
+\end{examplebox}
+
+\subsection{Recovery 几何：成功的条件是几何分离，不是算法收敛}
+
+压缩感知和凸恢复的成功条件可以被完全几何化，与所用优化算法无关。这是一个被低估的认识：
+
+\textbf{Null space property (NSP)}：$\ell_1$-minimization 能精确恢复所有 $s$-稀疏信号 $\beta^\star$ 当且仅当
+\[
+\|v_S\|_1<\|v_{S^c}\|_1,\quad\forall v\in\ker(\Phi)\setminus\{0\},\quad\forall |S|\le s.
+\]
+即测量矩阵 $\Phi$ 的零空间里，不存在任何非零向量的"$S$ 部分比 $S^c$ 部分更重"。这是纯几何条件，与算法无关。
+
+\textbf{下降锥的相交}：更统一的语言是下降锥 $D(f,x^\star)=\{d:f(x^\star+td)\le f(x^\star)\text{ for small }t>0\}$ 与 $\ker(\Phi)$ 的相交。若 $D(f,x^\star)\cap\ker(\Phi)=\{0\}$，则 $x^\star$ 是 $\min_x f(x)\text{ s.t. }\Phi x=\Phi x^\star$ 的唯一解。
+
+\textbf{Statistical dimension 给出相变阈值}：若 $\Phi\in\R^{m\times p}$ 的行是独立高斯随机向量，则分离发生当且仅当 $m\gtrsim\delta(D(f,x^\star))$，其中 $\delta(\cdot)$ 是下降锥的 statistical dimension。这是理解"多少次测量够用"的精确几何回答，比 RIP 条件（只是充分条件）更本质。
+
+\begin{examplebox}
+\textbf{Donoho--Tanner 相变曲线}：在 $p\to\infty,n/p\to\rho,s/p\to\alpha$ 极限下，存在临界曲线 $\rho^\ast(\alpha)$，使得
+\begin{itemize}[leftmargin=2em]
+  \item 当 $\rho>\rho^\ast(\alpha)$：$\ell_1$-minimization 几乎必然成功恢复所有 $s$-稀疏信号。
+  \item 当 $\rho<\rho^\ast(\alpha)$：几乎必然失败。
+\end{itemize}
+这条相变曲线可以由 statistical dimension 精确计算，是"recovery 几何"的终极形态。它告诉我们不需要凑一个更强的算法，而是需要更多的测量来穿越几何阈值。
+\end{examplebox}
+
+\subsection{从下降锥到对偶证书：一条完整的恢复证明链}
+
+很多学生第一次读压缩感知或矩阵恢复论文时，会把三件事分开记：下降锥、NSP、dual certificate。其实在高质量文献里，它们常常是同一条证明链的不同视角。
+
+以 basis pursuit
+\[
+\hat x\in\argmin_x \|x\|_1\quad\text{s.t.}\quad \Phi x=\Phi x^\star
+\]
+为例。令任意可行扰动 $h=\hat x-x^\star$，则必有 $h\in\ker(\Phi)$。要证明唯一恢复，只需证明任何非零可行扰动都会增加 $\ell_1$ 目标。
+
+\begin{proofbox}
+\textbf{最小完整证明链：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{可行性改写}：任何竞争解都可写成 $x^\star+h$，其中 $h\in\ker(\Phi)$。
+  \item \textbf{几何视角}：若下降锥 $D(\|\cdot\|_1,x^\star)$ 与 $\ker(\Phi)$ 只在 $0$ 相交，则不存在保持或降低 $\ell_1$ 的非零方向，恢复成功。
+  \item \textbf{NSP 视角}：若对支撑集 $S=\mathrm{supp}(x^\star)$ 有 $\|h_S\|_1<\|h_{S^c}\|_1$，则
+\[
+\|x^\star+h\|_1\ge \|x^\star\|_1-\|h_S\|_1+\|h_{S^c}\|_1>\|x^\star\|_1.
+\]
+  \item \textbf{对偶证书视角}：若存在 $v=\Phi^\top\nu$ 满足 $v_S=\mathrm{sign}(x^\star_S)$ 且 $\|v_{S^c}\|_\infty<1$，则
+\[
+\|x^\star+h\|_1\ge \|x^\star\|_1+\langle v,h\rangle+\|h_{S^c}\|_1-\|v_{S^c}\|_\infty\|h_{S^c}\|_1.
+\]
+又因为 $v=\Phi^\top\nu$ 且 $h\in\ker(\Phi)$，所以 $\langle v,h\rangle=\langle \nu,\Phi h\rangle=0$，从而非零 $h$ 必使目标严格增大。
+\end{enumerate}
+这三步其实在回答同一件事：坏方向是否还留在可行集里。下降锥是几何语言，NSP 是零空间语言，对偶证书则是“如何把坏方向彻底排除”的构造语言。
+\end{proofbox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+语言 & 核心对象 & 最适合拿来干什么 \\
+下降锥 & $D(f,x^\star)$ 与 $\ker(\Phi)$ 的相交 & 看清恢复为什么本质上是几何分离问题 \\
+NSP & 零空间向量在 $S/S^c$ 上的质量分配 & 给出精确恢复的充要条件 \\
+Dual certificate & 满足支撑与补支撑约束的对偶向量 & 真正在论文中完成唯一性证明或算法正确性证明 \\
+\end{tabularx}
+\end{center}
+
+\begin{examplebox}
+\textbf{读论文时如何认出“同一条链”}
+\begin{itemize}[leftmargin=2em]
+  \item 若作者在谈 tangent cone、descent cone、statistical dimension，你看到的是几何版证明。
+  \item 若作者一直在分析 $\ker(\Phi)$ 里的向量，你看到的是 NSP 版证明。
+  \item 若作者开始构造某个 $v=\Phi^\top\nu$ 并要求它在支撑上等于符号、在补支撑上小于 1，你看到的是 dual certificate 版证明。
+\end{itemize}
+三种写法风格不同，但只要抓住“非零可行扰动必须让目标变差”这根主线，阅读体验会一下子清楚很多。
+\end{examplebox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X X}
+方法路线 & 什么时候最自然 & 成功凭证 & 最怕哪类失败 \\
+凸松弛（$\ell_1$/nuclear norm） & 结构有明确凸代理、需要全局证书 & dual certificate / 几何分离 & 测量不够导致下降锥仍与零空间相交 \\
+proximal / projected 一阶法 & 目标已凸但规模大、需要可扩展求解 & 收敛速率 + 每步可实现性 & 步长、条件数和投影/近端过贵 \\
+因子化非凸法 & 低秩结构明确、想降维降存储 & 良性景观 + 谱初始化 & 初始化差、incoherence 不足、坏鞍点附近徘徊 \\
+\end{tabularx}
+\end{center}
+
+\begin{examplebox}
+\textbf{矩阵补全时该走哪条路？}
+
+设你要恢复一个低秩用户-物品评分矩阵：
+\begin{itemize}[leftmargin=2em]
+  \item 如果目标是\textbf{先证明在什么采样率下理论可恢复}，nuclear norm 路线最自然，因为它给你统一证书与几何语言；
+  \item 如果目标是\textbf{在超大规模场景中真正训练出模型}，常会改走因子化非凸法，因为参数从整矩阵降成了低秩因子；
+  \item 如果你已经有凸目标，但只是不想每步做大规模特征值分解，那么 proximal / projected 路线关注的是计算实现，而不是恢复边界本身。
+\end{itemize}
+三条路不是互相否定，而是在回答三种不同问题：\textbf{能不能恢复、怎么算得动、在大规模里还能不能用。}
+\end{examplebox}
+
+
+\subsection{从几何成功到数值求解：proximal gradient、软阈值与 KKT 证书}
+
+恢复几何告诉我们“什么条件下最优解会是对的”，但真正把模型跑起来，还需要把凸目标变成数值上可迭代的程序。对高维问题最常见的情形，是\textbf{光滑损失 + 非光滑正则化} 的复合目标
+\[
+F(x)=g(x)+\lambda \mathcal R(x),
+\]
+其中 $g$ 可微且梯度 Lipschitz，$\mathcal R$ 负责编码稀疏、低秩或组结构。这类问题的默认算法语言是 proximal gradient。
+
+给定步长 $\eta>0$，proximal gradient 一步写成
+\[
+x^{k+1}=\mathrm{prox}_{\eta\lambda \mathcal R}\big(x^k-\eta\nabla g(x^k)\big),
+\]
+其中
+\[
+\mathrm{prox}_{\tau \mathcal R}(z)=\argmin_x\left\{\frac12\|x-z\|_2^2+\tau \mathcal R(x)\right\}.
+\]
+这一步很值得细看：先沿光滑损失做一次梯度下降，再用近端算子把点“拉回”低复杂度结构附近。它恰好把“拟合数据”和“保留结构”这两件事在每一步里分开处理。
+
+\textbf{$\ell_1$ 正则的近端是软阈值。} 若 $\mathcal R(x)=\|x\|_1$，则
+\[
+\mathrm{prox}_{\tau\|\cdot\|_1}(z)_j=\sign(z_j)\max\{|z_j|-\tau,0\}.
+\]
+也就是说，Lasso 的算法核心并不神秘：每一步先做一次普通梯度更新，再对每个坐标做软阈值。若 $\mathcal R$ 是 nuclear norm，则近端变成\textbf{奇异值软阈值}：对矩阵做 SVD，再把每个奇异值减去阈值并截断到零。于是稀疏与低秩虽然对象不同，但算法结构完全平行。
+
+\begin{examplebox}
+\textbf{Lasso 的 ISTA 一步写成什么样？}
+
+对
+\[
+F(\beta)=\frac{1}{2n}\|y-X\beta\|_2^2+\lambda\|\beta\|_1,
+\]
+其梯度部分为
+\[
+\nabla g(\beta)=\frac1n X^\top(X\beta-y).
+\]
+因此一步 ISTA 更新为
+\[
+\beta^{k+1}=S_{\eta\lambda}\!\left(\beta^k-\eta \frac1n X^\top(X\beta^k-y)\right),
+\]
+其中 $S_{\tau}$ 表示坐标级软阈值。这个式子把“拟合残差”和“坐标收缩”明确分开，也解释了为什么 Lasso 会天然偏向稀疏解。
+\end{examplebox}
+
+KKT 条件则把算法、最优性与证书重新接到一起。对任意最优解 $\hat x$，都有
+\[
+0\in \nabla g(\hat x)+\lambda \partial \mathcal R(\hat x).
+\]
+这条式子既是停止准则，也是对偶证书的生成器。以 Lasso 为例，KKT 等价于
+\[
+\frac1n X^\top(y-X\hat\beta)\in \lambda\,\partial\|\hat\beta\|_1,
+\]
+也就是
+\[
+\left|\frac1n X_j^\top(y-X\hat\beta)\right|\le \lambda
+\]
+对所有坐标成立，并且在活跃坐标上取等号、符号匹配。这正是统计证明里“对偶可行性”与算法实现里的“最优性残差”相互对照的地方。
+
+\begin{connectionbox}
+几何章节中的 dual certificate 并不只是存在性工具；在数值求解里，它会以 KKT 残差、对偶间隙、停机准则的形式重新出现。换句话说，\textbf{理论证书与算法诊断其实是同一对象的两种面孔。}
+\end{connectionbox}
+
+在收敛速率上，若 $g$ 仅是 $L$-smooth，则 ISTA 的函数值收敛通常为 $O(1/k)$；FISTA 可以加速到 $O(1/k^2)$。若再加上强凸性或受限强凸（RSC），则参数误差常能获得线性收敛。这里要记住的不是每个常数，而是：\textbf{恢复几何决定“最终会不会恢复对”，条件数与步长规则决定“你要花多少步才能到那里”。}
+
+\begin{warningbox}
+\textbf{三个算法层面的常见误解：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 有了漂亮的恢复定理，不代表数值上就一定快。条件数差、步长不当时，一阶法依然可能很慢。
+  \item 近端法不是“仅适用于稀疏”的技巧；凡是正则项的 prox 可高效计算，它就往往是默认基线。
+  \item 非凸方法之所以值得考虑，通常不是因为凸法“错”，而是因为在超大规模问题里，因子化表示更省内存、更可扩展。
+\end{enumerate}
+\end{warningbox}
+
+
+\subsection{Benign Nonconvexity：非凸问题什么时候可以做}
+
+非凸优化在高维里并不总是噩梦。理解 benign nonconvexity 的核心是：问题结构有时能排除坏的临界点，使得局部方法可以找到全局最优。
+
+\textbf{三类主要场景}：
+
+\textbf{(1) 矩阵分解}：低秩矩阵 $M^\star=U^\star V^{\star\top}$ 的恢复，用参数化 $M=UV^\top$ 后的非凸目标 $\|A(UV^\top)-y\|^2$。在 incoherence 条件下可以证明：除极少数"鞍点"外，所有临界点都等价于全局最优解（或其旋转变换）。谱初始化（SVD 初始化）可以跳过鞍点区域，局部收敛算法（梯度下降、alternating minimization）然后以线性速率收敛。
+
+\textbf{(2) 过参数化学习}：神经网络等过参数化模型（参数数远多于样本）在某些条件下也展现 benign nonconvexity。宽度足够大的网络，梯度流（gradient flow）可以从随机初始化收敛到全局最优，因为参数空间里的"过参数化"使得 loss landscape 变得平坦，即便非凸，也没有坏的局部极小值。
+
+\textbf{(3) Phase retrieval}：从 $|a_i^\top x|^2$ 恢复 $x$，即失去相位信息的测量。直接问题是非凸的（因为 $x$ 和 $-x$ 不可区分），但 Wirtinger flow 等算法在谱初始化后能以线性速率收敛，依赖的是 loss landscape 在初始化附近是"局部强凸"的。
+
+\textbf{不该过度乐观的地方}：benign nonconvexity 不是普遍现象，而需要特定的（通常是随机或 incoherence 型的）结构条件。对一般非凸问题，坏的局部极小值仍然是实质障碍。区分两类情况的能力，比"非凸没关系"或"非凸一定不行"的粗分类要有用得多。
+
+\begin{takeawaybox}
+优化章最值得保留的判断力，不是“凸好、非凸坏”这种粗分类，而是：\textbf{先问恢复成功的几何凭证是什么，再问相应算法是否有现实可行的计算路径。}
+\end{takeawaybox}
+
+\begin{readingbox}
+优化章继续深挖的三条路：
+\begin{enumerate}
+  \item \textbf{一阶方法速率分析}：Nesterov 加速、proximal gradient、ADMM 的收敛速率，以及 $\mu$-strongly convex、$L$-smooth 参数如何决定迭代次数，是高维优化算法理论的主干。
+  \item \textbf{Recovery geometry 与 Gordon 定理}：Amelunxen--Lotz--McCoy--Tropp (2014) 把 statistical dimension、Gordon 定理和相变全部统一，是理解"什么时候凸松弛成功"的最完整参考。
+  \item \textbf{Benign nonconvexity 的系统文献}：Chi--Lu--Chen (2019) "Nonconvex Optimization Meets Low-Rank Matrix Factorization" 综述了矩阵分解、phase retrieval 和 blind deconvolution 三类经典 benign 场景的统一分析框架。
+\end{enumerate}
+\end{readingbox}
+\clearpage

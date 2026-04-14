@@ -1,0 +1,136 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_course_driven_inventory",
+    "role_set_description": "Phase-one board for course-driven projects.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "provenance_reviewer",
+      "production_editor",
+      "pedagogy_reviewer",
+      "example_designer",
+      "systems_bridge_reviewer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "provenance_reviewer": {
+        "label": "Provenance Reviewer",
+        "focus": "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection.",
+        "severity_default": "very_high"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      },
+      "example_designer": {
+        "label": "Example Designer",
+        "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+        "severity_default": "medium"
+      },
+      "systems_bridge_reviewer": {
+        "label": "Systems Bridge Reviewer",
+        "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+        "severity_default": "high"
+      }
+    },
+    "project_override_notes": [
+      "Course-driven projects should be reviewed mainly for mapping quality, pedagogical reorganization, notation normalization, and update safety. They should not define repo-wide house style by default.\n",
+      "Treat as a course-driven learning manuscript for deep learning. Keep provenance review active, while also evaluating explanation quality, example design, and theory-to-systems linkage.\n"
+    ]
+  },
+  "analysis": {
+    "style_samples": [
+      {
+        "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+        "lines": "17-24",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，前八周不是若干平行知识点，而是一条连续演化链：\\textbf{世界观 $\\rightarrow$ 基础母语 $\\rightarrow$ 线性到 MLP $\\rightarrow$ backprop 与优化 $\\rightar..."
+      },
+      {
+        "file": "source_projects/course_driven/dl/derived_latex/09_attention_and_transformers.tex",
+        "lines": "23-32",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，tokenization 和 embedding 把离散符号变成连续向量，但\\textbf{顺序信息不会自动存在}，必须额外注入 positional encoding。\\par 第二，attention 的本质不是“注意力..."
+      },
+      {
+        "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+        "lines": "229-233",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{essencebox} \\textbf{和现代 Deep Learning / SOTA 的关系}\\par 前八周看起来像“从经典到现代的过渡”，但它们仍然是今天所有 foundation models 的地基。MLP 告诉你模型为何需要非线性表征；backprop 告诉你大模型为何能端到端训练；C..."
+      },
+      {
+        "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+        "lines": "20-29",
+        "reason": "Shows motivation-first or contrastive framing.",
+        "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，sequence model 处理的核心对象不是一个固定长度样本，而是一个\\textbf{按时间或顺序展开的 token / frame / step 序列}。\\par 第二，RNN 的本质不是“多了个环”，而是\\textb..."
+      },
+      {
+        "file": "source_projects/course_driven/dl/derived_latex/00_worldview.tex",
+        "lines": "134-145",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{essencebox} \\textbf{和现代 Deep Learning / SOTA 的关系}\\par 今天的 SOTA 看起来离 Week 1 很远，实际上并没有跳出这章的框架。\\par LLM 仍然是在学一个参数化函数，只不过输入输出从图像标签变成了 token sequence；Visio..."
+      },
+      {
+        "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+        "lines": "200-204",
+        "reason": "Shows motivation-first or contrastive framing.",
+        "excerpt_preview": "\\begin{essencebox} \\textbf{和现代 Deep Learning / SOTA 的关系}\\par 从今天回看，RNN 在很多主流 NLP 任务上已经被 Transformer 压制，但本章并没有过时。原因有三层。第一，\\textbf{问题设定没有变}：language modeling 依..."
+      },
+      {
+        "file": "source_projects/course_driven/dl/derived_latex/05_object_detection.tex",
+        "lines": "33-47",
+        "reason": "Shows motivation-first or contrastive framing.",
+        "excerpt_preview": "\\begin{mustknowbox} \\textbf{必须理解}\\par \\begin{enumerate} \\item \\textbf{检测的输出是集合，而不是单标签。} 一张图可能有多个对象、多个类别、不同位置和不同尺度。 \\item \\textbf{IoU 连接了几何与评价。} 一个框是否“够准”，通常不..."
+      },
+      {
+        "file": "source_projects/course_driven/dl/derived_latex/08_training_debugging_and_diagnostics.tex",
+        "lines": "20-28",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，深度学习失败的原因非常多，\\textbf{远不止“模型太弱”这一种}。\\par 第二，很多训练崩溃首先是\\textbf{数值问题}：overflow、underflow、NaN、Inf、精度不足，而不是“理论不对”。\\par..."
+      }
+    ],
+    "anti_patterns": []
+  }
+}

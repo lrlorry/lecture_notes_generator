@@ -1,0 +1,64 @@
+\chapter{RAG, Reranking, Context Packing：多阶段检索链的系统代价}
+
+\begin{intuitbox}
+RAG 的难点从来不只是 ``把文档找出来''。真正难的是：retrieval、rerank、packing、generation 会互相改变对方的成本函数。本章的重点是给你一套系统化问法：候选数、chunk 粒度、重排深度、context 长度、token 预算与 tail 延迟如何一起决定一条 RAG 链路的真实代价。
+\end{intuitbox}
+
+\section{为什么 RAG 不是 ``retrieval + generation'' 这么简单}
+
+表面上看，RAG 像是两个模块串起来：先检索，再生成。系统上却远不止如此。因为 retrieval 会决定后续需要重排多少候选、packing 时要处理多少 chunk、最终 prompt 会多长；而 generation 的上下文预算与 tail 成本，又会反过来约束上游到底该拿多少候选。这意味着 RAG 的核心不是串联两个模块，而是\textbf{在多阶段之间分配稀缺预算}。
+
+这也是为什么很多人做 RAG 优化时会陷入局部思维：只盯 recall@k、只盯 reranker accuracy、只盯 tokens/s。真正系统化的视角应当是：每提高一点召回，到底多花了多少 rerank 算力和 generation token；每减少一点 prompt 长度，到底牺牲了多少 answer grounding。
+
+\section{Chunk 粒度：系统与语义的第一个碰撞点}
+
+Chunk 太小，检索粒度更细、重排粒度更灵活，但候选数和 packing 开销会迅速上升；chunk 太大，候选数也许少了，但 prompt 中会充满无关 token，吞噬上下文预算。这件事最重要的系统结论不是 ``某个 chunk 长度最好''，而是：\textbf{chunk 粒度会同时改变检索索引、重排负担和生成上下文成本。}
+
+从资源角度看，chunk 粒度至少会影响三件事。第一，索引项数量与 metadata 体积；第二，reranker 要处理的 pair 数量和长度；第三，最终 context packing 后的 token 总量。系统实验如果只在 retrieval 指标上比较不同 chunk 粒度，而不测后续 prompt 长度和生成延迟，结论通常不完整。
+
+\section{Reranking：真正的成本枢纽}
+
+Reranking 是多阶段链路里最容易被忽视、却又最容易成为成本枢纽的一环。原因很简单：它位于 retrieval 与 generation 之间，既能放大上游拿到的候选数，也能决定下游被送进上下文的内容质量。系统上，reranker 的危险不在于它一定最慢，而在于它经常和 generation 争 GPU、和 retrieval 争批量边界、还和 packing 争 token 预算。
+
+\subsection{Cross-encoder 的典型画像}
+Cross-encoder 往往更准确，但其代价是每个 query-candidate pair 都要做一次模型推理。于是 rerank 深度一旦上升，成本非常快。真正值得问的是：把 top-50 rerank 成 top-10，是否真的比 top-20 rerank 成 top-10 更划算？这不是纯精度问题，而是系统预算问题。
+
+\subsection{Late interaction 与多向量路径}
+多向量和 late interaction 类方法常被当作 ``更像检索'' 而不是 ``更像 rerank''。系统上更准确的理解是：它们把一部分重排复杂度提前到了索引和匹配结构里，降低了后续 cross-encoder 的压力，却可能提高了检索阶段的内存与计算成本。这再次说明，多阶段链路里没有纯粹免费的午餐。
+
+\section{Context Packing：为什么候选进了 top-$k$ 仍然可能没有价值}
+
+把候选送进最终 prompt，不是简单的截断。系统上至少有三件事同时发生：
+\begin{itemize}
+    \item 候选要去重、去冗余、按来源和证据组织；
+    \item 片段之间需要决定顺序，以减少生成阶段的注意力浪费；
+    \item token 预算有限，任何多放一个 chunk，都是对其他证据的机会成本。
+\end{itemize}
+因此 ``packing'' 本质上是资源分配问题，而不是排版问题。很多 RAG 系统看似 retrieval 很强，真正输掉的却是 packing：拿回来的候选并没有被组织成对生成最友好的上下文。
+
+\section{一个最小的 RAG 成本模型}
+
+设检索返回 $k$ 个候选，其中 $r$ 个进入 reranker，最终有 $m$ 个 chunk 被 packing 进 prompt，总 token 数为 $L$。则一条最小化的成本分解可以写成
+\[
+T_{\mathrm{RAG}} = T_{\mathrm{retr}}(k) + T_{\mathrm{rerank}}(r) + T_{\mathrm{pack}}(m,L) + T_{\mathrm{gen}}(L).
+\]
+这里最重要的不是公式本身，而是它逼你承认：$k,r,m,L$ 不是独立参数。提高 $k$ 往往会抬高 $r$；提高 $r$ 往往会影响最终 $m$ 和 $L$；而 $L$ 最终又直接决定 generation 成本。于是任何只在单个参数维度上局部调优的系统，都很容易在另一段付出代价。
+
+\section{系统实验该怎么做才算完整}
+
+如果你要评估一套 RAG 设计，至少应报告四类量：
+\begin{enumerate}
+    \item retrieval 指标：recall、candidate diversity、filter 代价；
+    \item rerank 指标：处理候选数、pair 长度、吞吐与 tail；
+    \item packing 指标：最终 context token 数、冗余比例、来源覆盖；
+    \item generation 指标：首 token 延迟、总生成延迟、answer quality。
+\end{enumerate}
+少任何一类，都可能让你只看见局部最优。例如：retrieval recall 很高，但最终 context 冗余严重；rerank 看似很准，但生成延迟已无法接受；packing 压缩得很狠，但 grounding 丢失明显。
+
+\section{研究者视角：RAG 的真正价值在预算协调}
+
+RAG 之所以值得研究，不只是因为它把检索和生成拼在了一起，而是因为它逼迫你面对多阶段预算协调：候选数预算、算力预算、token 预算、显存预算、tail 预算。你若只会优化某一段，很快就会在另一段偿还代价；你若能把整条链的预算关系讲清楚，研究就会从 ``技巧集合'' 上升到 ``系统方法''。
+
+\begin{takeawaybox}
+RAG 最关键的系统结论是：\textbf{retrieval、rerank、context packing 与 generation 共享同一笔预算。} 任何局部提效都必须放回这张预算表里重新定价。
+\end{takeawaybox}

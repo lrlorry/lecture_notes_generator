@@ -1,0 +1,178 @@
+
+\section{高维概率：为什么随机性在高维里反而会制造稳定性}
+
+高维概率最核心的反直觉结论是：维度越高，随机变量越可预测。这不是魔法，而是大数定律在多维空间里的一种几何化体现。主讲义已经梳理了集中不等式的标准形式；详细讲义要把这些工具的来源、内在逻辑和真正的应用场景讲清楚。
+
+本节聚焦三条主线。第一，\textbf{尾部语言的工作形式}：sub-Gaussian 和 sub-Exponential 不只是定性分类，而是有精确计算规则的范数，理解这些规则才能真正处理和与积的尾部行为。第二，\textbf{从单点集中到函数类}：symmetrization 和 Rademacher 平均把单个随机变量的集中推广到函数类的 supremum，这是经验过程理论的核心链条。第三，\textbf{entropy 积分与 generic chaining}：Dudley 积分把复杂度（covering number）与 supremum 的量级联系起来，generic chaining 则给出最优语言。
+
+\begin{questionbox}
+\textbf{读概率章时别把工具背成清单。} 先判断三件事：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 当前随机对象的尾部到底该用 $\psi_2$、$\psi_1$ 还是更粗糙的控制？
+  \item 我们控制的是单点偏差、函数类 supremum，还是整个随机过程的尺度链条？
+  \item 这一步真正需要的是 Chernoff/Bernstein、symmetrization，还是 Dudley/chaining？
+\end{enumerate}
+\end{questionbox}
+
+\subsection{Orlicz 范数：尾部的工作语言}
+
+sub-Gaussian 和 sub-Exponential 如果只停留在"尾部衰减像高斯或指数"的描述层面，就只是分类学，无法直接计算。把它们写成 Orlicz 范数，才能获得真正可操作的代数规则。
+
+对随机变量 $X$，定义
+\[
+\|X\|_{\psi_2}=\inf\{t>0:\E\exp(X^2/t^2)\le 2\},\quad
+\|X\|_{\psi_1}=\inf\{t>0:\E\exp(|X|/t)\le 2\}.
+\]
+$\psi_2$-范数刻画 sub-Gaussian 尾部，$\psi_1$-范数刻画 sub-Exponential 尾部。这两种范数的核心价值在于，它们在若干基本操作下有稳定的行为。
+
+\textbf{线性组合}：若 $X_i$ 独立、均值为零且 $\|X_i\|_{\psi_2}\le K$，则
+\[
+\left\|\sum_{i=1}^n a_i X_i\right\|_{\psi_2}\le CK\|a\|_2.
+\]
+这意味着 sub-Gaussian 独立变量的线性组合仍是 sub-Gaussian，且量级由系数 $\ell_2$ 范数控制，而不是 $\ell_1$ 范数——这正是为什么高维线性代数里稀疏性有特殊地位。
+
+\textbf{乘积升级}：若 $X,Y$ 均为 sub-Gaussian，则 $XY$ 为 sub-Exponential：
+\[
+\|XY\|_{\psi_1}\le C\|X\|_{\psi_2}\|Y\|_{\psi_2}.
+\]
+这解释了为什么样本协方差 $\frac{1}{n}\sum_i x_i x_i^\top$ 的条目是 sub-Exponential 而非 sub-Gaussian——平方或乘积将尾部从 $\psi_2$ 降级到 $\psi_1$，但仍保留指数可控性，因此 Bernstein 型不等式仍可使用。
+
+\begin{examplebox}
+\textbf{sub-Exponential 的量级换算}：设 $X\sim\cN(0,1)$，则 $X^2-1$ 是均值为零的 sub-Exponential 变量，$\|X^2-1\|_{\psi_1}\le C$。对 $n$ 个独立同分布的 $X_i$，
+\[
+\Prob\!\left(\left|\frac{1}{n}\sum_{i=1}^n X_i^2-1\right|\ge t\right)\le 2\exp\!\left(-cn\min(t^2,t)\right).
+\]
+当 $t$ 较小时（$t\ll 1$）这是高斯型衰减，当 $t$ 较大时（$t\gg 1$）这是指数型衰减。这正是 Bernstein 不等式的典型形状：双区制行为，小偏差由方差控制，大偏差由单项振幅控制。
+\end{examplebox}
+
+\subsection{Symmetrization 与经验过程的标准链条}
+
+经验过程理论的目标是控制
+\[
+\sup_{f\in\mathcal F}\left|(P_n-P)f\right|=\sup_{f\in\mathcal F}\left|\frac{1}{n}\sum_{i=1}^n f(X_i)-\E f(X)\right|.
+\]
+这是统计学习泛化误差、uniform law of large numbers 和高维统计一致性的核心对象。直接分析这个量很困难，因为涉及期望 $P$ 这个不可见对象。标准链条分四步解决这个问题。
+
+\textbf{第一步，symmetrization}：引入独立的"幽灵样本" $X_1',\dots,X_n'$，以及独立 Rademacher 变量 $\varepsilon_1,\dots,\varepsilon_n\in\{-1,+1\}$。则
+\[
+\E\sup_{f\in\mathcal F}|(P_n-P)f|\le 2\E\sup_{f\in\mathcal F}\left|\frac{1}{n}\sum_{i=1}^n\varepsilon_i f(X_i)\right|.
+\]
+右边的量称为 Rademacher complexity $\mathcal{R}_n(\mathcal F)$。关键之处在于：它不再依赖不可见的 $P$，而只依赖样本 $X_1,\dots,X_n$ 和随机符号 $\varepsilon_i$，从而成为可分析的对象。
+
+\textbf{第二步，contraction}：若 $\phi:\R\to\R$ 是 $L$-Lipschitz 且 $\phi(0)=0$，则
+\[
+\mathcal{R}_n(\phi\circ\mathcal F)\le L\cdot\mathcal{R}_n(\mathcal F).
+\]
+这使得复合函数类（如经过激活函数变换后的神经网络输出）的复杂度可以从原始函数类递推出来。
+
+\textbf{第三步，complexity bound}：对有限类 $|\mathcal F|<\infty$，通过 union bound 有 $\mathcal{R}_n(\mathcal F)\le \sqrt{2\log|\mathcal F|/n}$。对无限类，需要用 covering number 替代 $\log|\mathcal F|$。
+
+\textbf{第四步，集中}：$\sup_{f\in\mathcal F}|(P_n-P)f|$ 关于样本 $X_1,\dots,X_n$ 的集中不等式（通常由 McDiarmid 有界差不等式导出），把期望界转化为高概率界：以高概率，
+\[
+\sup_{f\in\mathcal F}|(P_n-P)f|\le\E\sup_{f\in\mathcal F}|(P_n-P)f|+C\sqrt{\frac{\log(1/\delta)}{n}}.
+\]
+
+\begin{theorem}[symmetrization 的原型形式]
+设 $\mathcal F$ 为可测函数类，$X_1,\dots,X_n$ 独立同分布。则
+\[
+\E\sup_{f\in\mathcal F}\left|(P_n-P)f\right|\le 2\E\sup_{f\in\mathcal F}\left|\frac{1}{n}\sum_{i=1}^n\varepsilon_i f(X_i)\right|,
+\]
+其中 $\varepsilon_i$ 为独立 Rademacher 变量，独立于 $X_i$。
+\end{theorem}
+
+\begin{proofbox}
+引入幽灵样本 $X_i'$ 使得 $Pf=\E_{X'}f(X')$，则
+\[
+(P_n-P)f=\frac{1}{n}\sum_i\left(f(X_i)-\E_{X'}f(X_i')\right)\le \frac{1}{n}\sum_i\left(f(X_i)-f(X_i')\right)+\text{(negligible)}.
+\]
+由 $X_i-X_i'$ 关于 $\varepsilon_i$ 的对称性，$f(X_i)-f(X_i')$ 与 $\varepsilon_i(f(X_i)-f(X_i'))$ 同分布，再用三角不等式和另一个上界完成。关键是这个对称性操作消除了不可见的 $P$。
+\end{proofbox}
+
+\subsection{Dudley 积分：从 covering number 到 supremum 控制}
+
+Dudley 积分建立了高斯过程的 supremum 量级与集合 metric entropy 之间的桥梁。对以伪度量 $d(s,t)=\sqrt{\E(G_s-G_t)^2}$ 定义的中心高斯过程 $\{G_t:t\in T\}$，有
+\[
+\E\sup_{t\in T}G_t\lesssim \int_0^{\diam(T)}\sqrt{\log N(T,d,\varepsilon)}\,d\varepsilon.
+\]
+
+这条不等式的深意在于：高斯过程的 supremum 不是由某个单一的"最难尺度"决定，而是由所有分辨率上的 covering number 积分给出。粗分辨率贡献的 $\log N$ 小但积分区间宽，细分辨率贡献的 $\log N$ 大但积分区间窄，最终由积分综合出正确量级。
+
+\textbf{Dudley 积分与 generic chaining 的关系}：Dudley 积分是一个可计算的上界工具；generic chaining（Talagrand 的 $\gamma_2$ 泛函）则是更精细的语言，在很多问题里能给出正确的量级（上下界匹配）。$\gamma_2$ 的定义涉及所有"树状逼近序列"上的最优化，计算更复杂但概念上更优雅。Dudley 通常可以作为学习和估算的起点，$\gamma_2$ 是需要最优界时的目标。
+
+\begin{examplebox}
+\textbf{数值级验证：稀疏向量类的 Rademacher complexity}
+
+设 $\mathcal F=\{f_{w}(x)=\langle w,x\rangle:\|w\|_1\le 1\}$，$x_i$ 的各分量有界 $|x_{ij}|\le 1$，样本量 $n$，维度 $p$。
+
+通过 symmetrization 和 Rademacher 计算：
+\[
+\mathcal{R}_n(\mathcal F)\le \sqrt{\frac{2\log(2p)}{n}}.
+\]
+取 $p=10^4,n=500$：$\mathcal{R}_n(\mathcal F)\le\sqrt{2\cdot 9.21/500}\approx 0.192$。
+
+这是 $\ell_1$ 约束线性函数类的泛化代价上界，它以 $\log p$ 而非 $p$ 的量级增长——这正是稀疏方法在高维里能工作的根本原因。
+\end{examplebox}
+
+
+\subsection{从矩母函数到 Bernstein：为什么尾界几乎总长成双区制}
+
+真正把集中不等式用熟，关键不是多背几个名字，而是看见它们背后的统一模板。设 $S=\sum_{i=1}^n X_i$，其中 $X_i$ 独立、均值为零。若我们能控制对数矩母函数
+\[
+\psi_S(\lambda)=\log \E e^{\lambda S},
+\]
+那么 Chernoff 方法立即给出
+\[
+\Prob(S\ge t)\le \exp\!\Big(-\sup_{\lambda>0}\{\lambda t-\psi_S(\lambda)\}\Big).
+\]
+也就是说，一切尾界本质上都在做同一件事：\textbf{先控制矩母函数，再做一次凸优化。}
+
+对 sub-Gaussian 变量，$\psi_S(\lambda)$ 在全轴上基本是二次的；于是优化后的尾界是纯高斯型：
+\[
+\Prob(|S|\ge t)\le 2\exp\!\left(-c\frac{t^2}{v^2}\right).
+\]
+对 sub-Exponential 变量，$\psi_S(\lambda)$ 只在 $|\lambda|<1/b$ 的邻域里近似二次；于是优化结果自然分成两段：
+\[
+\Prob(|S|\ge t)\le 2\exp\!\left(-c\min\left\{\frac{t^2}{v^2},\frac{t}{b}\right\}\right).
+\]
+这就是 Bernstein 型不等式反复出现的真正来源：\textbf{小偏差时二次项主导，大偏差时矩母函数可控半径主导。} 所谓“Gaussian regime / Poisson regime”并不是两条孤立公式，而是同一个 Chernoff 优化在不同尺度下给出的两个相。
+
+对高维问题而言，这个双区制尤其重要。许多随机对象在“单项上”并不高斯，但仍是 sub-Exponential，于是你不能再期待处处都是 $e^{-ct^2}$，却仍能得到足够强的有限样本控制。例如样本协方差条目、二次型、Gram 矩阵元素通常都落在这一类。
+
+\begin{examplebox}
+\textbf{为什么 $\sqrt{\log p/n}$ 会到处出现？} 设 $X_1,\dots,X_n$ 独立、均值为零，且 $\|X_i\|_{\psi_1}\le K$。则
+\[
+\Prob\!\left(\left|\frac1n\sum_{i=1}^n X_i\right|\ge u\right)
+\le 2\exp\!\left(-c n\min\left\{\frac{u^2}{K^2},\frac{u}{K}\right\}\right).
+\]
+如果你要同时控制 $p$ 个坐标的样本均值，做一次 union bound，便得到
+\[
+\max_{1\le j\le p}\left|\frac1n\sum_{i=1}^n X_{ij}\right|
+\lesssim K\sqrt{\frac{\log p}{n}}
+\]
+以高概率成立。于是 $\sqrt{\log p/n}$ 并不是某个孤立模型的巧合，而是“单坐标 Bernstein + $p$ 维联合控制”的普适产物。
+\end{examplebox}
+
+从研究工作流角度看，尾界推导通常有固定顺序：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先识别随机对象是线性型、乘积型还是 supremum 型；
+  \item 再判断最自然的尾部语言是 $\psi_2$、$\psi_1$，还是只能走截断与稳健化；
+  \item 随后写出 mgf 或等价的 Orlicz 控制；
+  \item 最后用 Chernoff 优化决定是纯高斯尾还是 Bernstein 双区制。
+\end{enumerate}
+一旦这四步熟练了，你在读高维论文时就会发现：很多“新不等式”其实只是把这条母链换了一套符号。
+
+\begin{takeawaybox}
+最值得留下的判断力是：\textbf{只要你看见 $\min\{t^2,t\}$ 这种指数结构，就应该立刻想到“这是矩母函数局部二次、全局半径受限的 Bernstein 世界”。} 这条识别能力会在协方差估计、随机矩阵、JL、经验过程和鲁棒统计里反复救你。
+\end{takeawaybox}
+
+
+\begin{readingbox}
+概率章真正需要建立的三条推导主链：
+\begin{enumerate}
+  \item \textbf{Chernoff--Markov 链}：矩生成函数 $\to$ Chernoff 界 $\to$ sub-Gaussian/sub-Exponential 类不等式 $\to$ Bernstein，这是单变量集中的母链。
+  \item \textbf{Symmetrization 链}：引入幽灵样本 $\to$ Rademacher complexity $\to$ contraction $\to$ uniform deviation bound，这是函数类集中的母链。
+  \item \textbf{Chaining 链}：covering/entropy $\to$ Dudley 积分 $\to$ $\gamma_2$ 泛函 $\to$ supremum 精确控制，这是高斯过程和 stochastic processes 的母链。
+\end{enumerate}
+三条链在不同问题里分别占主导；成熟研究者在遇到新问题时应能迅速判断哪条链最合适，而不是把所有集中不等式当成同等工具。
+\end{readingbox}
+\clearpage

@@ -1,0 +1,134 @@
+\chapter{多阶段检索、评价指标与用户效用}
+\chapterabstract{现代 retrieval 不再是单一排序器，而是候选生成、融合、reranking、过滤、上下文组装的级联系统。评价也不能只盯着 MRR 或 recall；必须同时看级联约束、用户效用和成本。}
+\chapterroadmap{先解释多阶段 pipeline 的结构，再梳理常见指标及其盲点，接着讨论 latency/utility trade-off，最后说明如何做可信的 offline 与 online 评估。}
+\retrievalchapterfocus
+\section{为什么 ranking metric 不够用}
+多阶段检索的本质，是在有限预算下逐步把大集合压缩成少量高质量候选。第一阶段追求高覆盖与低成本，后续阶段追求更精细的判断。这个级联结构决定了评价必须是阶段化的：一阶段错了多少、二阶段补回多少、最终用户真正得到什么。
+
+只看单一指标很容易误导。例如高 recall 不代表前排质量高，高 MRR 不代表 large-$k$ coverage 够，高 NDCG 不代表 RAG answer 真能被支撑。指标必须和任务、阶段、下游使用方式对应。
+
+\section{从 ranking metrics 到 utility-aware evaluation}
+
+常见指标包括
+\[
+\mathrm{MRR}=\frac{1}{|Q|}\sum_{q}\frac{1}{\mathrm{rank}_q},
+\qquad
+\mathrm{Recall@}k=\frac{1}{|Q|}\sum_q \mathbf 1\{\text{relevant in top-}k\},
+\]
+\[
+\mathrm{DCG@}k=\sum_{i=1}^{k}\frac{2^{rel_i}-1}{\log_2(i+1)},
+\qquad
+\mathrm{NDCG@}k=\frac{\mathrm{DCG@}k}{\mathrm{IDCG@}k}.
+\]
+若考虑成本，可进一步写成
+\[
+U(q)=\mathrm{Gain}(q)-\lambda\cdot \mathrm{Latency}(q)-\mu\cdot \mathrm{TokenCost}(q).
+\]
+
+
+MRR 更强调第一个相关结果，适合单答案问答；Recall@k 关注是否召回到，适合后续还有 rerank 或生成；NDCG 则考虑多等级相关性。没有哪个指标天然最好，只有与任务是否匹配的问题。
+
+真正成熟的系统会引入 utility-aware 指标，把延迟、token 成本、人工审查成本甚至错误回答代价一起纳入。尤其在 RAG 场景里，额外召回一个相关文档的收益，可能远小于多消耗一倍上下文窗口的成本。
+
+\begin{definition}[Stage-consistent utility]
+若一个多阶段 pipeline 依次经过候选生成、重排、打包和回答生成，定义阶段一致效用为
+\[
+U_{\mathrm{stage}}(q)
+=
+G_{\mathrm{answer}}(q)
+-\lambda_1 C_{\mathrm{retrieve}}(q)
+-\lambda_2 C_{\mathrm{rerank}}(q)
+-\lambda_3 C_{\mathrm{pack}}(q),
+\]
+其中 $G_{\mathrm{answer}}(q)$ 衡量最终答案质量，$C_{\mathrm{retrieve}}, C_{\mathrm{rerank}}, C_{\mathrm{pack}}$ 分别衡量各阶段成本。只有能提升 $U_{\mathrm{stage}}$ 的改动，才算真正改善了整条链路。
+\end{definition}
+
+\begin{proposition}[早期指标的提升不自动转化为最终效用]
+若一项改动只提高候选层 recall，却没有改善 reranker 的排序质量或最终打包后的证据覆盖，那么它未必提升 $U_{\mathrm{stage}}$；在成本明显增加时，$U_{\mathrm{stage}}$ 甚至会下降。
+\end{proposition}
+
+\begin{proof}
+阶段一致效用由最终答案收益减去多阶段成本组成。候选 recall 的提高只有在它能够通过后续阶段传递为更好的排序、更强的证据覆盖或更高的回答正确率时，才会提升 $G_{\mathrm{answer}}$。若新增候选主要增加了重排与打包负担，却没有改变最终入上下文的证据质量，则收益项基本不变，而成本项上升，因此整体效用可能下降。
+\end{proof}
+
+\begin{examplebox}
+\textbf{一个最小 RAG 例子：candidate depth 不是越大越好}
+
+设一阶段从 20 提到 100 个候选，Recall@100 当然更高，但真正进上下文的只有前 8 个 chunk。若后 80 个候选只是把 reranker 和 packing 压得更慢，却没有让最终 8 个证据更强，那么系统得到的只是：
+\begin{itemize}[leftmargin=2em]
+  \item 更高的候选层 recall；
+  \item 更长的 latency；
+  \item 不一定更高的 grounded answer quality。
+\end{itemize}
+这就是为什么多阶段系统必须看 \textbf{candidate depth $\rightarrow$ rerank output $\rightarrow$ packing result $\rightarrow$ final answer} 的整条链，而不是只看前半段指标。
+\end{examplebox}
+
+\retrievallocalrecap
+
+\section{Stage-Wise 指标与 Utility 对齐}
+做多阶段系统时，评价至少要覆盖三个层次：候选层、排序层和最终用户层。候选层看 recall 与 coverage；排序层看 MRR/NDCG 与 calibration；最终层看 answer correctness、groundedness、click utility 或任务完成率。只有把这三层连起来，才能知道某个模块的改动究竟值不值。
+
+online 评测同样不能只看点击率。检索系统会受到位置偏置、展示偏置和生成模型输出风格影响。更稳妥的做法是结合 interleaving、counterfactual logging 和离线重放分析。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X}
+层次 & 更该看的指标 & 最容易犯的误读 \\
+候选层 & Recall@k、coverage、candidate waste & 以为候选多就一定会转化成最终收益 \\
+排序层 & MRR、NDCG、calibration、pairwise error & 以为 reranker 分数高就等于 answer 会更 grounded \\
+最终用户层 & answer correctness、groundedness、task utility、latency-adjusted utility & 把最后坏结果全部归咎给 LLM 或 reranker \\
+\end{tabularx}
+\end{center}
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 按阶段报告指标，不要只给最终一个总分。
+  \item 指标必须匹配任务：问答、推荐、RAG、企业搜索不应一锅端。
+  \item 同时看质量和成本；最好给出 latency-adjusted utility。
+  \item 在有 reranker 的系统里报告 candidate depth 对最终质量的影响。
+  \item 对 online 指标做偏置校正，不要生搬点击率。
+\end{itemize}
+\end{conceptbox}
+
+\begin{warningbox}
+\textbf{平均指标会掩盖级联坏例。} 一个 pipeline 完全可能在平均 NDCG 上更高，但在多跳问答、长尾 query 或权限敏感 query 上更差；如果不做 worst-group 和 stage-wise trace，团队会把“平均提高”误当成“系统真的更好”。
+\end{warningbox}
+
+\section{指标错配会怎样误导优化}
+\subsection{用不匹配的指标指导优化}
+例如用 MRR 优化一个需要大量证据覆盖的 RAG 系统，就会把模型引到过度追求第一条文档，而忽略后续证据多样性。反过来，用 Recall@100 优化一个单答案问答系统，也可能把太多成本浪费在后排候选。
+
+指标选择本身就是系统设计的一部分。
+
+\subsection{把最终回答质量全归因于 reranker 或 LLM}
+在多阶段系统里，最终答案坏，未必是最后一层坏。可能是一阶段没有召回关键文档，也可能是 packing 策略把重要证据挤掉。若不分阶段分析，团队会不断错修错误模块。
+
+因此任何 RAG 评估都应附带 retrieval trace。
+
+\section{评测如何反过来塑造 pipeline}
+多阶段评估对你的方向尤其重要，因为 query-aware ANN 或 filtered planner 的价值，常常不会直接体现在平均 recall 上，而是体现在 regret、tail utility 或成本下降上。若没有合适指标，这类工作会被误判。
+
+更广地说，评价设计决定了系统研究能否摆脱“谁平均高一点”的浅层竞争。
+
+\section*{实验与标注建议}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 分别报告 candidate recall、reranked NDCG 与 final answer grounding。
+  \item 画 candidate depth vs final utility 曲线。
+  \item 引入 latency-adjusted utility，比较不同 pipeline 的性价比。
+  \item 在 large-$k$ 任务上额外报告 coverage / diversity 指标。
+  \item 做 worst-group 评测，避免平均值掩盖长尾失败。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 MRR 不适合作为所有 retrieval 任务的统一指标？
+  \item 设计一个 latency-aware utility 指标，适用于 RAG。
+  \item 如何用 candidate depth 曲线判断一阶段覆盖是否不足？
+  \item 为什么 online 点击率不能直接等于检索质量？
+  \item 举例说明指标选择会如何改变系统设计方向。
+\end{enumerate}
+
+\keytakeaways{评价不是附属品，而是系统目标的外显形式；多阶段检索必须分阶段评估，并同时考虑质量、成本与用户效用；错用指标会直接把系统优化带偏。}
+
+\researchprompt{可以做一套 unified retrieval-to-answer evaluation，把候选覆盖、上下文组装与最终回答正确性连成可诊断链条。}

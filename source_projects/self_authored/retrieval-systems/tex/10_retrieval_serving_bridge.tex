@@ -1,0 +1,113 @@
+\chapter{从底盘到执行路径：Retrieval and Model Serving 的统一系统视角}
+
+\begin{intuitbox}
+这一章把前面九章的底盘知识从 ``ANN 专题'' 提升到更大的语境：dense retrieval、hybrid search、reranking、RAG、embedding inference、LLM serving。目标不是多认识几个系统名词，而是形成一套\textbf{能跨 stage 迁移的资源语言}：面对任何 retrieval or serving 链路，都能迅速判断哪一段在吃算力、哪一段在吃字节、哪一段在吃同步，哪一段在放大 tail。
+\end{intuitbox}
+
+\section{为什么要把 Retrieval 和 Model Serving 放进同一本书}
+
+如果只看论文目录，向量检索、reranking、生成模型服务像是三门课；但站在系统视角看，它们共享大量相同的问题：请求有明显的多阶段结构；不同阶段会争抢同一台机器上的 CPU、GPU、DRAM、PCIe、网络与调度器；局部最优很容易把瓶颈推给下一段；平均性能往往掩盖端到端 tail。于是一本真正面向现代 AI 系统的讲义，不应该把 ANN 看成孤岛，也不应该把 LLM serving 当作另一门完全独立的工程学。它们的差别主要体现在执行模式，底层资源语言却高度复用。
+
+更具体地说，现代 retrieval and model serving 系统常常包含以下阶段：query preprocessing、embedding inference 或 query rewrite、candidate generation、ANN/hybrid retrieval、rerank/fusion、context packing、generation。每个阶段都在把上游的 ``语义对象'' 翻译成下游的 ``设备动作''。真正有系统判断力的人，会同时画出两张图：一张是语义流水线，一张是资源流水线。前者回答系统在做什么，后者回答系统为什么快或慢。
+
+\begin{definition}[Cross-stage budget]
+若一个系统把同一份端到端目标同时分配给 retrieval、rerank、packing、generation 与 coordination 等多个阶段，并要求任何局部优化都必须在这份共享预算下解释自己的价值，我们称它遵守 \emph{cross-stage budget} 视角。
+\end{definition}
+
+\begin{proposition}[没有 cross-stage budget 的局部最优容易误导系统判断]
+若系统设计只优化单个阶段而不显式记录它对后续 stage budget 与 coordination cost 的影响，那么局部最优结论很容易在端到端层面失真，尤其是在 retrieval、rerank 与 generation 强耦合的服务链里。
+\end{proposition}
+
+\section{统一流水线：从 query 进入到 answer 返回}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.55cm, every node/.style={font=\small}]
+\node[draw,rounded corners,fill=blue!8,minimum width=2.2cm,minimum height=0.75cm] (q) {query prep};
+\node[draw,rounded corners,fill=green!8,minimum width=2.4cm,minimum height=0.75cm,right=of q] (e) {embedding / rewrite};
+\node[draw,rounded corners,fill=orange!10,minimum width=2.4cm,minimum height=0.75cm,right=of e] (r) {retrieval / ANN};
+\node[draw,rounded corners,fill=purple!10,minimum width=2.2cm,minimum height=0.75cm,right=of r] (rr) {rerank / fusion};
+\node[draw,rounded corners,fill=red!9,minimum width=2.2cm,minimum height=0.75cm,right=of rr] (g) {generation};
+\draw[-{Stealth[length=3mm]}] (q)--(e);
+\draw[-{Stealth[length=3mm]}] (e)--(r);
+\draw[-{Stealth[length=3mm]}] (r)--(rr);
+\draw[-{Stealth[length=3mm]}] (rr)--(g);
+\end{tikzpicture}
+\caption{现代 retrieval and model serving 的典型多阶段流水线。真正重要的不是单段极快，而是各段能否对齐、重叠、共享缓存与批量边界。}
+\end{figure}
+
+这条流水线背后至少有四种完全不同的执行风格。第一，embedding inference 更像矩阵乘、attention、small batch inference，通常受 GPU 端 compute / memory 配合制约。第二，retrieval 更像混合型 workload：既有扫描、查表、top-$k$、过滤、bitmap、graph traversal，也可能掺杂网络 fan-out 与 merge。第三，reranking 往往 batch 更小、对 tail 更敏感，而且经常与 generation 争抢同一块 GPU。第四，generation 自身又分成 prefill 和 decode 两个完全不同的相：前者吞吐导向，后者内存和调度导向。于是系统优化的核心问题不是 ``哪个 stage 最炫''，而是 ``哪类资源在不同阶段主导总成本''。
+
+\section{四种跨 stage 错配}
+
+\begin{enumerate}
+    \item \textbf{embedding 很快，retrieval 很慢。} 这意味着模型前端已经高效向量化，但索引路径依然受 random access、filter selectivity、nprobe、graph locality 或 merge fan-in 支配。继续优化 encoder 的收益通常有限。
+    \item \textbf{retrieval 很快，rerank / generation 很慢。} 这说明 ANN 已经不是瓶颈，继续在 ef / nprobe 上压榨 5\% 只会把系统思考锁在局部；更该看的，是 batch formation、GPU 调度、KV cache 与模型规模。
+    \item \textbf{单段都不慢，但端到端仍然很慢。} 典型原因是跨 stage 无重叠、host-device 来回搬数据、微服务边界过多、每段各自追求局部最优却没有对齐同一套 batch 边界。
+    \item \textbf{平均值很好，线上却不稳。} 这常由 queueing、burst、长 query、冷启动、分片偏斜、page cache 抖动、远端分片拖尾引起。系统研究最容易在这里误判：把 tail 问题当成 kernel 问题。
+\end{enumerate}
+
+\section{统一资源语言：把前九章重新装进整条链}
+
+\begin{annmapbox}
+\begin{itemize}
+    \item CPU 章告诉你：query preprocessing、heap/top-$k$、tokenization、bitmap/filter、metadata merge、小批量 rerank 很可能仍是 CPU 热路径。
+    \item Memory / layout 章告诉你：无论是 PQ code、posting list、document metadata，还是 KV cache，真正的成本都要翻译成字节流、复用度与 miss。
+    \item Parallel / storage / GPU / network 章告诉你：瓶颈不一定在模型本身，也可能在 PCIe、线程绑核、SSD 队列深度、跨分片 merge 或 GPU scheduler。
+    \item Profiling / performance model 章告诉你：端到端优化必须能写成可验证的资源假设，而不是 ``曲线更好看''。
+\end{itemize}
+\end{annmapbox}
+
+于是，这本书真正训练的不是某个索引的参数技巧，而是这样一种能力：看到一个 retrieval or serving 系统后，能迅速画出它的执行路径图、字节路径图、同步路径图和 tail 放大路径图，然后决定优化应该落在哪一层。
+
+\section{端到端 cost model：为什么单段最优不等于系统最优}
+
+记总延迟为
+\[
+T_{\mathrm{e2e}} = T_{\mathrm{prep}} + T_{\mathrm{embed}} + T_{\mathrm{retr}} + T_{\mathrm{rerank}} + T_{\mathrm{pack}} + T_{\mathrm{gen}} + T_{\mathrm{coord}},
+\]
+其中 $T_{\mathrm{coord}}$ 吸收所有看似 ``不属于任何模型'' 的协调成本，例如队列等待、跨设备复制、网络 merge、服务间序列化、批量边界不匹配等。很多论文只展示其中某一项的改进，却没有解释 $T_{\mathrm{coord}}$ 是否同时上升。系统视角下最危险的情况正是：某一段通过更复杂的 batching 或数据结构变快了，但协调开销上升得更多，结果端到端无收益，甚至 tail 更坏。
+
+从这个式子还能立刻看出两个重要结论。第一，\textbf{吞吐与延迟的最优点不一致}。把 batch 拉大通常会降低单位 token 或单位 query 成本，却可能恶化单请求等待时间。第二，\textbf{召回质量和生成质量也不直接线性对应}。检索多拿 20 个候选也许能提升 reranker 上游质量，却会把 rerank 与 generation 的上下文长度、token 数量和调度成本抬高。
+
+\section{预算观：为什么系统设计首先是预算分配问题}
+
+做现代 retrieval-serving 系统，最容易忽视的一点是：每个 stage 都在消耗同一份端到端预算。你可以把预算写成四种货币：时间预算、显存/内存预算、网络预算与质量预算。时间预算决定 p50/p95/p99 是否还能落在服务级目标内；显存与内存预算决定 cache、batch 与并发能否稳定维持；网络预算决定 fan-out 和多副本策略能否成立；质量预算则决定你是否能把一部分 expensive stage 用更便宜的近似手段替代。
+
+一旦用预算视角重新看系统，很多设计选择会变得更清楚。比如 query rewrite 不是“白送的一步”，它是在花前端延迟去换后端检索质量；多拿候选也不是“越多越保险”，它是在把 retrieval 的不确定性转嫁给 rerank 和 generation；把 ANN 从 CPU 挪到 GPU 也不是“设备升级”，它同时改写了 host-device copy、共享 GPU 调度与 batch formation 的边界。预算观的价值，在于它迫使你在系统最开始就承认：所有收益都必须由某种代价来支付。
+
+\section{三类系统 archetype}
+
+\subsection{以 retrieval 为主的服务}
+这类系统的主成本在 candidate generation 和 index traversal。典型特征是：CPU 和内存局部性极重要；网络 fan-out 与 merge 可能比单机 kernel 更贵；吞吐常受 tail query 和分片偏斜影响。优化重点通常是索引布局、过滤顺序、分片策略、posting / graph / code 的热冷分层，以及轻量级 rerank。
+
+\subsection{以 generation 为主的服务}
+这类系统把 retrieval 当成一个前置 stage，但总体成本被 prefill/decode、KV cache、GPU 调度支配。典型症状是 retrieval 只占总时延很小一部分，此时继续抠 ANN 微优化边际有限。优化重点会转向 token budget、batching、cache residency、上下文组织与模型选择。
+
+\subsection{真正的混合型服务}
+例如 RAG agent、tool use、复杂搜索问答。这类系统最难，因为同一请求里 retrieval、rerank、generation 都不小，而且 resource profile 会随着 query 类型剧烈变化。最有价值的系统设计往往不是 ``任何单段都做到极致''，而是\textbf{根据 query regime 动态切换预算与执行策略}。
+
+\section{一个更完整的实验框架：机制、阶段与服务三层联动}
+
+真正高水平的系统论文或课程实验，应该至少同时提供三层证据：
+\begin{enumerate}
+    \item \textbf{microbenchmark：} 说明某个机制在理想受控环境下确实改善了资源使用，例如更高的 cache 命中、更低的 PCIe 复制、更好的 batch 利用率；
+    \item \textbf{stage benchmark：} 说明在单个 stage 内部，收益不是只来自偶然实现，而能跨 query、批量、数据集或 selectivity 稳定出现；
+    \item \textbf{end-to-end benchmark：} 说明局部优化没有被后续 stage 抵消，且端到端 tail 没被恶化。
+\end{enumerate}
+
+更完整一点的写法，还应补上两个维度。其一是 \textbf{regime 切分}：同一个系统在小 batch / 大 batch、短 query / 长 query、热门文档 / 冷门文档、单租户 / 多租户下，主导瓶颈可能完全不同。其二是 \textbf{代价转移说明}：你要说清楚某个优化把成本从哪里挪到了哪里，而不是只报告“整体更快”。只有这样，实验才不只是结果展示，而是机制证明。
+
+\section{把研究写作变成执行路径写作}
+
+如果你未来写的是 ANN、vector DB、dense retrieval、RAG 或 model serving 论文，系统部分最好都采用同一种 framing：先画执行路径；再给出资源猜想；然后设计分层实验；最后才谈优化动作。这样写最大的好处，是你的贡献不会被写成 ``某个技巧让曲线更好''，而会被写成 ``某个设计改变了哪条资源路径，并在不同 regime 下都留下了什么证据''。这既更接近真实系统，也更接近顶级课程真正该训练的思维。
+
+\section{课程层面的最终要求：从“会调参数”升级为“会分配预算”}
+
+在课程训练层面，本章真正想完成的升级，是把读者从“会调参数的人”变成“会分配预算的人”。会调参数的人知道 ef、nprobe、batch、top-$k$、max token 这些旋钮；会分配预算的人则会问：对于这个 workload，哪一个 stage 最值得花预算，哪一个 stage 应该被压缩，哪一个 stage 的收益只是假象，哪一种 tail 需要被优先治理。
+
+这也是为什么顶级课程的满分答案往往不追求“列出最多技巧”，而追求“给出最少但最强的解释变量”。当你能把一个复杂服务链压缩成若干个预算约束和资源路径，再用实验一一验证时，你才真正具备了跨 retrieval、rerank、RAG 与 generation 迁移的系统能力。
+
+\begin{takeawaybox}
+本章最核心的结论是：\textbf{ANN 只是现代 retrieval and model serving 链路上的一个 stage，但底层系统语言在所有 stage 上高度复用。} 你真正该学会的不是某个局部技巧，而是如何用统一资源语言分析整条服务链。
+\end{takeawaybox}

@@ -1,0 +1,137 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor",
+      "systems_bridge_reviewer",
+      "pedagogy_reviewer",
+      "example_designer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "systems_bridge_reviewer": {
+        "label": "Systems Bridge Reviewer",
+        "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+        "severity_default": "high"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      },
+      "example_designer": {
+        "label": "Example Designer",
+        "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
+      "Treat primarily as a knowledge-learning manuscript rather than only an engineering reference. Review for teachability, example quality, and concept transfer, while still preserving systems realism.\n"
+    ]
+  },
+  "analysis": {
+    "style_samples": [
+      {
+        "file": "source_projects/self_authored/ai-stack/sequential_decision.tex",
+        "lines": "2-12",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+        "excerpt_preview": "\\frontmatter \\volumefrontmatter {Sequential Decision for AI Systems} {序列决策：Bandits、RL 与系统控制} {Sequential Decision for AI Systems: Bandits, RL, and Control} {..."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/modern_retrieval.tex",
+        "lines": "2-12",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+        "excerpt_preview": "\\frontmatter \\volumefrontmatter {Modern Retrieval Systems} {现代检索系统：从经典 IR 到 RAG} {Modern Retrieval Systems: From Classical IR to RAG} {覆盖候选生成、混合检索、重排、评测与证据组装..."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/llm_rag_systems.tex",
+        "lines": "2-12",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+        "excerpt_preview": "\\frontmatter \\volumefrontmatter {LLM Systems and RAG Engineering} {LLM 系统与 RAG 工程} {LLM Systems and RAG Engineering} {聚焦推理成本、KV cache、检索接口与 agent control} \\t..."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+        "lines": "62-64",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.; Matches the project's role as a knowledge-map source.",
+        "excerpt_preview": "\\begin{example}[同一个 top-$k$ 为什么会同时过度和不足] 设客服知识库里存在两类 query。第一类是“退款政策第 7 条是什么”这类 easy factual query，正确证据往往集中在极少数 anchor-heavy 文档里；第二类是“这个故障是否可能由索引刷新、权限过滤和缓存过期..."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/modern_retrieval/retrieval_primitives/01_lexical_retrieval.tex",
+        "lines": "47-49",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{example}[Lexical anchor 决定 rerank 的起跑线] 设企业知识库里同时存在 \\texttt{index-backfill-v2} 与 \\texttt{index-backfill-v3} 两套运维文档，而 query 是“v3 backfill 卡在 compaction..."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/representation_geometry/primitives/02_contrastive_objectives.tex",
+        "lines": "62-64",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{example}[批内更容易，不代表全库更容易] 设训练时每个 batch 都由同一产品域的 query 组成，hard negatives 主要来自措辞相近但答案不同的文档，因此模型很快学会在这一小块分布上把细粒度语义拉开。上线后，query 却要在跨产品、跨版本、跨文档粒度的全库里检索。此时 e..."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/representation_geometry/primitives/01_representation_priors.tex",
+        "lines": "30-49",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.",
+        "excerpt_preview": "设查询为 $q$，文档为 $x$，编码器为 $f_\\theta(\\cdot)$，相似度为 \\[ s_\\theta(q,x)=\\langle f_\\theta(q),f_\\theta(x)\\rangle \\quad\\text{或}\\quad -\\|f_\\theta(q)-f_\\theta(x)\\|_2^2. \\] ..."
+      }
+    ],
+    "anti_patterns": [
+      {
+        "file": "source_projects/self_authored/ai-stack/representation_geometry/primitives/02_contrastive_objectives.tex",
+        "lines": "14-29",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "对一对正样本 $(q,p)$ 与负样本集合 $\\mathcal N(q)$，InfoNCE 常写为 \\[ \\mathcal L_{\\text{NCE}} = - \\log \\frac{\\exp(s(q,p)/\\tau)} {\\exp(s(q,p)/\\tau) + \\sum_{n\\in \\mathcal N(q)}..."
+      }
+    ]
+  }
+}

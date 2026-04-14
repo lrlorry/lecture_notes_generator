@@ -1,0 +1,358 @@
+% Slides used:
+% - figs/week07/slide_16.jpg
+% - figs/week07/slide_19.jpg
+% - figs/week07/slide_25.jpg
+% - figs/week07/slide_31.jpg
+% - figs/week07/slide_37.jpg
+% - figs/week07/slide_43.jpg
+% - figs/week07/slide_46.jpg
+% - figs/week07/slide_52.jpg
+% - figs/week07/slide_55.jpg
+
+\section{训练、调试与诊断：为什么模型“训不起来”往往不是模型太弱}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}\par
+前面几章一直在回答“模型怎么设计”：线性为什么不够、MLP 为什么需要非线性、CNN 为什么适合图像、RNN / LSTM 为什么适合序列、encoder-decoder 为什么能做生成。到了这一章，课程视角明显切换：它开始问\textbf{即使模型结构看起来对了，为什么系统仍然会失败？}\par
+也就是说，这章研究的不是新的主干网络，而是\textbf{深度学习系统开发的方法论}：数值稳定性、实验设计、数据偏差、信息泄漏、bias / variance、objective / optimization、error analysis、ablation，以及如何系统地把问题定位出来。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}\par
+第一，深度学习失败的原因非常多，\textbf{远不止“模型太弱”这一种}。\par
+第二，很多训练崩溃首先是\textbf{数值问题}：overflow、underflow、NaN、Inf、精度不足，而不是“理论不对”。\par
+第三，实验结果会被\textbf{随机种子、train/test 划分、mini-batch 采样、类别不平衡、信息泄漏}严重影响。\par
+第四，真正成熟的研究者不会一上来盲调超参数，而是先做\textbf{诊断}：高偏差还是高方差？优化失败还是目标错了？搜索器错了还是打分函数错了？\par
+第五，error analysis 和 ablation analysis 不是附属工作，而是\textbf{理解系统为什么成功 / 失败}的核心工具。\par
+第六，工具如 Weights \& Biases 的价值不在于“酷”，而在于它能帮你系统记录、对比、复现和解释实验。
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}\par
+前面你学到的模型越来越强，但模型一强，系统也变得更脆弱。于是这一章真正面对的核心矛盾是：\textbf{深度学习系统既包含复杂的可微模型，也包含脆弱的数值实现、数据处理和实验流程；如果没有诊断方法，你甚至不知道自己失败在哪一层。}\par
+因此，这章不是“多给几个技巧”，而是在给你一套\textbf{定位失败来源的坐标系}。
+\end{essencebox}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}\par
+\textbf{(1) 数值稳定 softmax}
+\[
+\mathrm{softmax}(z)_k
+=
+\frac{\exp(z_k-z_{\max})}{\sum_{j}\exp(z_j-z_{\max})},
+\qquad
+z_{\max}=\max_j z_j.
+\]
+\textbf{浅层：} 在做指数之前先减去最大 logit。\par
+\textbf{中层：} 这样不会改变 softmax 结果，但会显著减轻 overflow 和 underflow。\par
+\textbf{高层：} 很多“训练崩了”的第一现场，其实只是数值不稳定。
+
+\medskip
+\textbf{(2) 经验标准差的两种写法}
+\[
+\hat{\sigma}
+=
+\sqrt{\frac{\sum_{i=1}^{n}(x_i-\mu)^2}{n-1}},
+\qquad
+\mu=\frac{1}{n}\sum_{i=1}^{n}x_i.
+\]
+和
+\[
+\hat{\sigma}
+=
+\sqrt{\frac{n\sum_i x_i^2-(\sum_i x_i)^2}{n(n-1)}}.
+\]
+\textbf{浅层：} 两个公式在数学上等价。\par
+\textbf{中层：} 但后一种一遍扫描写法在有限精度下更容易出现灾难性消减。\par
+\textbf{高层：} “数学上等价”并不等于“计算机里同样稳定”。
+
+\medskip
+\textbf{(3) 多项 loss 的加权和}
+\[
+L(\theta)=\lambda_1L_1(\theta)+\lambda_2L_2(\theta)+\cdots.
+\]
+\textbf{浅层：} 总损失往往由多个子项组成。\par
+\textbf{中层：} 调整 \(\lambda_i\) 不只是为了刷指标，也是为了诊断每个项到底在控制什么行为。\par
+\textbf{高层：} 这就是 ablation 和 loss analysis 的入口：把复杂系统拆开看。
+
+\medskip
+\textbf{(4) 训练误差与测试误差的诊断图景}\par
+没有一条单一公式，但你必须记住两种最典型模式：
+\[
+\text{train error} \ll \text{test error}
+\;\Rightarrow\;
+\text{高方差 / overfitting 倾向},
+\]
+\[
+\text{train error} \approx \text{test error} \text{ 且都高}
+\;\Rightarrow\;
+\text{高偏差 / features 或 model 不足}.
+\]
+\textbf{高层：} 这不是严格定理，而是指导后续动作的第一诊断分叉。
+
+\medskip
+\textbf{(5) surrogate objective 与真实指标的分离}\par
+记 \(L(\theta)\) 为训练时最小化的 surrogate loss，\(J(\theta)\) 为真正关心的指标（比如 accuracy, mAP 等）。则比较
+\[
+L(\theta^\star) \quad \text{与} \quad L(\theta^\dagger),
+\qquad
+J(\theta^\star) \quad \text{与} \quad J(\theta^\dagger)
+\]
+的相对关系，可以帮助判断到底是\textbf{优化没做好}，还是\textbf{目标本身不对}。\par
+\textbf{高层：} Week 7 一直在提醒你：训练 loss 不是世界本身，只是你为了优化而引入的代理。
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须理解}\par
+\begin{enumerate}
+    \item \textbf{Numerical issue 不是边角料。}  
+    uint8 加 1 会回绕，float32 在大数附近分辨率有限，softmax 和方差计算都有典型不稳定写法。模型再好，也经不起坏数值。
+
+    \item \textbf{实验设计本身会制造假象。}  
+    幸运随机种子会让一个方法“看上去更强”；train/test 划分不合理会让你误以为模型泛化很好；不 shuffle mini-batch 也会系统性误导训练动态。
+
+    \item \textbf{类别不平衡不是单纯的“少数类样本少”。}  
+    它会影响 train/test 分布、mini-batch 采样、loss 规模、最终指标解释，所以要考虑 stratified split、reweighting 等。
+
+    \item \textbf{信息泄漏是机器学习里最隐蔽但最致命的错误之一。}  
+    例如对全数据做标准化、用 test 数据调流程、忘记在评估时把 BatchNorm / Dropout 切到 eval mode，都会让结果虚高。
+
+    \item \textbf{bias / variance 诊断是在决定“下一步做什么”。}  
+    高偏差更像模型 / 特征能力不足；高方差更像过拟合或泛化差。诊断不是为了贴标签，而是为了决定该加容量、加数据、加正则，还是换目标。
+
+    \item \textbf{objective / optimization 是另一组非常重要的分离。}  
+    有时候 loss 降不下去，是优化失败；有时候 loss 已经更低了，但真正指标更差，是 surrogate objective 和任务目标错配。
+
+    \item \textbf{error analysis 研究的是离完美还差在哪里。}  
+    它会问：错误集中在哪类样本？某个模块如果喂入 ground-truth 会提升多少？噪声从哪里进入系统？
+
+    \item \textbf{ablation analysis 研究的是当前提升到底由谁贡献。}  
+    它会问：去掉哪个组件，性能掉得最多？哪些模块只是历史遗留负担？
+
+    \item \textbf{工具的价值在于改变你的工作流。}  
+    wandb 之类工具最重要的不是画漂亮曲线，而是让实验记录、可视化、checkpoint、超参数搜索和复现变成系统动作。
+\end{enumerate}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点 / 坑点}\par
+\begin{itemize}
+    \item \textbf{误区 1：} 训练 loss 不降，一定是模型太弱。  
+    也可能是数值爆了、学习率离谱、数据预处理错了、梯度没流、参数没更新。
+
+    \item \textbf{误区 2：} test 指标高就是泛化好。  
+    如果有 leakage，或者 split 本身不合理，这个“高”没有意义。
+
+    \item \textbf{误区 3：} 只要换更强优化器就能解决问题。  
+    objective 错了、数据错了、采样偏了时，AdamW 也救不了你。
+
+    \item \textbf{误区 4：} ablation 就是随便删几个模块。  
+    真正好的 ablation 要控制变量，一次只改一处，还要清楚删掉以后理论上该发生什么。
+
+    \item \textbf{误区 5：} wandb / logging 是锦上添花。  
+    对中大型实验来说，不系统记录几乎等于主动放弃复现与诊断能力。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}\par
+\begin{itemize}
+    \item 给一个 softmax 实现，让你指出为什么会 overflow，并写出稳定版本。
+    \item 给 train / test 曲线，让你判断高偏差还是高方差，并说出下一步最合理的改法。
+    \item 给两个参数点 \(\theta^\star,\theta^\dagger\) 的 loss 和 accuracy，让你判断是 optimization 问题还是 objective 问题。
+    \item 问你什么是信息泄漏，并举出预处理或 BatchNorm / eval mode 的例子。
+    \item 让你解释 error analysis 与 ablation analysis 的区别。
+    \item 让你写一个可操作的 debugging checklist：先看什么，再看什么，为什么。
+\end{itemize}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{这章的一句话本质}\par
+\textbf{深度学习的很多失败不是“不会建模”，而是“不会系统地定位失败来源”。} 这一章教你的，是把模型开发从盲调，提升为诊断驱动的研究和工程过程。
+\end{essencebox}
+
+\subsection{数值问题：计算机不是实数世界}
+
+很多人第一次认真做项目，都会低估数值问题。课件一上来就用两个极简单的例子提醒你：uint8 的 \(255+1\) 会回到 0，float32 在 \(16{,}777{,}216\) 附近加 1 根本不会变化。也就是说，\textbf{你在纸面上的算术直觉，在计算机里并不总成立。}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week07/slide_16.jpg}
+    \caption{统计实验也会被误读：Week 7 用 xkcd 漫画提醒你，显著性、偶然性和实验设计是三件不同的事。}
+\end{figure}
+
+对深度学习来说，这不是抽象警告，而是直接影响训练：
+\begin{itemize}
+    \item softmax 里的指数极容易 overflow / underflow；
+    \item 方差、标准差的某些写法会有灾难性消减；
+    \item 图像像素、logits、梯度和 loss 可能跨越很大动态范围；
+    \item NaN / Inf 一旦出现，会迅速污染整个计算图。
+\end{itemize}
+
+所以工程上非常重要的一条原则是：\textbf{优先使用数值稳定写法，优先使用成熟框架提供的实现。}
+
+\subsection{实验设计：随机种子、数据划分与采样策略会制造假象}
+
+Week 7 很强调一件事：你并不是在和一个理想化的数学模型打交道，而是在和一个\textbf{实验过程}打交道。这个过程里，随机初始化、train/test split、mini-batch sampling 都会影响结论。
+
+幸运随机种子会让一个方法在某次实验里“看起来很强”。这不是说随机性不重要，而是说：\textbf{单次结果几乎永远不够。} 更成熟的做法是重复多次、共享相同随机种子比较方法、报告趋势而不是只报一个点。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week07/slide_19.jpg}
+    \caption{采样策略会直接改变你对泛化的判断：训练分布该匹配测试分布，但也要避免 train/test 之间的相关性泄漏。}
+\end{figure}
+
+这里的核心直觉是：
+\begin{itemize}
+    \item 训练集应该覆盖测试时会遇到的分布；
+    \item 但 train/test 又不能因为时间连续帧、同源样本、重复对象而高度相关；
+    \item SGD 里的 shuffle 不是细节，它会影响梯度估计是否偏。
+\end{itemize}
+
+\subsection{数据问题：不平衡、偏差与信息泄漏}
+
+很多项目真正最难的，不是网络结构，而是数据。Week 7 连续提醒了三类问题。
+
+第一类是不平衡。随机切分时，少数类可能在 train/test 里比例波动很大，于是你的结果会对类别分布异常敏感。更稳妥的做法是 stratified split，或者在 mini-batch / loss 里做重加权。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figs/week07/slide_25.jpg}
+    \caption{类别不平衡最常见的补救是分层采样或损失重加权，但前提是你先意识到问题在数据分布。}
+\end{figure}
+
+第二类是 dataset bias。课上直接说：\textbf{every dataset is biased}。这句话很重，但非常对。数据来自某种采集流程、标注流程、设备、地域、人群和任务定义，它不可能中立。你以为模型学到的是“真实世界规律”，很多时候它学到的是数据集自身的捷径。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.74\textwidth]{figs/week07/slide_37.jpg}
+    \caption{数据集偏差不是偶发噪声，而是数据构建过程天然带进来的结构性偏见。}
+\end{figure}
+
+第三类是信息泄漏。这是最危险的一类，因为它会让你“看起来做得很好”。常见形式包括：
+\begin{itemize}
+    \item 预处理时偷偷看了 test 统计量；
+    \item 在开发过程中反复对着 test 集调流程；
+    \item 忘记把 BatchNorm / Dropout 切到 eval mode。
+\end{itemize}
+泄漏的本质不是“作弊意图”，而是\textbf{训练时不该知道的信息被偷偷带进了系统}。
+
+\subsection{代码与实现：为什么小 bug 很难找}
+
+课件用一个 damped Newton method 的例子说明：哪怕只是把导数里的一个加号写成减号，系统的行为也会彻底变样，而且可能不是一眼就能看出来。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week07/slide_31.jpg}
+    \caption{一个看似很小的梯度 bug，可能让优化曲线完全不同；这也是为什么自动微分几乎成为默认选择。}
+\end{figure}
+
+这里想让你建立的不是“手推导没用”，而是两个更成熟的直觉：
+\begin{itemize}
+    \item 尽量依赖 automatic differentiation，而不是重复手写复杂梯度；
+    \item 但同时要学会对实现保持怀疑：检查 NaN / Inf，写小规模单元测试，断言输入输出条件，先在小数据上跑通。
+\end{itemize}
+
+深度学习框架帮你解决了很多问题，但并没有替你保证整个系统就是对的。
+
+\subsection{诊断框架一：高偏差还是高方差}
+
+Week 7 最有价值的一页之一，就是 bias / variance 诊断图。它的精髓在于：\textbf{训练误差和测试误差之间的关系，不只是评价结果，更是在指导下一步行动。}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figs/week07/slide_43.jpg}
+    \caption{高偏差与高方差对应完全不同的治疗方向：前者更像模型 / 特征不够，后者更像过拟合与泛化差。}
+\end{figure}
+
+最常见的两种情形是：
+\begin{itemize}
+    \item train 低、test 高：模型能记住训练集，但泛化不行，更像高方差；
+    \item train 高、test 也高：模型连训练集都没学好，更像高偏差。
+\end{itemize}
+
+于是后续动作也不同。高偏差时，往往该考虑更丰富特征、更强模型、更长训练；高方差时，更可能该考虑更多数据、数据增强、正则、减少特征，或者重新控制复杂度。
+
+这就是为什么 diagnostics 的价值很大：它能减少无效试错。
+
+\subsection{诊断框架二：优化失败，还是目标就写错了}
+
+另一个很容易混淆的问题是：模型效果差，到底是因为优化没做好，还是因为 surrogate objective 本身就不对？
+
+课件的判断逻辑很清晰。假设你真的关心的是某个指标 \(J(\theta)\)，比如 accuracy；但训练时你优化的是 surrogate loss \(L(\theta)\)。如果某个参数点 loss 更低，但真正指标更差，那更可能是 objective 错配；如果 loss 也没降好，才更像优化没做到位。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.74\textwidth]{figs/week07/slide_46.jpg}
+    \caption{optimization 与 objective 的分离很关键：loss 低并不自动等于真正指标更好。}
+\end{figure}
+
+这组诊断直接对应两类不同处方：
+\begin{itemize}
+    \item optimization 问题：多跑迭代、换优化器、随机重启、加 momentum / EMA；
+    \item objective 问题：改 regularization、改 loss、改 sample weighting、改模型定义。
+\end{itemize}
+
+\subsection{error analysis 与 ablation：真正理解系统为什么成功 / 失败}
+
+error analysis 问的是：离完美还有多远，差距主要来自哪里。它会去观察失败样本的分布，测试某个模块如果喂入 ground-truth 会不会显著提升整体效果，或者向某个模块注入噪声看系统多敏感。
+
+ablation analysis 则问：和 baseline 相比，你的改进到底由哪部分贡献。真正好的研究不是“模块越多越厉害”，而是清楚知道哪些组件必要、哪些只是历史遗留。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figs/week07/slide_52.jpg}
+    \caption{error analysis 解释离完美还差在哪里；ablation analysis 解释当前提升到底由谁贡献。}
+\end{figure}
+
+这两者合起来，才让一个项目从“能跑结果”变成“有解释力的系统研究”。
+
+\subsection{实践工作流：measure everything, visualize everything}
+
+这章里有一句非常重要的话：\textbf{measure everything, visualize everything。}
+
+为什么？因为很多错误在标量日志里看不出来，但在曲线、散点图、图像可视化、按类别分桶统计里会立刻暴露。比如：
+\begin{itemize}
+    \item 某些类别一直学不好；
+    \item 某项 loss 权重一变，某种行为立刻消失；
+    \item 训练曲线抖动非常异常；
+    \item 参数实际上没怎么更新；
+    \item 数据里混入坏标注或分布外样本。
+\end{itemize}
+
+因此，成熟实验的共性不是“堆更多跑分”，而是\textbf{把观测维度做全，把因果控制做好，一次只改一个东西。}
+
+\subsection{为什么 wandb 这类工具值得用}
+
+Week 7 最后一部分介绍了 Weights \& Biases。你可以把它看成一个把“实验做成系统” 的工具层：记录指标、同步曲线、对比 run、上传图像、保存 checkpoint、做 sweep。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{figs/week07/slide_55.jpg}
+    \caption{wandb 的核心价值不是漂亮界面，而是把记录、比较、checkpoint 和 hyperparameter search 组织成一个统一工作流。}
+\end{figure}
+
+它真正改变的是你的习惯：
+\begin{itemize}
+    \item 不再靠手工记实验；
+    \item 不再混淆哪条曲线来自哪个改动；
+    \item 不再因为没保存 checkpoint 而丢掉最优模型；
+    \item 不再因为 sweep 混乱而无法复现。
+\end{itemize}
+
+当然，工具永远不是替代思考的。错误分析和诊断框架仍然得靠你来做；wandb 只是让这些动作更系统、更可靠。
+
+\subsection{这一章真正要留下的认知地图}
+
+学完这一章，最好形成下面这个顺序，而不是“loss 不好就继续调”：
+\begin{enumerate}
+    \item 先确认数值没坏：NaN / Inf、softmax、标准化、精度；
+    \item 再确认数据流程没坏：split、shuffle、imbalance、leakage；
+    \item 再确认代码没坏：参数是否更新、eval / train mode 是否正确、最小样例是否可跑；
+    \item 然后看 train / test 关系：高偏差还是高方差；
+    \item 再看 surrogate loss 与真正指标：优化问题还是 objective 问题；
+    \item 最后用 error analysis 和 ablation 分解失败与成功来源。
+\end{enumerate}
+
+真正成熟的研究者，不是会盲目“加模块”，而是会先把问题定位对，再动手改系统。

@@ -1,0 +1,27 @@
+
+\chapter*{如何使用这套讲义}
+\addcontentsline{toc}{chapter}{如何使用这套讲义}
+
+这不是一套按课程八股平均展开的讲义，而是按\textbf{系统栈}展开的研究手册。前九章只做一件事：把 CPU、内存、布局、并发、I/O、GPU、网络、profiling 与性能模型讲清楚，尽量不在每一个小节里反复硬扯 ANN。第十章再把前面所有系统知识统一映射回 HNSW、IVF/PQ、DiskANN、GPU ANN 与分布式 ANN。这样的组织方式有两个好处。
+
+第一，它更像真实的系统研究路径。做 ANN 的人如果系统底子还没搭起来，最容易犯的错误就是见一个概念就立刻问“它跟 HNSW 有什么关系”。这种学习路径会把底层机制切得很碎，最后只记住一堆经验句而不是完整模型。第二，它更利于复用。今天你研究 ANN，明天你做 vector DB、RAG serving、数据库 scan、图分析、GPU indexing，本书前九章的知识仍然成立；只有第十章是专门为 ANN 做的映射。
+
+\begin{intuitbox}
+读这套讲义最好的顺序，不是从头硬读到尾，而是先看第 1、2、3、8、9 章建立系统判断框架，再回到你最相关的设备层或部署层，最后读第 10 章做统一映射。
+\end{intuitbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.9cm, every node/.style={font=\small}]
+\node[draw,rounded corners,fill=blue!8,minimum width=10cm,minimum height=0.8cm] (cpu) {CPU 计算层};
+\node[draw,rounded corners,fill=green!8,minimum width=10cm,minimum height=0.8cm,below=of cpu] (mem) {内存层次与数据布局};
+\node[draw,rounded corners,fill=orange!8,minimum width=10cm,minimum height=0.8cm,below=of mem] (par) {并发、I/O、GPU、网络};
+\node[draw,rounded corners,fill=purple!8,minimum width=10cm,minimum height=0.8cm,below=of par] (tool) {profiling 工具与性能模型};
+\node[draw,rounded corners,fill=gray!12,minimum width=10cm,minimum height=0.8cm,below=of tool] (ann) {统一映射到 ANN};
+\draw[-{Stealth[length=3mm]}] (cpu)--(mem);
+\draw[-{Stealth[length=3mm]}] (mem)--(par);
+\draw[-{Stealth[length=3mm]}] (par)--(tool);
+\draw[-{Stealth[length=3mm]}] (tool)--(ann);
+\end{tikzpicture}
+\caption{全书结构：先搭系统底盘，再统一映射到 ANN。}
+\end{figure}

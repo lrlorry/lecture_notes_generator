@@ -1,0 +1,62 @@
+
+\section{附录册 Q：术语卡片集}
+
+\subsection{卡片 1：Latency-bound}
+Latency-bound 指的是系统主要被单次访问或单次依赖的等待时间拖住，而不是总带宽或总算力不足。图搜索、随机页访问、指针追逐最容易表现出 latency-bound 特征。判断这一点后，优化方向通常是减少等待链条、提高并行未决请求数，而不是只提高峰值带宽。
+\clearpage
+
+\subsection{卡片 2：Bandwidth-bound}
+Bandwidth-bound 指的是总搬运量太大，已经逼近某层链路峰值。顺序扫描大数组、多线程一起读大量向量、GPU global memory 吞吐打满，都可能是这类瓶颈。优化方向更偏向减少 bytes 或提高每字节工作量。
+\clearpage
+
+\subsection{卡片 3：Core-bound}
+Core-bound 说明数据基本到位，真正限制性能的是核心内部执行资源，如发射宽度、FMA 单元、端口争用等。对 ANN 而言，纯距离核才更容易接近这一类，且通常发生在访问高度规则、数据已常驻时。
+\clearpage
+
+\subsection{卡片 4：Memory-level parallelism}
+MLP 指同时挂起多个未完成内存访问的能力。顺序扫描和可分块任务更容易提高 MLP；pointer chasing 则天然抑制 MLP。很多图索引性能不佳的深层原因，就是 MLP 上不去。
+\clearpage
+
+\subsection{卡片 5：Hot path}
+Hot path 是程序最常走、最该优化的那条路径。系统优化强调把复杂慢逻辑挪出 hot path，让热路径尽量短、规则、少分支、少共享写。
+\clearpage
+
+\subsection{卡片 6：Cold path}
+Cold path 是不常触发但仍需正确处理的慢路径。比如异常、大对象扩容、稀有错误处理。工程上一个重要原则是：别让冷路径污染热路径。
+\clearpage
+
+\subsection{卡片 7：Backpressure}
+在 I/O、网络、GPU 流水线上，当下游处理不及时，上游继续提交会受阻，这就是 backpressure。ANN 批处理和异步流水线设计中需要时刻注意这一点，否则每层都在等别层。
+\clearpage
+
+\subsection{卡片 8：Tail latency}
+尾延迟是服务系统真正关心的延迟高分位，比如 p99。page fault、远端 NUMA、抖动、I/O 队列偶发积压，都会优先体现在尾延迟上。
+\clearpage
+
+\subsection{卡片 9：Working set}
+工作集是某段时间内程序反复触达的数据集合。它与 cache/内存/页层的匹配程度，会直接决定是否抖动。ANN 中 query 批大小和候选缓冲尺寸都会改变 working set。
+\clearpage
+
+\subsection{卡片 10：Data reuse}
+数据复用是提高性能最朴素但最强的方式。query 常驻、LUT 常驻、页内多用一点、shared memory 复用，这些都在做同一件事：同样搬一次，多用几次。
+\clearpage
+
+\subsection{卡片 11：Hot/cold split}
+热冷分离不是软件架构术语，而是系统优化术语。把热点字段从大对象中拆出来，或者把热点页留在内存、冷页留在 SSD，都是典型 hot/cold split。
+\clearpage
+
+\subsection{卡片 12：Oversubscription}
+线程、I/O 请求、GPU block 或网络请求过多时，资源反而会互相挤压，称为 oversubscription。系统优化不是“越多越好”，而是找到硬件甜点区。
+\clearpage
+
+\subsection{卡片 13：Throughput-oriented}
+吞吐导向意味着愿意用 batching 和排队换取更高总处理率。大多数 ANN 服务在大流量场景下会走这条路线。
+\clearpage
+
+\subsection{卡片 14：Latency-oriented}
+延迟导向意味着优先保证单 query 响应时间，即使牺牲部分吞吐。低 batch、快速本地索引、较少同步常与这种目标相关。
+\clearpage
+
+\subsection{卡片 15：Microbenchmark}
+microbenchmark 不是小题大做，而是把复杂系统拆成单个可测内核。没有 microbenchmark，你很难知道某个优化到底救的是距离核、visited、LUT 还是页读取。
+\clearpage

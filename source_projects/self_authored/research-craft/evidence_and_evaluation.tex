@@ -1,0 +1,75 @@
+\documentclass[UTF8,oneside,11pt,fontset=fandol]{ctexbook}
+\input{common/preamble.tex}
+\setresearchcraftmetadata
+  {Research Craft: Evidence and Evaluation Discipline}
+  {Evidence chains, causal framing, ablations, benchmarks, evaluation, and reproducibility}
+\begin{document}
+\frontmatter
+\researchcraftfrontmatter
+  {Evidence and Evaluation Discipline}
+  {研究证据、实验设计与评测纪律}
+  {Evidence, Experimental Design, and Evaluation Discipline}
+  {把假设、测量、benchmark 与负结果组织成可审计证据链}
+\tableofcontents
+\chapter*{卷首说明}
+本卷不是泛泛而谈的“研究方法论”，而是一部研究训练手册。它服务于真正要做 systems、ML、retrieval、ANN、benchmark、evaluation 的研究者，目标不是帮你把实验做得更花，而是帮你把研究证据做得更硬：问题如何被压缩成假设，假设如何被操作化成测量，测量如何形成证据，证据如何支撑主张，主张如何被边界与负结果共同约束。
+
+本卷的组织原则不是“实验常见部件”，而是“证据链条”。因此你会反复看到相同问题以不同形式出现：因果语言该说到哪里、什么是公平对照、什么算有信息量的 ablation、为什么 benchmark 容易制造幻觉、为什么方差与 CI 不只是统计附录、为什么 systems measurement 纪律和 ML evaluation 纪律必须同时满足、以及怎样把 failure boundary 与 negative result 写成真正的知识而不是尴尬角落。
+
+建议的用法不是从头读到尾，而是把它当成工作台上的常驻手册：写 proposal 时看第 1--3 章，搭实验时看第 4--8 章，写结果时看第 9--12 章。
+
+\chapter*{如何使用本卷}
+本卷最好配合你手头正在做的研究一起使用，而不是当成纯阅读材料。更具体地说：当你在写 problem statement 时，回看第 1--3 章；当你在排实验和协议时，回看第 4--8 章；当你在写 results 与 limitations 时，回看第 9--12 章。每章的真正目标都不是让你多背几个术语，而是逼你把自己的研究动作改写得更硬。
+
+\chapter*{本卷的训练目标}
+读完本卷，你应当至少具备四种能力：第一，能把问题、假设、测量、证据、主张严格分离；第二，能设计更公平、更有判别力的实验；第三，能识别 benchmark、measurement 与 evaluation 中的伪结论来源；第四，能把 failure boundary 与 negative result 写成知识，而不是把它们埋进附录。
+
+更进一步地，本卷希望你形成一种更高级的研究动作：在动手做实验之前先写清证据链，在看到结果之后先做边界收束，在准备投稿之前先以审稿人视角审计自己的主张。只有当这三种动作变成习惯，实验部分才真正具有顶级课程讲义所要求的硬度。
+
+\chapter*{课程化阅读路径}
+若把本卷当作一门真正的高级实验方法课程，最有效的读法通常也有三条。第一条是\term{研究设计路径}：集中阅读第 1--4 章，训练如何把问题压成可检验假设，并避免最致命的 confounder。第二条是\term{评测与结果路径}：集中阅读第 5--10 章，训练如何组织 sensitivity、uncertainty、benchmark、systems/ML evaluation 与 negative result。第三条是\term{投稿与审计路径}：集中阅读第 11--14 章，再配合附录中的模板、rubric 与 worked examples，把实验手册真正变成投稿前的工作台。
+
+\chapter*{证据链的最小 contract}
+\addcontentsline{toc}{chapter}{证据链的最小 contract}
+这一卷最想纠正的，不是某一个统计术语，而是一种很顽固的坏习惯：作者以为“跑了实验”就等于“建立了证据”。顶级课程讲义必须把两者拆开。实验只是动作，证据是经过问题压缩、协议约束、测量解释、边界收束之后仍能支撑主张的那一部分。也正因为如此，本卷会反复要求你把 claim、metric、benchmark、failure boundary 与 deployment assumption 放在同一张桌子上看，而不是把它们分散在摘要、主表、附录和 rebuttal 里各说各话。
+
+如果把这卷真的学进去，你读任何一篇 paper 或准备任何一组实验时，脑中都应该自动出现同一个审计顺序：这篇工作究竟在主张什么；每个主张分别由哪些测量承担；这些测量是否真的排除了最强替代解释；还有哪些 regime 没被覆盖、哪些边界只在作者脑中存在却没有写进正文。只有当这些问题能被一条条回答时，研究证据才从“看起来很完整”升级成“真的可审计”。
+
+\begin{definition}[Evidence chain]
+若一项研究能把问题、假设、测量、比较、边界与主张明确连成一条可检查路径，并使外部读者能够沿同一路径复核“为什么这句话可以说、为什么那句话还不能说”，我们称它具备 \emph{evidence chain}。
+\end{definition}
+
+\begin{proposition}[主张半径不能大于证据半径]
+若一篇论文的主张适用范围明显超出它的 workload、budget、slice、baseline fairness 与 failure boundary 所共同覆盖的证据范围，那么该论文最需要的通常不是更多修辞，而是收缩主张或补齐证据链节点。
+\end{proposition}
+
+\begin{proof}
+主张的合法性来自证据所覆盖的条件集合。若 evidence 只在较小集合内成立，而论文语言却把结论推广到更大集合，那么读者无法判断哪些部分来自观察、哪些部分只是作者推断。此时说服力下降不是因为实验一定错，而是因为结论半径超过了可审计半径。因此，更强的写法要么补证据，要么主动收束适用边界。
+\end{proof}
+
+\chapter*{建议与本卷同步产出的材料}
+最建议与本卷同步维护的，不是更多随手截图，而是五份最小工作文档：一张 hypothesis card、一份 experiment ledger、一张 claim--evidence map、一份 failure register、以及一张 submission audit sheet。它们分别对应本卷最重要的五个训练结果：问题定义、实验纪律、主张对齐、边界意识与审稿准备。若这些材料没有被持续维护，本卷最重要的训练收益就很容易停留在“看起来懂了”的层面。
+
+\mainmatter
+\input{evidence_and_evaluation/chapters/ch01_evidence_chain.tex}
+\input{evidence_and_evaluation/chapters/ch02_causal_framing.tex}
+\input{evidence_and_evaluation/chapters/ch03_confounders_controls.tex}
+\input{evidence_and_evaluation/chapters/ch04_ablation_interventions.tex}
+\input{evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex}
+\input{evidence_and_evaluation/chapters/ch06_uncertainty_bootstrap.tex}
+\input{evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex}
+\input{evidence_and_evaluation/chapters/ch08_systems_measurement.tex}
+\input{evidence_and_evaluation/chapters/ch09_ml_evaluation.tex}
+\input{evidence_and_evaluation/chapters/ch10_failure_negative_results.tex}
+\input{evidence_and_evaluation/chapters/ch11_protocols_templates.tex}
+\input{evidence_and_evaluation/chapters/ch12_artifacts_reproducibility.tex}
+\input{evidence_and_evaluation/chapters/ch13_reviewer_audit.tex}
+\input{evidence_and_evaluation/chapters/ch14_casebook_failures.tex}
+\appendix
+\input{evidence_and_evaluation/appendices/appa_evidence_workbench.tex}
+\input{evidence_and_evaluation/appendices/appb_rubric.tex}
+\input{evidence_and_evaluation/appendices/appc_worked_examples.tex}
+\backmatter
+\chapter*{使用建议}
+最有效的阅读方式不是“一口气读完”，而是把每章变成你的研究动作。每当你想说一句更大的话，先回来看证据是否足够；每当你跑出一张更漂亮的图，先回来看图是否承担了真正的证据角色；每当你觉得结果不如预期，先回来看它是否其实正在暴露 failure boundary。真正成熟的研究者，不是更会装饰结果，而是更会约束自己该说什么、该不说什么。
+\end{document}

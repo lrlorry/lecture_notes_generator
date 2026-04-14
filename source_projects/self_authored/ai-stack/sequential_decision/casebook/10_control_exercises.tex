@@ -1,0 +1,44 @@
+\chapter{Exercises：机制选择、预算分配与漂移控制}
+\chapterabstract{这一章的题目按系统问题来组织，而不是按算法名字堆叠。目标是让你先判断问题类型，再选决策语言。}
+\chapterroadmap{先做 bandit/MDP 边界题，再做 budgeted control，最后做 offline 与 drift。}
+\decisionchapterfocus
+
+\begin{exercisebox}[A. 问题分型]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 给三个 retrieval 场景，分别判断它更像 bandit、contextual bandit 还是 MDP。
+  \item 为什么“动作多于一个”不自动意味着 MDP？
+  \item 给一个会误导你把问题写得过重的系统例子。
+\end{enumerate}
+\end{exercisebox}
+
+\begin{exercisebox}[B. Budgeted Control]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 设计一个 query-aware stopping rule，用于决定是否继续 rerank。
+  \item 为什么固定 top-$k$ 或固定 rerank 深度在异质 query 上经常不是最优？
+  \item 如何把“边际收益”估计成一个可学习的信号？
+\end{enumerate}
+\end{exercisebox}
+
+\begin{designbox}[title={C. Offline, Partial, Drift}]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 给出一个行为策略覆盖不足的日志例子，并说明为什么 OPE 会失真。
+  \item 设计一个 drift monitor，说明它监控哪些量、多久触发一次再训练。
+  \item 给一个 safe deployment envelope 的实际定义，适用于 retrieval planner。
+\end{enumerate}
+\end{designbox}
+
+\begin{hintbox}[批改标准]
+好答案不在于写出多少 RL 术语，而在于能不能明确说出：动作是什么、状态是什么、预算是什么、未来依赖到底强不强。
+\end{hintbox}
+
+\begin{exercisebox}[D. 研究与项目题]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 设想一个 retrieval-aware simulator，用来离线比较不同 planner。
+  \item 提出一种 query-family-conditioned regret 指标。
+  \item 讨论在企业系统里做小步在线探索时，哪些安全约束必须先写进控制器。
+\end{enumerate}
+\end{exercisebox}
+
+\keytakeaways{真正优秀的决策讲义，不是把算法名词讲全，而是让学生先学会分辨：什么时候需要长期控制，什么时候应该老老实实做保守的单轮决策。}
+
+\researchprompt{这组练习很适合扩成一个 planner lab：给定固定成本预算，比较 bandit、budgeted stopping 和 drift-aware recalibration 的实际收益。}

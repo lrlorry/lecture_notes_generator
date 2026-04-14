@@ -1,0 +1,226 @@
+
+\section{降维、嵌入与复杂度几何：真正决定难度的常常不是坐标数}
+
+降维问题的本质不是"减少坐标"，而是"在保留有用结构的前提下，用更少的自由度表示数据"。主讲义介绍了 JL 引理、PCA 和 sketching 的基本框架；详细讲义要深入到证明机制、多种 sketching 方案的权衡，以及把降维与统计恢复的复杂度语言真正连起来。
+
+本节三条主线。第一，\textbf{JL 证明骨架}：随机投影为什么能保持距离，以及 $m\gtrsim \varepsilon^{-2}\log N$ 这个量级从何而来。第二，\textbf{Subspace embedding 与 randomized linear algebra}：从点集保距到子空间保距，以及 CountSketch、leverage score 采样等工程友好方案的逻辑。第三，\textbf{Gaussian width 与 statistical dimension}：这两个量如何把"集合有多复杂"翻译成"需要多少随机观测才能恢复它"。
+
+\begin{questionbox}
+\textbf{这一章最容易读乱的地方，是把三种“压缩”混成一件事。} 先抓住：
+\begin{enumerate}[leftmargin=2.2em]
+  \item JL 在保的是有限点集距离，subspace embedding 在保的是整个子空间，恢复几何在保的是低复杂度结构的可分离性。
+  \item $m\asymp \varepsilon^{-2}\log N$ 里的 $\log N$ 来自哪里，为什么它和 ambient dimension 无关？
+  \item 当后面谈 sample complexity 时，哪一步在用 covering number，哪一步在用 Gaussian width 或 statistical dimension？
+\end{enumerate}
+\end{questionbox}
+
+\subsection{Johnson--Lindenstrauss：证明骨架与量级来源}
+
+JL 引理的结论是：$N$ 个点可以被映射到 $m=O(\varepsilon^{-2}\log N)$ 维空间，同时以高概率保持所有点对距离在 $\varepsilon$ 的相对误差内。这个量级有一个非常干净的来源，值得完整追踪。
+
+\textbf{单向量集中}：设 $u\in\R^d,\|u\|_2=1$，$\Pi=\frac{1}{\sqrt m}G$，其中 $G\in\R^{m\times d}$ 的条目 i.i.d. $\cN(0,1)$。则 $\|\Pi u\|_2^2=\frac{1}{m}\sum_{k=1}^m g_k^2$，其中 $g_k=G_k\cdot u\sim\cN(0,1)$ 独立。由 sub-Exponential 集中，
+\[
+\Prob\!\left(\left|\|\Pi u\|_2^2-1\right|\ge\varepsilon\right)\le 2\exp(-c\varepsilon^2 m).
+\]
+
+\textbf{Union bound 到有限集}：有 $\binom{N}{2}$ 个点对，每个差向量 $u_{ij}=(x_i-x_j)/\|x_i-x_j\|_2$ 是单位向量。对所有点对取 union bound：
+\[
+\Prob\!\left(\exists i\ne j:\left|\|\Pi(x_i-x_j)\|_2^2-\|x_i-x_j\|_2^2\right|\ge\varepsilon\|x_i-x_j\|_2^2\right)\le\binom{N}{2}\cdot 2e^{-c\varepsilon^2 m}.
+\]
+要令这个概率小于某个常数，需要 $\binom{N}{2}\cdot 2e^{-c\varepsilon^2 m}\le\delta$，即
+\[
+m\ge \frac{2}{c\varepsilon^2}\log\!\frac{N^2}{\delta}\asymp \frac{\log N}{\varepsilon^2}.
+\]
+这就是 $m=O(\varepsilon^{-2}\log N)$ 的完整来源：$\log N$ 来自 union bound 的代价，$\varepsilon^{-2}$ 来自单向量集中的速率。
+
+\begin{theorem}[Johnson--Lindenstrauss 引理]
+对有限集 $\mathcal X=\{x_1,\dots,x_N\}\subset\R^d$ 和 $\varepsilon\in(0,1/2)$，设 $m\ge C\varepsilon^{-2}\log N$，$\Pi=\frac{1}{\sqrt m}G$，$G\in\R^{m\times d}$ 的条目 i.i.d. $\cN(0,1)$。则以概率至少 $1-2N^{-c}$，
+\[
+(1-\varepsilon)\|x_i-x_j\|_2\le\|\Pi x_i-\Pi x_j\|_2\le(1+\varepsilon)\|x_i-x_j\|_2,\quad\forall i,j.
+\]
+\end{theorem}
+
+\begin{proofbox}
+两步：(1) 对单位向量 $u$ 证明 $\|\Pi u\|_2^2$ 以 $1-2e^{-c\varepsilon^2 m}$ 的概率落在 $[1-\varepsilon,1+\varepsilon]$，用到 sub-Exponential 集中；(2) 对全体 $\binom{N}{2}$ 个差向量用 union bound。把 $1-\varepsilon\le s\le 1+\varepsilon$ 转换成 $(1-\varepsilon)\|x_i-x_j\|_2\le\|\Pi(x_i-x_j)\|_2$ 即得。
+\end{proofbox}
+
+\begin{examplebox}
+\textbf{数值量级}：取 $N=10^6$ 个点，$\varepsilon=0.1$。
+\begin{itemize}[leftmargin=2em]
+  \item 目标维数：$m\ge C\cdot 100\cdot\log(10^6)\approx 100\cdot 13.8\approx 1380$。
+  \item 无论原始维度 $d$ 多大（可以是 $10^9$），只需 $\sim 1400$ 维就能保持所有点对距离到 10\% 误差。
+  \item 这与原始维度完全无关：JL 的 target dimension 只取决于点数 $N$ 和精度 $\varepsilon$，不取决于 $d$。
+\end{itemize}
+\end{examplebox}
+
+\subsection{Subspace Embedding 与 Randomized Linear Algebra}
+
+JL 处理有限点集；subspace embedding 处理整个低维子空间。两者的差别体现了随机化数值线性代数（RNLA）里的一个重要分层。
+
+\textbf{Subspace embedding 的定义}：称 $S\in\R^{m\times n}$ 是 $k$ 维子空间 $U\subset\R^n$ 的 $(1\pm\varepsilon)$-embedding，若对所有 $u\in U$，
+\[
+(1-\varepsilon)\|u\|_2^2\le\|Su\|_2^2\le(1+\varepsilon)\|u\|_2^2.
+\]
+对高斯随机矩阵，当 $m\ge C(k+\log(1/\delta))/\varepsilon^2$ 时以概率 $1-\delta$ 成立。与 JL 相比，子空间 embedding 的目标维数由子空间维数 $k$ 决定，而不是点数 $N$。
+
+\textbf{在 sketched 最小二乘里的作用}：给定 $A\in\R^{n\times p}$ 和 $b\in\R^n$，精确最小二乘 $\min_x\|Ax-b\|_2$ 需要 $O(np^2)$ 时间。若 $S$ 是 $A$ 的列空间的子空间 embedding，则 sketched 最小二乘 $\min_x\|SAx-Sb\|_2$ 的解 $\hat x$ 满足
+\[
+\|A\hat x-b\|_2\le(1+O(\varepsilon))\min_x\|Ax-b\|_2.
+\]
+Sketch 矩阵 $S\in\R^{m\times n}$（$m\ll n$）将问题规模从 $n\times p$ 压缩到 $m\times p$，总时间为 $O(\text{nnz}(A)+mp^2)$，适合 $n\gg p$ 的情形。
+
+\textbf{三类 sketch 方案的权衡}：
+
+\begin{longtable}{p{3cm}p{4cm}p{6.5cm}}
+\toprule
+方案 & 主要优势 & 适用场景与限制 \\
+\midrule
+高斯随机矩阵 & 理论最干净，常数最小 & 稠密数据；矩阵向量积 $O(mn)$，代价较高 \\
+稀疏 JL / CountSketch & 乘法快，稀疏数据友好 & 稀疏输入；常数略大但实践中很快 \\
+Leverage score 采样 & 数据自适应，更优行采样 & 行不均匀重要时；需预先估计 leverage scores \\
+\bottomrule
+\end{longtable}
+
+\subsection{Gaussian Width 与 Statistical Dimension：复杂度的恢复语言}
+
+JL 和 subspace embedding 解决的是"能否压缩而不失真"的问题；Gaussian width 和 statistical dimension 解决的是"恢复低复杂度结构需要多少观测"的问题。
+
+\textbf{Gaussian width}：
+\[
+w(T)=\E\sup_{t\in T}\langle g,t\rangle,\quad g\sim\cN(0,I).
+\]
+它量化了从随机高斯方向看集合 $T$ 的"宽度"。Gaussian width 天然出现在 Gordon 定理（随机子空间与凸集的相交）和相变分析里。
+
+\textbf{Statistical dimension}：对凸锥 $C$，
+\[
+\delta(C)=\E\|P_C(g)\|_2^2,\quad g\sim\cN(0,I).
+\]
+Statistical dimension 直接控制凸恢复的相变阈值：若随机观测数 $m>\delta(C)$，则凸恢复（如 $\ell_1$-minimization）以高概率成功；若 $m<\delta(C)$，则失败。
+
+\begin{examplebox}
+\textbf{稀疏锥的 statistical dimension}：设 $C=\{v:\|v_{S^c}\|_1\le\|v_S\|_1\}$ 为 Lasso 的下降锥（$|S|=s$）。可以验证
+\[
+\delta(C)\approx s\log(p/s)+s.
+\]
+因此：用 $m\gtrsim s\log(p/s)$ 次高斯观测，$\ell_1$-minimization 能以高概率恢复 $s$-稀疏信号。这是压缩感知样本复杂度的精确几何解释：不是来自 RIP 的充分条件，而是来自下降锥 statistical dimension 的\textbf{必要且充分}条件（在相变意义下）。
+\end{examplebox}
+
+\textbf{三种复杂度语言的关系总结}：
+\begin{itemize}[leftmargin=2em]
+  \item Covering number $N(T,d,\varepsilon)$：离散化代价，用于 union bound 和 chaining 证明。
+  \item Gaussian width $w(T)$：随机方向的平均宽度，用于 Gordon 型比较和 Slepian 引理。
+  \item Statistical dimension $\delta(C)$：锥在高斯世界的有效维数，用于相变分析和 CSP 结论。
+\end{itemize}
+它们通过 Dudley 积分、Sudakov 下界和 Gordon 定理相互连接，构成高维分析中"复杂度"这一核心概念的完整语言体系。
+
+
+\subsection{下界与误配：为什么“保距”必须先匹配对象复杂度}
+
+降维里最常见的误读，是把 JL 引理当成“任何东西都能压到 $O(\log N)$ 维”的普遍定律。其实保距结论的维数需求始终由\textbf{对象的复杂度}决定，而不是由“降维”这两个字统一决定。
+
+先看三个层级。对有限点集 $\{x_1,\dots,x_N\}$，JL 说的是
+\[
+m\gtrsim \varepsilon^{-2}\log N.
+\]
+这里复杂度是“候选点对的个数”，因此对数量级自然出现。对一个 $k$ 维线性子空间，subspace embedding 需要的是
+\[
+m\gtrsim \varepsilon^{-2}k,
+\]
+因为对象不再是有限个点，而是连续的整块子空间，其复杂度由线性维数 $k$ 决定。再往前一步，对一般低复杂度集合或锥，维数门槛往往写成 Gaussian width 或 statistical dimension：
+\[
+m\gtrsim \varepsilon^{-2} w(T)^2
+\qquad\text{或}\qquad
+m\gtrsim \delta(C).
+\]
+三条公式形式不同，但它们在说同一件事：\textbf{先选对复杂度语言，再谈降维维数。}
+
+一个极其重要的“反例校准”是：如果你想让一个线性映射在整个 $\R^d$ 上都近似保距，那么根本不存在 $m\ll d$ 的解。因为这等价于要求映射在全空间上近似保持内积与范数，也就是近似等距嵌入整个 $d$ 维空间；线性代数立刻告诉你其秩至少要接近 $d$。所以“降维”从来不是免费午餐，它只能在对象本身低复杂度时发生。
+
+\begin{examplebox}
+\textbf{为什么所有 $s$-稀疏向量不能直接套成一个“有限集 JL”？}
+
+$s$-稀疏单位向量集合是无限的，但它并不难，因为其复杂度是可控的。正确做法不是假装它有某个有限点数 $N$，而是先分两层离散化：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先选支撑集，共有 $\binom{p}{s}$ 种可能；
+  \item 固定支撑后，对 $s$ 维单位球做 $\varepsilon$-net，其 covering number 约为 $(3/\varepsilon)^s$。
+\end{enumerate}
+因此总复杂度满足
+\[
+\log N_{\mathrm{cover}}
+\lesssim s\log\frac{ep}{s}+s\log\frac{3}{\varepsilon},
+\]
+从而嵌入维数门槛变成
+\[
+m\gtrsim \varepsilon^{-2}\left[s\log\frac{ep}{s}+s\log\frac{1}{\varepsilon}\right].
+\]
+这正是压缩感知、RIP 和稀疏恢复里不断冒出的复杂度量级。它不是“另一个定理”，而是“对无限结构对象不能再只用有限点数表达复杂度”的必然后果。
+\end{examplebox}
+
+\begin{warningbox}
+\textbf{做降维题时最该先排除的三种误配：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 对有限样本云保距，用 JL；对整块子空间保距，用 subspace embedding；对低复杂度结构恢复，用 Gaussian width / statistical dimension。不要混写。
+  \item 渐近谱结论（例如 MP）不能直接代替有限样本保距结论；它告诉你极限行为，不直接给可验证的嵌入误差。
+  \item “ambient dimension 很大”本身既不是困难也不是复杂度。真正决定维数门槛的是支撑数、秩、覆盖复杂度或高斯宽度。
+\end{enumerate}
+\end{warningbox}
+
+\begin{takeawaybox}
+若只允许记一句话，本小节最重要的是：\textbf{降维维数始终跟着“可区分对象的复杂度”走，而不是跟着原始坐标数走。} 这句话一旦吃透，JL、subspace embedding、compressed sensing 和 statistical dimension 会自动连成一条线。
+\end{takeawaybox}
+
+
+
+
+\subsection{旗舰证明：从高斯保距到稀疏向量的 RIP，为什么会多出 $s\log(p/s)$}
+
+压缩感知里最经典的一步，是证明高斯矩阵对所有 $s$-稀疏向量都近似保距。它本质上是 JL 的一个“无限对象版本”：对象不再是有限点集，而是所有 $s$-稀疏单位向量。
+
+做法分两层离散化。第一层是支撑集：从 $p$ 个坐标里选 $s$ 个，共有 $\binom{p}{s}$ 种。第二层是在固定支撑的 $s$ 维单位球上取 $\varepsilon$-net，大小约为 $(3/\varepsilon)^s$。于是总 net 大小满足
+\[
+\log |\mathcal N|\lesssim s\log\frac{ep}{s}+s\log\frac{1}{\varepsilon}.
+\]
+对固定 net 点，随机高斯投影的范数集中在 $1\pm\delta$；再对整个 net 取 union bound，就得到
+\[
+ m\gtrsim \delta^{-2}s\log\frac{ep}{s}
+\]
+时，高概率有
+\[
+(1-\delta)\|x\|_2^2\le \|\Phi x\|_2^2\le (1+\delta)\|x\|_2^2,
+\qquad\forall x:\|x\|_0\le s.
+\]
+这就是 RIP 的典型量级来源。
+
+\begin{examplebox}
+\textbf{为什么这里不是 $\log N$，而是 $s\log(p/s)$？}
+因为“对象数”不再是外部给定的有限样本点数，而是稀疏结构自身的组合复杂度：支撑集有 $\binom{p}{s}$ 种，固定支撑后还有一个 $s$ 维连续球面。于是复杂度自然由“组合选择 + 球面离散化”共同产生。
+\end{examplebox}
+
+\subsection{Approximate matrix multiplication：sketching 为什么能保住最小二乘目标}
+
+RNLA 里另一个非常值得会复述的模板，是 approximate matrix multiplication：若 sketch 矩阵 $S$ 能近似保持列空间几何，则不仅 $\|SAx\|_2$ 近似 $\|Ax\|_2$，连正规方程中的 Gram 矩阵也会近似保持：
+\[
+A^\top S^\top SA \approx A^\top A.
+\]
+这条关系解释了为什么 sketched least squares 仍能给出近似最优解。因为最小二乘的几何核心不是原始数据表面上的每一行，而是列空间上的二次型。只要这个二次型在 sketch 后仍然接近，优化解就不会偏离太多。
+
+\begin{proofbox}
+\textbf{sketched least squares 的标准论证链：}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 假设 $S$ 是 $\mathrm{col}(A)$ 或 $\mathrm{col}([A,b])$ 的 $(1\pm\varepsilon)$ subspace embedding；
+  \item 推出对所有 $x$ 都有 $\|SAx-Sb\|_2^2\approx \|Ax-b\|_2^2$；
+  \item 因此 sketched objective 在整个参数空间上都近似原 objective；
+  \item 于是 sketched minimizer 的原问题目标值不超过 $(1+O(\varepsilon))$ 倍最优值。
+\end{enumerate}
+这就是大多数 randomized least squares 分析的核心骨架。
+\end{proofbox}
+
+\begin{readingbox}
+降维章继续深入的三条路：
+\begin{enumerate}
+  \item \textbf{JL $\to$ 维度下界}：Larsen--Nelson 证明了 JL 的目标维数 $\Omega(\varepsilon^{-2}\log N)$ 在特定模型下是紧的，理解下界证明是理解 JL 本质的一半。
+  \item \textbf{Subspace embedding $\to$ 快速 sketching}：Woodruff 的综述覆盖了从 Count-Sketch 到 leverage score sampling 到 sparse JL 的完整工程优化路线，是 RNLA 的系统入口。
+  \item \textbf{Statistical dimension $\to$ 凸几何相变}：Amelunxen--Lotz--McCoy--Tropp 的"Living on the Edge"论文用 statistical dimension 精确刻画了各类正则化问题的相变，是把复杂度几何和统计恢复联系最紧密的参考文献之一。
+\end{enumerate}
+\end{readingbox}
+\clearpage

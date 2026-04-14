@@ -1,0 +1,98 @@
+\chapter{Hybrid Retrieval 与分数校准：把 lexical 与 dense 真正接起来}
+\chapterabstract{hybrid retrieval 不是简单线性加权，而是一个分数空间校准问题：来自不同证据通道的分数分布、置信度含义和失败模式都不同。若不做校准，融合常常只是把两个噪声源叠在一起。}
+\chapterroadmap{先解释 hybrid 为什么必要，再分析分数不兼容问题，然后讨论常见融合策略与校准方法，最后把 hybrid 看成资源分配和不确定性管理问题。}
+\retrievalchapterfocus
+\section{为什么 hybrid 的难点不是把分数加起来}
+经典 BM25 与 dense retrieval 的优势互补几乎已成共识：前者擅长精确 token 证据，后者擅长语义泛化与改写容忍。但“互补”不等于“随便加起来就好”。最大的问题在于两种分数来自完全不同的统计世界：一个是词项匹配与长度归一化的离散信号，一个是向量相似度的连续几何信号。
+
+因此 hybrid 的核心不是权重调参，而是校准：某个 BM25 分数和某个 dense 分数在当前 query 上分别意味着多大相关概率？什么时候 lexical 应该主导，什么时候 dense 应该主导？回答不了这个问题，hybrid 就只能停留在经验 heuristic。
+
+\section{融合、归一化与校准函数}
+
+一个常见 hybrid 公式为
+\[
+s_{\text{hyb}}(q,d)=\alpha(q)\,\widetilde s_{\text{lex}}(q,d)
++(1-\alpha(q))\,\widetilde s_{\text{dense}}(q,d),
+\]
+其中 $\widetilde s$ 表示归一化或校准后的分数，$\alpha(q)$ 可以是常数，也可以依赖 query 特征。
+更一般地，可学习一个校准器
+\[
+\hat p(R=1\mid q,d)=h\!\left(s_{\text{lex}},s_{\text{dense}},\phi(q),\psi(d)\right).
+\]
+
+
+真正关键的不是公式形式，而是分数含义是否对齐。dense 相似度往往分布更集中，BM25 则受 query length、词频和 posting statistics 强烈影响。若直接相加，某一路可能在某些 query 上系统性压制另一路。
+
+因此 hybrid 研究至少要区分三层：分数归一化、query-aware gating 和 learned fusion。前者解决量纲问题，后两者解决 query 依赖的优势切换问题。
+
+\retrievallocalrecap
+
+\begin{definition}[Dominance region]
+对某一类 query，若 lexical 分数的变化几乎决定最终相关性，而 dense 分数只提供微调，我们称该类 query 落在 lexical dominance region；反之，若语义泛化是主信号，则称其落在 dense dominance region。hybrid 的任务不是平均两路信号，而是判断当前 query 落在哪个 dominance region。
+\end{definition}
+
+\begin{examplebox}[同一个融合权重为什么会同时修好和修坏]
+设实体型 query “PCIe Gen5 retimer reset code 0x4f” 与抽象型 query “为什么 reranker 会压低长文证据”。前者明显需要 lexical anchor 主导，后者则更需要 dense 提供语义扩展。若两者共用同一个全局融合权重，系统往往会在平均指标上看起来更好，却同时把实体型 query 的精确命中和抽象型 query 的语义覆盖都压成折中版本。
+\end{examplebox}
+
+\begin{proposition}[固定融合权重通常无法同时适配异质 query]
+若不同 query family 的最优 lexical/dense 权重存在显著差异，则任何固定融合权重都只能在一部分 query 上近似最优，而会在另一部分 query 上产生系统性 regret。
+\end{proposition}
+
+\begin{proof}
+固定权重相当于假设所有 query 共享同一条 relevance surface。但实体密集、缩写密集、长文综合和语义改写型 query 的证据结构不同，对 lexical 与 dense 的依赖也不同。因而当最优权重随 query family 变化时，全局固定权重只能在平均意义上折中，无法逐类逼近最优。
+\end{proof}
+
+\section{Early Fusion、Late Fusion 与 Gated Fusion}
+最简单的 rank fusion 如 RRF 往往 surprisingly strong，原因在于它绕开了分数量纲问题，直接在排序层做融合。但 RRF 的局限也明显：它难以表达文档置信度差异，难以利用 query 特征，更难做端到端校准。
+
+更强的方法会引入 query features，如实体密度、OOV 率、长度、疑问类型、embedding entropy 等，让系统预测 lexical 与 dense 各自的可信度。这实际上已经接近 contextual bandit：系统在不同 query 上选择不同通道组合以最小化 regret。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 不要只调一个全局 $\alpha$ 就宣布 hybrid 完成。
+  \item 检查不同 query bucket 的最优融合权重是否相差很大。
+  \item 评估融合前后校准误差，而不仅是最终 NDCG。
+  \item 记录 lexical-first、dense-first 与 RRF 三种强 baseline。
+  \item 若引入 learned fusion，务必防止训练集 query 分布泄漏到校准器。
+\end{itemize}
+\end{conceptbox}
+
+\section{平均提升背后的 Query 伤害}
+\subsection{融合提高平均分，却伤害一部分 query}
+hybrid 很容易在平均指标上有提升，但对某些 query 家族反而更差。典型例子是：带强实体约束的 query 本应 lexical 主导，却被 dense 的语义近邻稀释；或者高度抽象的 query 本应 dense 主导，却被 lexical 的表面高分文档压住。
+
+这说明 hybrid 的真正目标不是让所有 query 用一个折中，而是让不同 query 进入不同融合模式。
+
+\subsection{把 normalization 当成 calibration}
+min-max、z-score 或 rank-based normalization 只能解决数值尺度问题，不能解决“这个分数到底多可信”。如果两个通道的 score 分布本来就会随 query 类型变化，静态归一化只会提供表面一致性。
+
+calibration 的目标应更接近相关概率估计，而不是单纯把分数拉到相同区间。
+
+\section{校准如何进入 planner 与 rerank}
+hybrid 是 retrieval 全链路里极重要的桥梁：它既能缓解 dense 的实体盲点，也能给 lexical 引入语义泛化。对 RAG 来说，hybrid 往往是最划算的一阶段提升，因为它同时改善 coverage 和 precision。
+
+对 query-aware ANN 研究者而言，hybrid 还揭示了一个更广的问题：系统不应该对所有查询用同一检索机制。planner 选择、budget 分配和 fusion gating 本质上是同类决策问题。
+
+\section*{实验设计备忘录}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 对不同 query bucket 估计最优 lexical/dense 权重，看看差异是否显著。
+  \item 比较 RRF、线性融合、learned fusion 与 query-aware gating。
+  \item 报告 calibration error 或 relevance probability calibration 曲线。
+  \item 分析 hybrid 增益主要来自哪些 query 类型。
+  \item 在 RAG 任务里观察 hybrid 是否提升 citation correctness。
+\end{itemize}
+
+\section*{思考题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 hybrid 不能被简化成“BM25 分数加 dense 分数”？
+  \item RRF 为什么常常强，但又为什么不够？
+  \item 设计一个 query-aware gating 特征集，决定 lexical 与 dense 的权重。
+  \item 如何评价一个 hybrid 系统是“分数更好”还是“校准更好”？
+  \item 从 contextual bandit 角度解释 hybrid 检索。
+\end{enumerate}
+
+\keytakeaways{hybrid 的核心问题是分数校准与 query-aware 机制选择；lexical 与 dense 的互补只有在分数含义对齐时才真正可用；融合本质上是一个不确定性管理问题。}
+
+\researchprompt{一个很有潜力的方向是把 hybrid fusion 与 planner selection 统一成 contextual decision problem，同时优化质量与成本。}

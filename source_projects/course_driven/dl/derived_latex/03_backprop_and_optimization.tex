@@ -1,0 +1,265 @@
+
+% Slides used:
+% - figs/week03/slide_5.jpg
+% - figs/week03/slide_15.jpg
+% - figs/week03/slide_20.jpg
+% - figs/week03/slide_27.jpg
+% - figs/week03/slide_34.jpg
+
+\section{Backpropagation 与 Optimization}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}\par
+上一章解决了“模型要有非线性表达能力”的问题，这一章解决的是更关键的一步：\textbf{有了深层模型以后，参数到底怎么学出来？} 反向传播让多层网络的梯度计算从不可操作变成系统化、可扩展、可自动化；优化与训练技巧则让“理论上可求导”进一步变成“工程上可训练”。这是整门课的发动机舱。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}\par
+第一，backprop 不是一个神秘算法，而是链式法则在计算图上的系统执行。\par
+第二，forward pass 负责算值，backward pass 负责把上游梯度按局部导数往回传播。\par
+第三，深度学习偏爱 reverse-mode automatic differentiation，因为 loss 常常是标量，而参数维度巨大。\par
+第四，“能算梯度”和“能训好模型”不是一回事；初始化、学习率、batch size、优化器和数据预处理都会直接影响训练动力学。\par
+第五，训练深网其实是在同时管理两条流：\textbf{前向信息流}和\textbf{反向梯度流}。
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}\par
+这章想解决的核心矛盾是：\textbf{深层模型拥有更强表达能力，但层数一深，参数一多，梯度计算与优化就会迅速变得困难。}\par
+所以这里的主线不是单纯“学一个算法”，而是在回答：怎样把多层复合函数的训练问题，改写成一套局部可计算、全局可扩展的梯度传递机制，并让这套机制在数值上稳定、在工程上高效。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{必须理解}\par
+\begin{enumerate}
+    \item \textbf{计算图视角。}  
+    网络不是一个大黑盒，而是由一串节点和边构成的复合函数图。每个节点做一个局部运算，整个网络通过组合这些局部运算得到最终输出。
+    \item \textbf{链式法则视角。}  
+    对复合函数求导，不需要一次性对整个网络做全局推导，只要按图的拓扑结构把局部导数接起来即可。
+    \item \textbf{reverse mode 的核心优势。}  
+    当输出是一个标量 loss，而输入参数很多时，reverse mode 能用一次 backward 高效得到所有参数的梯度。
+    \item \textbf{梯度流会衰减也会爆炸。}  
+    多层链式相乘时，局部 Jacobian 若长期小于 1，会导致梯度消失；长期大于 1，会导致梯度爆炸。
+    \item \textbf{优化器不只是“更新规则”。}  
+    学习率、动量、自适应步长，其实是在塑造训练过程在参数空间中的运动方式。
+\end{enumerate}
+\end{mustknowbox}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}\par
+链式法则的基本形式：
+\[
+\frac{\partial \mathcal{L}}{\partial x}
+=
+\frac{\partial \mathcal{L}}{\partial y}
+\frac{\partial y}{\partial x}.
+\]
+
+\textbf{浅层解释}\par
+如果 \(x\) 通过 \(y\) 影响 loss，那么 \(x\) 对 loss 的影响等于“loss 对 \(y\) 的敏感度”乘以“\(y\) 对 \(x\) 的敏感度”。
+
+\textbf{高层解释}\par
+这就是反向传播的本体：上游梯度乘局部导数，再继续往前传。
+
+单层线性变换 \(z=Wx+b\) 的梯度：
+\[
+\frac{\partial \mathcal{L}}{\partial W}
+=
+\frac{\partial \mathcal{L}}{\partial z}x^\top,
+\qquad
+\frac{\partial \mathcal{L}}{\partial b}
+=
+\frac{\partial \mathcal{L}}{\partial z},
+\qquad
+\frac{\partial \mathcal{L}}{\partial x}
+=
+W^\top \frac{\partial \mathcal{L}}{\partial z}.
+\]
+
+\textbf{浅层解释}\par
+参数梯度看“这一层输出误差”和“这一层输入激活”的组合；输入梯度则把误差信号乘回去。
+
+\textbf{高层解释}\par
+这三条式子揭示了 backward 的本质分工：一部分梯度用于更新本层参数，另一部分梯度继续传给前一层。
+
+梯度下降更新：
+\[
+\theta_{t+1} = \theta_t - \eta \nabla_\theta \mathcal{L}(\theta_t).
+\]
+
+\textbf{浅层解释}\par
+沿着损失下降最快的反方向走一步。
+
+\textbf{高层解释}\par
+这是一条离散动力系统。学习率 \(\eta\) 决定你是平稳下山、左右震荡，还是直接发散。
+
+带动量的更新：
+\[
+v_{t+1} = \beta v_t + \nabla_\theta \mathcal{L}(\theta_t),\qquad
+\theta_{t+1} = \theta_t - \eta v_{t+1}.
+\]
+
+\textbf{高层解释}\par
+动量相当于在参数空间里引入惯性，能减少来回震荡，让优化在平坦方向上走得更快。
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}\par
+\begin{itemize}
+    \item 会用计算图和链式法则解释 backprop，而不是把它背成流程。
+    \item 会解释为什么 reverse-mode AD 特别适合深度学习。
+    \item 会写出线性层和常见激活层的 backward 逻辑。
+    \item 会解释梯度消失 / 爆炸的来源。
+    \item 会解释学习率、动量、Adam 等优化器设计想修复什么训练现象。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点}\par
+\begin{itemize}
+    \item \textbf{误区 1：backprop = gradient descent。}  
+    错。backprop 负责算梯度；gradient descent / Adam 负责用梯度更新参数。
+    \item \textbf{误区 2：自动微分就是数值微分。}  
+    不是。自动微分用的是解析导数规则，只是把推导过程系统化并交给框架执行。
+    \item \textbf{误区 3：梯度爆炸 / 消失只是 RNN 问题。}  
+    不对。任何深层复合函数都可能遇到这个问题，只是 RNN 更严重。
+    \item \textbf{误区 4：Adam 一定优于 SGD。}  
+    不成立。Adam 常常收敛更快，但泛化未必总更好，任务与调参细节都很重要。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么出题}\par
+\begin{itemize}
+    \item 给一个小计算图，要求你手工写出前向值与反向梯度。
+    \item 问：为什么深度学习更适合 reverse-mode AD，而不是 forward-mode？
+    \item 给定某层公式，要求你写出对输入和参数的梯度。
+    \item 解释梯度消失 / 爆炸的成因以及常见缓解策略。
+    \item 比较 SGD、Momentum、Adam 的直觉与适用情景。
+\end{itemize}
+\end{exambox}
+
+\begin{essencebox}
+\textbf{和现代 Deep Learning / SOTA 的关系}\par
+无论是 CNN、Transformer 还是 diffusion model，底层训练机制都没有离开这一章：前向图、反向图、梯度流、优化器、学习率调度、参数初始化。现代训练只是在规模上把这一切放大了：更深网络、更长上下文、更大 batch、更复杂的 mixed precision 与 distributed training。但最底层的引擎仍然是\textbf{automatic differentiation + optimization dynamics}。
+\end{essencebox}
+
+\begin{essencebox}
+\textbf{本章一句话总结}\par
+反向传播让深度网络“可学”，优化与训练技巧让深度网络“学得动、学得稳、学得快”。
+\end{essencebox}
+
+\subsection{为什么要把网络看成计算图}
+
+很多学生最初觉得“计算图”是形式主义，但它实际上把深度学习最难的部分局部化了。只要把一个复杂网络拆成一串局部操作，每个节点只需要知道两件事：前向怎么算，反向怎么把梯度传回去。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figs/week03/slide_5.jpg}
+    \caption{计算图的价值在于把复杂函数拆成局部可计算的节点。}
+\end{figure}
+
+这件事极其重要。因为真正大的网络无法靠整网手推梯度；你必须依赖一种模块化原则：每个模块对外暴露 forward / backward 接口，整网的训练由这些局部规则自动拼装起来。
+
+所以计算图不是画图习惯，而是深度学习系统设计的根本抽象。
+
+\subsection{Backprop 的本质：链式法则在图上的逆向流动}
+
+一旦你接受“网络是复合函数”，backprop 就没有神秘色彩了。它只是从 loss 开始，沿着图的反方向，把“这个节点对最终 loss 的影响”一层层乘回去。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.78\textwidth]{figs/week03/slide_15.jpg}
+    \caption{反向传播并不是新数学，而是链式法则的系统执行。}
+\end{figure}
+
+真正要记住的是一句话：
+
+\begin{center}
+\textbf{上游梯度 \(\times\) 局部导数 = 当前节点的梯度贡献。}
+\end{center}
+
+这句话之所以重要，是因为它把整个深网训练问题变成了一个统一的局部模式。无论节点是加法、乘法、矩阵乘法、激活函数，还是卷积、归一化、attention，本质上都在做同一件事：接收上游梯度，乘上自己的局部 Jacobian，再把结果继续传下去。
+
+\subsection{为什么深度学习偏爱 reverse-mode automatic differentiation}
+
+课程讲 AD 时，一个真正值得理解的问题不是“forward mode 和 reverse mode 都能求导”，而是：\textbf{为什么现代深度学习几乎总是站在 reverse mode 这一边？}
+
+原因很简单：我们通常有
+\[
+\theta \in \R^P,\qquad \mathcal{L}(\theta)\in\R,
+\]
+其中参数维度 \(P\) 很大，而 loss 往往只是一个标量。
+
+在这种情况下，如果你想得到所有参数的梯度，reverse mode 一次 backward 就能把 \(\nabla_\theta \mathcal{L}\) 全部算出来；forward mode 则更适合“输入维度小、输出维度大”的场景。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{figs/week03/slide_20.jpg}
+    \caption{深度学习偏爱 reverse mode，因为 loss 常是标量而参数极多。}
+\end{figure}
+
+这不是实现细节，而是深度学习能扩展到大模型的关键算力逻辑之一。
+
+\subsection{从“能求导”到“能训练”：真正困难开始出现}
+
+很多初学者学完 backprop，会觉得核心已经结束了。其实真正的现实问题这才开始。因为一个深网即使梯度公式完全正确，训练也可能非常糟糕：
+
+\begin{itemize}
+    \item 梯度太小，前层几乎学不到；
+    \item 梯度太大，更新一步就发散；
+    \item 学习率太高，loss 来回震荡；
+    \item 学习率太低，训练进展极慢；
+    \item 初始化不当，早期信号就被放大或压死；
+    \item batch 太小，梯度噪声过大；batch 太大，又可能泛化变差。
+\end{itemize}
+
+所以课程后半段把 attention 从“如何求梯度”转到“如何让训练真的 work”，这是完全正确的。
+
+\subsection{梯度流为什么会坏掉}
+
+梯度消失和梯度爆炸，本质上都是多层链式乘积的问题。假设一条长链上的局部导数平均绝对值略小于 \(1\)，反复相乘后就会迅速衰减到接近 \(0\)；若平均略大于 \(1\)，则会迅速放大。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.76\textwidth]{figs/week03/slide_27.jpg}
+    \caption{梯度流的难点在于多层 Jacobian 连乘会指数级衰减或放大。}
+\end{figure}
+
+这件事的后果非常直接：越靠前的层越难收到有效训练信号。于是，深层模型不仅仅是“多几个参数”，而是在训练动力学上真的更脆弱。后面 residual connection、normalization、better initialization 等技术，本质上都在缓解这个问题。
+
+\subsection{优化器：它们不只是不同公式，而是不同训练几何}
+
+SGD 的直觉最朴素：沿负梯度方向走一步。但现实损失面往往非常弯曲、各向异性强、噪声大。于是不同优化器开始出现。
+
+\paragraph{Momentum}
+它试图抑制“来回横跳”，利用过去梯度方向的惯性，让更新在稳定方向上更连贯。
+
+\paragraph{AdaGrad / RMSProp / Adam}
+它们试图根据历史梯度大小自适应调整步长，让不同参数维度有不同的更新尺度。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week03/slide_34.jpg}
+    \caption{优化器的意义不只是收敛快，而是在重塑参数空间中的运动方式。}
+\end{figure}
+
+真正应该建立的理解不是“背公式”，而是知道：\textbf{这些优化器都在尝试修复某种训练动力学问题。}
+
+\subsection{模型选择、学习率与训练曲线：从算法走向实验科学}
+
+这章还有一个经常被低估的重点：训练深网不是纯数学，它非常像实验科学。你需要看 learning curve，需要比较 train / validation gap，需要调学习率 schedule，需要判断模型是在 underfitting、overfitting，还是 optimization stuck。
+
+这意味着：深度学习不仅要求你会推导，还要求你具备调试训练过程的感知力。你得能从曲线读出问题，从数值现象猜到原因，再用合适的改动去验证。
+
+\subsection{这一章真正完成了什么升级}
+
+这一章结束时，课程完成了从“有结构的模型”到“能规模化训练的模型”的升级。它告诉你：
+
+\begin{itemize}
+    \item 深网并不是因为数学上可定义就自动有用；
+    \item 真正把深网变成现实工具的是反向传播、自动微分和训练工程；
+    \item 模型结构与优化过程必须被一体化理解；
+    \item 训练一个网络，其实是在管理一整个数值动力系统。
+\end{itemize}
+
+后面你学 CNN、RNN、Transformer 时，看到的每个新模块，都仍然在这章搭起来的 forward / backward / optimization 框架里运行。

@@ -1,0 +1,203 @@
+\chapter{因果 Framing：你到底在证明相关性、机制，还是干预效果}
+
+\section{为什么研究者经常在不自知中说了过头的话}
+系统、机器学习、检索和推荐研究里，因果语言被严重滥用。作者观察到一个现象，就说“由于”；加入一个模块，性能变好，就说“证明该模块有效”；做了一个 online 实验，就默认自己获得了“真实因果”。这些话经常不是恶意，而是没有分清不同层级的问题。
+
+最基本的区分有三种：
+\begin{enumerate}
+  \item \term{相关性问题}：两个量是否共同变化；
+  \item \term{机制问题}：变化是通过什么中间过程产生的；
+  \item \term{干预问题}：如果我主动改变某个因素，结果会怎样。
+\end{enumerate}
+这三种问题都重要，但证据要求完全不同。很多论文的致命脆弱处，是明明只有相关性证据，却用机制甚至干预语言写作。
+
+\begin{keyidea}
+因果 framing 的核心不是把论文写得“像因果推断”，而是严格控制你使用的动词。若你没有干预证据，就少用 cause、lead to、because of；若你没有机制证据，就少用 explain、derive from、is driven by。
+\end{keyidea}
+
+\section{把研究问题翻译成因果对象}
+一个有用的训练是：任何实验问题都尝试翻译成\term{处理变量}、\term{结果变量}、\term{单位}、\term{环境}四个对象。
+\begin{itemize}
+  \item 处理变量：你改了什么；
+  \item 结果变量：你关心什么响应；
+  \item 单位：作用对象是谁，查询、用户、机器、数据集、索引，还是整个系统；
+  \item 环境：哪些背景条件被固定，哪些会波动。
+\end{itemize}
+例如“动态调整 beam budget 能否改善 hard queries”这句话，至少要拆成：处理变量是查询过程中 budget 调整策略；结果变量可能是 recall、tail latency、candidate waste；单位是 query；环境则包括数据集、graph structure、hardware、load 以及 target recall。只要这四件事没拆开，你的因果问题就还是模糊的。
+
+\subsection{单位错了，因果就错了}
+学生常犯的一个问题是单位混乱。比如在 query 级别做干预，却在数据集平均指标上直接下结论；或者在单机级别观测 queueing 现象，却把它解释成算法级机制。单位不一致会让你把本来属于系统层的效应误写成算法层结论。研究里大量“看上去很对”的机制故事，都是因为单位漂移。
+
+\section{三种最常见的因果陈述}
+\subsection{结构性陈述}
+结构性陈述回答：变量之间有哪些依赖关系。例如“filter selectivity 与执行 plan 有交互作用”。它不一定声称干预效果，但至少在结构上暗示某个量不能被边缘化掉。
+
+\subsection{机制性陈述}
+机制性陈述回答：为什么会发生。例如“性能改善主要来自减少无效候选而不是提高 graph 可导航性”。这类陈述需要中间变量证据，不能只看最终 KPI。
+
+\subsection{政策性或设计性陈述}
+政策性陈述回答：如果我们采用某设计，结果会怎样。例如“在高过滤率下切换执行 plan 更优”。这是最接近工程决策的因果表述，通常要求更强的对照与更严格的成本核算。
+
+\section{干预、对照与可比性}
+因果语言最有价值的场合，是你真正做了\term{干预}。所谓干预，不是简单把参数从 32 改到 64，而是你能明确说出：除了目标因素外，其它影响路径都被尽量固定或控制了。
+
+\subsection{为什么“只改一项”比你以为的更难}
+很多人以为 ablation 就是因果，因为它看起来像“只改一个模块”。问题在于，模块之间常有代偿关系：关掉模块 A 后，系统的内存布局、缓存压力、搜索路径分布、甚至实现细节都可能变。如果这些副作用没有被量化，你就不能把性能差异完全归因于 A 的语义功能。
+
+\subsection{预算匹配是基本礼貌}
+算法与系统研究里，最容易被忽视的因果原则是\term{budget matching}。若你把自己的方法放在更大内存、更长预处理、更高离线建图成本、更宽 online budget 下运行，那么任何在线收益都不再是可比干预。研究中大量“提速”其实是在偷偷转移成本。
+
+\begin{protocolbox}
+要写出可信的干预实验，至少检查：
+\begin{enumerate}
+  \item 在线预算是否匹配；
+  \item 离线预处理成本是否披露；
+  \item 硬件与编译设置是否一致；
+  \item 调参资源是否对称；
+  \item 输出指标是否在同一 target quality 下比较。
+\end{enumerate}
+\end{protocolbox}
+
+\section{机制证据需要中间变量}
+如果你说“性能改善来自减少候选浪费”，那你就应该测候选浪费；如果你说“布局改善提升缓存局部性”，那你就应该测 cache miss 或 stall；如果你说“planner 识别了 failure boundary”，那你就应该测 boundary 附近的判别精度，而不是只报最终平均收益。
+
+\subsection{中间变量不是越多越好}
+一个常见错误是堆很多 proxy，希望其中总有一些看起来支持你的故事。成熟做法恰恰相反：只选最能贴近机制、同时又测得可靠的那一两个。太多 proxy 会产生两个风险：一是 selective reading，二是让读者觉得你也不确定自己在解释什么。
+
+\subsection{机制图必须能被打断}
+真正的机制图应该允许你设计反事实：如果这条机制链不成立，哪一个中间量最先不变？比如你说“动态 budget 通过更早识别收益递减而减少无效访问”，那么若机制成立，你应看到访问深度分布右尾收缩、单位新增访问的 recall 增益下降更早暴露、而且最终 recall 不显著恶化。若这些痕迹都没有，只剩端到端 latency 下降，那么机制故事并没有被锁住。
+
+\section{DAG 思维：即使你不画图，也要有图}
+并不是每篇系统或 ML 论文都要真的画有向无环图，但你脑子里必须有 DAG。它至少帮助你回答：
+\begin{itemize}
+  \item 哪些量是共同原因，会制造虚假相关；
+  \item 哪些量是中介，不应被错误控制；
+  \item 哪些量是 collider，控制后反而引入偏差。
+\end{itemize}
+例如在推荐或检索中，查询难度既影响系统延迟，也影响成功率；若你忽略难度，只比较平均 latency 与 recall，可能会把“难查询更多”误写成“方法更差”。再比如，你若按最终命中的样本筛选分析某机制，可能就条件化到了 collider 上，反而引入偏差。
+
+\begin{warningbox}
+最危险的不是“完全不懂 DAG”，而是半懂不懂：把所有看到的变量都当作需要控制的 confounder。错误控制中介或 collider，会把本来存在的效应洗掉，甚至翻转方向。
+\end{warningbox}
+
+\section{何时可以使用“由于”“导致”“证明”}
+下面给一个实用口径。
+
+\subsection{可以用较弱因果词的场景}
+若你做了明确定义的干预，控制了主要预算与实现差异，并且结果在关键 regime 下稳定复现，那么可以使用较弱的因果词，如“改善来自”“主要由”。但仍应保留适度限定词，例如“在本文设置下”“证据表明”“与以下机制一致”。
+
+\subsection{只能用相关性语言的场景}
+若你的证据来自 observation、post-hoc slicing 或 benchmark analysis，而没有真实干预，则更安全的写法是“associated with”“coincides with”“is consistent with”。这并不降低研究价值。诊断型和 measurement 型论文本来就不必须声称强因果；它们的价值在于发现稳定现象和 failure boundary。
+
+\subsection{“证明”通常过强}
+在经验研究里，“证明”几乎总是过强。更专业的词往往是“show”“establish”“provide evidence”“support”。你不是在做形式定理，而是在提供实证证据。很多 rebuttal 的第一刀，就是抓住作者过强的因果动词。
+
+\section{案例：filtered ANN 中的因果 framing}
+设想你观察到：在低 selectivity 下，某 planner 带来的收益不明显，而在中高 selectivity 下收益突然变大。下面是两种写法。
+
+弱写法：
+\begin{quote}
+这是因为高 selectivity 使 planner 更容易找到最佳策略。
+\end{quote}
+
+较强但更负责的写法：
+\begin{quote}
+我们观察到收益在中高 selectivity 区间显著增大。该现象与如下解释一致：随着过滤约束加强，不同执行策略之间的 regret gap 被放大，因此轻量特征更容易区分优劣 plan。我们随后通过 regret 分布、候选浪费和错误选择代价的额外分析来支持这一解释。
+\end{quote}
+后者的优势不在于更长，而在于它把语言强度与证据形态匹配了，并且给后续实验留出了可追踪路径。
+
+\begin{casebox}
+很多好论文不是一开始就有强因果证据，而是先把语言控制在合理位置，再通过后续中间变量和 targeted intervention 逐步把话说硬。写作不是粉饰，而是与证据同步升级。
+\end{casebox}
+
+\section{机制反驳同样重要}
+研究训练里非常关键的一项能力，是学会\term{反驳自己的机制解释}。你应该主动设计一些实验，去验证哪一种“看似合理”的故事其实站不住。
+
+\subsection{竞争机制表}
+一种实用做法是列竞争机制表。左列写你的机制，右列写两个最强替代机制；然后为每一个机制列出它各自的预测。这样的表能直接指导实验设计。例如：
+\begin{enumerate}
+  \item 机制 A：收益来自更好的导航；
+  \item 机制 B：收益来自更好的缓存局部性；
+  \item 机制 C：收益只是因为调参更充分。
+\end{enumerate}
+接下来不是“做更多实验”，而是做\term{可区分}这三个机制的实验。
+
+\subsection{负向干预的价值}
+只做正向干预很危险，因为任何东西都可能在某些 setting 下“有点帮助”。强研究常会加入负向干预：刻意破坏某条机制路径，看收益是否消失。若你说某 planner 利用的是 workload structure，那当 workload 被随机打乱后，收益就应明显下降。若没下降，你的故事就有问题。
+
+\section{不要把 online 实验神化}
+很多人一提到 online A/B test，就默认因果已经铁板钉钉。其实不是。在线实验确实比离线 observation 强得多，但仍然会遇到干预泄漏、用户互相影响、时段偏差、队列拥塞、指标替代等问题。尤其在系统研究里，你的处理组改变了服务端资源占用，可能反过来影响控制组体验，造成干预污染。
+
+\subsection{offline 与 online 回答的是不同问题}
+offline evaluation 更多回答\term{潜在能力}与\term{结构行为}；online evaluation 更多回答\term{部署后综合效果}。一个成熟研究者不会把二者混成一件事。offline 强，不代表 online 一定强；online 赢，也不自动说明你的机制解释正确。
+
+\section{本章小结}
+因果 framing 不是套模板，而是限制自己。你必须清楚自己是在说相关、机制还是干预；必须知道单位、处理、结果与环境分别是什么；必须明白预算匹配、中间变量和替代解释的重要性。真正成熟的论文常常不是因果词更多，而是因果词更克制，因为作者知道哪些话已经被证据锁住，哪些还没有。
+
+\begin{exercisebox}
+请对你当前项目做如下练习：
+\begin{enumerate}
+  \item 把核心问题改写成处理变量、结果变量、单位、环境四元组；
+  \item 为你最想说的一条机制陈述列出两个竞争解释；
+  \item 为每个解释写三个可观测预测；
+  \item 检查你现有实验是否真能区分这些预测；
+  \item 把 introduction 里所有“因为”“导致”“证明”圈出来，逐句审查是否说过头。
+\end{enumerate}
+\end{exercisebox}
+
+\section{因果语言的梯度：从相关、到干预、到机制归因}
+研究写作里最常见的错误之一，是把不同强度的因果语言混在一起。严格来说，至少应区分三层：
+\begin{enumerate}
+  \item \term{相关层}：$X$ 与 $Y$ 同时变化；
+  \item \term{干预层}：改变 $X$ 会使 $Y$ 发生系统变化；
+  \item \term{机制层}：不仅知道改变有效，还知道沿哪条路径生效。
+\end{enumerate}
+很多实验只能支持第一层或第二层，却在论文中写成第三层。尤其是系统与 ML 交叉论文，作者常看到某中间指标和最终 KPI 一起改善，就急于说“收益来自该机制”。这是不够的。机制归因至少要求：中间变量变化与最终结果变化具有方向一致性、时间先后性，并能在控制其他竞争路径后仍然成立。
+
+\section{系统研究里的“准因果”陷阱}
+系统论文往往不像医学试验那样能做严格随机化，因此大量结论处于\term{准因果}区域。这并不意味着不能做严谨判断，而是要求你明确：你用了什么设计去逼近因果解释。常见工具包括固定 budget、固定实现、paired workload、局部干预、负控制（negative control）和替代路径封锁。
+
+举例说，你想说明某索引布局提升了 locality。一个较好的准因果设计不是只看端到端吞吐，而是：固定算法逻辑与 batch size，只更换布局；同时记录 LLC miss、内存 stall、prefetch 命中；最后在不同 cache pressure 下重复。如果收益只在高 cache pressure 时出现，并伴随 miss 降低，那么“layout 改善 locality”就从相关走向了更可信的准因果解释。
+
+\begin{warningbox}
+不要把“组件 A 打开时效果更好”直接翻译成“机制 A 导致了收益”。组件是实现对象，机制是解释对象，二者之间还隔着测量与排他设计。
+\end{warningbox}
+
+\section{反事实思维：如果该机制不成立，我应看到什么}
+训练因果判断力的最好方式之一，是强迫自己写反事实。也就是问：\enquote{如果我的解释是错的，数据应该长什么样？} 当你能具体回答这个问题时，实验设计通常也会更好。
+
+例如，若你声称 planner 的收益来自“更好识别 failure boundary”，那么反事实应当是：若 planner 只是学会了某个常见 workload 模式，那么一旦 workload regime 改变，它的收益应迅速崩塌；若 planner 真学到了 boundary structure，则收益应在 regime 迁移后虽下降但不完全消失。这样的反事实思考会逼你去设计 hold-out regime、cross-engine transfer、和 stress test，而不是满足于 in-distribution 成绩。
+
+\section{反事实写作：每一句机制解释都应当隐含一个可失败世界}
+真正成熟的因果写作，不是把 because 用得更熟练，而是每当你写出一个机制句时，脑中都能同时想出一个\term{反事实世界}：若这个机制不成立，实验上最先应当出现什么不同。只有当反事实被明确构造出来，机制陈述才不只是修辞。
+
+例如你说“planner 的收益来自识别高 regret query 并避免错误默认策略”，那么反事实世界应当至少包含以下一种可观测差异：若 planner 并未真正识别 regret，而只是幸运地偏好某一策略，则在 regret gap 较小的区间里它不应稳定优于默认，且其优势应对 regret ordering 的扰动更敏感。这样的写法之所以高级，不在于更复杂，而在于它迫使作者把机制写成可被证伪的对象。
+
+\section{因果动词的强度阶梯}
+经验写作里最常见的问题是动词选错。你应当养成一种\term{动词强度管理}习惯，把论文里的表述分为以下阶梯：
+\begin{enumerate}
+  \item \textbf{coincides with / is associated with}：只建立相关；
+  \item \textbf{is consistent with / supports}：弱解释支持；
+  \item \textbf{is likely driven by / primarily arises from}：较强机制判断；
+  \item \textbf{causes / leads to}：明确干预或强机制；
+  \item \textbf{proves / establishes necessity}：几乎只该用于理论结论。
+\end{enumerate}
+高水平作者的可贵之处，不是永远停在最弱层，而是会随着证据升级而逐步升级动词。很多糟糕稿件则是一开始就冲到第四层，结果后文的所有实验都在替过强动词背债。
+
+\begin{keyidea}
+一个非常实用的重写动作是：先把全文所有 because, leads to, demonstrates, proves, due to 划出来；然后逐句问自己，这里真的有对应层级的证据吗。只要有三分之一需要降级，你的稿子就会立刻显得更成熟。
+\end{keyidea}
+
+\section{准因果设计：经验研究里最常见也最容易写错的层级}
+很多 systems 和 ML 论文并不能做纯随机实验，但可以做\term{准因果设计}。例如 matched comparison、difference-in-differences 风格的前后对照、基于阈值或事件的自然切分、以固定质量比较固定成本等。这些设计不等于严格因果识别，却比单纯 post-hoc observation 强得多。
+
+关键不在于你是否使用了经典因果推断术语，而在于你是否清楚说明：
+\begin{enumerate}
+  \item 为什么这个设计比纯相关更接近因果；
+  \item 它依赖哪些近似成立；
+  \item 哪些替代解释仍然没有被排除。
+\end{enumerate}
+只要这三点写清楚，论文就会显得既不虚张声势，又有识别意识。
+
+\section{因果 framing 的终点不是把话说硬，而是把边界说清}
+最成熟的因果章节，结尾通常不会写成“因此我们证明了 X”，而会写成“因此我们有足够证据把结论推到 Y，但还不足以推到 Z”。这看似保守，实则最强。因为审稿人最愿意相信的，不是永远最大声的作者，而是知道什么时候该停的作者。

@@ -1,0 +1,123 @@
+\chapter{附录：数据课程、基准构造与标注设计}
+
+\chapterabstract{如果说主章回答的是“模型如何工作”，这一附录回答的就是“你到底在训练和评估什么”。表示几何的很多误判都来自数据课程与标注设计的缺陷：正样本过于单一、负样本太容易、过滤条件太干净、时间漂移被忽略。}
+
+\chapterroadmap{先讨论训练课程与几何归纳偏置的关系；再说明 benchmark 应如何覆盖 hard query、filter、long-tail 与 drift；最后给出标注流程与评估卡模板。}
+
+\representationchapterfocus
+
+\section{为什么数据课程本身就是几何工程}
+
+表示空间的几何形状从来不只是损失函数的结果，还是数据课程的结果。你给模型喂什么正样本、什么负样本、什么采样频率、什么时间窗口，最终都会变成空间里的密度、方向与可分性。
+
+
+因此课程设计不能只看数量。十亿条近重复正样本不一定比十万条高质量组合查询更有价值；海量 easy negatives 也可能让模型学会无关紧要的粗分，而非真正的 retrieval geometry。
+
+
+顶级课程在这里强调一个观念：数据不是静态资源，而是雕刻表示空间的操作序列。
+
+
+\representationlocalrecap
+
+\section{正样本构造：从 click 到 evidence}
+
+工业检索常把点击、停留时长、购买、复制答案等行为都视作正反馈，但这些信号的几何含义并不相同。点击可能更接近吸引力，长停留可能混入阅读成本，购买可能受价格和物流影响。
+
+
+因此一个成熟数据课程会把正样本分层：表面交互层、任务完成层、证据支持层。对于 RAG 或问答，还应显式区分“答案对”和“证据对”，否则模型可能学会只追答案模板，而不是把证据文档拉近。
+
+
+这种分层标注也能帮助解释为何某些模型在离线问答指标很好，但一到 evidence retrieval 就失效。
+
+
+\representationlocalrecap
+
+\section{负样本挖掘：难而不假}
+
+negative mining 的经典错误，是把“难”理解成“相似度高”而忽略 false negative 风险。结果是模型被迫把本应靠近的语义对象推开，几何空间表面上更分散，实际上更难解释。
+
+
+顶尖项目通常采用课程式 mining：先用 easy negatives 建粗边界，再用 lexical confounders、same-entity different intent、filter-confounded negatives 等不同类型逐步加压，并用人工抽样核查 false negative 比例。
+
+
+更重要的是，负样本表应像实验材料表一样被保存。没有这张表，你很难解释一个几何改进到底来自损失、采样还是数据泄漏。
+
+
+\representationlocalrecap
+
+\section{benchmark 必须覆盖的八种难度面}
+
+一个只含常见查询、无过滤、无漂移的 benchmark 极容易高估表示质量。真正有价值的基准应至少覆盖：head、torso、tail、属性过滤、组合意图、多跳证据、多语言/跨域、时间漂移。
+
+
+这些切面并不是为了凑热闹，而是因为它们会把不同几何缺陷暴露在不同位置：tail 查询更能暴露 norm 和 density 问题，filter 查询更能暴露属性纠缠，multi-hop 查询更能暴露单向量压缩问题。
+
+
+课程作业应要求学生说明：你的基准最可能漏掉哪类失败，它将导致什么研究幻觉。
+
+
+\representationlocalrecap
+
+\section{标注协议与 inter-annotator disagreement}
+
+表示学习的标注常被误当成单一真值，但真实系统里相关性本来就是多维的。一个文档可能主题相关但粒度过粗，或者证据正确但不可直接引用。
+
+
+因此标注协议至少要区分 topical relevance、answerability、evidence sufficiency、filter compliance 等维度。对不一致样本，不应简单丢弃，而要把 disagreement 视作任务边界的一部分。
+
+
+高级课程训练学生把 disagreement 写进 benchmark card：哪些样本具有多解性，哪些样本是标注说明不充分，哪些样本揭示了产品本身的目标冲突。
+
+
+\representationlocalrecap
+
+\section{评估卡与研究伦理}
+
+每个 benchmark 都应附带评估卡，说明数据来源、清洗规则、切片定义、漂移范围、已知偏差与禁止性结论。例如，如果数据主要来自某时间窗口，就不应把结果表述为“普遍适用于所有现实检索”。
+
+
+这种写法不是形式主义，而是在帮助研究者控制外推。没有评估卡，后续团队常常会在不同数据分布上重复你的实验，却以为对比是公平的。
+
+
+对教学来说，这也是把“研究伦理”落到真正可执行层面的最佳入口。
+
+
+\representationlocalrecap
+
+\begin{designbox}[数据课程设计工作坊]
+
+\begin{enumerate}[leftmargin=2.2em]
+
+  \item 为你的任务写一张 data curriculum 表，列出正样本来源、负样本来源、采样频率、时间窗口和风险。
+
+  \item 强制制作 benchmark card：至少定义八个 workload 切片，并说明每个切片为什么重要。
+
+  \item 对一小批 hard negatives 做人工核查，估计 false negative 比例，并把结论写进实验日志。
+
+  \item 重做一次评估：只在 tail 与 filter 切片上比较模型，观察总表中看不出的差异。
+
+\end{enumerate}
+
+\end{designbox}
+
+\section*{深度题与课程作业}
+
+\begin{exercisebox}[Graduate-level prompts]
+
+\begin{enumerate}[leftmargin=2.2em]
+
+  \item 设计一个针对过滤检索的 benchmark card，要求能支持表示、索引与 planner 三层归因。
+
+  \item 讨论何谓“难而不假”的负样本，并给出三类你认为最有研究价值的 negative family。
+
+  \item 为一个 RAG evidence retrieval 任务设计分层标注协议，区分 topical、evidence、answerability 三个维度。
+
+  \item 说明为什么时间漂移不应只作为线上问题处理，而必须进入离线 benchmark。
+
+\end{enumerate}
+
+\end{exercisebox}
+
+\keytakeaways{数据课程并非前置准备，而是表示工程本身。谁控制了正负样本的定义，谁就在雕刻未来的几何空间。}
+
+\researchprompt{值得系统化研究的一件事，是“数据课程到几何性质”的可预测映射：哪些采样策略最容易诱发 hubness，哪些课程最有利于 filtered retrieval。}

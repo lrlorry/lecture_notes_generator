@@ -1,0 +1,25 @@
+
+\section{案例章：把系统概念放回 HNSW、IVF、PQ、DiskANN}
+
+\begin{logicbox}
+如果系统概念不能回到具体索引上，它们就容易变成空话。这一章把前面的分层知识重新映射到几种典型 ANN 方法上，帮助你形成“看到方法就能想到瓶颈”的能力。
+\end{logicbox}
+
+\subsection{HNSW：图搜索的系统画像}
+HNSW 的优势是导航性，系统代价则主要来自不规则性。它的热点不是一个单独的距离核，而是一条“取候选 $\to$ 读节点元数据 $\to$ 扫邻接表 $\to$ 读邻居向量 $\to$ 更新队列”的链。这里每一步都可能引入 miss 和 branch。系统优化重点通常是：让 query 与热点元数据常驻、让邻接表更紧凑、让 visited 结构 cache-friendly、让多线程 query 间并行且本地化、减少远端内存和 false sharing。HNSW 的一个很典型现象是：同样的数学搜索逻辑，改了数据布局后 QPS 会大幅变化。
+
+\subsection{IVF-Flat：更规则、也更容易 batching}
+IVF-Flat 的系统画像更接近“两阶段顺序访问”：先算 coarse center，再扫若干 list。与 HNSW 相比，它对 CPU/GPU 都更友好，因为簇内扫描相对连续。系统重点在于：coarse centroids 是否常驻、list 是否按 cache/page 友好组织、batch query 是否可以共享同一 list 的加载。IVF-Flat 也更适合 GPU，因为它更接近矩阵式批量距离计算。
+
+\subsection{IVF-PQ 与 ADC：降低字节数，改变算与搬的平衡}
+PQ 类方法的系统魅力在于：你不再直接搬原始浮点向量，而是搬更短的 code，再通过 LUT 查表与累加近似距离。这会显著降低 bytes moved，同时把部分计算转为表查与短向量加和。系统关键点在于：LUT 是否能常驻近 cache/shared memory；code 排布是否连续；子空间码是否对 SIMD/GPU 合并访存友好。也就是说，量化不只是在省内存，更是在重新定义性能瓶颈。
+
+\subsection{DiskANN：页、异步 I/O、热层}
+DiskANN 场景把页和队列深度推到前台。系统问题不再是“每跳 cache miss”，而是“每跳 page miss”。因此设计重点会转为：哪些上层结构必须在内存；如何批量收集可能的页访问；如何用异步 I/O 和高队列深度隐藏 SSD 延迟；如何让页内数据布局更适合一次拉回后批量利用。你会看到，这其实就是把内存层次思维扩展到了外存层次。
+
+\subsection{GPU-ANN：何时从算法优势转成系统优势}
+把 ANN 放上 GPU，真正起作用的往往不是“数学变了”，而是问题被改写得更规则。例如把簇内扫描做成 block-wise kernel，把 query batch 常驻 shared memory，把距离计算表格化、查表化、tile 化。这些系统重写比“原算法原封不动搬运到 GPU”更重要。
+
+\begin{takeawaybox}
+看到一个 ANN 方法时，试着先判断它的系统画像属于哪类：随机图、顺序扫描、查表压缩、页级 I/O、还是规则批处理。这个判断会比方法名字更直接地告诉你该往哪层优化。
+\end{takeawaybox}

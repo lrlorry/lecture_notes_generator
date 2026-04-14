@@ -1,0 +1,124 @@
+\chapter{研究议程：LLM Systems、RAG 与检索接口的真正主线}
+\chapterabstract{本章收束全卷。真正值得学和写的，不是零散术语，而是一条主线：检索如何塑造推理负载，证据如何塑造答案质量，控制如何在成本与效用之间做决策。}
+\chapterroadmap{总结本卷关键矛盾，并给出几条高价值研究线：retrieval-aware inference、evidence-centric RAG、agentic control 和 observability-first systems。}
+\systemschapterfocus
+\section{这卷真正想让你带走什么}
+如果只把 LLM Systems 看成算子与硬件课，你会错过 RAG 与检索接口；如果只把 RAG 看成 prompt 工程，又会错过推理成本与控制平面。真正高水平的理解，必须把两者打通：证据从哪里来、如何进入上下文、如何占用计算资源、如何影响最终答案。
+
+对你这样的 retrieval 背景来说，这卷最重要的价值不是让你去做纯 LLM pretraining，而是让你真正理解 RAG 和生成式接口与检索系统如何耦合。
+
+\section{统一目标：证据、成本与控制}
+
+一个统一目标可写为
+\[
+\max \E[\text{answer correctness} + \eta \cdot \text{groundedness}]
+- \lambda_1 \E[\text{retrieval cost}]
+- \lambda_2 \E[\text{inference cost}],
+\]
+其中控制策略决定何时检索、检多少、如何打包以及是否调用工具。
+
+
+这个目标把 retrieval 和 LLM systems 真正连了起来：检索不是前处理，推理不是后处理，它们共同决定最终效用与成本。
+
+未来最好的系统工作，往往不是单点最优，而是跨层协同最优。
+
+\systemslocalrecap
+
+\begin{definition}[Evidence-value density]
+若把一个上下文片段对最终答案的边际帮助除以它占用的 token 预算，我们得到该片段的 \emph{evidence-value density}。未来系统若想真正节省算力，必须越来越依赖这种“每个 token 值多少钱”的语言。
+\end{definition}
+
+\begin{examplebox}[为什么 future systems 不该再只看 context length]
+两个系统都给模型喂 8k token。系统 A 里多数 token 是重复背景，真正支撑答案的证据只有几百 token；系统 B 里大部分 token 都是经过检索和 packing 精选过的高价值证据。若只比较“上下文长度”，两者看起来一样贵；若比较 evidence-value density，系统 B 明显更接近未来应该追求的方向。
+\end{examplebox}
+
+\begin{proposition}[下一代 RAG/LLM systems 会越来越像预算分配系统]
+随着上下文、工具和代理动作越来越贵，未来高质量系统的核心不只是“能否把更多信息送进模型”，而是“能否把有限预算优先分配给最高 evidence-value density 的片段和动作”。
+\end{proposition}
+
+\begin{proof}
+模型计算与 cache 预算都是有限资源，过多低价值上下文不仅增加成本，还会稀释关键证据的注意力。因此系统若想在固定预算下提升答案质量，就必须学会区分高价值与低价值 token、动作和工具调用，把预算集中到边际贡献最高的部分。这正是预算分配系统的本质。
+\end{proof}
+
+\section{四条值得做的桥梁问题}
+我认为几条特别值得投入的方向是：retrieval-aware inference budgeting，把上下文价值纳入推理调度；evidence-centric RAG，让评估围绕证据而不是只围绕文本；agentic control，把检索、工具与回答放进统一策略层；observability-first systems，让每一步都可追踪可审计。
+
+这些方向之所以重要，是因为它们都在回答同一个问题：系统怎样在有限资源下提供有证据支撑的答案。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 所有设计都回到答案正确性与 groundedness。
+  \item 把 retrieval 成本和 inference 成本同时纳入分析。
+  \item 避免只做术语综述，必须有机制解释。
+  \item 保持分层可观测与回退能力。
+  \item 用真实工作负载而不是理想化 toy setup。
+\end{itemize}
+\end{conceptbox}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X X X}
+研究方向 & 核心问题 & 最该观测的对象 & 最容易犯的错误 \\
+retrieval-aware inference & 哪些上下文真的值得吃进算力预算 & prefill 成本、引用使用率、token 价值密度 & 只压 token 数，不看证据价值 \\
+evidence-centric RAG & 证据如何真实提升答案而非装饰答案 & citation faithfulness、coverage、support gap & 只看文本相似度，不看证据闭合 \\
+agentic control & 何时检索、调用工具、追问或直接回答 & action trace、budget、recovery rate & 把轨迹长度误当成智能程度 \\
+observability-first systems & 如何把坏例快速定位到具体层 & stage-wise logs、fallback、tail latency & 只有最终答案日志，没有中间 trace \\
+\end{tabularx}
+\end{center}
+
+\begin{examplebox}
+\textbf{如果你是 retrieval 背景研究者，最自然的三类切入口}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 从\textbf{证据价值建模}切入：让系统决定哪些片段值得进入上下文窗口，而不是把所有召回结果等价看待。
+  \item 从\textbf{控制策略}切入：把“检多少、何时停、何时再搜”写成 budgeted decision problem。
+  \item 从\textbf{可观测性}切入：把错误分解到 ingest、retrieve、pack、generate、control 五层，而不是只看最终好坏。
+\end{enumerate}
+这三条线都不要求你先去做超大规模 pretraining，却能自然连接到你原本熟悉的 retrieval / systems 语言。
+\end{examplebox}
+
+\section{哪些研究会看起来热闹却不够深}
+\subsection{只学名词，不学主线}
+Transformer、KV cache、RAG、agent 这些词单独背会没有意义。真正重要的是它们之间的因果链：检索决策如何改变上下文，进而改变推理成本和答案质量。
+
+没有主线，知识会碎成一地。
+
+\subsection{把系统问题交给更大模型掩盖}
+一个非常常见的误区是：检索差、packing 差、控制差，就试图换更大 LLM。短期可能有掩盖效果，但成本极高，也不能解决证据和控制本身的问题。
+
+高水平系统研究恰恰是在避免这种粗暴做法。
+
+\begin{insightbox}
+\textbf{本卷真正想训练的，是“跨层因果感”。} 你读完后不该只会说“RAG 有 rerank、agent 有工具、serving 有 KV cache”，而应该能说出：哪一种检索决策会改变上下文长度，哪一种上下文长度会改变 prefill 成本，哪一种成本压力又会反过来塑造控制平面的选择。
+\end{insightbox}
+
+\section{如果你从 Retrieval 出发，应该怎么切入}
+对你的主线而言，这一卷最终提供的是桥梁：以后你谈 retrieval，不再只停留在 ANN；你可以顺着 retrieval quality、evidence coverage、inference cost 一直讲到 answer utility。
+
+这会让你的研究叙事更完整，也更像顶级系统或数据库论文的风格。
+
+\begin{conceptbox}[一条可记住的总主线]
+如果要把整卷压缩成一句研究口号，那就是：\textbf{不要把检索、推理和控制拆成三个孤立模块，而要把它们当成一个共同决定答案效用的预算系统。}
+\end{conceptbox}
+
+\section*{做题方向与论文口味}
+建议把本章内容落实到可复现实验，而不是停留在术语层面。下列检查项通常比单一 leaderboard 排名更能揭示机制：
+\begin{itemize}[leftmargin=2em]
+  \item 同时测 retrieval、grounding 和 inference cost。
+  \item 分析 packing 改动是否降低 prefill 成本。
+  \item 比较静态 RAG 与 agentic control 的收益/风险。
+  \item 建立 observability dashboard。
+  \item 在真实查询分布上评测。
+\end{itemize}
+
+\section*{收束问题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 为什么 retrieval-aware inference 是一条值得做的线？
+  \item 如何把 evidence-centric evaluation 引入 RAG 系统？
+  \item agent 与普通 RAG 的本质差别是什么？
+  \item 为什么 observability-first 对 LLM systems 特别重要？
+  \item 给出一个你认为最值得做的桥梁课题。
+\end{enumerate}
+
+\keytakeaways{LLM Systems 与 RAG 的主线是证据、成本与控制；真正高质量的工作应跨越检索与推理两个平面；对 retrieval 背景研究者而言，这卷是连接生成式系统世界的桥梁。}
+
+\researchprompt{最值得推进的桥梁方向之一，是把 retrieval planner、packing 与 serving scheduler 统一进一个 cost-aware control framework。}
