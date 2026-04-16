@@ -1,60 +1,66 @@
 \chapter{附录：现代检索系统的测量协议与诊断顺序}
 
-\chapterabstract{这一附录把“现代检索系统”从散落模块重写为一套可测量、可归因、可上线、可教学的完整方法。重点不是重复主章，而是补齐项目真正需要的协议、切片、runbook 和实验规程。}
+\chapterabstract{这一附录不再把现代检索写成一串松散组件，而是把它收成一套分阶段、可归因、可上线的测量协议。重点不是复述主章中的 lexical、dense、hybrid 或 rerank 方法，而是回答一个更实操的问题：当一个 retrieval pipeline 表现不好时，我们究竟该先怀疑候选供给、分数校准，还是证据闭合。}
 
-\chapterroadmap{先固定问题定义与 workload 切片；再给出关键统计量和最小完整对照；最后延伸到上线检查、论文写作和课程实验。}
+\chapterroadmap{先固定 retrieval contract 与 workload card；再把候选供给、校准质量、证据覆盖和代价账本拆开测量；随后讨论 filter、multi-hop 与 tail workload 的专门协议；最后给出一套适合课程项目、论文写作和上线 review 的执行顺序。}
 
 \retrievalchapterfocus
 
-\section{问题定义与解释边界}
+\section{先写清 retrieval contract，再谈指标}
 
-研究 现代检索系统 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 检索 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+现代检索系统最容易犯的错，不是 baseline 太弱，而是连“系统要交付什么”都没有写成合同。有人把任务理解成 top-$k$ recall，有人把任务理解成把支持证据送进 reader，有人则关心最终答案效用。若这三层没有分开，后续任何改进都只能用“整体似乎更好”来描述，而无法真正归因。
 
+因此附录的第一步是写 retrieval contract。一个合格合同至少要说明：查询来自什么 workload，系统必须交付多少候选，候选是给人读、给 reranker、还是给 generator 用，最终成功是 ``候选里有真证据'' 还是 ``答案质量上升''。只有合同先定住，后面的测量才不是口号。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 候选生成、分数校准 还是 证据覆盖 上。只有这样，团队才知道应该优先修哪一层。
-
-
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
-
+对现代检索而言，最重要的不是一个总分，而是阶段边界是否清楚。我们建议始终把 pipeline 至少拆成四段：candidate generation、score shaping、evidence packing、answer utility。每段都应该有自己独立的日志与失败定义。
 
 \retrievallocalrecap
 
-\section{关键对象与测量面}
+\section{候选供给量：先看 exact ceiling，再看 ANN gap}
 
-在 现代检索系统 里，最需要同时观察的测量面通常包括：候选生成、分数校准 与 证据覆盖。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
+检索系统的诊断顺序必须从候选供给开始，因为它决定下游还有没有翻盘空间。第一步永远是 fixed encoder + exact search，对不同 query slice 估计候选上限：top-$k$ 中到底有没有足够多的高效用文档。若 exact top-$k$ 已经供给不足，后续所有 ANN 调参、融合策略和 rerank 重排都只是围着错误候选做更精细的工作。
 
+第二步才是画 ANN gap。与其只报一个 recall@10，不如直接比较 exact 与 ANN 在不同 beam、不同 nprobe、不同 filter 条件下的差距，并标出哪些 query 的 gap 几乎不随预算收敛。这类 query 通常不是 ``深度不够''，而是候选 basin 根本没有被走到。
 
-更进一步，还要把 长尾切片 与 端到端 answer utility 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
-
-
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
-
+第三步建议引入 witness queries。所谓 witness query，就是那类 exact 能找到好证据、ANN 却经常掉队的样例。把它们单独整理出来，比平均指标更能暴露索引和空间结构之间的缝隙。
 
 \retrievallocalrecap
 
-\section{常见失效与因果误判}
+\section{分数校准：不要把 rerank 提升误读成 retrieval 提升}
 
-现代检索系统 最常见的误判，是把 候选生成 的改善误读为整个系统的改善，或者把 长尾切片 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
+现代检索系统里另一个常见误判，是把 reranker 或 reader 的收益误解成一阶段 retrieval 已经变好。更可靠的做法，是把分数校准拆成两问：第一，一阶段分数是否能把 ``可用候选'' 提到前面；第二，跨 query 的分数是否具备稳定可比较性，使得阈值、budget cut 和 fallback rule 不会乱跳。
 
+因此校准诊断不应只看 NDCG 一类排序指标，还要看 query-level score spread、head/tail query 的 margin 分布，以及不同工作负载之间的阈值漂移。如果一个系统平均排序不错，但 tail query 上分数分布极度平坦，那么任何固定 cutoff 都会产生很高的不稳定性。
 
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
+在多阶段系统里，rerank gain 本身也是一张诊断图。若 reranker 对某一 slice 带来极大提升，说明一阶段候选还保留了足够多的高价值文档，问题更像是分数组织不佳；若 reranker 几乎无能为力，则更应回到候选供给与证据覆盖层排查，而不是继续堆更重的 cross-encoder。
 
 \retrievallocalrecap
 
-\section{课程项目与研究写作要点}
+\section{证据覆盖与答案效用：把 retrieval 真正接到任务闭环里}
 
-若把 现代检索系统 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
+很多 retrieval 论文在这里突然断掉：前面认真讲候选和打分，最后却默认 ``检索分高 = 回答更好''。真实系统并不这样工作。文档进入 top-$k$ 之后，还要经过拼接、截断、去重、reader 消化等环节，因此证据覆盖必须作为独立测量面出现。
 
+一个最小完整协议是同时记录三类量：support coverage，表示 gold evidence 是否真的进入消费窗口；context packing loss，表示因为 chunk 粒度、排序或 budget 限制而丢失了多少证据；answer utility，表示最终任务是否真的改善。只有这三类量放在一起，才谈得上 ``retrieval 对下游有用''。
 
-研究写作上，建议始终把 候选生成、分数校准、证据覆盖 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
+这一步尤其能防止一种虚假的乐观：top-$k$ 看起来不错，但关键信息被分散在多个块里，最终没有闭合成回答证据链。对 RAG、multi-hop retrieval 和 enterprise search 而言，这类问题比单纯的 recall 缺失更常见。
 
+\retrievallocalrecap
 
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
+\section{Filter、tail 与 multi-hop workload 要单独立账}
 
+现代检索的失败几乎总是集中在 workload 尾部，而不是平均 query。因而任何成熟协议都应该把 filter、tail、multi-hop、freshness-sensitive query 分开立账，而不是把它们混在总表里稀释掉。
+
+Filter-aware retrieval 要特别记录两层 gap：一层是 filtered exact ceiling，回答 ``加了过滤后理论上还能不能找到证据''；另一层是 filtered ANN gap，回答 ``索引与 planner 是否让这件事更糟''。只报 filtered recall 往往无法区分到底是表示纠缠、索引可达性，还是 filter planner 本身的问题。
+
+Multi-hop query 则更需要看 stagewise evidence closure。一个查询可能第一跳已找对实体，但第二跳证据没有进入候选；也可能候选里什么都有，但排序没有把两跳链路排到一起。把 multi-hop 压缩成单个 recall 数字，会把这些差异全部洗掉。
+
+\retrievallocalrecap
+
+\section{论文与上线文档应该怎样写}
+
+一个像样的 retrieval 诊断报告，至少要有四张表或图：workload card、candidate supply table、calibration surface、evidence-to-answer bridge。它们分别回答：任务切片是什么、候选是否够、分数是否稳、证据是否真正进入答案。
+
+上线文档则应把这些研究图表翻译成 runbook。典型字段包括：query slice、top-$k$ ceiling、ANN gap、rerank gain、packing loss、fallback action。这样当线上事故发生时，团队不会再围着 ``模型是不是又不行了'' 打转，而是能直接定位是候选不足、分数塌缩还是上下文打包失灵。
 
 \retrievallocalrecap
 
@@ -62,13 +68,15 @@
 
 \begin{enumerate}[leftmargin=2.2em]
 
-  \item 为 现代检索系统 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
+  \item 先写一页 retrieval contract，明确 top-$k$ 是给谁消费、成功标准落在哪一层、哪些 query slice 必须单独报告。
 
-  \item 至少保留一个最小完整对照，使你能独立观察 候选生成 与 分数校准 的变化。
+  \item 固定 encoder 做 exact search，导出 candidate ceiling，再与 ANN budget 曲线并排比较。
 
-  \item 把 证据覆盖、长尾切片 与 端到端 answer utility 纳入实验日志，避免只在最终报告时事后补写。
+  \item 记录 query-level score spread、cutoff 稳定性与 rerank gain，避免把重排收益误判为检索收益。
 
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
+  \item 对 filter、tail、multi-hop workload 建立独立报表，禁止只报总体平均。
+
+  \item 选 10 个 witness queries 做 casebook，要求每个样例都写清楚失败发生在候选、校准还是证据闭合。
 
 \end{enumerate}
 
@@ -80,18 +88,18 @@
 
 \begin{enumerate}[leftmargin=2.2em]
 
-  \item 给出一个关于 现代检索系统 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
+  \item 设计一个 retrieval evaluation protocol，使它能够区分 ``候选不足''、``分数校准差'' 和 ``证据打包失败'' 三类问题。要求给出最小日志字段和最少需要的对照实验。
 
-  \item 为什么只看平均指标会掩盖 长尾切片 类问题？请给出具体场景。
+  \item 为什么 exact ceiling 与 ANN gap 必须同时报告？请构造一个只报 ANN recall 会得出错误结论的场景。
 
-  \item 如何把 候选生成 与 分数校准 的关系写成一个更可研究的问题，而不是经验描述？
+  \item 给出一套 filter-aware workload card，说明你会如何定义 filtered ceiling、planner error 与 index error。
 
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
+  \item 如果只能保留四张核心图表向团队解释某条 retrieval 链路，你会保留哪四张，分别想证明什么？
 
 \end{enumerate}
 
 \end{exercisebox}
 
-\keytakeaways{现代检索系统 的高级理解，不在于知道更多术语，而在于能把 候选生成、分数校准、证据覆盖、长尾切片 与 端到端 answer utility 放进同一条证据链。}
+\keytakeaways{现代检索系统真正高级的地方，不是把更多模块串起来，而是把 candidate supply、score calibration、evidence coverage 与 answer utility 写成一条可测量的证据链。只有这条链清楚，系统改进才不是换名词的重复劳动。}
 
-\researchprompt{值得深入的一条线，是把多阶段 retrieval 的每一层指标统一到端到端 utility 分解里。}
+\researchprompt{值得继续推进的一条方向，是把 retrieval contract 显式化为 query-level budget allocation：不同 slice 在候选、校准与证据闭合上应获得不同资源，而不是共享同一套固定 top-$k$ 与阈值。}

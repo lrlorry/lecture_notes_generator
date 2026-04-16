@@ -1,60 +1,66 @@
 \chapter{附录：LLM 系统与 RAG 工程的测量协议与诊断顺序}
 
-\chapterabstract{这一附录把“LLM 系统与 RAG 工程”从散落模块重写为一套可测量、可归因、可上线、可教学的完整方法。重点不是重复主章，而是补齐项目真正需要的协议、切片、runbook 和实验规程。}
+\chapterabstract{这一附录把 LLM 系统诊断写成一套更像服务工程的账本，而不是若干分散 benchmark。目标不是重复主章中的 prefill、decode、KV cache、RAG 或 tool use 概念，而是说明：一个真实系统必须把 token economics、内存压力、证据消费与轨迹稳定性同时测量，才能知道问题到底卡在模型、检索还是服务链路。}
 
-\chapterroadmap{先固定问题定义与 workload 切片；再给出关键统计量和最小完整对照；最后延伸到上线检查、论文写作和课程实验。}
+\chapterroadmap{先把服务链路画成 token-level contract；再单独测 prefill/decode 与 KV cache 压力；随后讨论证据打包、tool trajectory 与 tail incident；最后把这些测量翻译成上线 runbook、论文图表与课程项目规程。}
 
 \systemschapterfocus
 
-\section{问题定义与解释边界}
+\section{先画服务链路，再谈模型好坏}
 
-研究 LLM 系统与 RAG 工程 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 系统 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+LLM 系统最容易让人产生幻觉的地方，是把所有失败都叫做 ``模型不够强''。真实服务链路远比这复杂：query 进入系统之后，会经历检索、chunk 选择、prompt packing、prefill、decode、tool invocation、后处理与 guardrail。若不先把链路画清楚，任何 latency、cost 或 quality 的结论都可能落在错误层上。
 
+因此第一步不是跑 benchmark，而是写 service contract。合同至少要包含：token 从哪里来、预算在哪里被消耗、哪些模块共享同一延迟 SLO、tool call 是否可重试、retrieval evidence 怎样进入上下文窗口。没有这张图，就无法判断系统到底是在算力上吃亏，还是在 orchestration 上泄漏预算。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 prefill 与 decode、KV cache 压力 还是 证据打包 上。只有这样，团队才知道应该优先修哪一层。
-
-
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
-
+与传统 retrieval 不同，LLM 系统的核心对象不是 query 与文档本身，而是 token 流和控制流。很多看似 ``语义'' 的问题，最终其实表现成 prefill 膨胀、decode 停不下来或 tool loop 失控。
 
 \systemslocalrecap
 
-\section{关键对象与测量面}
+\section{Prefill、decode 与 KV cache 必须分开记账}
 
-在 LLM 系统与 RAG 工程 里，最需要同时观察的测量面通常包括：prefill 与 decode、KV cache 压力 与 证据打包。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
+一个成熟的 LLM 服务永远不会只报总延迟。至少要把 prefill latency、decode throughput、first-token latency、tokens per answer、以及 KV cache footprint 单独记账。因为这几项量受的约束完全不同：prefill 更像批量矩阵运算，decode 更像长尾串行生成，KV cache 则直接决定内存压力和并发上限。
 
+如果把它们压成一个平均 latency，团队就会不断做出错误判断。例如 response 变慢，可能不是模型更重，而是 prompt packing 让 prefill 输入过长；也可能是 decode 被过度展开，tool observation 反复写入上下文，导致 KV cache 膨胀并拖垮并发。只有把 prefill、decode 与 cache 分拆，事故才有可定位性。
 
-更进一步，还要把 tool loop 稳定性 与 端到端成本 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
-
-
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
-
+因此建议所有系统实验同时报告：prefill token count、decode token count、cache residency、batch sensitivity 和 concurrency collapse point。它们共同决定 ``模型大'' 这句朴素描述到底落在什么机制上。
 
 \systemslocalrecap
 
-\section{常见失效与因果误判}
+\section{证据打包不是检索附庸，而是独立失败面}
 
-LLM 系统与 RAG 工程 最常见的误判，是把 prefill 与 decode 的改善误读为整个系统的改善，或者把 tool loop 稳定性 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
+RAG 系统经常在这里被误诊。团队花大量时间比较 retriever，却没有认真测 ``证据怎样进入上下文''。事实上，很多答案失败并非证据没被检到，而是 chunk 过碎、冗余太高、排序不适合 consumption，或者证据虽然进入窗口，却没有形成 reader 能消费的闭合结构。
 
+因此证据打包必须单列一层协议。建议至少记录：retrieved support coverage、packed support coverage、context redundancy、prompt slot utilization 和 evidence closure rate。这样才能区分 ``检索没找到'' 与 ``找到了但没被模型有效消费'' 两种完全不同的问题。
 
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
+这一步对 enterprise RAG、agent memory 和 long-context QA 尤其关键。随着上下文窗口变大，失败不一定减少，反而可能因为 packing 策略粗糙而增加。顶级课程讲义不应把这件事轻描淡写成 ``把 top-$k$ 文档拼进去''。
 
 \systemslocalrecap
 
-\section{课程项目与研究写作要点}
+\section{Tool loop 需要轨迹级观测，而不是只看成功率}
 
-若把 LLM 系统与 RAG 工程 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
+一旦系统进入 tool-use 或 agentic regime，测量对象就从单次回答变成整条轨迹。只报任务成功率几乎没用，因为同样的成功率可能来自完全不同的行为：有的策略一次调用就闭环，有的策略靠大量重复调用和运气完成，还有的策略成功但代价极高。
 
+因此轨迹级日志至少应包含：action count、重复调用率、tool selection entropy、observation-to-action lag、rollback/fallback 次数，以及最终 answer 是否真正引用了工具证据。若缺少这些字段，你就无法区分 ``工具选错''、``调用过多''、``观察没被利用'' 和 ``控制平面没兜住''。
 
-研究写作上，建议始终把 prefill 与 decode、KV cache 压力、证据打包 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
+更重要的是，tool loop 稳定性常常与 token economics 直接耦合。一个看似纯 agent 行为问题，最后往往表现为 decode 过长、缓存压力升高和尾延迟恶化。因此轨迹日志应与 prefill/decode 账本联表，而不是各自成孤岛。
 
+\systemslocalrecap
 
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
+\section{Tail latency 事故必须写成分层 postmortem}
 
+LLM 系统最伤人的往往不是平均慢一点，而是 p95/p99 崩掉。Tail latency 的来源也比传统 Web 服务更杂：可能是长 prompt 触发 prefill 峰值，可能是某类 query 引发反复 tool 调用，可能是 retrieval 返回过多冗余上下文，也可能是 cache eviction 导致并发雪崩。
+
+因此 postmortem 不应写成 ``系统偶发超时''，而应按层拆开：输入层看 prompt 与 context，模型层看 prefill/decode 与 cache，控制层看 tool trajectory，服务层看队列与 fallback。只有这种分层写法，下一次事故才不会又回到 ``是不是模型最近变笨了'' 这种无解讨论。
+
+在课程训练里，这种 postmortem 甚至比单纯的 benchmark 更重要。它训练学生学会把模型行为翻译成服务行为，再把服务行为翻译成可修的工程动作。
+
+\systemslocalrecap
+
+\section{论文、上线与课程项目该怎样组织证据链}
+
+一个高质量 LLM systems 报告，至少应包含五类对象：service contract、token ledger、evidence packing table、trajectory diagnostics、tail incident review。它们分别回答：系统怎么走、钱花在哪、证据是否进来、工具链是否稳定、事故为何发生。
+
+论文图表不宜只报 ``质量/成本二元图''，因为那会把真正可修的机制藏掉。更好的写法，是把 prefill/decode、packing 和 trajectory 的中间层全部显式化。上线文档也应复用同一套字段，这样研究结论才能直接转成运维动作。
 
 \systemslocalrecap
 
@@ -62,13 +68,15 @@ LLM 系统与 RAG 工程 最常见的误判，是把 prefill 与 decode 的改�
 
 \begin{enumerate}[leftmargin=2.2em]
 
-  \item 为 LLM 系统与 RAG 工程 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
+  \item 先画 service contract，列出 token 来源、上下文预算、tool loop 入口与 fallback 梯度。
 
-  \item 至少保留一个最小完整对照，使你能独立观察 prefill 与 decode 与 KV cache 压力 的变化。
+  \item 为每次实验同时记录 prefill、decode、KV cache 与并发拐点，禁止只报总延迟。
 
-  \item 把 证据打包、tool loop 稳定性 与 端到端成本 纳入实验日志，避免只在最终报告时事后补写。
+  \item 把 retrieval support、packed support 与 answer support 分开测量，避免把 packing 问题误判成检索问题。
 
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
+  \item 对 agentic workload 导出轨迹级日志，包括 action count、重复调用、rollback 与 observation 利用率。
+
+  \item 每次 tail incident 都按输入层、模型层、控制层、服务层写 postmortem，而不是只记一个 timeout 数字。
 
 \end{enumerate}
 
@@ -80,18 +88,18 @@ LLM 系统与 RAG 工程 最常见的误判，是把 prefill 与 decode 的改�
 
 \begin{enumerate}[leftmargin=2.2em]
 
-  \item 给出一个关于 LLM 系统与 RAG 工程 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
+  \item 设计一套 token ledger，使团队能区分 ``prefill 太重''、``decode 太长'' 和 ``tool loop 导致的隐性放大'' 三类成本。
 
-  \item 为什么只看平均指标会掩盖 tool loop 稳定性 类问题？请给出具体场景。
+  \item 给出一个 RAG 系统中 ``检索其实没错，但答案仍失败'' 的例子，并说明你会用哪些 packing 指标证明问题出在证据消费而不是候选供给。
 
-  \item 如何把 prefill 与 decode 与 KV cache 压力 的关系写成一个更可研究的问题，而不是经验描述？
+  \item 设计一张 agent trajectory 诊断表，要求能区分工具选错、工具重复、观察未利用和 guardrail 过度保守四类问题。
 
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
+  \item 写一个 tail latency postmortem 模板，要求覆盖 prompt、cache、tool loop 与服务降级四层。
 
 \end{enumerate}
 
 \end{exercisebox}
 
-\keytakeaways{LLM 系统与 RAG 工程 的高级理解，不在于知道更多术语，而在于能把 prefill 与 decode、KV cache 压力、证据打包、tool loop 稳定性 与 端到端成本 放进同一条证据链。}
+\keytakeaways{LLM 系统与 RAG 工程真正需要的不是更多平均分，而是一条从 token economics、证据消费、轨迹稳定性到服务事故的连续证据链。只要中间层看不见，系统改进就会不断在模型、检索和控制之间来回甩锅。}
 
-\researchprompt{值得持续推进的是把 prefill/decode、检索链路和证据质量统一成同一套 token economics。}
+\researchprompt{值得继续推进的一条线，是把 token ledger 与 trajectory diagnostics 合成统一预算器：不同 query、不同 tool path 和不同 evidence packing 应自动获得不同的上下文与推理预算。}

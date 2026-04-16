@@ -1,97 +1,67 @@
 \chapter{附录：现代检索系统的课程实验、Capstone 与评分 Rubric}
 
-\chapterabstract{真正的顶级讲义必须能直接变成课程、实验和 capstone。本附录给出多周项目、交付物模板和评分标准。}
+\chapterabstract{这一附录把本卷真正落成一门课：不是再讲一遍 retrieval 原理，而是把 multi-week labs、capstone tracks、交付物、rubric 与答辩标准明确下来。}
 
-\chapterroadmap{先安排多周实验；再定义 capstone 方向；最后给出 rubric、答辩要求与高频失分点。}
+\chapterroadmap{先给一条十周课程主线；再拆三类 capstone；随后整理评分 rubric 与答辩要求；最后说明如何把课程产出转成公开报告或论文。}
 
 \retrievalchapterfocus
 
-\section{问题定义与解释边界}
+\section{十周实验主线}
 
-研究 现代检索系统 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 检索 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+最合理的课程组织不是每周塞一个新模型，而是沿同一条 evidence chain 逐步加深。一个可执行的十周版本可以是：第 1--2 周做 lexical baseline 与 workload card；第 3--4 周做 dense retrieval 与 hard query 切片；第 5 周做 hybrid calibration；第 6 周做 rerank；第 7 周做 RAG evidence assembly；第 8 周做 failure atlas；第 9--10 周收束 capstone 与答辩。
 
+这样的安排能保证每次作业都回答同一个问题：你现在修复的是哪一层，代价是什么，收益怎么传给下一层。它比“本周换一个新模型”更像真正的高级课程。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 候选层实验、重排层实验 还是 RAG 证据实验 上。只有这样，团队才知道应该优先修哪一层。
+\section{三类 capstone 方向}
 
+\textbf{系统型 capstone} 适合做 end-to-end pipeline，重点是 index、budget、latency 与 failure diagnosis。最好的题目不是“把模型换大”，而是“把 evidence chain 讲清楚”。
 
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
+\textbf{评测型 capstone} 适合做 benchmark、切片与 disagreement analysis，重点是 benchmark card 与 slice coverage。
 
+\textbf{研究型 capstone} 适合做一个窄但扎实的假设，例如 calibration margin、filter-aware retrieval、multi-hop evidence packing。
 
-\retrievallocalrecap
+三类 capstone 都应该有共同底线：必须保留一个可复现 baseline、一个负结果、一个 witness query 集与一份 postmortem。
 
-\section{关键对象与测量面}
+\begin{insightbox}[别把 capstone 做成大杂烩]
+最常见的失败，不是方法不够新，而是 scope 太大。若一个项目同时改候选层、重排层、prompt、benchmark 和系统预算，最后几乎无法判断真正贡献在哪里。
+\end{insightbox}
 
-在 现代检索系统 里，最需要同时观察的测量面通常包括：候选层实验、重排层实验 与 RAG 证据实验。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
+\section{交付物模板}
 
+建议每个项目至少提交五项内容：一页问题定义卡、一页 workload/slice 卡、一份实验日志、一个 failure casebook、一个最终讲解 deck。最终报告不应只是结果表，而应回答：哪一层改了、证据在哪里、负结果是什么、下一步该修什么。
 
-更进一步，还要把 线上 shadow eval 与 capstone 报告 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
+若课程允许多周迭代，最好强制保留“中期撤回”机制：学生可以在第 5--6 周主动缩小题目，而不是把一个无法收敛的大项目硬撑到最后。
 
+\section{评分 rubric 与答辩标准}
 
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
+好的 retrieval 课程评分不该只看最终分数。建议把成绩拆成五块：问题定义与 scope（20\%）、实验设计与归因（25\%）、failure analysis（20\%）、系统账本与可复现性（20\%）、讲解与写作质量（15\%）。
 
+答辩时最值得追问的不是“你用了什么模型”，而是三类问题：若预算砍半会怎样；若换一个 query slice 会怎样；若结果为负你怎么重写假说。能稳定回答这三类问题的项目，通常比单纯 leaderboard 高一些的项目更成熟。
 
-\retrievallocalrecap
+\section{如何把课程产出变成论文或公开报告}
 
-\section{常见失效与因果误判}
+课程项目要变成更正式的作品，关键不是补更多实验，而是先收窄 claim。最常见的升级路线是：从完整系统项目中切出一个最清楚的机制问题，再把 benchmark、ablation、failure witness 与 system cost 写成一个闭合故事。
 
-现代检索系统 最常见的误判，是把 候选层实验 的改善误读为整个系统的改善，或者把 线上 shadow eval 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
-
-
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
-
-\retrievallocalrecap
-
-\section{课程项目与研究写作要点}
-
-若把 现代检索系统 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
-
-
-研究写作上，建议始终把 候选层实验、重排层实验、RAG 证据实验 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
-
-
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
-
-
-\retrievallocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{designbox}[课程执行清单]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 现代检索系统 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 候选层实验 与 重排层实验 的变化。
-
-  \item 把 RAG 证据实验、线上 shadow eval 与 capstone 报告 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 第 2 周前强制提交 workload card 与 baseline。
+  \item 第 5 周前强制交一次 negative result 与 scope revision。
+  \item 第 8 周前每组至少沉淀五个 witness queries。
+  \item 最终答辩必须同时展示收益、成本与 failure boundary。
 \end{enumerate}
-
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 现代检索系统 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 线上 shadow eval 类问题？请给出具体场景。
-
-  \item 如何把 候选层实验 与 重排层实验 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 为一门十周 retrieval 课程写出实验安排，并说明每周的 contract。
+  \item 设计一个系统型 capstone 与一个评测型 capstone，比较二者的评分侧重。
+  \item 写一个答辩 rubric，要求能识别“结果好但归因差”的项目。
+  \item 给出把课程项目缩成 workshop paper 的最短升级路径。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{现代检索系统 的高级理解，不在于知道更多术语，而在于能把 候选层实验、重排层实验、RAG 证据实验、线上 shadow eval 与 capstone 报告 放进同一条证据链。}
+\keytakeaways{课程附录的职责不是再讲 retrieval 理论，而是把教学主线、capstone scope、评分标准与答辩问题做成可直接执行的课程协议。}
 
-\researchprompt{可以进一步把 capstone 设计成公开课程基准，比较学生对 evidence chain 的掌握程度。}
+\researchprompt{一个很值得继续做的方向，是把 witness queries、failure atlas 与 grading rubric 联动成 retrieval 课程的自动化评审面板。}

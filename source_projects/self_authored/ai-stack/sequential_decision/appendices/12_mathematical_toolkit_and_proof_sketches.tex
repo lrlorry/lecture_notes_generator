@@ -1,97 +1,73 @@
 \chapter{附录：序列决策与系统控制的数学工具箱与证明草图}
 
-\chapterabstract{这一附录补的是“知道概念但不会推导与落地”的鸿沟。它给出研究 序列决策与系统控制 时最常用的数学直觉、证明模板与误差分解方式。}
+\chapterabstract{这一附录不再复用 ``问题定义与误判'' 的通用骨架，而是专门整理序列决策最常用的数学对象、账本分解和 proof sketch。目标是让读者在写 bandit、offline control 或 constrained decision 论文时，知道哪些量应该先被形式化，哪些论证应该写成充分条件，哪些结论只能作为局部解释。}
 
-\chapterroadmap{先讲最常用的数学对象与误差分解；再给出非正式证明骨架；最后说明这些骨架如何帮助解释真实系统曲线。}
+\chapterroadmap{先统一状态、动作、反馈与预算这几类核心对象；再给出 regret、coverage 和 risk 的三类分解；随后整理 value-based、policy-based 与 constrained control 的证明草图；最后说明怎样用反例和 failure trace 把控制结论写得可信。}
 
 \decisionchapterfocus
 
-\section{问题定义与解释边界}
+\section{最小对象集：先把状态、动作、反馈和预算写清}
 
-研究 序列决策与系统控制 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 决策 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+序列决策附录最容易失控的地方，是一开始就把所有对象都写成抽象随机过程，结果正文和实验都无法落地。更稳的做法，是只固定四类最小对象：状态 $x_t$，动作 $a_t$，即时反馈 $r_t$，以及预算或约束变量 $b_t$。这四类对象已经足够描述大多数 bandit、stopping 和 lightweight control 问题。
 
+对系统控制场景，还应再单列两种事件：delay event $\tau_t$ 和 guard event $g_t$。它们不是附属噪声，而是控制合同的一部分，因为延迟反馈和 guardrail 触发会直接改变策略能否安全部署。若这两个对象始终只以文字出现，后面的所有控制分析都会显得像课后感。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 regret 分解、Bellman 结构 还是 约束优化 上。只有这样，团队才知道应该优先修哪一层。
+\begin{conceptbox}[推荐最小记号集]
+建议优先固定：$V^\pi$ 表示策略值函数，$Q^\pi$ 表示动作值，$\hat V$ 表示离线估计值，$\mathcal B(x)$ 表示在状态 $x$ 下可接受的预算或约束集，$\rho(x,a)$ 表示 logging propensity。若还需要增加对象，优先引入 slice index 或约束事件，而不要继续堆更泛的 ``overall performance'' 符号。
+\end{conceptbox}
 
+\section{三类账本分解：regret、coverage 与 risk}
 
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
+控制问题最重要的不是把所有损失压成一个总分，而是明确哪类错误来自哪本账。第一本账是 regret ledger：
+\[
+\Delta_{\text{regret}} = \Delta_{\text{estimation}} + \Delta_{\text{exploration}} + \Delta_{\text{nonstationarity}}.
+\]
+这个分解的价值在于，它提醒你平均 regret 变大可能并不是策略坏，而是日志覆盖不足或环境漂移加剧。
 
+第二本账是 coverage ledger。很多 offline control 论文的问题，不在 estimator 推导，而在支持重叠太差，导致某些动作-状态区域几乎没有信息。此时更有用的对象不是总 reward，而是 support ratio、effective sample size 和 high-risk slice coverage。没有这些量，任何 counterfactual number 都是半悬空的。
 
-\decisionlocalrecap
-
-\section{关键对象与测量面}
-
-在 序列决策与系统控制 里，最需要同时观察的测量面通常包括：regret 分解、Bellman 结构 与 约束优化。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
-
-
-更进一步，还要把 覆盖率假设 与 漂移检测 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
-
-
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
-
+第三本账是 risk ledger。控制系统常常必须把失败率、预算越界、用户伤害或回滚成本显式分开。这些量未必自然并入 reward，因此附录里应该把 risk 写成独立账本，而不是寄希望于某个加权和自动代表系统责任。
 
 \decisionlocalrecap
 
-\section{常见失效与因果误判}
+\section{三种常见 proof sketch}
 
-序列决策与系统控制 最常见的误判，是把 regret 分解 的改善误读为整个系统的改善，或者把 覆盖率假设 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
+\textbf{骨架一：value-based 收敛与 Bellman 误差。} 这类论证通常冻结转移机制或假设可估近似 Bellman operator，然后说明 Bellman residual 变小如何把价值误差压下去。写这类 proof sketch 时，最重要的不是把所有不等式写全，而是明确 operator 是精确的、近似的，还是带有 function approximation 偏差。
 
+\textbf{骨架二：policy improvement 与 coverage 条件。} 许多策略改进结果都隐含一个未说清的前提：新策略不能偏离 logging support 太远。若没有这条 coverage 条件，看似漂亮的 improvement claim 在真实系统里很可能只是一句口号。因此 proof sketch 应写清：改进到底靠更好估计、靠更强 coverage，还是靠 runtime constraint 在兜底。
 
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
+\textbf{骨架三：约束控制的安全充分条件。} 在 constrained bandit 或 budgeted control 里，最有用的通常不是最优性证明，而是 ``何时一定不会越界'' 的充分条件。这样的论证更接近部署现实，因为团队往往先要一个可接受的安全解，再追求更高 reward。
 
+\begin{insightbox}[控制 proof sketch 最容易漏写的两件事]
+第一，日志支持和部署支持是否重合；第二，约束是在训练时被吸收，还是在 runtime 被 guardrail 截住。若这两件事没写清楚，读者无法判断你的结论属于 learning theorem 还是 operations theorem。
+\end{insightbox}
 
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
+\section{反例、failure trace 与 witness rollout}
 
+控制系统的数学附录如果没有反例，往往会显得过于完美。一个好的最小反例是：离线 reward 明显上升，但新策略恰好把流量推向低覆盖区域，导致上线后 tail slice 风险飙升。这个反例能迫使作者把 ``策略提升'' 和 ``可部署提升'' 分开。
 
-\decisionlocalrecap
+另一个高价值对象是 failure trace。与其给一个 aggregate regret 曲线，不如选几条 rollout 轨迹，直接展示错误是如何从状态观测、动作选择、延迟反馈到 guardrail 触发一路传播的。这样的 witness rollout 比任何单一均值更能解释系统为何 hard。
 
-\section{课程项目与研究写作要点}
-
-若把 序列决策与系统控制 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
-
-
-研究写作上，建议始终把 regret 分解、Bellman 结构、约束优化 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
-
-
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
-
-
-\decisionlocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{designbox}[数学附录最值得保留的东西]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 序列决策与系统控制 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 regret 分解 与 Bellman 结构 的变化。
-
-  \item 把 约束优化、覆盖率假设 与 漂移检测 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 一页最小对象表，明确状态、动作、反馈、预算和覆盖对象。
+  \item regret/coverage/risk 三本账的显式分解。
+  \item 至少一个 proof sketch，说明结论依赖 Bellman 结构、coverage 还是 guardrail。
+  \item 至少一个 failure trace 或 witness rollout，暴露 aggregate 指标看不到的风险。
 \end{enumerate}
-
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 序列决策与系统控制 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 覆盖率假设 类问题？请给出具体场景。
-
-  \item 如何把 regret 分解 与 Bellman 结构 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 给一个 offline control 问题写出 regret、coverage 与 risk 三本账，并说明哪个账本最可能成为上线瓶颈。
+  \item 构造一个 ``离线提升但上线更差'' 的最小反例，要求问题核心来自支持不足而非简单实现错误。
+  \item 写一个 constrained policy improvement 的 proof sketch，明确哪些地方需要 runtime guard 才能成立。
+  \item 设计一条 witness rollout，用来诊断延迟反馈、漂移或 budget miss 哪一种在主导失败。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{序列决策与系统控制 的高级理解，不在于知道更多术语，而在于能把 regret 分解、Bellman 结构、约束优化、覆盖率假设 与 漂移检测 放进同一条证据链。}
+\keytakeaways{序列决策的数学附录真正该做的，不是把 RL 名词再列一遍，而是把状态、动作、反馈、覆盖和风险写成能支撑部署判断的结构化对象。只要 coverage 与 risk 账本没写清，任何 ``策略更优'' 的说法都还不够成熟。}
 
-\researchprompt{一个关键方向，是约束型 bandit 与 RL 如何在真实服务预算下获得更稳的离线-在线转移。}
+\researchprompt{值得继续做的一条线，是把 coverage ledger 与 runtime guard 统一成同一个控制复杂度量：不同状态 slice 应该有不同的可学习强度和不同的上线安全门槛。}

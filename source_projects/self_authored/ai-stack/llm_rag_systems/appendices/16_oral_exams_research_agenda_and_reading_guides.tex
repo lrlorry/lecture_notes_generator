@@ -1,97 +1,64 @@
 \chapter{附录：LLM 系统与 RAG 工程的口试题库、研究议程与阅读指南}
 
-\chapterabstract{这一附录把本卷重写成可口试、可继续研究的知识树：核心问答、选题方向、阅读路径与研究判断力标准。}
+\chapterabstract{这一附录把本卷转成继续学习与继续研究的接口：哪些口试题真正能区分是否理解 LLM systems，未来三到五年的空位在哪里，不同背景读者应怎样安排阅读路径和 replication 训练。}
 
-\chapterroadmap{先给出口试题库；再整理未来三到五年的关键研究议程；最后提供按背景区分的阅读顺序。}
+\chapterroadmap{先给出口试题库；再整理未来研究议程；最后给出按背景划分的阅读梯子与 paper replication 训练法。}
 
 \systemschapterfocus
 
-\section{问题定义与解释边界}
+\section{一组真正有区分度的口试题}
 
-研究 LLM 系统与 RAG 工程 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 系统 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+好的 LLM systems 口试题不该只是 ``解释 KV cache'' 或 ``什么是 RAG''。更有区分度的问题是：为什么 token ledger 比平均 latency 更重要；什么时候长上下文不是 retrieval 的替代品；tool loop 何时应被视作控制问题而不是 prompt 问题；为什么 tail incident 比平均 benchmark 更能定义系统成熟度。
 
+建议把口试题分三层：\textbf{概念层} 问对象与边界；\textbf{机制层} 问 token、evidence、trajectory 如何相互作用；\textbf{判断层} 问预算和部署约束下先修什么。第三层最能区分会背词和真正懂系统。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 口试问答、研究议程 还是 阅读顺序 上。只有这样，团队才知道应该优先修哪一层。
-
-
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
-
-
-\systemslocalrecap
-
-\section{关键对象与测量面}
-
-在 LLM 系统与 RAG 工程 里，最需要同时观察的测量面通常包括：口试问答、研究议程 与 阅读顺序。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
-
-
-更进一步，还要把 负结果训练 与 postmortem 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
-
-
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
-
-
-\systemslocalrecap
-
-\section{常见失效与因果误判}
-
-LLM 系统与 RAG 工程 最常见的误判，是把 口试问答 的改善误读为整个系统的改善，或者把 负结果训练 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
-
-
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
-
-\systemslocalrecap
-
-\section{课程项目与研究写作要点}
-
-若把 LLM 系统与 RAG 工程 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
-
-
-研究写作上，建议始终把 口试问答、研究议程、阅读顺序 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
-
-
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
-
-
-\systemslocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{conceptbox}[六个值得保留的核心口试题]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 LLM 系统与 RAG 工程 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 口试问答 与 研究议程 的变化。
-
-  \item 把 阅读顺序、负结果训练 与 postmortem 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 为什么总延迟不够解释一个 LLM 系统是否优化成功？
+  \item 什么时候该优先修 retrieval，而不是继续加长上下文？
+  \item packing 问题和检索问题应怎样被区分？
+  \item tool loop 的失败为什么不能只看任务成功率？
+  \item tail incident 为什么比平均 benchmark 更值得先看？
+  \item 如果只能修一周系统，你先修 token budget、evidence closure 还是 fallback path，为什么？
 \end{enumerate}
+\end{conceptbox}
 
+\section{未来三到五年的研究议程}
+
+这卷最值得继续追的议程大致有四类。第一类是 \textbf{token-native systems design}：query-adaptive budgets、cache-aware routing、decode control。第二类是 \textbf{evidence-centric RAG}：packing policy、citation reliability、evidence closure auditing。第三类是 \textbf{agentic control}：bounded tool loop、trajectory diagnostics、fallback orchestration。第四类是 \textbf{systems evaluation beyond average scores}：tail incident analysis、service-level benchmark、deployment postmortem。
+
+真正有味道的议程，不是再堆一个新模块，而是把 recurring failure mode 变成可测量、可复写、可部署治理的对象。
+
+\section{按背景划分的阅读路径}
+
+若读者偏 NLP/LLM 背景，建议先补 token ledger、cache 和 service trace，再回来看 RAG 与 tool use；若读者偏 IR 背景，建议优先补 packing、long-context consumption 和 agent trajectory；若读者偏 systems 背景，则应先建立 evidence closure 与 task utility 这层语义接口，避免把问题只看成吞吐与延迟。
+
+阅读顺序不该只看难度，还要看你当前最容易犯的系统错觉。先修错觉，再补知识，效率通常更高。
+
+\section{Taste 训练与 paper replication}
+
+LLM systems 最有效的 taste 训练之一，是 ``paper replication with incident disagreement''。不要只复现平均分，而要追问：这篇论文的 claim 落在 token、evidence、trajectory 还是 service 哪一层；如果把 tail incident 补进主文，它的结论还会不会显得一样强；若线上真的出事，哪一层先回滚。
+
+\begin{designbox}[如何使用这一附录]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先挑六个核心口试题，把答案压到三分钟内。
+  \item 从四类研究议程中选一个 recurring failure mode，写一页 proposal。
+  \item 按背景选一条阅读梯子，优先修复自己最常见的系统错觉。
+  \item 每月做一次 incident disagreement 式论文复盘，训练真正的系统判断力。
+\end{enumerate}
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 LLM 系统与 RAG 工程 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 负结果训练 类问题？请给出具体场景。
-
-  \item 如何把 口试问答 与 研究议程 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 写一套 LLM systems 口试题，并说明它们分别考概念、机制还是判断。
+  \item 从四类研究议程中选一条，写一份两页 proposal。
+  \item 为 NLP 背景与 systems 背景读者各设计一条四周 reading ladder。
+  \item 选一篇系统论文，按 incident disagreement 的格式写出复盘。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{LLM 系统与 RAG 工程 的高级理解，不在于知道更多术语，而在于能把 口试问答、研究议程、阅读顺序、负结果训练 与 postmortem 放进同一条证据链。}
+\keytakeaways{这一附录真正要交付的，不是更多系统名词，而是继续学习与继续研究的接口：口试题负责检验你是否看清服务责任层，研究议程负责指出空位，阅读梯子负责减少盲修。}
 
-\researchprompt{长期方向是把口试题库与事故 postmortem 联动，训练真正的系统判断力。}
+\researchprompt{长期方向是把口试题库、incident witness 与 reading ladder 联成 LLM systems mentor system，帮助研究者更快形成部署判断力。}

@@ -1,97 +1,67 @@
 \chapter{附录：现代检索系统的数据课程、基准构造与标注设计}
 
-\chapterabstract{任何 现代检索系统 系统最终都会被数据课程与 benchmark 定义。此附录专门讨论训练信号、标注协议、工作负载切片与评估卡。}
+\chapterabstract{这一附录专门讲 benchmark 是怎样塑造 retrieval 结论的。它的角色不是重复“证据链”口号，而是把 query taxonomy、qrels、切片、漂移与发布规范落成一套可执行的数据课程。}
 
-\chapterroadmap{先说明什么样的数据课程会诱发错误归纳偏置；再给出 benchmark card 模板；最后讨论标注分歧、漂移与伦理边界。}
+\chapterroadmap{先讲 benchmark 设计里的四个关键决策；再给出切片与标注协议；随后讨论漂移与日志偏差；最后用 benchmark card 收束整章。}
 
 \retrievalchapterfocus
 
-\section{问题定义与解释边界}
+\section{Benchmark 的四个关键决策}
 
-研究 现代检索系统 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 检索 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+一个 retrieval benchmark 是否可信，往往由四个决策决定：query 从哪里来、document 单位怎么切、相关性怎样定义、负样本如何构造。很多论文里所谓的“方法改进”，其实是在这些上游决策发生变化后自然出现的结果，并不说明模型真的更强。
 
+最容易被低估的是 document granularity。同一语料在 passage、section、document 三种粒度下，召回压力、重排难度和证据组装难度都会改变。若 benchmark card 不先写清楚粒度，后续比较就很容易把 retrieval 与 packing 问题混在一起。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 qrels 设计、passage 粒度 还是 query decomposition 上。只有这样，团队才知道应该优先修哪一层。
+\section{切片矩阵与 query taxonomy}
 
+高质量 benchmark 不只是一张 leaderboard，而是一张切片矩阵。建议至少把 query 按以下维度分类：head vs.\ tail、单跳 vs.\ 多跳、事实性 vs.\ 程序性、静态知识 vs.\ 新鲜知识、长上下文依赖 vs.\ 局部匹配。只有这样，读者才能知道一个方法究竟在哪类 workload 上真正更强。
 
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
+在课程或项目里，可以先用小规模手工 taxonomy 起步，再逐渐引入自动切片标签。关键不是分类器有多复杂，而是每个 slice 是否对应明确的 retrieval 假设。
 
+\begin{conceptbox}[切片矩阵最小模板]
+行放 query family，列放候选 recall、rerank gain、evidence coverage、answer utility 与 latency。只要某一列在某个 slice 上异常，你就知道应该回到哪一层排查。
+\end{conceptbox}
 
-\retrievallocalrecap
+\section{qrels、标注分歧与日志偏差}
 
-\section{关键对象与测量面}
+很多 benchmark 的根本问题不是模型差，而是 qrels 太薄。若只标“唯一标准答案文档”，系统会被迫学习过窄的相关性定义，最后在真实场景里表现出很差的证据多样性。相反，若 qrels 允许多条可替代证据路径，系统更容易学到可迁移的检索习惯。
 
-在 现代检索系统 里，最需要同时观察的测量面通常包括：qrels 设计、passage 粒度 与 query decomposition。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
+标注分歧不是脏数据本身，而是一个重要信号。对于 retrieval 这类任务，分歧往往暴露的是任务定义没有闭合：到底是在找 canonical answer，还是在找足够支持回答的证据集合。把 disagreement 丢掉，会损失对问题本质的理解。
 
-
-更进一步，还要把 鲜度漂移 与 日志偏差 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
-
-
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
-
-
-\retrievallocalrecap
-
-\section{常见失效与因果误判}
-
-现代检索系统 最常见的误判，是把 qrels 设计 的改善误读为整个系统的改善，或者把 鲜度漂移 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
-
-
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
+日志偏差则决定了 offline benchmark 与 online behavior 的距离。点击、停留、采纳与反馈回流都会让某些 query family 被过度代表。因此 benchmark card 应明确列出：哪些标签来自人工，哪些来自日志，哪些 slice 可能被 exposure bias 放大。
 
 \retrievallocalrecap
 
-\section{课程项目与研究写作要点}
+\section{鲜度漂移与版本治理}
 
-若把 现代检索系统 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
+如果 benchmark 涉及新闻、产品、政策或软件文档，鲜度管理就不是附属工作，而是基准可信度的一部分。最差的做法，是在训练语料、索引快照和评测时点之间偷偷出现时间穿越，然后再把结果解释成模型能力。
 
+建议每个基准版本至少保留三张卡：语料快照卡、标注协议卡、评测口径卡。对长期项目来说，记录“什么时候语料变了、为什么变、哪些 query 受影响”比继续堆更多平均分更值钱。
 
-研究写作上，建议始终把 qrels 设计、passage 粒度、query decomposition 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
+\section{Benchmark card 应该长什么样}
 
+一张好的 benchmark card 至少要回答八个问题：任务目标是什么；文档与 query 的来源是什么；粒度如何定义；qrels 如何构造；切片如何划分；新鲜性如何维护；日志或人工信号各占多少；哪些比较是不合法的。只要这八个问题答不全，后面的表格再漂亮，也很难积累成可复用知识。
 
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
-
-
-\retrievallocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{designbox}[发布前检查清单]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 现代检索系统 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 qrels 设计 与 passage 粒度 的变化。
-
-  \item 把 query decomposition、鲜度漂移 与 日志偏差 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 写清 query 来源、文档粒度与相关性定义。
+  \item 至少提供一个切片矩阵，而不只是一张总榜。
+  \item 记录标注分歧与 unresolved cases，而不是把它们静默删除。
+  \item 说明时间范围与鲜度治理方式，避免时间穿越。
 \end{enumerate}
-
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 现代检索系统 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 鲜度漂移 类问题？请给出具体场景。
-
-  \item 如何把 qrels 设计 与 passage 粒度 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 为一个 RAG benchmark 写一页 benchmark card，必须包含粒度、qrels 与切片矩阵。
+  \item 给出一个“平均分更好但 benchmark 其实更差”的反例。
+  \item 讨论 disagreement 在 retrieval 里何时应被保留，何时应被再标注。
+  \item 设计一个 freshness versioning 方案，说明你如何避免时间穿越。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{现代检索系统 的高级理解，不在于知道更多术语，而在于能把 qrels 设计、passage 粒度、query decomposition、鲜度漂移 与 日志偏差 放进同一条证据链。}
+\keytakeaways{benchmark 不是中性容器，而是 retrieval 系统会学成什么样的第一推动力；若不把 query taxonomy、qrels、切片与漂移治理写清楚，很多“方法提升”都只是数据课程的副作用。}
 
-\researchprompt{未来可系统化探索的是 benchmark card 自动生成与切片覆盖优化。}
+\researchprompt{很值得继续推进的一条线，是把 benchmark card、slice coverage 与 annotation disagreement 统一成可自动检查的发布协议。}

@@ -1,97 +1,67 @@
 \chapter{附录：序列决策与系统控制的课程实验、Capstone 与评分 Rubric}
 
-\chapterabstract{真正的顶级讲义必须能直接变成课程、实验和 capstone。本附录给出多周项目、交付物模板和评分标准。}
+\chapterabstract{这一附录把本卷真正落成课程与实验。重点不是再讲一遍 bandit 或 Bellman，而是把多周实验主线、capstone 方向、交付物与答辩标准明确下来，让控制问题既能被学会，也能被做成像样的项目。}
 
-\chapterroadmap{先安排多周实验；再定义 capstone 方向；最后给出 rubric、答辩要求与高频失分点。}
+\chapterroadmap{先给一条十周实验主线；再拆三类 capstone；随后说明交付物与评分 rubric；最后给出把课程项目升级成论文或技术报告的路径。}
 
 \decisionchapterfocus
 
-\section{问题定义与解释边界}
+\section{十周实验主线}
 
-研究 序列决策与系统控制 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 决策 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+最合理的控制课程，不是每周换一种 RL 名词，而是围绕同一条部署证据链逐步加深。一个可执行版本可以是：第 1--2 周做 logging audit 与 problem typing；第 3 周做 IPS/DR 等最小离线评估；第 4--5 周做 bandit 或 budgeted stopping；第 6 周做 drift 与 delayed feedback；第 7 周做 guardrail 与 risk ledger；第 8 周做 rollout simulation；第 9--10 周收束 capstone 和答辩。
 
+这种组织方式会持续逼学生回答同一个问题：你修复的是支持、策略、风险，还是部署纪律。它比 ``本周再试一个新算法'' 更接近真正的系统控制训练。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 单步 bandit 实验、多步控制实验 还是 off-policy evaluation 上。只有这样，团队才知道应该优先修哪一层。
+\section{三类 capstone 方向}
 
+\textbf{评估型 capstone} 适合做 logging coverage、OPE、risk decomposition，重点是把离线结论和支持边界写清。
 
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
+\textbf{控制型 capstone} 适合做 budgeted stopping、slice-aware exploration、constrained policy improvement，重点是三本账和 rollout gate。
 
+\textbf{系统型 capstone} 适合做 ANN-hardness-aware control、resource routing、fallback orchestration，重点是把控制逻辑和系统预算真正接起来。
 
-\decisionlocalrecap
+三类 capstone 共同底线是：必须有 baseline policy、coverage table、一条 failure trace 和一份 rollout plan。没有这四样，项目就更像模拟练习，而不是可部署的控制研究。
 
-\section{关键对象与测量面}
+\begin{insightbox}[别把控制项目做成黑盒强化学习秀]
+最常见的失败，是 scope 太大：同时换状态表征、策略结构、奖励函数和部署规则，最后谁也说不清真正贡献来自哪里。对课程项目来说，能讲清一条控制证据链，比堆更多名词更重要。
+\end{insightbox}
 
-在 序列决策与系统控制 里，最需要同时观察的测量面通常包括：单步 bandit 实验、多步控制实验 与 off-policy evaluation。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
+\section{交付物模板}
 
+建议每个项目至少提交五项内容：一页 control contract、logging coverage 表、三本账实验日志、failure trace casebook、rollout deck。最终报告必须回答：问题类型是什么、支持够不够、收益与风险如何分账、为什么现在值得上线或不值得上线。
 
-更进一步，还要把 预算策略 与 capstone 答辩 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
+如果课程允许中期调整，最好强制做 scope revision。学生应在第 5 周前主动砍掉过大的 ambition，而不是把一个无法收敛的项目硬拖到最后。
 
+\section{评分 rubric 与答辩标准}
 
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
+好的控制课程评分不该只看最后 reward。建议把成绩拆成五块：问题类型与 contract（20\%）、coverage 与评估设计（25\%）、risk/cost ledger（20\%）、deployment discipline 与可复现性（20\%）、讲解与写作质量（15\%）。
 
+答辩时最值得追问的三类问题是：若 logging support 再窄一些会怎样；若预算砍半会怎样；若 rollout 失败你先回滚什么。能稳定回答这三类问题的项目，通常比纯粹离线数字更高的项目更成熟。
 
-\decisionlocalrecap
+\section{如何把课程产出变成论文或技术报告}
 
-\section{常见失效与因果误判}
+课程项目升级的关键不是再补更多表，而是先缩小 claim。最常见的升级路径，是从完整控制系统中切出一个更清楚的机制问题，例如 ``coverage 何时决定 offline policy ranking''、``risk ledger 怎样改变 rollout gate''，再围绕这个问题重写故事。
 
-序列决策与系统控制 最常见的误判，是把 单步 bandit 实验 的改善误读为整个系统的改善，或者把 预算策略 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
-
-
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
-
-\decisionlocalrecap
-
-\section{课程项目与研究写作要点}
-
-若把 序列决策与系统控制 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
-
-
-研究写作上，建议始终把 单步 bandit 实验、多步控制实验、off-policy evaluation 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
-
-
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
-
-
-\decisionlocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{designbox}[课程执行清单]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 序列决策与系统控制 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 单步 bandit 实验 与 多步控制实验 的变化。
-
-  \item 把 off-policy evaluation、预算策略 与 capstone 答辩 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 第 2 周前强制交 problem typing 与 logging audit。
+  \item 第 5 周前强制交一次 negative result 与 scope revision。
+  \item 第 8 周前每组至少整理三条 witness rollout。
+  \item 最终答辩必须同时展示 uplift、risk 与 rollback plan。
 \end{enumerate}
-
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 序列决策与系统控制 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 预算策略 类问题？请给出具体场景。
-
-  \item 如何把 单步 bandit 实验 与 多步控制实验 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 为一门十周控制课程写出实验安排，并说明每周对应哪一层部署证据链。
+  \item 分别设计一个评估型和控制型 capstone，比较两者的评分侧重。
+  \item 写一个答辩 rubric，要求它能识别 ``离线 uplift 高但部署纪律差'' 的项目。
+  \item 给出把课程项目压成技术报告或 workshop paper 的最短升级路径。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{序列决策与系统控制 的高级理解，不在于知道更多术语，而在于能把 单步 bandit 实验、多步控制实验、off-policy evaluation、预算策略 与 capstone 答辩 放进同一条证据链。}
+\keytakeaways{控制课程真正该训练的，不是学生会不会再套一个 RL 名词，而是他们是否能把 logging、risk、rollout 和 rollback 写成一套可部署、可答辩、可复盘的项目协议。}
 
-\researchprompt{未来能把教学 capstone 连接到真实日志重放系统，会显著提高课程质量。}
+\researchprompt{很值得继续做的一条线，是把 witness rollout、risk ledger 与 grading rubric 接成控制课程的自动评审面板。}

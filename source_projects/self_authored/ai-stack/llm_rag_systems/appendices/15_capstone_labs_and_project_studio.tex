@@ -1,97 +1,67 @@
 \chapter{附录：LLM 系统与 RAG 工程的课程实验、Capstone 与评分 Rubric}
 
-\chapterabstract{真正的顶级讲义必须能直接变成课程、实验和 capstone。本附录给出多周项目、交付物模板和评分标准。}
+\chapterabstract{这一附录把本卷真正落成课程：多周实验、capstone 方向、交付物和评分标准都围绕 LLM systems 的服务证据链来组织，而不是把系统课做成一串松散 benchmark。}
 
-\chapterroadmap{先安排多周实验；再定义 capstone 方向；最后给出 rubric、答辩要求与高频失分点。}
+\chapterroadmap{先给一条十周实验主线；再拆三类 capstone；随后说明交付物与评分 rubric；最后给出把课程项目升级成正式报告或论文的路径。}
 
 \systemschapterfocus
 
-\section{问题定义与解释边界}
+\section{十周实验主线}
 
-研究 LLM 系统与 RAG 工程 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 系统 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+一个更像顶级系统课的安排可以是：第 1--2 周做 token ledger 与 prompt/context audit；第 3 周做 prefill/decode 拆账；第 4--5 周做 RAG evidence closure；第 6 周做 cache 与 batching；第 7 周做 tool trajectory；第 8 周做 tail incident review；第 9--10 周收束 capstone 与答辩。
 
+这条主线的优点，是每周都在回答同一个问题：你现在修的是 token、evidence、trajectory 还是 service 层。它比 ``这周再试一个新 agent 框架'' 更像真正的系统训练。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 推理栈实验、缓存实验 还是 RAG 证据实验 上。只有这样，团队才知道应该优先修哪一层。
+\section{三类 capstone 方向}
 
+\textbf{推理型 capstone} 适合做 prefill/decode、quantization、cache-aware batching 与 budget routing。
 
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
+\textbf{RAG 型 capstone} 适合做 evidence retrieval、packing policy、citation reliability 与 witness-query casebook。
 
+\textbf{Agent 型 capstone} 适合做 tool loop control、fallback orchestration、trajectory stability 与 tail-incident diagnosis。
 
-\systemslocalrecap
+三类 capstone 的共同底线是：必须有 baseline service contract、一份 token/evidence/trajectory 日志、一组 negative cases 和一份 incident postmortem。没有这四样，项目就更像 demo，而不是可复盘系统。
 
-\section{关键对象与测量面}
+\begin{insightbox}[别把 systems capstone 做成大而全魔法秀]
+最常见的失败，是同时改模型、检索、工具、缓存和 prompt，最后谁也说不清真正收益来自哪里。对课程项目来说，能把一条服务证据链讲清，远比堆更多模块有价值。
+\end{insightbox}
 
-在 LLM 系统与 RAG 工程 里，最需要同时观察的测量面通常包括：推理栈实验、缓存实验 与 RAG 证据实验。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
+\section{交付物模板}
 
+建议每个项目至少提交五项内容：service contract、一页 token ledger、evidence/trajectory 日志、incident casebook、final deck。最终报告必须回答：哪里花钱、哪里掉质、哪里不稳、为什么这套系统现在值得部署或不值得部署。
 
-更进一步，还要把 agent 控制实验 与 capstone 报告 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
+课程若允许多周迭代，最好要求第 5 周做 scope revision。学生应主动缩掉过宽的 ambition，而不是把无法闭环的大项目硬拖到最后。
 
+\section{评分 rubric 与答辩标准}
 
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
+好的 systems 课程评分不该只看最后任务分。建议把成绩拆成五块：contract 与 scope（20\%）、中间层日志与归因（25\%）、tail incident 与 negative result（20\%）、系统账本与可复现性（20\%）、讲解与写作质量（15\%）。
 
+答辩最值得追问的三类问题是：若 token 预算砍半会怎样；若 retrieval 失灵 reader 能否兜底；若 tail incident 连续出现先回滚哪一层。能稳定回答这三类问题的项目，通常比平均分更高但责任不清的项目更成熟。
 
-\systemslocalrecap
+\section{如何把课程产出变成论文或技术报告}
 
-\section{常见失效与因果误判}
+课程项目升级的关键不是继续堆实验，而是先收窄 claim。最常见的升级路径，是从完整 LLM 系统中切出一个更清楚的问题，例如 ``packing 如何改变 answer utility''、``tool budget 如何决定 tail latency''，再围绕这个机制重写故事。
 
-LLM 系统与 RAG 工程 最常见的误判，是把 推理栈实验 的改善误读为整个系统的改善，或者把 agent 控制实验 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
-
-
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
-
-\systemslocalrecap
-
-\section{课程项目与研究写作要点}
-
-若把 LLM 系统与 RAG 工程 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
-
-
-研究写作上，建议始终把 推理栈实验、缓存实验、RAG 证据实验 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
-
-
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
-
-
-\systemslocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{designbox}[课程执行清单]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 LLM 系统与 RAG 工程 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 推理栈实验 与 缓存实验 的变化。
-
-  \item 把 RAG 证据实验、agent 控制实验 与 capstone 报告 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 第 2 周前强制交 service contract 与 token ledger。
+  \item 第 5 周前强制交一次 negative result 与 scope revision。
+  \item 第 8 周前每组至少整理三起 incident witness。
+  \item 最终答辩必须同时展示质量、成本、稳定性与 fallback path。
 \end{enumerate}
-
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 LLM 系统与 RAG 工程 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 agent 控制实验 类问题？请给出具体场景。
-
-  \item 如何把 推理栈实验 与 缓存实验 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 为一门十周 LLM systems 课程写出实验安排，并说明每周对应哪一层服务证据链。
+  \item 分别设计一个推理型和一个 agent 型 capstone，比较两者评分侧重。
+  \item 写一个答辩 rubric，要求它能识别 ``效果不错但系统责任不清'' 的项目。
+  \item 给出把课程项目缩成系统报告或 workshop paper 的最短升级路径。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{LLM 系统与 RAG 工程 的高级理解，不在于知道更多术语，而在于能把 推理栈实验、缓存实验、RAG 证据实验、agent 控制实验 与 capstone 报告 放进同一条证据链。}
+\keytakeaways{LLM systems 课程真正要训练的，不是学生会不会再拼一个新框架，而是他们能否把 token、evidence、trajectory 和 incident 写成一套可部署、可答辩、可复盘的项目协议。}
 
-\researchprompt{教学上值得构建统一的 LLM systems capstone benchmark，覆盖 latency、quality 与 controllability。}
+\researchprompt{很值得继续做的一条线，是把 incident witness、grading rubric 与 service ledger 联动成 LLM systems 课程的自动评审面板。}

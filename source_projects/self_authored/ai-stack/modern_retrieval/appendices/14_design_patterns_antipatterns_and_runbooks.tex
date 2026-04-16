@@ -1,97 +1,72 @@
 \chapter{附录：现代检索系统的设计模式、反模式与工程 Runbook}
 
-\chapterabstract{主章负责讲原理，这一附录负责把原理变成工程动作：什么时候该加模块，什么时候该退回基线，什么时候必须写 postmortem。}
+\chapterabstract{这一附录把 retrieval 主章里的机制判断翻译成工程动作。它不再复用通用模板，而是专门回答三个问题：哪些结构值得长期保留，哪些捷径会制造重复事故，以及一次 retrieval 线上故障应如何被分层排查。}
 
-\chapterroadmap{先整理八个值得保留的设计模式；再列出高频反模式；最后给出 incident runbook、上线检查表与 postmortem 模板。}
+\chapterroadmap{先整理值得长期保留的设计模式；再列出高频反模式；随后给出事故 triage 与 runbook；最后用 postmortem 模板收束。}
 
 \retrievalchapterfocus
 
-\section{问题定义与解释边界}
+\section{六个值得长期保留的设计模式}
 
-研究 现代检索系统 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 检索 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+\textbf{模式一：lexical floor。} 无论 dense 或 hybrid 多强，都应保留一个干净可解释的 lexical floor。它不仅是 baseline，也是很多实体名、版本号、错误码查询的最后保险。
 
+\textbf{模式二：stagewise contract。} 把 candidate generation、score shaping、evidence packing、answer utility 明确分层，每层各自保留最小日志。这样系统出问题时不会再围着 ``retrieval 好像不太行'' 打转。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 lexical fallback、hybrid 融合 还是 evidence packing 上。只有这样，团队才知道应该优先修哪一层。
+\textbf{模式三：witness query deck。} 平均表格之外，始终维护一组 query-level witness。它们比任何总体均值都更能提醒团队：某类 query 的 failure mode 是否正在积累。
 
+\textbf{模式四：slice-first evaluation。} 先看 tail、filter、多跳、新鲜知识等关键 slice，再看 aggregate。很多 retrieval 事故在总表上几乎不可见，却会在关键 slice 上提前暴露。
 
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
+\textbf{模式五：rerank triage。} reranker 不是默认永远开到最大，而应围绕 query hardness、candidate margin 与预算约束做分流。
 
+\textbf{模式六：packing after dedup。} 在 RAG 链路里，先做去冗余与证据分组，再做 context packing，通常比把 top-$k$ 文档直接塞进窗口更稳。
 
-\retrievallocalrecap
+\section{高频反模式}
 
-\section{关键对象与测量面}
+\textbf{反模式一：top-$k$ inflation。} 候选不够好时，团队最常见的反应是盲目增大 top-$k$。结果往往只是把 rerank 预算和 packing 窗口全部吃掉，却没有真正提高 evidence closure。
 
-在 现代检索系统 里，最需要同时观察的测量面通常包括：lexical fallback、hybrid 融合 与 evidence packing。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
+\textbf{反模式二：平均指标崇拜。} 只看一张 aggregate leaderboard，会把 filter-aware、tail、freshness-sensitive query 的失败藏得很深。
 
+\textbf{反模式三：prompt 兜底主义。} 一阶段检索出问题时，直接靠更长 prompt 或更重 reader 兜底。短期能救火，但长期会让系统责任边界越来越模糊。
 
-更进一步，还要把 rerank triage 与 observability 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
+\textbf{反模式四：benchmark 混改。} 同时修改文档粒度、切片规则、qrels、模型与索引预算，然后再解释 ``方法更强''。这种实验几乎无法积累知识。
 
-
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
-
-
-\retrievallocalrecap
-
-\section{常见失效与因果误判}
-
-现代检索系统 最常见的误判，是把 lexical fallback 的改善误读为整个系统的改善，或者把 rerank triage 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
-
-
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
+\textbf{反模式五：线上事故只记超时。} retrieval 事故若只留下一个 timeout 码，下一次团队仍然不知道问题出在候选供给、校准塌缩还是 packing 失败。
 
 \retrievallocalrecap
 
-\section{课程项目与研究写作要点}
+\section{一份 retrieval triage 顺序}
 
-若把 现代检索系统 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
+线上异常出现时，最稳的顺序通常不是立刻换模型，而是按四层 triage。第一层查 candidate ceiling：exact search 与 ANN gap 是否突然扩大；第二层查 calibration：score spread 与 rerank gain 是否失常；第三层查 packing：support coverage 是否掉出消费窗口；第四层查服务层：budget、队列与 fallback 是否异常。
 
+这个顺序的价值，在于它逼迫团队先定位责任层，再决定修复动作。很多检索系统的问题，如果先从最贵的模块动手，往往既耗时间又容易修偏。
 
-研究写作上，建议始终把 lexical fallback、hybrid 融合、evidence packing 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
+\section{Runbook 模板}
 
+一份最小完整的 retrieval runbook 至少应有六个字段：incident slice、candidate ceiling、ANN gap、rerank gain、packing loss、fallback action。这样做的目的是把每次线上异常翻译成可复盘对象，而不是事后只剩 ``当时好像是系统抖了''。
 
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
+推荐把 runbook 分成三段：\textbf{识别} 记录异常出现在什么 query slice；\textbf{定位} 记录哪一层 first breaks；\textbf{修复} 记录下一步该增加日志、回退哪条策略、冻结哪些变量。只要这三段写清，runbook 本身就能成为课程和团队训练材料。
 
-
-\retrievallocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{designbox}[发布或上线前检查清单]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 现代检索系统 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 lexical fallback 与 hybrid 融合 的变化。
-
-  \item 把 evidence packing、rerank triage 与 observability 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 保留 lexical floor 与 stagewise baseline，禁止只留一个黑盒大模型。
+  \item 为 tail、filter、多跳 workload 各保留一列 slice-level 报表。
+  \item 维护 witness query deck，并把它接入每周 review。
+  \item 对 rerank 和 packing 设独立预算，不允许用 ``反正 reader 很强'' 代替设计。
+  \item 所有线上事故都按 candidate、calibration、packing、service 四层写 postmortem。
 \end{enumerate}
-
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 现代检索系统 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 rerank triage 类问题？请给出具体场景。
-
-  \item 如何把 lexical fallback 与 hybrid 融合 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 为一个企业搜索系统写出 six-field retrieval runbook，并解释每个字段如何定位责任层。
+  \item 给出一个 ``增大 top-$k$ 反而让系统更差'' 的具体场景，并说明是哪条反模式在起作用。
+  \item 设计一套 witness query deck，使其能稳定暴露 calibration failure 与 packing failure 的区别。
+  \item 为 hybrid retrieval 写一份上线前 checklist，要求覆盖 lexical floor、slice-first evaluation 与 rerank triage。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{现代检索系统 的高级理解，不在于知道更多术语，而在于能把 lexical fallback、hybrid 融合、evidence packing、rerank triage 与 observability 放进同一条证据链。}
+\keytakeaways{retrieval 的工程成熟度，不体现在模块堆得多，而体现在是否有长期保留的设计模式、能提前识别的反模式、以及一次事故之后能留下可复盘的 runbook。}
 
-\researchprompt{值得推进的方向，是检索 runbook 的自动化：系统自己提出下一步该测哪一层。}
+\researchprompt{值得继续推进的一条线，是让 retrieval 系统自动生成 witness query 与 triage 建议，把 runbook 从人工经验进一步推向半自动诊断。}

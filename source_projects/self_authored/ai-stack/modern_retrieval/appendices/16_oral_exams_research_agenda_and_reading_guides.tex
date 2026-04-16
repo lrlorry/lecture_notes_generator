@@ -1,97 +1,64 @@
 \chapter{附录：现代检索系统的口试题库、研究议程与阅读指南}
 
-\chapterabstract{这一附录把本卷重写成可口试、可继续研究的知识树：核心问答、选题方向、阅读路径与研究判断力标准。}
+\chapterabstract{这一附录把本卷转成“如何继续学、如何继续问、如何继续做”的格式。它的职责是补口试题、未来议程和阅读阶梯，而不是再复写一遍课程正文。}
 
-\chapterroadmap{先给出口试题库；再整理未来三到五年的关键研究议程；最后提供按背景区分的阅读顺序。}
+\chapterroadmap{先给按层次组织的 oral exam bank；再收束未来三到五年的研究议程；最后给出不同背景读者的阅读梯子与 taste 训练方案。}
 
 \retrievalchapterfocus
 
-\section{问题定义与解释边界}
+\section{一组真正有区分度的口试题}
 
-研究 现代检索系统 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 检索 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+好的口试题不该只是“解释 BM25 是什么”。更好的问题是：如果预算砍半，你最先改哪一层；为什么 hybrid 在某些 workload 上比 dense 更难诊断；怎样区分 candidate recall 不足与 evidence packing 失败；为什么一个更高的 offline score 可能让线上 answer utility 变差。这样的题能逼学生把一整条 evidence chain 讲出来。
 
+建议把口试题分三层：\textbf{概念层} 问对象与定义；\textbf{机制层} 问误差如何传播；\textbf{判断层} 问在资源约束下你会先修什么。第三层最能区分“会背术语”和“真的能做研究”的学生。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 口试问答、研究议程 还是 阅读顺序 上。只有这样，团队才知道应该优先修哪一层。
-
-
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
-
-
-\retrievallocalrecap
-
-\section{关键对象与测量面}
-
-在 现代检索系统 里，最需要同时观察的测量面通常包括：口试问答、研究议程 与 阅读顺序。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
-
-
-更进一步，还要把 负结果训练 与 论文复写 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
-
-
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
-
-
-\retrievallocalrecap
-
-\section{常见失效与因果误判}
-
-现代检索系统 最常见的误判，是把 口试问答 的改善误读为整个系统的改善，或者把 负结果训练 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
-
-
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
-
-\retrievallocalrecap
-
-\section{课程项目与研究写作要点}
-
-若把 现代检索系统 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
-
-
-研究写作上，建议始终把 口试问答、研究议程、阅读顺序 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
-
-
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
-
-
-\retrievallocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{conceptbox}[六个值得保留的核心口试题]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 现代检索系统 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 口试问答 与 研究议程 的变化。
-
-  \item 把 阅读顺序、负结果训练 与 论文复写 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 为什么 candidate recall 不是最终 utility 的充分代理？
+  \item hybrid 真正难的是召回、校准还是预算分配？
+  \item 多跳 query 失败时，你怎样判断是检索错还是 packing 错？
+  \item 为什么 benchmark slice 比单张总榜更重要？
+  \item 一个 negative result 何时值得写进论文主文？
+  \item 当系统上线后 tail latency 变差，你先查哪一层？
 \end{enumerate}
+\end{conceptbox}
 
+\section{未来三到五年的研究议程}
+
+这卷最值得继续追的研究议程大致有四类。第一类是 \textbf{structure-aware retrieval}：hard query 识别、filter-aware search、multi-hop evidence planning。第二类是 \textbf{evaluation as systems diagnosis}：把 benchmark、slice coverage、witness query 和在线 incident 连起来。第三类是 \textbf{retrieval for generation}：证据覆盖、packing policy、citation reliability。第四类是 \textbf{human and organizational interfaces}：runbook、triage、student-facing tooling 与 failure atlas。
+
+真正强的议程不是“再加一个模块”，而是把一个 recurring failure mode 变成可以系统测量、可复写、可迭代的对象。
+
+\section{按背景区分的阅读路径}
+
+若读者是 IR 背景，建议先补 evaluation 与 RAG evidence，因为这两块最容易暴露“只会检索、不懂 downstream utility”的盲点。若读者是 LLM/RAG 背景，建议先回到 BM25、dense、hybrid 与 calibration，避免一开始就把问题只当 prompt engineering。若读者是 systems 背景，建议并行读 failure atlas 与 runbook，因为这两块最能把检索语言转成系统语言。
+
+阅读顺序不该只看难度，还要看你已有的错觉在哪里。好的 reading ladder，应该优先修复错觉而不是机械按章节号前进。
+
+\section{Taste 训练与 paper replication}
+
+研究味道最有效的训练之一，是“paper replication with disagreement”。不要只复现分数，而是要求自己写出：这篇 paper 的 claim 落在 evidence chain 哪一层；它最依赖哪类 benchmark 设计；它最脆弱的反例是什么；如果结果为负，它的故事还能剩下什么。这种训练会让你更快形成判断力。
+
+\begin{designbox}[如何使用这一附录]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先挑六个核心口试题，把答案控制在三分钟内。
+  \item 再从四类研究议程里选一个 recurring failure mode，写一页 proposal。
+  \item 按自己的背景选一条 reading ladder，而不是从头硬读到尾。
+  \item 每月做一次 paper replication with disagreement，训练 taste。
+\end{enumerate}
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 现代检索系统 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 负结果训练 类问题？请给出具体场景。
-
-  \item 如何把 口试问答 与 研究议程 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 写出一套 retrieval 口试题，并解释它们分别考概念、机制还是判断。
+  \item 从四类研究议程中选一条，写一个两页 proposal。
+  \item 为 IR 背景与 LLM 背景读者各设计一条四周 reading ladder。
+  \item 选一篇 retrieval 论文，按 replication with disagreement 的格式写出复盘。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{现代检索系统 的高级理解，不在于知道更多术语，而在于能把 口试问答、研究议程、阅读顺序、负结果训练 与 论文复写 放进同一条证据链。}
+\keytakeaways{这一附录的任务是把本卷转成继续学习与继续研究的接口：口试题负责检验概念，研究议程负责指出空位，阅读梯子负责减少盲修。}
 
-\researchprompt{一个长期方向，是把口试题库与阅读计划联动成 retrieval 导师系统。}
+\researchprompt{很有潜力的一条线，是把 oral exam bank、reading ladder 与 witness-query casebook 连接成 retrieval mentor system。}

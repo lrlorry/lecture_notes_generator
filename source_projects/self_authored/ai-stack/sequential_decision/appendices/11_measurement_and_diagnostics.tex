@@ -1,60 +1,66 @@
 \chapter{附录：序列决策与系统控制的测量协议与诊断顺序}
 
-\chapterabstract{这一附录把“序列决策与系统控制”从散落模块重写为一套可测量、可归因、可上线、可教学的完整方法。重点不是重复主章，而是补齐项目真正需要的协议、切片、runbook 和实验规程。}
+\chapterabstract{这一附录把序列决策从“调一个 policy 看 reward”改写成一套更像控制实验的测量协议。重点不是重复 bandit、Bellman、policy gradient 的公式，而是说明：面对一个真实系统时，必须先判断问题类型、可观测反馈和安全边界，再谈算法优劣。}
 
-\chapterroadmap{先固定问题定义与 workload 切片；再给出关键统计量和最小完整对照；最后延伸到上线检查、论文写作和课程实验。}
+\chapterroadmap{先区分 bandit、contextual control、MDP 和 stopping 问题；再说明 logging policy、反事实可估性与 regret 分解；随后讨论 delay、drift、安全约束与 rollout 规程；最后给出适合课程项目和系统上线的报告模板。}
 
 \decisionchapterfocus
 
-\section{问题定义与解释边界}
+\section{第一步不是调算法，而是判定问题类型}
 
-研究 序列决策与系统控制 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 决策 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+序列决策项目最常见的起点错误，是把所有问题都叫做 ``RL''。事实上，很多线上控制任务并不需要完整的状态转移建模，有些只是 contextual bandit，有些更像 stopping rule，有些则必须显式处理延迟反馈与约束。问题类型一旦误判，后续指标、数据收集和风险界面都会跟着偏掉。
 
+因此诊断顺序的第一步，是把任务写成 control contract：动作在什么时间刻度上选取，反馈多久返回，可不可以反事实重放，失败的代价是否对称，系统到底是在优化一次性 reward 还是长期累计效用。只有这些边界先定住， ``方法是否有效'' 才有可比较的意义。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 动作空间定义、反馈延迟 还是 离线评估 上。只有这样，团队才知道应该优先修哪一层。
-
-
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
-
+这一点和 retrieval 很不一样。检索系统主要拆阶段，控制系统则必须先拆时间与反馈结构。顶级讲义在这里要训练的，不是更快套某个 RL 名词，而是先判断你面对的究竟是哪一类决策问题。
 
 \decisionlocalrecap
 
-\section{关键对象与测量面}
+\section{Logging policy 决定你是否有资格做离线评估}
 
-在 序列决策与系统控制 里，最需要同时观察的测量面通常包括：动作空间定义、反馈延迟 与 离线评估。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
+控制系统里最容易被忽略的对象不是模型，而是 logging policy。若日志来自一个极窄的旧策略，且没有覆盖足够多的动作与状态区域，那么离线评估再精致，也只是在一个被严重截断的世界里求平均。此时问题不是 estimator 不够 clever，而是你根本没有得到足够信息。
 
+因此测量协议必须把 logging coverage 单独列为第一层对象。建议至少报告：动作曝光分布、关键状态桶的覆盖度、propensity 极端值、以及新旧策略之间的支持重叠。没有这张表，就不应直接相信任何 counterfactual number。
 
-更进一步，还要把 安全约束 与 长期效用 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
-
-
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
-
+更进一步，所有 offline policy evaluation 都应带着 ``可估范围'' 一起汇报。对某些 slice，可以较稳地比较策略；对另一些 slice，propensity 已接近零，离线数值只能作为风险提示。把这两者混在一起，只会把控制项目推进成看似科学的表格游戏。
 
 \decisionlocalrecap
 
-\section{常见失效与因果误判}
+\section{Regret、成本与安全约束要分账，而不是求总分}
 
-序列决策与系统控制 最常见的误判，是把 动作空间定义 的改善误读为整个系统的改善，或者把 安全约束 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
+序列决策真正难的地方，往往不在平均 reward，而在你为了得到 reward 付出了什么。一个策略可能把点击率抬高，却显著增加延迟、资源占用、错误暴露或人工回滚频率；也可能短期赢一点，长期却让系统更脆弱。若没有分账， ``策略更优'' 这句话就没有工程含义。
 
+因此建议把总目标拆成至少三本账：performance ledger 记录 reward 或 utility，cost ledger 记录 latency、compute、人工审核与失败恢复成本，safety ledger 记录违反约束、越界动作、以及 guardrail 触发频率。只有这三本账一起展示，团队才能判断某个策略值不值得上线。
 
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
+Regret 分解也应对应这些账本。与其只说累计 regret，不如明确哪个 slice 的 regret 来自延迟反馈，哪个来自状态表征不足，哪个来自预算约束过紧。这样得到的不是一个更漂亮的数字，而是一张更可修的故障地图。
 
 \decisionlocalrecap
 
-\section{课程项目与研究写作要点}
+\section{Delay、drift 与安全是三种不同的失败模式}
 
-若把 序列决策与系统控制 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
+控制系统的平均指标经常掩盖三类本质不同的问题。第一类是 delay：反馈来得太晚，导致学习信号和动作决策脱节。第二类是 drift：环境本身在变，旧日志与旧策略不再代表今天的分布。第三类是 safety violation：哪怕平均收益提升，只要尾部错误代价过高，就不能简单上线。
 
+一个成熟协议应为这三类问题分别设计统计量。Delay 至少要看 credit assignment horizon、部分反馈可得性与代理目标偏差；drift 至少要看状态分布漂移、动作效果漂移和重放误差；safety 至少要看约束触发率、最坏 slice 表现与回滚频率。把三者压成同一列 ``robustness'' 只会让控制诊断失焦。
 
-研究写作上，建议始终把 动作空间定义、反馈延迟、离线评估 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
+在教学上，这一部分也是学生最容易第一次真正理解 ``系统控制'' 的地方：一个策略不只是 reward optimizer，它还在和时间、分布变化与约束系统一起工作。
 
+\decisionlocalrecap
 
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
+\section{从离线表格到上线 rollout，必须有守门顺序}
 
+离线评估再漂亮，也不等于可以直接部署。控制系统的上线应像医学试验那样分级：shadow mode、guarded rollout、slice-limited deployment、full traffic。每一级都必须预先写清停机条件和回滚条件，而不是等事故发生后再解释为什么当时 ``感觉应该没事''。
+
+对每一级 rollout，都建议同时看三件事：离线预测与在线观测的偏差、guardrail 触发密度、以及 hard slice 是否出现异常放大。这样做的目的，不是让流程显得保守，而是把上线从英雄主义变成可复盘的组织行为。
+
+研究写作上也应反映这一点。一个好的控制论文，不该只给出 offline table，还要说明 deployment interface 是什么，哪些约束在训练时处理，哪些约束由 runtime guard 处理，最终系统如何分担风险。
+
+\decisionlocalrecap
+
+\section{课程项目和论文表格应该长什么样}
+
+课程项目最值得训练的，不是把更多 RL baseline 跑出来，而是学会写一份控制报告。报告应明确包含：问题类型判定、logging coverage、counterfactual estimability、cost/safety ledger、以及 rollout plan。若缺其中任何一项，就很容易把控制问题讲成纯离线回归。
+
+论文图表建议至少有四类：problem-type map、coverage and support table、ledger decomposition、rollout checklist。这样做的价值在于：读者能立刻看清你的方法到底改善了策略本身、日志条件、还是部署纪律，而不是只看到一行 aggregate gain。
 
 \decisionlocalrecap
 
@@ -62,13 +68,15 @@
 
 \begin{enumerate}[leftmargin=2.2em]
 
-  \item 为 序列决策与系统控制 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
+  \item 先把任务归类为 bandit、contextual control、MDP 或 stopping，禁止在问题类型未定时直接比较算法。
 
-  \item 至少保留一个最小完整对照，使你能独立观察 动作空间定义 与 反馈延迟 的变化。
+  \item 为日志系统导出 coverage 表，包括关键状态桶、动作曝光、propensity 极值与新旧策略支持重叠。
 
-  \item 把 离线评估、安全约束 与 长期效用 纳入实验日志，避免只在最终报告时事后补写。
+  \item 把 reward、cost 与 safety 分成三本账，任何上线讨论都必须同时看这三本账。
 
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
+  \item 单独监测 delay、drift 与 constraint violation，避免用一个 ``robustness'' 总词把三类失败混掉。
+
+  \item 为 rollout 写守门顺序与回滚条件，并在课程项目报告中把这部分作为核心内容，而不是附录装饰。
 
 \end{enumerate}
 
@@ -80,18 +88,18 @@
 
 \begin{enumerate}[leftmargin=2.2em]
 
-  \item 给出一个关于 序列决策与系统控制 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
+  \item 选一个真实系统控制场景，说明它为什么更像 contextual bandit 而不是完整 MDP，或者相反。你的论证必须涉及反馈延迟与可观测状态。
 
-  \item 为什么只看平均指标会掩盖 安全约束 类问题？请给出具体场景。
+  \item 设计一张 logging coverage 表，使团队能一眼判断某个 offline estimate 是否可信。请说明你要报告哪些字段，以及各字段怎样暴露支持不足。
 
-  \item 如何把 动作空间定义 与 反馈延迟 的关系写成一个更可研究的问题，而不是经验描述？
+  \item 给出一个总 reward 提升但不应上线的例子，并用 performance/cost/safety 三本账解释原因。
 
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
+  \item 写一个 guarded rollout 方案，要求包含停机阈值、回滚条件和 hard slice 监测字段。
 
 \end{enumerate}
 
 \end{exercisebox}
 
-\keytakeaways{序列决策与系统控制 的高级理解，不在于知道更多术语，而在于能把 动作空间定义、反馈延迟、离线评估、安全约束 与 长期效用 放进同一条证据链。}
+\keytakeaways{序列决策与系统控制真正难的地方，不是 reward 优化公式，而是先判定问题类型、再确认日志能不能支撑离线评估、最后把成本和安全一起纳入控制合同。做不到这三步，再复杂的 policy 也只是漂浮在表格上的幻觉。}
 
-\researchprompt{值得系统推进的是把 query-aware 控制中的状态设计与可观测性统一起来。}
+\researchprompt{一个值得继续推进的方向，是把 logging coverage、risk ledger 与 rollout gate 统一成 query-aware control budget：不同状态和 slice 应该享有不同的探索强度与上线门槛。}

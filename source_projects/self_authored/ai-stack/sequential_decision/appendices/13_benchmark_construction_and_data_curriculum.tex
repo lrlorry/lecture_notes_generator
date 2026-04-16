@@ -1,97 +1,65 @@
 \chapter{附录：序列决策与系统控制的数据课程、基准构造与标注设计}
 
-\chapterabstract{任何 序列决策与系统控制 系统最终都会被数据课程与 benchmark 定义。此附录专门讨论训练信号、标注协议、工作负载切片与评估卡。}
+\chapterabstract{控制系统的 benchmark 不是静态问答集，而是一套关于日志、反馈、约束和部署边界的课程设计。本附录专门处理这些上游问题：什么样的 logging policy 让离线评估可用，什么样的 simulator 只是幻觉，什么样的标签与切片真正能暴露 policy 风险。}
 
-\chapterroadmap{先说明什么样的数据课程会诱发错误归纳偏置；再给出 benchmark card 模板；最后讨论标注分歧、漂移与伦理边界。}
+\chapterroadmap{先讲 logged control benchmark 的四个关键决策；再给出 coverage-aware benchmark card；随后讨论 delay、drift 与 safety 标签；最后说明版本治理与伦理边界。}
 
 \decisionchapterfocus
 
-\section{问题定义与解释边界}
+\section{logged benchmark 的四个关键决策}
 
-研究 序列决策与系统控制 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 决策 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+控制 benchmark 是否可信，往往由四个前置决策决定：日志来自哪种旧策略，动作空间有多大，反馈多久返回，约束是否被显式标注。很多论文里所谓的 ``方法改进''，其实只是因为 logging policy 更宽、反馈更干净或 simulator 更友好，而不是真的学会了更强的控制。
 
+最容易被低估的是 logging support。若旧策略只探索了很窄的一块动作区域，那么 benchmark 就天然偏向保守改进，而不适合夸张的 policy shift。若这件事没有写进 benchmark card，后续所有 offline uplift 都会显得比真实情况乐观。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 logging policy、counterfactual 数据 还是 simulator 验证 上。只有这样，团队才知道应该优先修哪一层。
+\section{coverage-aware benchmark card}
 
+控制 benchmark 的 card 不该只写样本数与平均 reward，还应明确：support overlap、propensity distribution、delay profile、constraint labels、以及不同 user/state slice 的覆盖度。只有这些字段齐全，读者才知道哪些离线结论有资格被相信。
 
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
+建议把 benchmark card 分成三部分：\textbf{logging card} 记录旧策略与支持范围；\textbf{feedback card} 记录奖励、延迟和代理信号；\textbf{safety card} 记录越界事件、人工干预、回滚与伤害标签。它们合起来，才是控制系统真正的 benchmark 描述。
 
+\begin{conceptbox}[最小 card 字段]
+至少记录：state slice taxonomy、action support、propensity extremes、delay buckets、constraint event schema、replay/simulator assumptions。若缺这些字段，offline control 的表格再精致也不够可信。
+\end{conceptbox}
 
-\decisionlocalrecap
+\section{delay、drift 与 simulator 不是一回事}
 
-\section{关键对象与测量面}
+很多控制 benchmark 把 delay、distribution shift 和 simulator mismatch 混成同一个 ``现实噪声''。这会直接破坏研究判断。Delay 问的是 credit assignment；drift 问的是新旧分布是否 still aligned；simulator mismatch 则问你离线环境本身是不是错误简化。三者必须分开测量。
 
-在 序列决策与系统控制 里，最需要同时观察的测量面通常包括：logging policy、counterfactual 数据 与 simulator 验证。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
+一个更成熟的 benchmark 设计，会为这三类问题各自提供切片：长延迟 versus 短延迟、稳定期 versus 漂移期、日志回放 versus simulator replay。这样团队才能判断某方法究竟擅长哪个 regime，而不是在一个混合平均数里显得都还不错。
 
+\section{safety 与 user-group slice 必须进主表}
 
-更进一步，还要把 用户分群 与 奖励定义 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
+控制任务最不能接受的偷懒，是把 safety 标签和用户分群放到附录边角。对很多系统来说，真正的难点根本不是平均 reward，而是少数 group 上的过激动作、预算失控或错误探索。若 benchmark 主表看不到这些 slice，训练出来的 policy 很容易只优化主流群体。
 
+因此建议把 benchmark 主表至少扩成二维：一维是 performance/cost/safety 三本账，另一维是 state/user slice。只要某个 slice 风险异常，就应成为单独的 benchmark 子任务，而不是被总体均值吞掉。
 
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
+\section{版本治理与伦理边界}
 
+控制基准的版本治理比静态分类任务更复杂，因为 logging policy、反馈定义和 guardrail 规则都可能在时间中变化。好的版本说明不仅写 ``数据更新了''，还要写 ``什么旧策略退役了、什么 guardrail 规则调整了、哪些 slice 因而变得不可比较''。
 
-\decisionlocalrecap
+伦理边界也应写清。尤其是涉及排序、推荐、预算分配和用户干预的控制任务时，伤害定义本身就是 benchmark 的一部分，而不是事后补充。
 
-\section{常见失效与因果误判}
-
-序列决策与系统控制 最常见的误判，是把 logging policy 的改善误读为整个系统的改善，或者把 用户分群 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
-
-
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
-
-\decisionlocalrecap
-
-\section{课程项目与研究写作要点}
-
-若把 序列决策与系统控制 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
-
-
-研究写作上，建议始终把 logging policy、counterfactual 数据、simulator 验证 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
-
-
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
-
-
-\decisionlocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{designbox}[发布前检查清单]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 序列决策与系统控制 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 logging policy 与 counterfactual 数据 的变化。
-
-  \item 把 simulator 验证、用户分群 与 奖励定义 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 写清 logging support、propensity 范围与哪些动作区域几乎没被观测到。
+  \item 分别记录 delay、drift 与 simulator mismatch，禁止把三者混成同一类噪声。
+  \item 为 performance、cost、safety 三本账分别做 user/state slice 表。
+  \item 在版本说明里写清旧策略、奖励定义和 guardrail 的变动历史。
 \end{enumerate}
-
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 序列决策与系统控制 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 用户分群 类问题？请给出具体场景。
-
-  \item 如何把 logging policy 与 counterfactual 数据 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 为一个 contextual bandit benchmark 写一页 coverage-aware card，必须包含 propensity、delay 与 safety 字段。
+  \item 构造一个 ``离线看起来更强、上线却更差'' 的 benchmark 场景，并说明问题出在 support、drift 还是 simulator mismatch。
+  \item 设计一组 state/user slices，使 benchmark 能暴露保守策略与激进策略在风险上的差异。
+  \item 写一份控制 benchmark 的版本治理说明，解释哪些改动会让跨版本比较失效。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{序列决策与系统控制 的高级理解，不在于知道更多术语，而在于能把 logging policy、counterfactual 数据、simulator 验证、用户分群 与 奖励定义 放进同一条证据链。}
+\keytakeaways{控制 benchmark 的核心，不是样本越大越好，而是 logging support、反馈结构、约束标签和版本治理是否足够清楚。只要这些地基不稳，很多 ``policy 更优'' 都只是数据课程的副作用。}
 
-\researchprompt{很有价值的研究，是构建高覆盖率的 counterfactual datasets 与 replay harness。}
+\researchprompt{值得继续推进的一条线，是把 support coverage、delay buckets 与 safety slices 统一成自动审计协议，让 offline control benchmark 在发布前先过一次结构化体检。}

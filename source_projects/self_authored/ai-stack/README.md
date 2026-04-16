@@ -4,6 +4,11 @@
 deliberately topic-clustered rather than forced into one repeated chapter
 template.
 
+The four main PDFs now keep only the core lecture-note arc. Cross-volume
+ancillary material such as shared laboratories, oral exam scaffolds, teaching
+notes, and project blueprints should stay organized inside the grouped
+subdirectories rather than reappearing as extra top-level compile entrypoints.
+
 ## Books
 
 - `representation_geometry/`
@@ -30,7 +35,8 @@ communicate the learning arc directly:
 
 ## Practical Use
 
-- Use the top-level `*.tex` files as the canonical compile entrypoints.
+- Use the four top-level volume `*.tex` files as the canonical compile
+  entrypoints.
 - Use the grouped subdirectories when adding new material so chapters extend an
   existing knowledge arc instead of recreating a generic template.
 - If a new chapter does not fit a current cluster, prefer creating a new

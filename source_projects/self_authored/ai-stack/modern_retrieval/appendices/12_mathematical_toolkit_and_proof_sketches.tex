@@ -1,97 +1,73 @@
 \chapter{附录：现代检索系统的数学工具箱与证明草图}
 
-\chapterabstract{这一附录补的是“知道概念但不会推导与落地”的鸿沟。它给出研究 现代检索系统 时最常用的数学直觉、证明模板与误差分解方式。}
+\chapterabstract{这一附录不再泛泛重复“问题定义与误判”模板，而是集中补四类真正缺口：记号、误差分解、证明骨架和反例构造。目标是让读者在写 retrieval 论文时，知道该把哪类数学对象放进正文，哪类放进附录。}
 
-\chapterroadmap{先讲最常用的数学对象与误差分解；再给出非正式证明骨架；最后说明这些骨架如何帮助解释真实系统曲线。}
+\chapterroadmap{先统一最常用的数学对象；再给出三类风险分解；然后整理几种常见证明骨架；最后说明怎样用反例与 witness 写出更可信的 retrieval 论证。}
 
 \retrievalchapterfocus
 
-\section{问题定义与解释边界}
+\section{最常用的对象与记号}
 
-研究 现代检索系统 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 检索 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+这一卷最常见的数学对象不是抽象的“检索效果”，而是四条彼此连接的量：候选集合 $C(q)$、阶段分数 $s_\ell(q,d)$、证据覆盖度 $E(q)$ 与最终任务效用 $U(q)$。论文里最容易犯的错，是把它们混成一个总分，然后再用口号解释变化来自哪里。
 
+如果要让记号真正服务系统分析，建议固定三种写法：第一，用集合对象写候选生成；第二，用随机变量写分数与噪声；第三，用条件期望写“上一层变化如何传给下一层”。这样正文里每出现一次改进，读者都能看出它落在 recall、calibration 还是 answer utility。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 BM25 与 lexical 统计、dense 相似度空间 还是 融合与重排误差 上。只有这样，团队才知道应该优先修哪一层。
+\begin{conceptbox}[推荐最小记号集]
+把记号控制在一页内：$C_k(q)$ 表示 top-$k$ 候选，$s_{\text{lex}}$ 与 $s_{\text{dense}}$ 表示两条主要分数，$r(q)$ 表示重排后顺序，$U(q)$ 表示任务效用。若需要更多对象，优先新增条件事件，而不是继续堆新的黑盒总指标。
+\end{conceptbox}
 
+\section{三类常见误差分解}
 
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
+检索系统里最有用的不是“一条总误差界”，而是分层账本。最常见的第一类分解，是把最终效用差拆成候选损失、排序损失与证据组装损失：
+\[
+\Delta U(q) \approx \Delta_{\text{candidate}}(q) + \Delta_{\text{rank}}(q) + \Delta_{\text{evidence}}(q).
+\]
+这类分解的价值，不在于式子有多精确，而在于它迫使你承认：重排好转不代表候选层没有漏召回。
 
+第二类分解是成本账本。很多“更强方法”只是把训练成本、索引成本和在线推理成本互相搬家。建议在附录里显式列出 offline cost、online latency、memory footprint 与 rerank budget，避免正文里只剩一个平均延迟数字。
 
-\retrievallocalrecap
-
-\section{关键对象与测量面}
-
-在 现代检索系统 里，最需要同时观察的测量面通常包括：BM25 与 lexical 统计、dense 相似度空间 与 融合与重排误差。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
-
-
-更进一步，还要把 延迟预算 与 评测口径 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
-
-
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
-
+第三类分解是切片账本。若一个方法只在 head queries 上受益，却在 tail 或 filtered queries 上掉得很厉害，平均值会掩盖真实风险。因此附录应至少保留 slice-level plot，而不是只给 aggregate table。
 
 \retrievallocalrecap
 
-\section{常见失效与因果误判}
+\section{三种 retrieval 证明骨架}
 
-现代检索系统 最常见的误判，是把 BM25 与 lexical 统计 的改善误读为整个系统的改善，或者把 延迟预算 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
+\textbf{骨架一：候选层单调性。} 这类证明通常想说明“只要候选 recall 提升，后续阶段在固定 rerank capacity 下不至于更差”。写法上，要先冻结重排器与 context budget，再讨论候选集合扩张如何改变上界。若不冻结后续模块，这类证明往往会偷偷把多个自由度揉在一起。
 
+\textbf{骨架二：分数校准敏感性。} 混合检索论文里常见的论证，是“小的校准误差会导致大的顺序翻转吗”。这时更有用的是 Lipschitz 或 margin-style 论证：若两个候选分数间的 margin 很小，则 calibration noise 会显著放大；若 margin 大，则早期融合更稳。
 
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
+\textbf{骨架三：证据覆盖传导。} RAG 场景里真正想证明的是：检索覆盖如何影响 answer utility。严格证明通常很难，但可以用 sufficient witness 的写法：若检索结果包含一组最小充足证据，则下游生成器至少有机会完成回答；若这组证据被打散，即使 top-1 看起来相关，也可能回答失败。
 
+\begin{insightbox}[写 proof sketch 的最低要求]
+不要把 retrieval 论文里的“证明”写成全凭直觉的英文段落。最起码要写清楚：固定哪些模块、比较哪些对象、误差沿哪条链路传播、结论是充分条件还是近似陈述。
+\end{insightbox}
 
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
+\section{如何写反例与 witness}
 
+顶级附录的一个标志，不是证明更长，而是能给出最小反例。比如在 hybrid 检索里，一个很好的反例是：dense 召回确实更高，但新增候选几乎都落在低校准区，结果 rerank budget 被噪声吃掉，answer utility 反而下降。这个反例能逼迫作者把“召回提升”与“最终收益”分开。
 
-\retrievallocalrecap
+另一个高价值对象是 witness query。与其给一长串平均值，不如给三个典型样本：candidate-starved、miscalibrated、evidence-fragmented。这样读者能直接看到系统为何在不同 failure mode 上崩。
 
-\section{课程项目与研究写作要点}
-
-若把 现代检索系统 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
-
-
-研究写作上，建议始终把 BM25 与 lexical 统计、dense 相似度空间、融合与重排误差 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
-
-
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
-
-
-\retrievallocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{designbox}[数学附录最值得保留的东西]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 现代检索系统 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 BM25 与 lexical 统计 与 dense 相似度空间 的变化。
-
-  \item 把 融合与重排误差、延迟预算 与 评测口径 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 一页最小记号表，保证正文与附录同构。
+  \item 一条清楚的误差分解式，而不是只给最终曲线。
+  \item 至少一个 proof sketch，明确冻结变量与比较对象。
+  \item 至少一个反例或 witness query，说明结论的边界。
 \end{enumerate}
-
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 现代检索系统 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 延迟预算 类问题？请给出具体场景。
-
-  \item 如何把 BM25 与 lexical 统计 与 dense 相似度空间 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 写出一个你自己的 retrieval 误差分解，并说明每一项对应哪一层系统责任。
+  \item 给 hybrid 检索构造一个“召回更高但最终更差”的最小反例。
+  \item 设计一个 calibration proof sketch，说明你需要冻结哪些变量。
+  \item 给出三类 witness query，并解释它们分别诊断什么 failure mode。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{现代检索系统 的高级理解，不在于知道更多术语，而在于能把 BM25 与 lexical 统计、dense 相似度空间、融合与重排误差、延迟预算 与 评测口径 放进同一条证据链。}
+\keytakeaways{数学附录的职责不是把每章再讲一遍，而是提供记号、分解、证明骨架与反例，让 retrieval 的经验现象能被写成可检验的结构化论证。}
 
-\researchprompt{很有研究价值的问题，是融合分数校准是否可以被学习成 workload-aware 的可解释模块。}
+\researchprompt{值得继续做的一条线，是把混合检索里的 calibration margin 写成与 workload slice 直接相连的可解释稳定性指标。}

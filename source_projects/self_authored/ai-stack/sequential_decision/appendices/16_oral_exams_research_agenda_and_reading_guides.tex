@@ -1,97 +1,64 @@
 \chapter{附录：序列决策与系统控制的口试题库、研究议程与阅读指南}
 
-\chapterabstract{这一附录把本卷重写成可口试、可继续研究的知识树：核心问答、选题方向、阅读路径与研究判断力标准。}
+\chapterabstract{这一附录把本卷变成继续学习与继续研究的接口：哪些口试题真正能区分是否理解控制本质，未来三到五年的空位在哪里，不同背景读者应怎样安排阅读路径与 taste 训练。}
 
-\chapterroadmap{先给出口试题库；再整理未来三到五年的关键研究议程；最后提供按背景区分的阅读顺序。}
+\chapterroadmap{先给出口试题库；再收束未来研究议程；最后给出按背景划分的阅读梯子与 paper replication 训练法。}
 
 \decisionchapterfocus
 
-\section{问题定义与解释边界}
+\section{一组真正有区分度的口试题}
 
-研究 序列决策与系统控制 时，第一件事不是选模型，而是界定问题边界。很多系统争论其实只是把 决策 的不同层混在了一起：有人讨论候选质量，有人讨论成本，有人讨论最终任务完成。若不先拆层，后续每个指标都会变成含混口号。
+好的控制口试题不该只是 ``解释 Thompson sampling'' 或 ``写出 Bellman 方程''。更有区分度的问题是：为什么 logging support 决定你是否有资格做离线评估；如果 reward 升了但 risk 也升了，你先信哪本账；什么情况下一个 stopping problem 不该被包装成完整 RL；为什么 rollout gate 和 guardrail 本身也是控制设计的一部分。
 
+建议把口试题分三层：\textbf{概念层} 问对象和问题类型；\textbf{机制层} 问误差如何在 coverage、delay 和 risk 之间传播；\textbf{判断层} 问在预算和部署约束下先修什么。第三层最能区分会背术语还是会做研究。
 
-因此这一附录始终坚持一条原则：任何结论都要写清楚它落在 口试问答、研究议程 还是 阅读顺序 上。只有这样，团队才知道应该优先修哪一层。
-
-
-顶级课程的标准不是“说得多”，而是“责任边界清晰”。这也是为什么我们把诊断、数学、数据、runbook、课程项目和研究议程并列展开。
-
-
-\decisionlocalrecap
-
-\section{关键对象与测量面}
-
-在 序列决策与系统控制 里，最需要同时观察的测量面通常包括：口试问答、研究议程 与 阅读顺序。单看其中任一面都可能把系统带偏，因为真实收益往往沿整条链路传导。
-
-
-更进一步，还要把 负结果训练 与 政策审计 纳入同一张账本。否则一个局部改进可能只是把误差从上游转嫁到下游，或把成本从离线训练转嫁到在线推理。
-
-
-因此高质量实验必须至少包含 workload 切片、候选层指标、证据层指标、系统成本与故障可观测性这五类信息。
-
-
-\decisionlocalrecap
-
-\section{常见失效与因果误判}
-
-序列决策与系统控制 最常见的误判，是把 口试问答 的改善误读为整个系统的改善，或者把 负结果训练 的恶化掩盖在平均指标里。很多“新方法更好”的结论，换个 workload 切片立刻就会逆转。
-
-
-另一个高频问题是把数据课程、模型结构、服务预算和评测口径同时改掉。这样做在项目推进上也许很快，但在知识积累上几乎毫无价值，因为没人知道到底是什么起作用。
-
-
-本附录反复强调 runbook 思维，就是要逼迫读者把每次改动都写成一条可解释的因果链。
-
-
-\decisionlocalrecap
-
-\section{课程项目与研究写作要点}
-
-若把 序列决策与系统控制 变成课程项目，最重要的不是让学生复现更多 baseline，而是让他们学会写出一份“证据链完整”的报告：问题定义清楚，切片合理，对照独立，负结果诚实。
-
-
-研究写作上，建议始终把 口试问答、研究议程、阅读顺序 放在表格或图形里，而不要只在正文叙述中顺带提到。只有把这些中间层显式化，读者才能判断你的方法究竟改善了什么。
-
-
-优秀项目通常还能明确回答一个组织问题：若只能投入一周工程时间，最值得先修的环节是哪一个，为什么。
-
-
-\decisionlocalrecap
-
-\begin{designbox}[执行与训练清单]
-
+\begin{conceptbox}[六个值得保留的核心口试题]
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 为 序列决策与系统控制 任务写一页 workload card，列出核心切片、主要风险和不可比较的设置。
-
-  \item 至少保留一个最小完整对照，使你能独立观察 口试问答 与 研究议程 的变化。
-
-  \item 把 阅读顺序、负结果训练 与 政策审计 纳入实验日志，避免只在最终报告时事后补写。
-
-  \item 针对一个失败案例，写出 postmortem：它首先出现在哪里，如何沿链路传播，下一步应测什么。
-
+  \item 为什么 logging support 不足时，离线 uplift 不能直接拿来排策略？
+  \item 什么时候一个问题更像 contextual bandit，而不是完整 MDP？
+  \item 三本账里哪一本最容易在平均指标下被掩盖，为什么？
+  \item rollout 失败时，你如何区分 drift、support miss 与 unsafe exploration？
+  \item guardrail 应被看作部署补丁，还是控制合同的一部分？
+  \item 如果只能修一周系统，你先修 coverage、risk 还是 rollback path，为什么？
 \end{enumerate}
+\end{conceptbox}
 
+\section{未来三到五年的研究议程}
+
+这卷最值得继续追的议程大致有四类。第一类是 \textbf{coverage-aware control}：离线支持边界、slice-aware exploration、保守改进。第二类是 \textbf{risk-native decision systems}：把成本、伤害和 guardrail 直接写进决策合同，而不是做事后修补。第三类是 \textbf{control meets systems}：resource-aware routing、budgeted ANN control、service-level fallback。第四类是 \textbf{evaluation as deployment science}：把 OPE、shadow mode、guarded rollout 和 postmortem 做成一条闭环。
+
+真正有味道的议程，不是再加一个更复杂的 policy 网络，而是把 recurring failure mode 做成可测量、可复写、可部署的对象。
+
+\section{按背景划分的阅读路径}
+
+若读者偏统计/学习理论背景，建议先补 logging coverage、risk ledger 和 rollout discipline，再回来看更复杂的 policy 方法。若读者偏系统背景，建议先从 bandit 与 stopping 入手，建立问题类型与离线评估的最小语言。若读者偏 RL 背景，则最该优先修复的错觉往往是：并非所有线上问题都该被写成大而全的 MDP。
+
+阅读顺序不该只按章节号，而应按自己最常犯的错觉来排：先修错觉，再补知识。
+
+\section{Taste 训练与 paper replication}
+
+控制方向最有效的 taste 训练之一，是 ``paper replication with deployment disagreement''。不要只复现实验表，还要问：这篇论文的 claim 落在 coverage、policy、risk 还是 deployment gate 哪一层；如果 risk ledger 写全，它的结论还成立吗；若 rollout 失败，它需要怎样重写故事。
+
+\begin{designbox}[如何使用这一附录]
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先挑六个核心口试题，把答案压到三分钟内。
+  \item 从四类研究议程中选一个 recurring failure mode，写一页 proposal。
+  \item 按背景挑一条阅读梯子，优先修复自己最常见的控制错觉。
+  \item 每月做一次 deployment disagreement 式论文复盘，训练判断力。
+\end{enumerate}
 \end{designbox}
 
 \section*{深度题与课程作业}
 
 \begin{exercisebox}[Graduate-level prompts]
-
 \begin{enumerate}[leftmargin=2.2em]
-
-  \item 给出一个关于 序列决策与系统控制 的最小完整实验设计，并说明哪些变量必须冻结才能保证可归因。
-
-  \item 为什么只看平均指标会掩盖 负结果训练 类问题？请给出具体场景。
-
-  \item 如何把 口试问答 与 研究议程 的关系写成一个更可研究的问题，而不是经验描述？
-
-  \item 若你要把本附录内容变成研究论文，其核心表格和图应该如何组织？
-
+  \item 写一套控制口试题，并说明它们分别考概念、机制还是判断。
+  \item 从四类研究议程中选一条，写一份两页 proposal。
+  \item 为统计背景与系统背景读者各设计一条四周 reading ladder。
+  \item 选一篇控制论文，按 deployment disagreement 的格式写出复盘。
 \end{enumerate}
-
 \end{exercisebox}
 
-\keytakeaways{序列决策与系统控制 的高级理解，不在于知道更多术语，而在于能把 口试问答、研究议程、阅读顺序、负结果训练 与 政策审计 放进同一条证据链。}
+\keytakeaways{这份附录真正要交付的，不是更多控制名词，而是继续学习和继续研究的接口：口试题负责检验你是否真正理解问题类型，研究议程负责指出空位，阅读梯子负责减少盲修。}
 
-\researchprompt{长期方向是把口试、政策审计与选题建议整合成 sequential decision tutor。}
+\researchprompt{一个很有潜力的方向，是把 oral exam bank、failure trace 和 rollout postmortem 连成 sequential decision mentor system，训练真正的部署判断力。}
