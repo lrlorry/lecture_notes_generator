@@ -12,7 +12,7 @@ origin:
     A self-authored multi-volume manuscript on research methodology, evidence,
     framing, and academic writing. The canonical content currently lives in
     `evidence_and_evaluation.tex` and
-    `problem_framing_and_writing.tex`; the top-level `main.tex` now acts as a
+    `problem_framing_and_writing.tex`; the project-level `README.md` now acts as a
     navigational hub that points readers and scripts toward the two canonical
     build targets without pretending to be the manuscript itself.
   provenance_risk: low
@@ -20,7 +20,7 @@ origin:
     This project is internally authored and text-heavy. Provenance work should
     focus on keeping later imported citations, templates, or examples distinct
     from the original prose voice and argument structure. The top-level
-    `main.tex` is now a documentation-style hub rather than a misleading stub.
+    `README.md` is now a documentation-style hub rather than a misleading stub.
 upstream_materials:
   tracking_state: no_external_upstream
   items: []
@@ -59,11 +59,11 @@ usage_boundary:
     - Keep the distinction between original guidance and later imported paper examples explicit when curating reusable sections.
   required_when_reused:
     - Reference the volume and chapter of origin when extracting style samples or reusable passages.
-    - Treat the top-level `main.tex` as a navigational hub; canonical content decisions should still resolve to the two volume entrypoints.
+    - Treat the project-level `README.md` as a navigational hub; canonical content decisions should still resolve to the two volume entrypoints.
 source_evidence:
-  - file: source_projects/self_authored/research-craft/main.tex
-    lines: "1-34"
-    reason: "Shows that the top-level main file now documents the canonical build targets instead of acting as a misleading stub."
+  - file: source_projects/self_authored/research-craft/README.md
+    lines: "1-25"
+    reason: "Shows that the project-level hub now documents the canonical build targets instead of acting as a misleading standalone manuscript."
   - file: source_projects/self_authored/research-craft/evidence_and_evaluation.tex
     lines: "10-42"
     reason: "Shows the evidence-chain-focused prose, chapter lineup, and text-heavy training-manual style of Volume 7."
@@ -80,5 +80,5 @@ notes: >
   healthy, but the current content is better as a prose-and-framing source than
   as a fully mature technical manuscript, so future reuse should emphasize
   openings, transitions, and rhetorical discipline rather than raw topic depth.
-  The repo-level entrypoint ambiguity has been reduced by turning `main.tex`
-  into a canonical hub document.
+  The repo-level entrypoint ambiguity has been reduced by moving the navigation
+  hub into `README.md`.

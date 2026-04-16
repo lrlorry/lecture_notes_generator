@@ -13,18 +13,23 @@ Review board: phase1_inventory_core
 - notation_decisions_for_math_heavy_projects
 
 ## Canonical Entrypoints
-- source_projects/self_authored/hd-foundations/main.tex
-- source_projects/self_authored/hd-foundations/main_detailed.tex
+- source_projects/self_authored/hd-foundations/hd_foundations.tex
+- source_projects/self_authored/hd-foundations/hd_foundations_companion.tex
 
 ## Reusable Sections
+- source_projects/self_authored/hd-foundations/detailed_tex/04b_bridge_modern_ml_retrieval_ann_detailed.tex - High structural density with 6 sections, 14 theorem-like blocks, and 313 lines.
 - source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex - High structural density with 6 sections, 0 theorem-like blocks, and 314 lines.
 - source_projects/self_authored/hd-foundations/detailed_tex/00_preliminaries.tex - High structural density with 1 sections, 7 theorem-like blocks, and 151 lines.
-- source_projects/self_authored/hd-foundations/main_detailed.tex - High structural density with 1 sections, 4 theorem-like blocks, and 129 lines.
-- source_projects/self_authored/hd-foundations/main.tex - High structural density with 1 sections, 4 theorem-like blocks, and 125 lines.
-- source_projects/self_authored/hd-foundations/detailed_tex/07_information_limits_detailed.tex - High structural density with 1 sections, 3 theorem-like blocks, and 311 lines.
+- source_projects/self_authored/hd-foundations/hd_foundations_companion.tex - High structural density with 1 sections, 4 theorem-like blocks, and 132 lines.
+- source_projects/self_authored/hd-foundations/hd_foundations.tex - High structural density with 1 sections, 4 theorem-like blocks, and 125 lines.
 
 ## Detected Heading Skeleton
-- [section] 预备基础：高维理论反复调用的四块地基
+- [section] 导航层：如何使用这本长讲义
+- [subsection] 为什么 detailed 版必须先给一张覆盖地图
+- [subsection] 主线版与 detailed 版的对应表
+- [subsection] 怎样决定什么时候从主稿切到 companion
+- [subsection] Detailed 版真正该承担的四种增厚
+- [section] 预备基础与世界观：为什么高维理论值得系统学
 - [subsection] 为什么 detailed manual 仍要从预备基础开始
 - [subsection] 线性代数：方向、投影、谱与条件数
 - [subsection] 概率基础：从均值世界转向尾部世界
@@ -56,11 +61,6 @@ Review board: phase1_inventory_core
 - [subsection] 下界与误配：为什么“保距”必须先匹配对象复杂度
 - [subsection] 旗舰证明：从高斯保距到稀疏向量的 RIP，为什么会多出 $s\log(p/s)$
 - [subsection] Approximate matrix multiplication：sketching 为什么能保住最小二乘目标
-- [section] 高维统计：参数多于样本时，靠什么重新变得可恢复
-- [subsection] 全局强凸为何失效，以及 Restricted 条件如何解决问题
-- [subsection] 从 Lasso 最优性到锥条件：误差约束的来源
-- [subsection] RE、RSC、Compatibility：三个条件的边界
-- [subsection] Decomposability：从稀疏到一般低复杂度结构的统一框架
-- [subsection] 把统一骨架落到 sparse logistic regression
-- [subsection] 支持恢复不是误差恢复：beta-min 与 irrepresentable condition 的位置
-- [subsection] 从估计到推断：de-biased / de-sparsified Lasso 为什么能重新获得近似正态性
+- [section] 从 Ambient Dimension 到 Task-Relevant Complexity：为什么任务难度不是坐标数
+- [subsection] 为什么这条桥在 detailed 版里必须补厚
+- [subsection] 把任务相关复杂度写成一个对象

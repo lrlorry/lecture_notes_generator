@@ -82,7 +82,7 @@
   },
   "analysis": {
     "strengths": [
-      "Substantial manuscript surface already exists (137 tex files).",
+      "Substantial manuscript surface already exists (136 tex files).",
       "The project already contains strong theorem/definition scaffolding.",
       "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
       "Metadata already marks the project as a plausible house-style candidate."
@@ -90,24 +90,24 @@
     "weaknesses": [],
     "reusable_sections": [
       {
-        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/finalpush/28_project_blueprints.tex",
+        "file": "source_projects/self_authored/ai-stack/sequential_decision/finalpush/30_annotated_negative_results.tex",
         "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
       },
       {
-        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/finalpush/30_annotated_negative_results.tex",
-        "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/20_case_seminars_and_postmortems.tex",
+        "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
       },
       {
-        "file": "source_projects/self_authored/ai-stack/modern_retrieval/finalpush/28_project_blueprints.tex",
-        "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/24_field_manual.tex",
+        "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
       },
       {
-        "file": "source_projects/self_authored/ai-stack/modern_retrieval/finalpush/30_annotated_negative_results.tex",
-        "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+        "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/20_case_seminars_and_postmortems.tex",
+        "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
       },
       {
-        "file": "source_projects/self_authored/ai-stack/representation_geometry/finalpush/28_project_blueprints.tex",
-        "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+        "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/24_field_manual.tex",
+        "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
       }
     ],
     "reusable_derivations": [

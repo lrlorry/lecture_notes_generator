@@ -150,8 +150,8 @@ projects:
     root_path: source_projects/self_authored/hd-foundations
     project_meta_file: source_projects/self_authored/hd-foundations/project_meta.yaml
     canonical_entrypoints:
-      - source_projects/self_authored/hd-foundations/main.tex
-      - source_projects/self_authored/hd-foundations/main_detailed.tex
+      - source_projects/self_authored/hd-foundations/hd_foundations.tex
+      - source_projects/self_authored/hd-foundations/hd_foundations_companion.tex
     artifact_roots:
       manuscript_root: source_projects/self_authored/hd-foundations
       compact_tex: source_projects/self_authored/hd-foundations/tex
@@ -196,7 +196,7 @@ projects:
     root_path: source_projects/self_authored/retrieval-systems
     project_meta_file: source_projects/self_authored/retrieval-systems/project_meta.yaml
     canonical_entrypoints:
-      - source_projects/self_authored/retrieval-systems/main.tex
+      - source_projects/self_authored/retrieval-systems/retrieval_systems.tex
     artifact_roots:
       manuscript_root: source_projects/self_authored/retrieval-systems
       chapter_root: source_projects/self_authored/retrieval-systems/tex
@@ -311,7 +311,7 @@ projects:
     current_state:
       manuscript_present: true
       canonical_content_in_volumes: true
-      top_level_main_is_navigation_hub: true
+      top_level_navigation_hub_present: true
     editorial_role:
       primary_function:
         - prose_style_source

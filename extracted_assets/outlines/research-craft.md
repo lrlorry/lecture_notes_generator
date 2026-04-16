@@ -18,10 +18,10 @@ Review board: phase1_inventory_core
 
 ## Reusable Sections
 - source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex - High structural density with 25 sections, 3 theorem-like blocks, and 176 lines.
-- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex - High structural density with 20 sections, 0 theorem-like blocks, and 204 lines.
 - source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch06_uncertainty_bootstrap.tex - High structural density with 20 sections, 0 theorem-like blocks, and 170 lines.
-- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex - High structural density with 20 sections, 0 theorem-like blocks, and 167 lines.
 - source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch08_systems_measurement.tex - High structural density with 20 sections, 0 theorem-like blocks, and 149 lines.
+- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch04_ablation_interventions.tex - High structural density with 19 sections, 0 theorem-like blocks, and 173 lines.
+- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex - High structural density with 18 sections, 0 theorem-like blocks, and 203 lines.
 
 ## Detected Heading Skeleton
 - [chapter] 从问题到证据：一条可执行的实验工作台

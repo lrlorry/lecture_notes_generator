@@ -373,13 +373,17 @@
       },
       "analysis": {
         "strengths": [
-          "Substantial manuscript surface already exists (31 tex files).",
+          "Substantial manuscript surface already exists (34 tex files).",
           "The project already contains strong theorem/definition scaffolding.",
           "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
           "Metadata already marks the project as a plausible house-style candidate."
         ],
         "weaknesses": [],
         "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/hd-foundations/detailed_tex/04b_bridge_modern_ml_retrieval_ann_detailed.tex",
+            "reason": "High structural density with 6 sections, 14 theorem-like blocks, and 313 lines."
+          },
           {
             "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
             "reason": "High structural density with 6 sections, 0 theorem-like blocks, and 314 lines."
@@ -389,16 +393,12 @@
             "reason": "High structural density with 1 sections, 7 theorem-like blocks, and 151 lines."
           },
           {
-            "file": "source_projects/self_authored/hd-foundations/main_detailed.tex",
-            "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 129 lines."
+            "file": "source_projects/self_authored/hd-foundations/hd_foundations_companion.tex",
+            "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 132 lines."
           },
           {
-            "file": "source_projects/self_authored/hd-foundations/main.tex",
+            "file": "source_projects/self_authored/hd-foundations/hd_foundations.tex",
             "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 125 lines."
-          },
-          {
-            "file": "source_projects/self_authored/hd-foundations/detailed_tex/07_information_limits_detailed.tex",
-            "reason": "High structural density with 1 sections, 3 theorem-like blocks, and 311 lines."
           }
         ],
         "reusable_derivations": [
@@ -425,23 +425,23 @@
         ],
         "reusable_examples": [
           {
-            "file": "source_projects/self_authored/hd-foundations/main.tex",
+            "file": "source_projects/self_authored/hd-foundations/detailed_tex/00_navigation_detailed.tex",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
-            "file": "source_projects/self_authored/hd-foundations/main_detailed.tex",
+            "file": "source_projects/self_authored/hd-foundations/detailed_tex/04b_bridge_modern_ml_retrieval_ann_detailed.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/hd_foundations.tex",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/hd-foundations/hd_foundations_companion.tex",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
-            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
-          },
-          {
-            "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
-            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
-          },
-          {
-            "file": "source_projects/self_authored/hd-foundations/tex/06_statistics.tex",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           }
         ],
@@ -551,11 +551,11 @@
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/19_cross_engine_atlas.tex",
-            "reason": "High structural density with 10 sections, 0 theorem-like blocks, and 120 lines."
+            "reason": "High structural density with 10 sections, 0 theorem-like blocks, and 118 lines."
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex",
-            "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 630 lines."
+            "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 362 lines."
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/10f_workloads_evaluation.tex",
@@ -688,7 +688,7 @@
       },
       "analysis": {
         "strengths": [
-          "Substantial manuscript surface already exists (137 tex files).",
+          "Substantial manuscript surface already exists (136 tex files).",
           "The project already contains strong theorem/definition scaffolding.",
           "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
           "Metadata already marks the project as a plausible house-style candidate."
@@ -696,24 +696,24 @@
         "weaknesses": [],
         "reusable_sections": [
           {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/finalpush/28_project_blueprints.tex",
+            "file": "source_projects/self_authored/ai-stack/sequential_decision/finalpush/30_annotated_negative_results.tex",
             "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/finalpush/30_annotated_negative_results.tex",
-            "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/20_case_seminars_and_postmortems.tex",
+            "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/modern_retrieval/finalpush/28_project_blueprints.tex",
-            "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/24_field_manual.tex",
+            "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/modern_retrieval/finalpush/30_annotated_negative_results.tex",
-            "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+            "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/20_case_seminars_and_postmortems.tex",
+            "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/representation_geometry/finalpush/28_project_blueprints.tex",
-            "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
+            "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/24_field_manual.tex",
+            "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
           }
         ],
         "reusable_derivations": [
@@ -846,20 +846,20 @@
             "reason": "High structural density with 25 sections, 3 theorem-like blocks, and 176 lines."
           },
           {
-            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex",
-            "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 204 lines."
-          },
-          {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch06_uncertainty_bootstrap.tex",
             "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 170 lines."
           },
           {
-            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
-            "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 167 lines."
-          },
-          {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch08_systems_measurement.tex",
             "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 149 lines."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch04_ablation_interventions.tex",
+            "reason": "High structural density with 19 sections, 0 theorem-like blocks, and 173 lines."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex",
+            "reason": "High structural density with 18 sections, 0 theorem-like blocks, and 203 lines."
           }
         ],
         "reusable_derivations": [],
@@ -1397,28 +1397,28 @@
             "excerpt_preview": "\\begin{definition}[Cross-stage budget] 若一个系统把同一份端到端目标同时分配给 retrieval、rerank、packing、generation 与 coordination 等多个阶段，并要求任何局部优化都必须在这份共享预算下解释自己的价值，我们称它遵守 \\emph{..."
           },
           {
-            "file": "source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex",
-            "lines": "182-182",
+            "file": "source_projects/self_authored/retrieval-systems/tex/10b_llm_serving.tex",
+            "lines": "62-66",
             "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
-            "excerpt_preview": "因此它比图索引更容易吃到 SIMD、batching、LUT 复用、prefetch 和 GPU coalescing 的好处，但 nprobe 拉高后也会迅速进入带宽受限区。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad s..."
+            "excerpt_preview": "记 \\[ T_{\\mathrm{serve}} = T_{\\mathrm{queue}} + T_{\\mathrm{prefill}} + N_{\\mathrm{decode}} \\cdot T_{\\mathrm{step}} + T_{\\mathrm{copy}} + T_{\\mathrm{sched}}, \\..."
           },
           {
-            "file": "source_projects/self_authored/retrieval-systems/tex/01_cpu.tex",
-            "lines": "250-250",
+            "file": "source_projects/self_authored/retrieval-systems/tex/10c_rag_pipeline.tex",
+            "lines": "31-37",
             "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
-            "excerpt_preview": "ANN 索引常常很大，构建、加载、查询线程又可能由调度器自由迁移。如果数据落在 socket A，线程跑在 socket B，remote DRAM 比例就会直接拉高。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad specu..."
+            "excerpt_preview": "把候选送进最终 prompt，不是简单的截断。系统上至少有三件事同时发生： \\begin{itemize} \\item 候选要去重、去冗余、按来源和证据组织； \\item 片段之间需要决定顺序，以减少生成阶段的注意力浪费； \\item token 预算有限，任何多放一个 chunk，都是对其他证据的机会成本。 \\..."
           },
           {
-            "file": "source_projects/self_authored/retrieval-systems/tex/05_storage.tex",
-            "lines": "386-386",
-            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
-            "excerpt_preview": "ANN 的磁盘访问若想真正榨出 NVMe，必须理解 queue depth、submission/completion queue、block size 和请求合并。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad specul..."
+            "file": "source_projects/self_authored/retrieval-systems/tex/01_overview.tex",
+            "lines": "21-23",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{example}[为什么同一个 HNSW 参数在两台机器上表现不同] 设两台机器上的 HNSW 都用同样的 \\texttt{M} 和 \\texttt{efSearch}。若一台机器内存局部性更好、NUMA 干扰更低、线程绑核更稳，那么“同一个算法参数”实际对应的是不同的执行路径条件。只看算法描述会以..."
           },
           {
-            "file": "source_projects/self_authored/retrieval-systems/tex/09_perf_models.tex",
-            "lines": "182-182",
+            "file": "source_projects/self_authored/retrieval-systems/tex/10d_batching_scheduling.tex",
+            "lines": "27-33",
             "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
-            "excerpt_preview": "在 ANN 中，它可能提升 SIMD/GPU 利用率、改善预取、共享 centroid/LUT/graph hot nodes，但也可能拉高单 query 延迟。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculat..."
+            "excerpt_preview": "例如： \\begin{itemize} \\item retrieval 的 burst 可能抢走 GPU 上原本属于 rerank 的时间片； \\item 某个长上下文生成请求会挤占大量 KV cache，拖慢同卡上的短请求； \\item 后台索引构建或 compaction 会污染 page cache，反噬线..."
           }
         ],
         "anti_patterns": [
@@ -1663,38 +1663,38 @@
             "lines": "80-88",
             "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.",
             "excerpt_preview": "\\begin{definition}[Figure program contract] 若作者在正文成稿前，已经能为每一张主图明确写出“它负责哪一层证据、最关键观察是什么、以及它最终支撑哪条 claim”，我们称这篇稿子具备 \\emph{figure program contract}。它的价值不在于增加图的数量..."
-          },
-          {
-            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex",
-            "lines": "163-170",
-            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Fits the project's framing-oriented editorial role.",
-            "excerpt_preview": "\\section{配对、分层与匹配：处理 query-level 混杂的三件套} 在 retrieval、ANN、ranking、serving 研究中，最危险的混杂往往不是宏观环境差异，而是\\term{query mix} 变化。若方法 A 恰好在较容易的 query 批次上评测，而方法 B 在较难的批次上评测..."
           }
         ],
         "anti_patterns": [
           {
-            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
-            "lines": "130-137",
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+            "lines": "17-19",
             "reason": "Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.",
-            "excerpt_preview": "一个实用框架是把变化轴分成四类： \\begin{enumerate} \\item \\term{problem axes}：数据分布、query 难度、目标质量、过滤强度； \\item \\term{resource axes}：内存、时间、算力、带宽； \\item \\term{implementation axes..."
-          },
-          {
-            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex",
-            "lines": "186-193",
-            "reason": "Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.",
-            "excerpt_preview": "\\section{控制不是越多越好，而是越对越好} 许多初学者在意识到混杂后，会走向另一个极端：试图控制一切。结果往往是： \\begin{enumerate} \\item 协议过于僵硬，外部效度被掐死； \\item 中介量被错误固定，反而洗掉真实效应； \\item 分析复杂度大幅上升，却没有提高关键主张的可信度。..."
+            "excerpt_preview": "\\begin{definition}[Benchmark contract] 若一个 benchmark 明确说明了自己覆盖的 regime、评价的目标、忽略的成本与不适合支撑的外推，我们说这个 benchmark 的 \\emph{contract} 是清楚的。benchmark 出问题时，很多时候不是数据本身错..."
           },
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
-            "lines": "113-120",
+            "lines": "57-64",
             "reason": "Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.",
-            "excerpt_preview": "\\section{离线--在线断裂通常来自三个缺口} Offline/online gap 往往不是一句“分布变了”就能解释。更具体地，它通常来自三类缺口： \\begin{enumerate} \\item \\term{目标缺口}：离线指标与在线业务目标不一致； \\item \\term{交互缺口}：用户反馈会改变未..."
+            "excerpt_preview": "\\section{Offline win 不能直接翻译成 online value} offline 和 online 之间通常有三类缺口： \\begin{enumerate} \\item \\term{目标缺口}：离线指标与真实业务目标不完全一致； \\item \\term{交互缺口}：用户反馈会反过来改变未来数据..."
           },
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch14_casebook_failures.tex",
             "lines": "66-73",
             "reason": "Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.",
             "excerpt_preview": "\\section{一份 casebook 阅读方法} 阅读 failure casebook 时，不要只把它当成“别人犯过的错”。更有价值的用法是每读完一个案例就问自己三件事： \\begin{enumerate} \\item 我的当前项目里有没有同类征兆； \\item 若 reviewer 用一句话指出这个问题，..."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex",
+            "lines": "148-155",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\section{因果语言的梯度：从相关、到干预、到机制归因} 研究写作里最常见的错误之一，是把不同强度的因果语言混在一起。严格来说，至少应区分三层： \\begin{enumerate} \\item \\term{相关层}：$X$ 与 $Y$ 同时变化； \\item \\term{干预层}：改变 $X$ 会使 $Y$..."
+          },
+          {
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch08_systems_measurement.tex",
+            "lines": "126-133",
+            "reason": "Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.",
+            "excerpt_preview": "\\section{profile triangulation：不要只用一种量解释系统现象} 系统机制解释最危险的地方，在于作者拿单一指标讲完整故事。例如仅用端到端 latency 解释 cache locality，仅用 CPU util 解释 scalability，仅用 miss ratio 解释 throu..."
           }
         ]
       }

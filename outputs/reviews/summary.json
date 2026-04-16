@@ -962,11 +962,18 @@
     "role_reviews": [
       {
         "reviewer_role_id": "chief_editor",
-        "summary": "chief_editor found no strong blocking issue in Research Craft during this heuristic pass.",
-        "findings": [],
-        "residual_risks": [
-          "No high-confidence role-specific finding was triggered by the current heuristic pass."
-        ]
+        "summary": "chief_editor flags Research Craft with a top finding at severity medium.",
+        "findings": [
+          {
+            "severity": "medium",
+            "title": "Transferable style signal is thinner than the manuscript surface suggests",
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+            "line_hint": "17-19",
+            "rationale": "The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.",
+            "recommended_fix": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns."
+          }
+        ],
+        "residual_risks": []
       },
       {
         "reviewer_role_id": "theorem_referee",
@@ -978,11 +985,18 @@
       },
       {
         "reviewer_role_id": "pedagogy_reviewer",
-        "summary": "pedagogy_reviewer found no strong blocking issue in Research Craft during this heuristic pass.",
-        "findings": [],
-        "residual_risks": [
-          "No high-confidence role-specific finding was triggered by the current heuristic pass."
-        ]
+        "summary": "pedagogy_reviewer flags Research Craft with a top finding at severity medium.",
+        "findings": [
+          {
+            "severity": "medium",
+            "title": "Too few passages currently model top-tier explanatory rhythm",
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+            "line_hint": "17-19",
+            "rationale": "The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.",
+            "recommended_fix": "Promote a few gold-standard explanatory sections and use them as local models during revision."
+          }
+        ],
+        "residual_risks": []
       },
       {
         "reviewer_role_id": "notation_guardian",
@@ -1015,8 +1029,8 @@
           {
             "severity": "medium",
             "title": "House-style sample pool is still too noisy",
-            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
-            "line_hint": "130-137",
+            "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+            "line_hint": "17-19",
             "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
             "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer."
           }
@@ -1036,11 +1050,29 @@
       {
         "severity": "medium",
         "title": "House-style sample pool is still too noisy",
-        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
-        "line_hint": "130-137",
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+        "line_hint": "17-19",
         "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
         "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
         "reviewer_role_id": "style_guardian"
+      },
+      {
+        "severity": "medium",
+        "title": "Too few passages currently model top-tier explanatory rhythm",
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+        "line_hint": "17-19",
+        "rationale": "The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.",
+        "recommended_fix": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
+        "reviewer_role_id": "pedagogy_reviewer"
+      },
+      {
+        "severity": "medium",
+        "title": "Transferable style signal is thinner than the manuscript surface suggests",
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+        "line_hint": "17-19",
+        "rationale": "The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.",
+        "recommended_fix": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
+        "reviewer_role_id": "chief_editor"
       }
     ]
   }

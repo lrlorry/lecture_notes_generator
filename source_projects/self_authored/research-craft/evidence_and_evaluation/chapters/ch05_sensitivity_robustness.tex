@@ -1,167 +1,127 @@
-
 \chapter{敏感性、鲁棒性与跨 Regime 证据}
 
-\section{平均有效，不代表研究结论稳定}
-一个方法在几个设置下表现不错，并不能自动说明它稳定。研究中最值得重视的问题是：\term{结论是否对关键环境变量敏感}。如果结论只在一个很窄的窗口成立，那么它仍然可能很有价值，但前提是你能准确写出这个窗口，而不是把偶然有效包装成普遍有效。
-
-\section{什么叫 regime}
-在实验设计中，regime 不是“多跑几个数据集”那么简单。一个 regime 是由若干结构变量共同定义的区域，例如：
-\begin{itemize}
-  \item 数据规模大或小；
-  \item 选择性高或低；
-  \item 查询 easy 或 hard；
-  \item 预算紧或松；
-  \item 硬件受限于算力、内存还是 I/O；
-  \item 分布稳定还是存在明显 drift。
-\end{itemize}
-真正的鲁棒性分析，不是数据集个数多，而是你是否覆盖了决定结论命运的 regime 轴。
-
-\section{敏感性分析要回答什么}
-敏感性分析的核心问题是：当一个关键变量轻微变化时，结论会怎样变化。这里的关键不是“有没有变化”，而是变化的\term{斜率、转折点与排序稳定性}。
-
-例如：
-\begin{itemize}
-  \item 当预算从 16 增加到 64 时，方法收益是线性消失还是出现阈值；
-  \item 当过滤选择性从 1\% 变到 20\% 时，默认策略失效边界是否移动；
-  \item 当 batch size 增大时，系统瓶颈是否从计算转向带宽。
-\end{itemize}
-这些问题比“参数从 1 调到 5，效果都还不错”要深得多。
-
-\section{鲁棒性不是“到处都赢”}
-很多学生以为鲁棒性的意思是：在所有数据集、所有设定下都比别人强。其实不是。鲁棒性真正关心的是：
-\begin{enumerate}
-  \item 你的结论是否跨关键环境变量保持方向一致；
-  \item 若不一致，失效边界是否可解释；
-  \item 排名是否稳定，还是一换 setting 就完全翻盘。
-\end{enumerate}
-因此，一个专业的鲁棒性结论可能是：
-\begin{quote}
-该方法在中高选择性且预算受限的 regime 中稳定优于默认策略；在预算宽松条件下收益迅速收缩，表明其主要价值在于节约搜索浪费而非提高最终上限。
-\end{quote}
-这就是有边界的鲁棒性，而不是含糊的“整体稳定”。
-
-\section{跨 regime 图表设计}
-最有力量的图往往不是单一主表，而是能把 regime 结构显出来的图：
-\begin{itemize}
-  \item phase diagram：横轴一个环境变量，纵轴另一个环境变量，颜色表示收益或失败率；
-  \item sensitivity curve：展示指标对预算、选择性、噪声、规模的响应；
-  \item worst-decile plot：只看最差十分位，暴露 tail behavior；
-  \item ranking stability chart：方法排名随环境变化的稳定程度。
-\end{itemize}
-这些图表的意义在于：它们不只告诉读者“谁赢”，而是告诉读者“什么时候赢、为什么赢、什么时候不再赢”。
+\section{平均有效，不代表结论稳定}
+一个方法在几个 setting 下都不错，并不自动说明结论稳健。研究里真正值得问的是：\term{结论是否只活在一个窄窗口里}。如果是，那么这篇工作仍然可能有价值，但价值来自你能否把窗口边界写清楚，而不是把局部成立的话包装成普遍规律。
 
 \begin{keyidea}
-跨 regime 结果最值得写的不是平均收益，而是\term{边界位置}、\term{斜率变化}、\term{排名翻转}与\term{最坏分位行为}。这些都是方法本质的外显。
+敏感性与鲁棒性分析的目标，不是替主结果多补几张曲线，而是回答一句更难的话：\term{这项主张到底在什么范围内站得住。}
 \end{keyidea}
 
-\section{Sensitivity 与 robustness 的区别}
-二者容易混淆，但并不相同。
+\section{先把 regime 讲清楚}
+在实验设计里，regime 不是“多跑几个数据集”，而是由若干结构变量共同定义的一块工作区域。最常见的变化轴包括：
 \begin{itemize}
-  \item 敏感性关心局部变化：变量轻微变化，结论会不会大幅跳动；
-  \item 鲁棒性关心范围稳定：跨一段更广的环境，结论是否还能维持。
+  \item 数据轴：规模、密度、偏斜、label 稀疏度、domain shift；
+  \item query 轴：easy / hard、过滤选择性、目标质量、上下文长度；
+  \item 资源轴：预算紧或松、内存受限、I/O 受限、并发高或低；
+  \item 环境轴：硬件、库版本、部署方式、batching 与调度策略。
 \end{itemize}
-一个方法可以对小扰动很敏感，却在宏观范围仍保有优势；也可以对小扰动稳定，但一换工作负载就完全失效。论文中应把这两种分析分开写。
+鲁棒性分析真正想覆盖的，不是数据集数量，而是这些决定结论命运的变化轴。
 
-\section{不要把“多数据集”误当鲁棒性}
-多数据集当然重要，但若这些数据集都落在同一 regime，其实没有提供太多结构信息。比如三个大规模但都高密度、低噪声、低选择性的图数据集，不能代表你对更广环境的理解。真正好的 benchmark 套件，应刻意覆盖不同的结构轴，而非只追求数量。
+\section{Sensitivity 和 robustness 不是一回事}
+\term{Sensitivity} 关心局部扰动：某个关键变量轻微变化时，结论会不会突然跳动。  
+\term{Robustness} 关心范围稳定：跨一段更广的环境，结论是否还能保持方向一致。
 
-\section{报告失败边界比报告平均收益更有价值}
-在成熟研究中，最有信息量的句子常常不是“我们平均提升 7.3\%”，而是：
-\begin{quote}
-当过滤选择性高于某阈值且预算宽松时，方法优势消失；当查询进入局部高维、长尾区域时，收益波动明显增大。
-\end{quote}
-这类表述之所以强，是因为它们帮助社区判断该方法适用在何处，也为后续工作提供了真正的问题入口。
-
-\section{本章小结}
-鲁棒性分析不是礼貌性附加实验，而是研究价值的重要组成部分。真正好的实验不会满足于“平均上赢了多少”，而会进一步问：这个结论在什么环境下成立；对哪些变量敏感；边界在哪里；最差样本会怎样；是否存在排名翻转。懂得写这些的人，才真正掌握了研究的结构感。
-
-\section{敏感性不是参数分析，鲁棒性不是多跑几个数据集}
-很多论文把 sensitivity analysis 写成“把一个参数从 8 调到 128”，把 robustness 写成“换三个数据集还行”。这远远不够。敏感性真正问的是：\term{结论对什么最脆弱}；鲁棒性真正问的是：\term{当世界偏离你最舒服的设置时，结论还能站多稳}。
-
-\subsection{local sensitivity 与 regime robustness}
-local sensitivity 关心小幅扰动，比如阈值从 0.1 到 0.2；regime robustness 关心整个工作区域切换，比如从均匀 workload 到 Zipf workload，从低选择性到高选择性，从单机空载到高并发。后者通常比前者更有研究价值，因为 failure boundary 多半发生在 regime 切换处。
-
-\section{画曲面，不只画点}
-若一个结论高度依赖两个以上变量，最好的方式不是挑几个代表点，而是尽量让读者看到\term{相图}或\term{热图}。例如在 filtered ANN 中，selectivity 与 target recall 常常共同决定最优 plan；若只报固定 recall 下的结果，读者根本看不到边界如何移动。
-
-\section{最坏十分位与 tail-aware robustness}
-平均值对 robustness 非常迟钝。真正有价值的鲁棒性分析，往往要看最坏十分位、最坏百分位、tail latency、tail regret、最坏 query cluster。研究上越来越重要的一点是：\term{一个方法可以在平均上很好，却在关键尾部完全失守}。而尾部失败恰恰常常更接近真实部署痛点。
+因此，一篇论文最少应分别回答两件事：
+\begin{enumerate}
+  \item 当变量微调时，收益曲线的\term{斜率}、\term{转折点}与\term{排序稳定性}如何变化；
+  \item 当工作区域切换时，主张是否还能成立，还是已经越过失效边界。
+\end{enumerate}
 
 \begin{warningbox}
-只要你的方法带有“query-aware”“adaptive”“planner”“controller”这类词，就更不该只报平均值。因为这些方法的承诺，本来就是减少坏情况和不必要浪费。
+把 sensitivity analysis 写成“把参数从 8 调到 128”，把 robustness 写成“换三个数据集还行”，通常都不够。前者常常没有抓住真正脆弱的变量，后者则可能只是重复测了同一种 regime。
 \end{warningbox}
 
-\section{跨引擎与跨实现鲁棒性}
-在现代检索与向量数据库研究里，只在一个 engine 上成功，越来越难被视为充分证据。因为很多现象并不是算法本身，而是某个实现、某个 execution policy、某个 memory layout 的产物。若你的主张带有一般性，就应该尽量跨引擎、跨实现、跨版本检查它。
+\section{真正有信息量的，不是平均收益，而是边界}
+成熟研究里最值钱的句子常常不是“平均提升 7.3\%”，而是：
+\begin{quote}
+该方法在中高选择性且预算受限的 regime 中稳定优于默认策略；当预算宽松或 query 进入局部高维长尾区后，收益迅速收缩。
+\end{quote}
+这样的句子比平均值更有价值，因为它同时交代了：
+\begin{itemize}
+  \item 结论在什么条件下成立；
+  \item 哪个变量在真正控制收益；
+  \item 越过哪条边界后，方法开始失效。
+\end{itemize}
 
-\section{把 robustness 写成 boundary}
-高级写法不是“我们的方法很 robust”，而是“我们的方法在什么边界内 robust，越过哪条边界开始退化”。边界写法有两个优势：第一，更真实；第二，更有知识含量。社区更需要知道何时会失效，而不是再听一遍“总体表现不错”。
+\section{鲁棒性图表要让边界看得见}
+最有力量的图往往不是单一主表，而是能显出 regime 结构的图：
+\begin{itemize}
+  \item \term{phase diagram}：横纵轴各放一个环境变量，颜色表示收益、失败率或最佳策略；
+  \item \term{sensitivity curve}：展示指标对预算、选择性、噪声、规模的响应；
+  \item \term{ranking stability chart}：展示不同方法排名何时翻转；
+  \item \term{worst-decile plot}：只看最差十分位或高分位 tail，暴露平均值掩盖的失败。
+\end{itemize}
+这些图的作用不是“图更漂亮”，而是帮助读者回答“什么时候赢、为什么赢、什么时候不再赢”。
 
-\begin{exercisebox}
-请把你最重要的一个主张改写成 boundary 句式，例如：在什么数据规模、什么 selectivity、什么负载、什么目标质量区间内成立；超出后最先崩掉的是哪一个指标。
-\end{exercisebox}
+\section{最坏分位往往比平均值更接近真实风险}
+平均值对 robustness 很迟钝。尤其当方法带有 query-aware、adaptive、planner 或 controller 这类承诺时，真正该看的往往是：
+\begin{itemize}
+  \item 最坏十分位或最坏百分位；
+  \item tail latency / tail regret；
+  \item failure-prone query cluster；
+  \item ranking collapse 是否首先发生在长尾区域。
+\end{itemize}
 
+\begin{warningbox}
+如果一个方法声称自己减少坏情况和不必要浪费，却只报平均收益，那么它最关键的承诺其实还没有被检验。
+\end{warningbox}
 
-\section{稳健性不是“多测几个数据集”，而是覆盖变化轴}
-很多论文把 robustness 简化成“换三个数据集再跑一遍”。这远远不够。稳健性真正关心的是：当关键变化轴发生移动时，结论是否还能站住。变化轴可能包括预算、分布、规模、硬件、并发、噪声、反馈回路等。真正成熟的 robustness section 应该像一张坐标系，而不是一串补充实验。
+\section{多数据集不等于覆盖了关键变化轴}
+多数据集当然重要，但如果这些数据集都落在同一 regime，它们提供的结构信息可能很有限。比如三个都高密度、低噪声、低选择性的图数据集，并不能代表你已经理解了在高选择性、强 drift 或预算极紧条件下会发生什么。
 
-\begin{protocolbox}
-建议为每个项目列一张 \term{regime matrix}：
-\begin{enumerate}
-  \item 数据轴：规模、密度、偏斜、标签稀疏度；
-  \item 负载轴：QPS、并发、batch、冷热启动；
-  \item 目标轴：质量目标、延迟目标、成本约束；
-  \item 环境轴：硬件、库版本、实现语言、部署方式。
-\end{enumerate}
-真正有说服力的稳健性，不是点状补测，而是沿这些轴显示趋势和边界。
-\end{protocolbox}
+因此，好的 benchmark 套件应当刻意覆盖\term{变化轴}，而不是只追求数量。顶级论文更想看到的是：作者是否知道自己\term{没覆盖什么}，以及这些空白会怎样影响主张半径。
 
-\section{灵敏度分析要问“结论何时翻转”}
-Sensitivity analysis 的核心不是画几条参数曲线，而是找\term{flip point}：结论在什么阈值前后发生翻转。一旦你找到翻转点，研究就从“参数分析”升级为“边界刻画”。
+\section{把 robustness 写成 regime matrix}
+比起把补充实验散落在 appendix 里，更成熟的做法是显式组织一张 \term{regime matrix}：横轴列关键 regime，纵轴列核心主张，每个单元格标注证据状态，例如“成立”“部分成立”“失败”“未测”。
 
-例如，某方法在低预算优于基线、高预算却失去优势。若你只画曲线，读者只会记住它“在不同预算表现不同”；若你进一步指出翻转发生在 recall target 接近某阈值、或 candidate reuse 降到某水平时，读者就获得了可迁移的判断规则。
-
-\section{最坏情形不是附录，而是主叙事的一部分}
-很多作者喜欢在正文报平均，在附录藏最坏情形。这是不成熟的做法。因为许多系统与在线应用恰恰是被最坏情形决定的：高尾延迟、极端 selectivity、长尾 query、罕见但灾难性的错误。顶级论文不把 worst-case 当 embarrassment，而是把它当成边界信息来组织叙事。
-
-\section{稳健性不是“多测几个 setting”，而是覆盖关键变化轴}
-很多论文写 robustness，只是在 appendix 里多放几张参数曲线。这远远不够。真正的稳健性分析首先要问：对于本文主张，\term{哪些变化轴最可能让结论翻转}。只有围绕这些轴展开，稳健性才有研究含量。
-
-一个实用框架是把变化轴分成四类：
-\begin{enumerate}
-  \item \term{problem axes}：数据分布、query 难度、目标质量、过滤强度；
-  \item \term{resource axes}：内存、时间、算力、带宽；
-  \item \term{implementation axes}：硬件、并发、batching、编译优化；
-  \item \term{decision axes}：阈值、controller confidence、fallback policy。
-\end{enumerate}
-只有当主张在这些关键轴上被系统性挤压过，你才有资格谈 robustness。
-
-\section{regime matrix：把稳健性写成地图，而不是附录}
-顶级讲义更推荐你用一张\term{regime matrix} 来组织鲁棒性：横轴列关键 regime，纵轴列核心主张，每个单元格标注证据状态：成立、部分成立、失败、未测。这样的矩阵有两个巨大好处：
+这样写有两个好处：
 \begin{enumerate}
   \item 它逼你承认哪些区域还没覆盖；
-  \item 它帮助读者一眼看出结论到底是局部的还是广泛的。
+  \item 它帮助读者一眼看出结论是局部的、条件性的，还是确实更广泛。
 \end{enumerate}
-很多稿子之所以显得不成熟，不是因为结果差，而是因为作者从未把自己的覆盖范围显式化。
 
 \begin{protocolbox}
-在写 robustness 前，先做一张最小 regime matrix：
+一张最小可用的 regime matrix 至少应覆盖：
 \begin{itemize}
-  \item 至少三种 problem regime；
-  \item 至少两种 resource regime；
-  \item 至少一个 implementation 变化；
-  \item 至少一个 failure-prone regime。
+  \item 三种 problem regime；
+  \item 两种 resource regime；
+  \item 至少一种 implementation 变化；
+  \item 至少一种 failure-prone regime。
 \end{itemize}
-若主张在这张矩阵上大面积空白，就不应贸然使用“robust”“stable”“general”这类词。
+如果主张在这张矩阵上大面积空白，就不该轻易使用“robust”“stable”“general”这类词。
 \end{protocolbox}
 
-\section{压力测试比平均 sweep 更有信息量}
-参数 sweep 往往告诉你“在正常区间里没大问题”；压力测试则会告诉你“结论在哪儿断”。对研究而言，后者通常更值钱。你应主动设计一些对主张不友好的 setting：
+\section{压力测试比正常 sweep 更有研究含量}
+参数 sweep 往往告诉你“在正常区间里没大问题”；压力测试则会告诉你“结论在哪儿断”。对研究而言，后者通常更值钱。你应主动设计一些对主张不友好的 setting，例如：
 \begin{itemize}
   \item 更极端的 budget；
   \item 更偏斜的 query mix；
-  \item 更糟糕的 cache / NUMA / contention 环境；
-  \item 更高的 planner mistake cost；
+  \item 更糟糕的 cache、NUMA、contention 或 I/O 环境；
+  \item 更高的 controller mistake cost；
   \item 更大的 label or domain shift。
 \end{itemize}
-论文若能在这些地方明确写出失效边界，可信度会显著上升，因为读者看到了作者不是在回避风险，而是在主动暴露风险。
+顶级论文不会把这些 setting 当成 embarrassment，而会把它们当成暴露边界的机会。
+
+\section{跨引擎与跨实现检查，能防止把 artifact 误当原理}
+在现代系统与检索研究里，只在一个 engine、一个版本、一个执行路径上有效，越来越难被视为充分证据。因为很多现象并不是算法本身，而是某个实现、某个 memory layout、某个 scheduling policy 的产物。
+
+如果你的主张带有一般性，就至少该回答：
+\begin{itemize}
+  \item 这是 engine-specific gain，还是更稳定的 mechanism-level gain；
+  \item 如果把实现方式改掉，主结论是否还能维持；
+  \item 收益究竟来自问题结构，还是来自某个执行路径恰好更买账。
+\end{itemize}
+
+\section{高级写法是 boundary sentence，不是“总体稳定”}
+最成熟的 robustness 表述，不是“我们的方法很 robust”，而是把句子改写成边界句式：
+\begin{quote}
+在什么数据规模、什么 selectivity、什么负载、什么目标质量区间内，结论成立；超出以后，最先崩掉的是哪一个指标。
+\end{quote}
+这类写法更真实，也更有知识含量。社区更需要知道何时会失效，而不是再听一遍“总体表现不错”。
+
+\begin{exercisebox}
+请把你当前最重要的一个主张改写成一条 boundary sentence：先写“成立在哪些 regime 里”，再写“越过哪条边界后开始退化”，最后补一句“最先坏掉的指标是什么”。
+\end{exercisebox}
+
+\section{本章小结}
+鲁棒性分析不是礼貌性附加实验，而是研究价值的重要组成部分。真正好的实验不会满足于“平均上赢了多少”，而会继续追问：这个结论在什么环境下成立；对哪些变量最敏感；边界在哪里；最坏分位会怎样；是否存在排名翻转；哪些 gain 其实只是实现 artifact。只有当这些问题被系统性回答时，证据链才足够硬。

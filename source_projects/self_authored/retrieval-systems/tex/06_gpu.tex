@@ -1,63 +1,24 @@
 \chapter{GPU}
 
-
-\begin{intuitbox}
-这一章的任务不是给你背定义，而是给你一套\textbf{系统判断框架}：什么机制在起作用，成本从哪里来，什么时候会成为瓶颈，如何观测，如何优化，哪些表象最容易误导你。
-\end{intuitbox}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.8cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.6cm,minimum height=0.7cm] (a) {GPU 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.6cm,minimum height=0.7cm,right=0.9cm of a] (b) {成本与拐点};
-\node[draw,rounded corners,fill=green!8,minimum width=2.6cm,minimum height=0.7cm,right=0.9cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{GPU 一章的统一视角：理解机制、识别成本、建立观测与优化闭环。}
-\end{figure}
 \section{CUDA 编程模型：grid / block / thread / warp}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {CUDA 编程模型：grid / block / thread / warp 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 CUDA 编程模型：grid / block / thread / warp 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 CUDA 不是“把 for 循环扔到 GPU”，而是一套分层执行模型：grid 由很多 blocks 组成，block 内线程按 warp 同步推进。
 \end{mechbox}
 
-CUDA 不是“把 for 循环扔到 GPU”，而是一套分层执行模型：grid 由很多 blocks 组成，block 内线程按 warp 同步推进。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，CUDA 编程模型：grid / block / thread / warp 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，CUDA 编程模型：grid / block / thread / warp 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 ANN 在 GPU 上是否高效，首先取决于你是否把候选、向量块、距离表和重排任务切成了适合这个层级结构的工作单元。
 \end{costbox}
 
-ANN 在 GPU 上是否高效，首先取决于你是否把候选、向量块、距离表和重排任务切成了适合这个层级结构的工作单元。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当 kernel 吞吐不高、occupancy 不理想、线程工作量严重不均时，问题常常先出在映射方式，而不是数学本身。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item 不同 block size 性能差异大
 \item 小批量 query 让 GPU 利用率很低
 \item 某些 warp 很忙，某些 warp 基本空转
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -67,8 +28,6 @@ ANN 在 GPU 上是否高效，首先取决于你是否把候选、向量块、�
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 让一个 warp/一个 block 处理自然连续的候选块或向量维度块
@@ -77,55 +36,29 @@ ANN 在 GPU 上是否高效，首先取决于你是否把候选、向量块、�
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 把 CPU 上的线程并行直觉生搬硬套到 GPU；GPU 更在乎同构、规则、批量。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
 \section{Global memory vs shared memory vs register}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {Global memory vs shared memory vs register 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 Global memory vs shared memory vs register 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 GPU 内存层次比 CPU 更显式：寄存器最快最小，shared memory 适合块内复用，global memory 容量大但延迟高。
 \end{mechbox}
 
-GPU 内存层次比 CPU 更显式：寄存器最快最小，shared memory 适合块内复用，global memory 容量大但延迟高。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，Global memory vs shared memory vs register 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，Global memory vs shared memory vs register 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 ANN kernel 的成败往往在于：哪些表和局部中间量能留在寄存器/共享内存，哪些必须反复打到 global memory。
 \end{costbox}
 
-ANN kernel 的成败往往在于：哪些表和局部中间量能留在寄存器/共享内存，哪些必须反复打到 global memory。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当 global memory transaction 爆炸、shared memory bank conflict 或 register spill 出现时，kernel 性能会急剧失真。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item shared memory 命中提升时 kernel 明显提速
 \item register 数过大导致 occupancy 降低
 \item global memory load 成为主瓶颈
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -135,8 +68,6 @@ ANN kernel 的成败往往在于：哪些表和局部中间量能留在寄存器
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 把高复用小表放入 shared memory 或常量内存
@@ -145,55 +76,29 @@ ANN kernel 的成败往往在于：哪些表和局部中间量能留在寄存器
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 一味追求 shared memory；如果复用度不够，shared 只会增加搬运与同步。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
 \section{Warp divergence}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {Warp divergence 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 Warp divergence 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 warp 内线程走不同分支时，GPU 会按路径串行执行，效率接近“最坏分支覆盖所有线程”。
 \end{mechbox}
 
-warp 内线程走不同分支时，GPU 会按路径串行执行，效率接近“最坏分支覆盖所有线程”。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，Warp divergence 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，Warp divergence 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 图遍历、阈值剪枝、候选条件过滤在 GPU 上尤其容易引起 divergence，因为不同 query / 不同节点路径高度不一致。
 \end{costbox}
 
-图遍历、阈值剪枝、候选条件过滤在 GPU 上尤其容易引起 divergence，因为不同 query / 不同节点路径高度不一致。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当 branch efficiency 下降、warp execution efficiency 低而算子逻辑又明显分叉时，divergence 就是首要敌人。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item 同一 kernel 在规则批次和混杂批次表现差异大
 \item branch efficiency 低
 \item warp active lane 数显著偏低
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -203,8 +108,6 @@ warp 内线程走不同分支时，GPU 会按路径串行执行，效率接近�
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 把类似 query 或类似路径长度的工作打包
@@ -213,55 +116,29 @@ warp 内线程走不同分支时，GPU 会按路径串行执行，效率接近�
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 看到 GPU 算力很高就以为分支代价不重要；GPU 最怕一组线程做不同事。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
 \section{Coalesced memory access}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {Coalesced memory access 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 Coalesced memory access 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 coalescing 要求相邻线程访问相邻地址，从而让一次 memory transaction 服务更多 lane。
 \end{mechbox}
 
-coalescing 要求相邻线程访问相邻地址，从而让一次 memory transaction 服务更多 lane。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，Coalesced memory access 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，Coalesced memory access 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 批量距离计算、PQ code 读取、倒排块扫描都可能受益；而图式随机邻居访问则天然与 coalescing 矛盾。
 \end{costbox}
 
-批量距离计算、PQ code 读取、倒排块扫描都可能受益；而图式随机邻居访问则天然与 coalescing 矛盾。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当 global memory throughput 低、transaction 数高、但真正有用字节很少时，往往就是访问未合并。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item transaction per request 高
 \item 同样字节量下 random gather 比 block scan 慢很多
 \item 数据重排后 GPU 性能明显提升
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -271,8 +148,6 @@ coalescing 要求相邻线程访问相邻地址，从而让一次 memory transac
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 重排数据，让同一 warp 处理连续候选或连续维度块
@@ -281,55 +156,29 @@ coalescing 要求相邻线程访问相邻地址，从而让一次 memory transac
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 认为“GPU 访存慢就是显存带宽不够”；很多时候是访问没有合并。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
 \section{PCIe 带宽与 CPU-GPU 数据传输}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {PCIe 带宽与 CPU-GPU 数据传输 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 PCIe 带宽与 CPU-GPU 数据传输 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 GPU 不是孤岛。query、候选、结果、索引块、重排对象都可能在 CPU 和 GPU 间来回搬。
 \end{mechbox}
 
-GPU 不是孤岛。query、候选、结果、索引块、重排对象都可能在 CPU 和 GPU 间来回搬。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，PCIe 带宽与 CPU-GPU 数据传输 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，PCIe 带宽与 CPU-GPU 数据传输 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 如果每个 query 都很小、每次都临时拷贝，PCIe 往返很容易盖过设备上的高吞吐 kernel。
 \end{costbox}
 
-如果每个 query 都很小、每次都临时拷贝，PCIe 往返很容易盖过设备上的高吞吐 kernel。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当 GPU kernel 本身很快，但端到端延迟并不好看时，第一反应应是审问传输链路而不是继续卷 kernel。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item device 时间很短，end-to-end 时间很长
 \item PCIe copy 与 kernel 时间同量级甚至更高
 \item 小 batch 下 GPU 不占优
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -339,8 +188,6 @@ GPU 不是孤岛。query、候选、结果、索引块、重排对象都可能�
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 增大 batch、让索引或热点块常驻 GPU
@@ -349,55 +196,29 @@ GPU 不是孤岛。query、候选、结果、索引块、重排对象都可能�
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 只看 kernel benchmark 宣称 GPU 快十倍；端到端系统时间可能败给 PCIe。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
 \section{Pinned memory 与异步传输}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {Pinned memory 与异步传输 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 Pinned memory 与异步传输 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 Pinned memory 固定主机页，避免 DMA 前的额外 staging；异步传输则允许 copy 与 compute overlap。
 \end{mechbox}
 
-Pinned memory 固定主机页，避免 DMA 前的额外 staging；异步传输则允许 copy 与 compute overlap。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，Pinned memory 与异步传输 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，Pinned memory 与异步传输 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 对在线 ANN，是否能把 query 流、候选流和结果流流水化，往往决定 GPU 是“吞吐设备”还是“真正可用的在线加速器”。
 \end{costbox}
 
-对在线 ANN，是否能把 query 流、候选流和结果流流水化，往往决定 GPU 是“吞吐设备”还是“真正可用的在线加速器”。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当 memcpy 成为独立长条、GPU 与 CPU 不能重叠时，pinned + async 往往是最直接的系统改造。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item 同步 memcpy 在时间线上形成串行长条
 \item 双缓冲后吞吐提升明显
 \item 未 pinned 时拷贝抖动更大
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -407,8 +228,6 @@ Pinned memory 固定主机页，避免 DMA 前的额外 staging；异步传输�
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 建立稳定的 query staging 区和双缓冲协议
@@ -417,10 +236,7 @@ Pinned memory 固定主机页，避免 DMA 前的额外 staging；异步传输�
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 认为“异步 API 调用了就会 overlap”；若依赖关系、stream、缓冲设计不对，异步也会退化成串行。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。

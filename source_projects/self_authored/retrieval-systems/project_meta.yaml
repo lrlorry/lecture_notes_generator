@@ -5,7 +5,7 @@ project_type: self_authored
 source_type: self_authored_manuscript
 authorship_status: self_authored_original
 canonical_entrypoints:
-  - source_projects/self_authored/retrieval-systems/main.tex
+  - source_projects/self_authored/retrieval-systems/retrieval_systems.tex
 origin:
   summary: >
     A self-authored systems manuscript covering retrieval, ANN execution paths,
@@ -56,10 +56,10 @@ usage_boundary:
     - Mark any future imported benchmark tables or reproduced figures with exact provenance.
     - Keep retrieval-engine examples separated from general theoretical claims when extracting reusable sections.
 source_evidence:
-  - file: source_projects/self_authored/retrieval-systems/main.tex
+  - file: source_projects/self_authored/retrieval-systems/retrieval_systems.tex
     lines: "25-63"
     reason: "Shows the project-local style vocabulary, box types, and systems-oriented layout."
-  - file: source_projects/self_authored/retrieval-systems/main.tex
+  - file: source_projects/self_authored/retrieval-systems/retrieval_systems.tex
     lines: "65-99"
     reason: "Shows the three-part structure: systems base, execution casebooks, and methodology appendices."
   - file: reports/house_style.md

@@ -10,7 +10,7 @@ collision with the more math-heavy notation used in `hd-foundations`.
 
 ## Canonical Symbol Ownership
 
-- `\AI`, `\IPC`, `\QPS`, `\lat`, `\bw` are owned by `main.tex`.
+- `\AI`, `\IPC`, `\QPS`, `\lat`, `\bw` are owned by `retrieval_systems.tex`.
 - These macros represent systems metrics or hardware-facing quantities, not
   abstract theorem objects.
 - Keep ANN / retrieval terminology in plain language unless a formula truly

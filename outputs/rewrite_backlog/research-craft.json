@@ -29,9 +29,24 @@
   },
   "advisory_only": false,
   "backlog": {
-    "gating_status": "targeted_pilot_after_blockers",
+    "gating_status": "blockers_first",
     "recommended_rewrite_mode": "Run a prose-framing rewrite pass: stabilize entrypoints and notation, then refine openings, transitions, and claim discipline.",
-    "immediate_backlog": [],
+    "immediate_backlog": [
+      {
+        "task_id": "should_fix-pedagogy_pass-01",
+        "priority": "P2",
+        "workstream": "pedagogy_pass",
+        "title": "Too few passages currently model top-tier explanatory rhythm",
+        "objective": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
+        "target_files": [
+          "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex"
+        ],
+        "depends_on": [
+          "notation_map"
+        ],
+        "success_signal": "dense sections now include motivation, recap, and why-this-matters transitions."
+      }
+    ],
     "deferred_backlog": [
       {
         "task_id": "style_only-style_curation-01",
@@ -40,12 +55,24 @@
         "title": "House-style sample pool is still too noisy",
         "objective": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
         "target_files": [
-          "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex"
+          "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex"
         ],
         "depends_on": [
           "notation_map"
         ],
         "success_signal": "a small, clean set of reusable style samples exists without obvious anti-pattern bleed."
+      },
+      {
+        "task_id": "style_only-editorial_cleanup-02",
+        "priority": "P3",
+        "workstream": "editorial_cleanup",
+        "title": "Transferable style signal is thinner than the manuscript surface suggests",
+        "objective": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
+        "target_files": [
+          "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex"
+        ],
+        "depends_on": [],
+        "success_signal": "the issue behind 'Transferable style signal is thinner than the manuscript surface suggests' no longer blocks the next rewrite phase."
       }
     ],
     "pilot_candidates": [
@@ -68,6 +95,6 @@
       "Use deferred tasks to shape the second wave after the first structural pass is stable.",
       "Choose pilot candidates only after their listed prerequisite workstreams are complete."
     ],
-    "backlog_summary": "Research Craft is currently in `targeted_pilot_after_blockers` mode. Its primary value remains prose_style_source, framing_and_transition_reference. The backlog now contains 0 immediate tasks, 1 deferred tasks, and 2 pilot candidates."
+    "backlog_summary": "Research Craft is currently in `blockers_first` mode. Its primary value remains prose_style_source, framing_and_transition_reference. The backlog now contains 1 immediate tasks, 2 deferred tasks, and 2 pilot candidates."
   }
 }

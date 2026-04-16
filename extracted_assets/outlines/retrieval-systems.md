@@ -13,12 +13,12 @@ Review board: phase1_inventory_core
 - performance_oriented_chapter_scaffolds
 
 ## Canonical Entrypoints
-- source_projects/self_authored/retrieval-systems/main.tex
+- source_projects/self_authored/retrieval-systems/retrieval_systems.tex
 
 ## Reusable Sections
 - source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex - High structural density with 10 sections, 2 theorem-like blocks, and 113 lines.
-- source_projects/self_authored/retrieval-systems/tex/19_cross_engine_atlas.tex - High structural density with 10 sections, 0 theorem-like blocks, and 120 lines.
-- source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex - High structural density with 9 sections, 0 theorem-like blocks, and 630 lines.
+- source_projects/self_authored/retrieval-systems/tex/19_cross_engine_atlas.tex - High structural density with 10 sections, 0 theorem-like blocks, and 118 lines.
+- source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex - High structural density with 9 sections, 0 theorem-like blocks, and 362 lines.
 - source_projects/self_authored/retrieval-systems/tex/10f_workloads_evaluation.tex - High structural density with 9 sections, 0 theorem-like blocks, and 110 lines.
 - source_projects/self_authored/retrieval-systems/tex/10b_llm_serving.tex - High structural density with 9 sections, 0 theorem-like blocks, and 95 lines.
 
@@ -35,17 +35,9 @@ Review board: phase1_inventory_core
 - [section] 附录怎么用：它不是剩余材料，而是工作台
 - [chapter] CPU 计算层
 - [section] SIMD（SSE/AVX2/AVX-512）
-- [subsection] 什么时候它会成为瓶颈
-- [subsection] 典型性能症状
 - [section] 分支预测
-- [subsection] 什么时候它会成为瓶颈
-- [subsection] 典型性能症状
 - [section] 指令流水线与依赖链
-- [subsection] 什么时候它会成为瓶颈
-- [subsection] 典型性能症状
 - [section] NUMA 架构
-- [subsection] 什么时候它会成为瓶颈
-- [subsection] 典型性能症状
 - [section] 总览：把 ANN 查询拆成一条系统流水线
 - [subsection] 从算法描述到系统描述
 - [subsection] ANN 的四类成本
@@ -63,3 +55,11 @@ Review board: phase1_inventory_core
 - [subsubsection] ANN 场景中的常见不可预测分支
 - [subsubsection] 如何减少分支代价
 - [subsection] 指令流水线：为什么打断流水线有代价
+- [subsection] NUMA 架构：多 socket 上的内存亲和性
+- [subsubsection] 什么是 NUMA
+- [subsubsection] ANN 为什么容易踩 NUMA 坑
+- [subsubsection] NUMA 上的工程策略
+- [subsection] CPU 层的 profiling 指标怎么读
+- [chapter] 内存层次
+- [section] Cache line（通常 64 字节）
+- [section] L1/L2/L3 cache

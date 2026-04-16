@@ -1,117 +1,37 @@
-\chapter{研究项目落地手册}
+\section{项目落地总览：先做可测原型，再讲系统故事}
 
 \begin{intuitbox}
-这一章面向 6445/8800 这种研究落地场景：怎样从一个系统想法走到一个可测、可复现、可写成论文的原型。保留的是节奏、证据链和实验策略，而不是模板化说教。
+这一节是项目附录的压缩入口。它不再把“系统研究怎么做”从头讲一遍，而是给你一个最小落地路径，让后面的完整手册去承接细节。
 \end{intuitbox}
 
-\section{典型例子：同一个算法如何在系统上呈现不同命运}
-
-\begin{examplebox}
-
-一个很典型的例子是 HNSW 搜索。论文里常用 visited nodes、distance computations、recall 这些量描述算法行为；但真正落到系统里，你还要再看 cache miss、branch miss、load stall、L3 hit ratio、remote DRAM ratio、page fault、SSD queue depth 等计数器。也就是说，同一个查询过程会同时拥有『算法视角的轨迹』和『硬件视角的轨迹』。会做系统优化的人，必须能把这两张轨迹图叠在一起。
-
-\end{examplebox}
-
-最适合培养系统感觉的练习，是拿同一个 ANN 算法，在不同实现、不同布局、不同 batch、不同设备上跑，然后观察 profile。你会发现所谓『算法变了』和『实现变了』在时间轴上根本分不开。
-
-例如，单 query 的 HNSW 搜索常常被 pointer chasing 和 branch miss 支配；但当你把多个 query 聚起来做共享批处理时，top-k 维护、候选排序、visited bitmap 的代价可能突然上升，甚至把 bottleneck 从内存转移到同步。
-
-再比如，IVF/PQ 在 probe 少、codebook 小、数据压缩好时，经常更接近连续扫描；这让它更容易被 SIMD、cache 和 batching 吃到好处。但一旦 probe 数暴涨、残差表变大、lookup table 频繁重建，系统行为又会重新偏向 memory hierarchy。
-
-这种『同一算法在不同 regime 呈现不同瓶颈』，正是你以后做研究时最该敏感的地方。
-
-\section{常见误解与研究中最容易踩的坑}
-
-\begin{warningbox}
-
-常见误区有三个。第一，把更少的计算次数等同于更快；第二，把更高的 CPU 使用率等同于更高效；第三，只看平均延迟，不看 p95/p99 和 tail amplification。在 ANN 服务里，这三个误区都很致命。你会反复看到：某个优化让 average 变好，但 tail 变差；某个 kernel 把 FLOPS 做高了，但整体吞吐没上去，因为瓶颈在 PCIe；某个 layout 让单线程快了，但多线程下 false sharing 让速度掉回去。
-
-\end{warningbox}
-
-\begin{itemize}
-
-\item 把速度提升完全归因于单一因素。很多时候真实收益来自多个因素同时被改善，例如 layout + batching + pinning。
-
-\item 只看单线程 microbenchmark 就下系统结论。服务化场景下，多线程争用、NUMA、tail 才是真问题。
-
-\item 只看平均值不看分布。系统研究经常输在 p95/p99，而不是 mean。
-
-\item 认为 profiler 一定会直接告诉你答案。Profiler 给的是线索，不是结论；你仍然需要回到执行路径做因果判断。
-
-\end{itemize}
-
-很多系统论文真正赢的地方，不是某个孤立技巧，而是它们能够准确识别 regime：什么时候该多 batch，什么时候该 pin thread，什么时候该改 layout，什么时候该承认瓶颈在设备而不是代码。
-
-\section{工程动作：如果这一层真的成了瓶颈，你该怎么做}
-
-\begin{engineerbox}
-
-这一节故意写成面向行动的版本。研究和工程的分界，不在于会不会解释，而在于能不能把解释翻成下一步实验。
-
-\end{engineerbox}
+\subsection*{四步最小路径}
 
 \begin{enumerate}
-
-\item 先做最小可复现实验，控制变量只动一个开关，例如 batch 大小、线程数、pinning、huge page、prefetch、layout。
-
-\item 同时记录算法指标和系统指标。只看 recall/QPS 或只看 counters 都不够，必须两边对齐。
-
-\item 当现象复杂时，把问题拆成 microbenchmark + end-to-end benchmark 两层。前者定位资源瓶颈，后者判断真实收益。
-
-\item 对每个优化动作都问三个问题：它减少了哪类 stall？它是否转移了瓶颈？它是否会在别的 regime 反噬？
-
+\item \textbf{先跑通}：先有能稳定复现的 baseline，再谈更复杂的 adaptive / routing / hardware tricks。
+\item \textbf{先可测}：保证能拿到热点、计数器、端到端指标，不要先堆代码架构。
+\item \textbf{先分层}：把收益拆成算法层、实现层、系统层，不要混成一句“整体更快”。  
+\item \textbf{先成图}：尽早想清楚最后论文里要用什么图说服别人，而不是最后临时拼图。
 \end{enumerate}
 
-你会逐渐发现，很多有价值的实验并不复杂：把线程 pin 到本地 socket、把 AoS 改成 SoA、把随机访问的 metadata 拆热冷字段、把小批量变成中批量、把 heap 改成更 cache-friendly 的 top-k 结构。这些都不是『花哨系统黑魔法』，但往往决定论文里的曲线能不能站得住。
+\begin{takeawaybox}
+很多项目不是死在“想法不够新”，而是死在 baseline 不稳、指标不齐、实验故事不成层。
+\end{takeawaybox}
 
-\section{和前后章节的逻辑关系}
-
-所以读这一章时，请你一直带着一个桥接问题：这一层知识会怎样改变 HNSW、IVF、PQ、DiskANN、GPU ANN 或分布式向量数据库的实际表现？后面每章都会回到这个问题。全书的逻辑不是『把术语一章章讲完』，而是不断把术语压回 ANN 的真实系统行为。
-
-因此阅读顺序上，这一章既不是孤立终点，也不是只用来扫盲的背景。你应该一边读，一边把它和前面的硬件资源模型、后面的 ANN casebook、以及最终的 benchmark 方法反复交叉。只有这样，这本书才会从『厚资料』变成『能调用的系统脑图』。
-
-\begin{researchbox}
-
-做 ANN 系统研究，真正厉害的不是会说某个术语，而是能在看完一条 profiling 曲线后，快速在脑中切换到这一章的资源模型，再判断下一步该改算法、改实现、还是改实验。
-
-\end{researchbox}
-
-\begin{checklistbox}
+\subsection*{什么时候该去看完整版手册}
 
 \begin{itemize}
-
-\item 我能不能用一句话说清这章讨论的是哪类资源？
-
-\item 我知不知道它更常在 HNSW、IVF/PQ、DiskANN、GPU ANN 里的哪一种 regime 冒出来？
-
-\item 我能不能列出至少三个可观察量来判断它是不是瓶颈？
-
-\item 我能不能说出至少两个可能的优化动作，以及它们的副作用？
-
+\item 已经进入参数扫、规模扫、线程扫、batch 扫，去看 \code{28\_project\_playbook.tex}
+\item 还在搭原型但不知道先记哪些实验字段，回附录册 B 和附录册 R
+\item 发现 tail 或 hard query 把故事搅乱了，先去附录 D 的诊断路由和按索引 playbook
 \end{itemize}
 
+\subsection*{投稿前最小自检}
+
+\begin{checklistbox}
+\begin{itemize}
+\item baseline 是否足够干净，能区分算法收益和实现收益？
+\item 是否至少做了一个扩展实验，而不是只报单点最优？
+\item 图里是否能回答“为什么快”和“快在哪一层”？
+\item 若结果不稳定，是否已经分过 easy / hard query 或 steady / tail state？
+\end{itemize}
 \end{checklistbox}
-
-\section{从研究问题到资源问题的翻译}
-
-当你在论文或项目中提出一个想法，例如改变 研究项目落地手册 相关策略，真正重要的不是『新不新』，而是它能不能被翻译成资源层面的变化。也就是说，你要回答：这个想法会减少哪些 stall，会改善哪些 locality，会提高哪类 overlap，或者会降低哪一种 tail amplification。没有这一步翻译，系统优化很容易沦为事后解释。
-
-一个有效的方法，是把研究假设写成三栏：算法动作、预期系统影响、可验证指标。例如：把 neighbor list 从 AoS 改为 SoA -> 预期提升 SIMD 加载效率和 cache line 利用率 -> 观察 cycles、L1/L2 miss、scan throughput。这样你做实验时不会迷失在一堆 counters 里。
-
-对 ANN 来说，这种翻译尤其关键，因为很多索引的算法行为都高度数据依赖。你不把动作翻成资源假设，就无法知道为什么某个数据集上有效、另一个数据集上无效。
-
-\section{把现象拆成 steady-state 和 tail-state}
-
-很多同学做系统实验时默认系统处在 steady-state：cache 已经热、SSD 队列已经填满、GPU stream 已经跑稳、线程已经 pin 好。但线上服务经常不是这样。真实服务会经历 cold start、burst、负载倾斜、长 query、background compaction、NUMA 迁移等 tail-state。系统知识真正有价值的地方，就在于帮助你区分 steady-state 优化和 tail-state 优化。
-
-例如，批处理通常对 steady-state 吞吐很好，但可能增加单 query 的等待；预取在规律访问下很好，但在 bursty/random 场景下会浪费带宽；mmap 在热点稳定时很方便，但在冷启动和 page cache 抖动时会带来 page fault 尾延迟。这些都要求你把实验从『平均表现』扩展到『状态切换下的表现』。
-
-因此这一章每个概念，你都最好问两次：稳态时它怎么影响系统？尾部状态时它又怎么放大问题？这会让你的研究更接近真实部署。
-
-\section{一个面向 8800 的阅读姿势}
-
-你现在做 ANN 研究，不需要把自己变成操作系统或 CPU 微架构专家。更高效的姿势，是把本章当成一套观察模板。你不用把所有 counter 背下来，但你要会把『慢』迅速分类到几个资源桶里：算力、cache/DRAM、同步、I/O、网络、传输、地址翻译、控制流。
-
-当你未来写 multi-seed、adaptive ef、batching、query locality 或 cache-aware routing 之类的方案时，本章会变成你的第二语言。你会自然地问：这个方案会不会提高 spatial locality？会不会让 branch 更可预测？会不会增加 per-query metadata 触发 false sharing？会不会减少 SSD random read？
-
-这种问法，本质上就是把系统知识作为研究 framing 的一部分。它不会替代算法想法，但会让你的想法更接地、更容易站住。

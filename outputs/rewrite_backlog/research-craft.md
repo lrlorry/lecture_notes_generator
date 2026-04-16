@@ -2,10 +2,10 @@
 
 Project type: self_authored
 Advisory only: no
-Gating status: targeted_pilot_after_blockers
+Gating status: blockers_first
 
 ## Backlog Summary
-Research Craft is currently in `targeted_pilot_after_blockers` mode. Its primary value remains prose_style_source, framing_and_transition_reference. The backlog now contains 0 immediate tasks, 1 deferred tasks, and 2 pilot candidates.
+Research Craft is currently in `blockers_first` mode. Its primary value remains prose_style_source, framing_and_transition_reference. The backlog now contains 1 immediate tasks, 2 deferred tasks, and 2 pilot candidates.
 
 ## Recommended Rewrite Mode
 Run a prose-framing rewrite pass: stabilize entrypoints and notation, then refine openings, transitions, and claim discipline.
@@ -17,15 +17,27 @@ Run a prose-framing rewrite pass: stabilize entrypoints and notation, then refin
 - Choose pilot candidates only after their listed prerequisite workstreams are complete.
 
 ## Immediate Backlog
-- None
+### [P2] Too few passages currently model top-tier explanatory rhythm
+- Workstream: pedagogy_pass
+- Objective: Promote a few gold-standard explanatory sections and use them as local models during revision.
+- Target files: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Depends on: notation_map
+- Success signal: dense sections now include motivation, recap, and why-this-matters transitions.
 
 ## Deferred Backlog
 ### [P3] House-style sample pool is still too noisy
 - Workstream: style_curation
 - Objective: Curate a smaller but cleaner set of gold-standard passages before wider style transfer.
-- Target files: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex
+- Target files: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
 - Depends on: notation_map
 - Success signal: a small, clean set of reusable style samples exists without obvious anti-pattern bleed.
+
+### [P3] Transferable style signal is thinner than the manuscript surface suggests
+- Workstream: editorial_cleanup
+- Objective: Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.
+- Target files: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Depends on: None
+- Success signal: the issue behind 'Transferable style signal is thinner than the manuscript surface suggests' no longer blocks the next rewrite phase.
 
 ## Pilot Candidates
 ### source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex

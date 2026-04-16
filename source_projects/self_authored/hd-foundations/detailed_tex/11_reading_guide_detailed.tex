@@ -1,0 +1,64 @@
+\section{阅读路线、复习主线与 8 周学习计划}
+
+\begin{logicbox}
+detailed 版的最佳用法不是顺序从头看到尾，而是围绕主稿节点做“二刷式补强”：先拿主线，再补桥梁，再做专题，最后回到证明。
+\end{logicbox}
+
+\subsection{三种最常见的读法}
+\textbf{第一种：课堂陪跑读法。} 先按主稿顺序推进，每读完一讲只补 companion 里最关键的一个桥梁：例如几何章补 covering / width，统计章补 cone condition 与 RSC，优化章补 dual certificate 与 phase transition。
+
+\textbf{第二种：证明补全读法。} 若你已经知道主线，但想把定理真正补成会写的证明，建议优先读：
+\begin{enumerate}[leftmargin=2.2em]
+  \item [02] 概率 detailed：tail、对称化、chaining；
+  \item [03] 随机矩阵 detailed：谱误差与最小奇异值；
+  \item [05] 统计 detailed：basic inequality $\rightarrow$ cone $\rightarrow$ RSC；
+  \item [06] 优化 detailed：certificate、锥几何与相变。
+\end{enumerate}
+
+\textbf{第三种：现代 ML / retrieval 定向读法。} 若你更关心 ANN、retrieval、query hardness、filtered retrieval 这些现代主题，则建议先过主稿里的 bridge，再直接读 [04b\_bridge\_modern\_ml\_retrieval\_ann\_detailed]，之后回到 [03] 随机矩阵 detailed 与 [06] 优化 detailed 补谱、几何与 phase transition 直觉。
+
+\subsection{一个更稳的二刷顺序}
+若你已经读完主稿第一遍，推荐下面的二刷顺序：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先读 [00\_navigation\_detailed]，确认主线到 companion 的覆盖地图；
+  \item 再根据你的短板补一条主线：几何 / 概率 / 谱 / 统计 / 优化；
+  \item 然后读 [09\_canonical\_models\_detailed]，把语言压回模型；
+  \item 最后读 [10\_toolkits\_detailed] 与本章，把知识压回调用模板和复习路线。
+\end{enumerate}
+这一路线的优点是：你不会在还没形成主线时就陷入细节，也不会在已经知道主线后一直停留在概念口号层。
+
+\subsection{每次回到 detailed 版都应当问的四个问题}
+\begin{enumerate}[leftmargin=2.2em]
+  \item 我这次回来，是为了补概念、补证明，还是补例子？
+  \item 主稿里哪一句我能复述，但还解释不清？
+  \item 这一节最值钱的桥梁是从哪里到哪里？
+  \item 读完之后，我能否把这节压回一句口语解释？
+\end{enumerate}
+
+\begin{examplebox}
+如果你在主稿里已经能说出“统计问题高维下靠结构恢复”，但一到 Lasso 证明就卡住，那么这次回 detailed 的目标就不该是“把统计章全部重看一遍”，而应聚焦在：basic inequality 是怎样把噪声项、正则项与误差项绑到一起的；cone condition 为什么会把误差压进 relevant directions；RSC / RE 又怎样在这些方向上把误差收住。
+\end{examplebox}
+
+\subsection{对研究型阅读最有用的一条复习法}
+如果你的目标不是考试，而是把高维语言用到论文里，那么最值得养成的复习动作是：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先把当前问题压回主稿里的一条主线；
+  \item 再去 detailed 版找对应的桥梁、失败机制和 worked example；
+  \item 最后用自己的问题重新写一遍那条桥。
+\end{enumerate}
+例如，当你在想 HNSW hardness、query-local structure 或 filtered retrieval 时，最稳的做法不是只盯着系统论文，而是先把它们压回：局部复杂度、谱各向异性、条件子集几何、phase transition 与 gap 语言，然后再回到系统实验与 profiling。
+
+\subsection{Detailed 版最后要留给你的能力}
+如果主稿最终留给你的是“对象、工具与边界”的稳定地图，那么 detailed 版最终应留给你四种更细的能力：
+\begin{itemize}[leftmargin=2em]
+  \item 能把抽象名词讲成机制；
+  \item 能把主线结论补成证明骨架；
+  \item 能把不同章节语言压回同一个模型模板；
+  \item 能把理论语言翻成实验诊断与研究 framing。
+\end{itemize}
+只要这四种能力开始形成，companion 就真正完成了它的工作。
+
+\begin{takeawaybox}
+detailed 版最好的使用方式，不是“读得更多”，而是“每次回来都明确补一块短板”。主稿给你地图；companion 让你在关键台阶上站得更稳。
+\end{takeawaybox}
+\clearpage

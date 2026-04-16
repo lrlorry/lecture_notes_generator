@@ -48,4 +48,6 @@ Advisory only: no
 Review board: phase3_self_authored_review
 
 ### medium
-- House-style sample pool is still too noisy (source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex) [style_guardian]
+- House-style sample pool is still too noisy (source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex) [style_guardian]
+- Too few passages currently model top-tier explanatory rhythm (source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex) [pedagogy_reviewer]
+- Transferable style signal is thinner than the manuscript surface suggests (source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex) [chief_editor]

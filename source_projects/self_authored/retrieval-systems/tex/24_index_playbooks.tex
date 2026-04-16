@@ -1,20 +1,28 @@
-
 \section{附录册 K：按索引类型排障的系统手册}
 
-\subsection{如果你做 HNSW，先查什么}
-先查单线程热点：距离核、候选堆、visited、邻接表扫描谁最热。再查 branch miss 与 LLC miss，判断主要是控制流不规则还是访存不规则。然后查多线程扩展：QPS 曲线何时平台，是否出现 NUMA 漂移。最后再看是否值得做 query-aware warm start，因为它不只是算法层，也会改变数据路径。
+\subsection{先用引擎画像缩小搜索空间}
 
-\subsection{如果你做 IVF-Flat，先查什么}
-先看 coarse quantizer 是否热，list 内扫描是否顺序、是否适合 batch。若 CPU 上跑，查 SIMD 利用率和带宽；若 GPU 上跑，查 batch 大小和 coalesced access。IVF-Flat 的排障通常比 HNSW 规则，因为它更接近块式计算。
+\begin{intuitbox}
+这一册不再把每种索引都写成一章小手册。它的目标是更快地回答一个问题：当前现象更像哪类执行路径，以及第一轮证据该去哪里找。
+\end{intuitbox}
 
-\subsection{如果你做 IVF-PQ，先查什么}
-重点看 LUT 构建和 LUT 使用。若 LUT 不常驻、code 布局乱、子空间访问不连续，性能会掉。CPU 上看 cache 与 SIMD，GPU 上看 shared memory 与 global memory 事务。PQ 的排障核心是“查表能否比搬原向量便宜很多”。
+\begin{description}
+\item[\textbf{HNSW}] 先盯单线程热点、branch miss、LLC miss 与 visited/邻接表布局。若扩线程后很快平台，再查 NUMA 漂移和 query-local 难度是否把尾延迟拉坏。
+\item[\textbf{IVF-Flat}] 先把 coarse 路由和 list 内扫描拆开看。CPU 场景优先查 SIMD 与带宽，GPU 场景优先查 batch 与 coalesced access。
+\item[\textbf{IVF-PQ}] 先看 LUT 构建、LUT 常驻性和 code 布局。关键不是 recall 曲线好不好看，而是查表是否真的比搬原向量便宜很多。
+\item[\textbf{DiskANN / SSD}] 先把热层与冷层分开，查 queue depth、异步度和一次 I/O 是否干了足够多的活。外存 ANN 最怕的是一步一等的串行化。
+\item[\textbf{GPU ANN}] 先看 batch、query 常驻、warp efficiency、memory throughput 和 PCIe copy。很多 GPU 路径不快，根因不是 kernel 不够强，而是传输和分支发散把收益吞掉了。
+\item[\textbf{分布式 ANN}] 先看 fan-out、每 shard 返回数、merge 成本和网络流量。只报总延迟通常不够，因为分布式退化常常是扇出和聚合一起出事。
+\end{description}
 
-\subsection{如果你做 DiskANN，先查什么}
-先分离内存热层与外存冷层开销。查 page fault 或显式 I/O 的比例，查 queue depth 是否足够，查是否存在一步一等的串行化。再看页布局是否让一次 I/O 值得：读回来这一页后是否真的能在页内做足够多工作。
+\subsection{什么时候该回正文，什么时候该继续往下翻}
 
-\subsection{如果你做 GPU ANN，先查什么}
-先确认 batch 是否足够大，数据是否常驻 GPU，kernel 是否规则。然后看 occupancy、warp efficiency、memory throughput、PCIe 开销。很多 GPU 实现不快，不是 kernel 不努力，而是传输和分支发散把收益吞了。
+\begin{itemize}
+\item 你已经能说清问题更像某类索引的典型毛病，就从上面的画像直接收窄计数器和热点范围。
+\item 你还停留在“现象很多，但不知道先量什么”，先回正文里的 profiling 与性能模型章节，不要急着看索引专属经验。
+\item 你已经开始做系统原型，而不是单点排障，就继续读附录册 O，把观测、基线和项目故事一起收拢。
+\end{itemize}
 
-\subsection{如果你做分布式 ANN，先查什么}
-先看扇出：每个 query 打到多少 shard。再看每 shard 返回多少候选，合并是否重。再看尾延迟由网络、远端存储还是局部搜索主导。最后考虑缓存和 query locality 是否能减少广播范围。
+\begin{warningbox}
+这本手册最想避免的，不是“工具不会用”，而是把算法 path、图结构、设备层和服务链路层混成同一个问题。
+\end{warningbox}

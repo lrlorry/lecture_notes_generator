@@ -1,0 +1,313 @@
+\section{从 Ambient Dimension 到 Task-Relevant Complexity：为什么任务难度不是坐标数}
+
+\begin{logicbox}
+在 retrieval / ANN 里，真正贵的不是向量有多少坐标，而是某个 query 在某个尺度下，要同时保护多少结构、花多少预算才能把正确候选稳定找出来。
+\end{logicbox}
+
+\subsection{为什么这条桥在 detailed 版里必须补厚}
+主稿已经给出一条很关键的现代主线：不要把维度看成孤零零的坐标数，而要看任务相关复杂度。详细版需要进一步把这句话变成可操作判断，不然它很容易沦为一个听起来高级、但落不到任何实验或方法设计上的口号。
+
+对 retrieval / ANN 而言，这一步尤其重要。因为你最终面对的不是抽象“高维向量”，而是带有 query family、局部密度、过滤条件、在线 budget 和 rerank 预算的系统任务。于是一个更稳的问法是：\emph{这个任务到底要保住什么结构？这些结构在哪个尺度上暴露难点？难点更接近局部膨胀、随机方向分散、谱尾过厚，还是条件子集几何错配？}
+
+\subsection{把任务相关复杂度写成一个对象}
+一条有用的 detailed 版读法，是把 task-relevant complexity 暂时写成一个依赖 query、尺度、任务和预算的对象
+\[
+\mathcal C(q,r,\mathcal T,\mathcal B),
+\]
+其中 $q$ 是 query，$r$ 是你观察局部结构的尺度，$\mathcal T$ 是任务定义（例如 top-$k$ 稳定、candidate recall、filter-conditioned retrieval），$\mathcal B$ 是预算约束（延迟、内存访问、candidate size、rerank cost）。
+
+写成这种形式的好处在于：你不会再轻易问“这个数据集是 768 维所以很难”，而会被迫问更贴题的问题：
+\begin{itemize}[leftmargin=2em]
+  \item 难的是哪一类 query？
+  \item 难点在什么尺度开始爆发？
+  \item 是搜索预算不够，还是局部结构本来就差？
+  \item 如果 budget 变了，困难会不会突然翻转？
+\end{itemize}
+
+\begin{definition}[局部覆盖复杂度 proxy]
+给定 query $q$、半径 $r$ 与精度 $\varepsilon$，可把
+\[
+\log N\!\bigl(B(q,r)\cap \mathcal X,\varepsilon\bigr)
+\]
+当作一个局部覆盖复杂度 proxy。它不一定直接等于系统开销，但它提醒我们：若某个 query 邻域在同样尺度下需要更多“小球”才盖得住，那么同样预算下的搜索、排序与近邻保持通常都会更困难。
+\end{definition}
+
+\begin{examplebox}
+若两个 query 在全局 embedding 里都处于 768 维空间，但一个 query 周围只需少量候选就能覆盖主要相关文档，而另一个 query 周围候选分布又密又碎，那么它们的 task-relevant complexity 完全可能不同。前者可能只需小 beam 或小 `efSearch`；后者即便在同一维度里，也会表现得像“高维难查询”。
+\end{examplebox}
+
+\subsection{四类最常见的现代复杂度对象}
+这条桥最值得详细版补的，不是再背一遍术语，而是看清几种复杂度对象分别在负责哪类难点。
+
+\textbf{第一类：局部膨胀型复杂度。} 如 local intrinsic dimension、doubling dimension，它们控制局部邻域体量随着半径增大有多快。这类量最适合解释 candidate explosion 和 hard query 的 budget 突增。
+
+\textbf{第二类：随机方向型复杂度。} 如 Gaussian width、statistical dimension。这类量更擅长出现在恢复、泛化、相变和随机投影中，告诉你某个结构集合从随机世界里要争取多少自由度。
+
+\textbf{第三类：谱型复杂度。} 如有效秩、谱衰减、各向异性强度。这类量常解释 embedding 是否被少数主方向绑架、哪些方向有效、哪些方向只是噪声或背景变化。
+
+\textbf{第四类：条件型复杂度。} 当问题加入 filter、class condition、query family 或 budget bucket 后，难点常来自\emph{条件后}的几何，不再是全局复杂度的简单缩放。
+
+\begin{takeawaybox}
+坐标维度只是容器大小；真正决定 retrieval / ANN 难度的，往往是局部膨胀、随机方向耦合、谱尾厚度和条件子集几何这几种复杂度对象如何叠加。
+\end{takeawaybox}
+
+\section{表示学习的几何后果：为什么 Embedding Space 会让检索变难}
+
+\begin{logicbox}
+表示学习不是中性预处理，它在主动重写搜索空间。于是 ANN 里的许多失败模式，本质上是表示几何先出了问题，索引和搜索只是把这些问题放大了。
+\end{logicbox}
+
+\subsection{把 embedding 当成“几何生成器”会改变什么}
+若把表示学习只看成“把对象映成向量”，你就容易把检索问题全推给索引参数与搜索策略。可一旦承认 embedding 在生成新的几何，你就会自然追问：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 哪些方向被放大，哪些方向被压扁？
+  \item 哪些样本在空间里被拉得过近、过远或过于均匀？
+  \item 这种几何是否在所有 query family 上都一样友好？
+\end{enumerate}
+这三问几乎直接决定后面的 ANN failure mode 是否会出现。
+
+\subsection{各向异性、hubness 与局部密度偏斜该怎样一起看}
+主稿里把各向异性、hubness 和局部密度偏斜分别提了出来；detailed 版最值得补的是三者其实常常串成一条链。
+
+若谱能量过度集中在少数方向上，embedding 空间会出现明显\textbf{各向异性}。一旦公共方向太强，不同 query 在相似度上就更容易被这些公共方向主导，于是某些点会频繁出现在很多 query 的近邻里，这就是\textbf{hubness}。而当这种现象再叠加局部密度极不均匀的区域时，同一空间里的 query 难度就会显著分化，形成\textbf{局部密度偏斜}。
+
+\begin{definition}[各向异性强度的一个简单 proxy]
+若样本协方差为 $\Sigma$，则
+\[
+\alpha_{\mathrm{ani}}=\frac{\lambda_1(\Sigma)}{\tr(\Sigma)}
+\]
+可以当作一个简单的各向异性强度 proxy。它不等于全部几何信息，但若这一比值非常大，通常说明少数主方向占据了过多能量，局部距离与排序更容易被公共方向主导。
+\end{definition}
+
+\begin{proposition}[公共方向过强时，排序 margin 更容易变薄]
+若 embedding 空间里少数主方向携带了大部分能量，而 query 与候选之间真正决定相关性的细粒度方向较弱，则 top-$k$ margin 更容易被公共方向淹没，导致更多 query 落入“排序看起来都差不多”的 hard regime。
+\end{proposition}
+
+\begin{proof}
+设相似度主要由若干强公共方向与少量细粒度判别方向组成。当前者占主导时，不同候选在相似度上的共享部分会显著增大，而真正决定排序的差异项只剩较弱的残差。于是 top-$k$ 与 top-$(k+1)$ 间的 margin 更容易变小，排序稳定性下降。
+\end{proof}
+
+\begin{example}[为什么同一个 encoder 会让某些 query 特别难搜]
+在 retrieval 系统里，经常会出现：一批 query 对应的候选分数分布陡峭，另一些 query 的前几十个候选几乎同分。后者未必只是索引差，而很可能是 embedding 几何已经让这些 query 附近的判别方向过弱、公共方向过强，于是 ANN 不管怎样调参数，都得在一个很薄的 margin 上工作。
+\end{example}
+
+\subsection{表示几何到 failure mode 的翻译表}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{p{4.1cm}p{4.6cm}p{4.6cm}}
+\toprule
+\textbf{表示几何症状} & \textbf{系统侧表现} & \textbf{第一反应应补哪种分析} \\
+\midrule
+各向异性强，主方向过重 & 候选分数更集中，margin 变薄 & 谱衰减、各向异性 proxy、局部 rerank 稳定性 \\
+\midrule
+hubness 明显 & 某些点被过度访问，近邻质量失真 & 近邻入度分布、共享方向分析、去公共分量实验 \\
+\midrule
+局部密度偏斜强 & query 难度差异大，tail latency 放大 & query bucket、LID / local margin、candidate growth \\
+\midrule
+语义与距离错配 & 相似度高但业务相关性差 & 表示训练目标与任务目标对齐分析 \\
+\bottomrule
+\end{longtable}
+
+\begin{takeawaybox}
+embedding geometry 不是检索之前的背景音，而是检索难度的上游机制。若这一层不解释清楚，后面的 index tuning 常常只是在处理症状。
+\end{takeawaybox}
+
+\section{最近邻检索的几何难度：Query Hardness、Local Dimension 与 Candidate Explosion}
+
+\begin{logicbox}
+hard query 不只是“系统表现差的 query”，而是某种局部结构、排序 margin 与搜索预算共同作用下暴露出来的 regime。
+\end{logicbox}
+
+\subsection{为什么 hard query 不能只做成一个经验标签}
+把 query 分成 easy / hard 是一个自然起点，但如果只停在标签层，后续很难指导策略设计。更强的做法，是把 hard query 写成一个局部结构对象：它由局部膨胀、近邻间隔、图可导航性、过滤条件和预算约束共同决定。
+
+\subsection{LID、margin 与 candidate explosion 各自在负责什么}
+\textbf{LID} 更像在描述“局部空间有多厚”。若半径稍微放大，邻域质量就迅速增加，那么系统为了维持 recall 通常得看更多候选。  
+\textbf{margin} 更像在描述“排序有多脆”。若真近邻和次近邻差异很小，任何投影误差、量化误差或搜索近似都更容易改写排序。  
+\textbf{candidate explosion} 则是前两者在系统里的体现：你必须看更多候选，才能在低 margin 环境里把正确结果稳住。
+
+\begin{definition}[局部排序脆弱度]
+给定 query $q$，记第 $k$ 与第 $(k+1)$ 个候选的相似度差为
+\[
+\Delta_k(q)=s(q,x_{(k)})-s(q,x_{(k+1)}).
+\]
+当 $\Delta_k(q)$ 很小时，我们称该 query 在 top-$k$ 排序上更脆弱。这个量不等于 hardness 本身，但常是 hard query 的直接信号之一。
+\end{definition}
+
+\begin{definition}[LID 的常见估计形式]
+若 $r_i(q)$ 表示 query 到第 $i$ 个近邻的距离，则常见的 LID 估计形式是
+\[
+\widehat{\mathrm{LID}}(q)=\left(\frac1k\sum_{i=1}^{k}\log\frac{r_k(q)}{r_i(q)}\right)^{-1}.
+\]
+它可被理解为：半径扩张一点时，局部体量大约会以多快的速度膨胀。
+\end{definition}
+
+\begin{proposition}[高 LID + 小 margin 是最危险的组合之一]
+若某 query 同时呈现高 LID 与小 top-$k$ margin，则在固定预算下更容易出现 recall 崩塌或 tail latency 放大。前者要求系统看更多候选，后者又要求这些候选被更精细地区分。
+\end{proposition}
+
+\subsection{图导航与 beam search 为什么会局部坏掉}
+HNSW 一类方法在 easy query 上往往显得非常自然：局部梯度足够清晰，greedy 往前走通常就能到达更优区域。但在局部几何变坏时，beam 可能面对几种很典型的失败模式：
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{局部平台。} frontier 分数提升很慢，很多候选差不多好；
+  \item \textbf{桥点缺失。} 本该连通两个区域的关键节点没有被访问到；
+  \item \textbf{重复扩展。} 系统不断在几乎同一片局部结构里消耗预算。
+\end{enumerate}
+这时 beam search 不是一定错，而是一个固定 policy 在某类局部几何下暴露了 regime mismatch。
+
+\begin{examplebox}
+若一个 query 的前几层图导航 improvement 很快，`efSearch` 增加时 recall 提升也很快，这更像 easy regime；若 `efSearch` 已增大很多而 recall 改善仍缓慢，同时 frontier 里很多候选分数极近，这往往是局部几何、margin 与导航结构共同不友好的 hard regime。
+\end{examplebox}
+
+\subsection{把 hard query 做成研究工具}
+一条更强的研究路线，不是只在结果表里事后标记 hard query，而是把 hardness 明确纳入方法设计：
+\begin{itemize}[leftmargin=2em]
+  \item 先定义 cheap hardness proxy；
+  \item 再判断 proxy 是否真能把 oracle gain 解释出来；
+  \item 最后把 proxy 映射到具体策略，而不是停在打分。
+\end{itemize}
+这会自然走向你前面一直在想的路线：\textbf{structure-aware hardness diagnosis $\rightarrow$ policy router}。
+
+\begin{takeawaybox}
+hard query 最值得做的不是“贴标签”，而是把它变成一个能解释局部几何、能预测预算需求、还能触发策略分流的结构对象。
+\end{takeawaybox}
+
+\section{Filtering、条件结构与子空间错配：为什么 Filtered Retrieval 会突然变难}
+
+\begin{logicbox}
+filter 不是在原检索任务上轻轻加一个条件，而是在把全局几何改写成条件子集几何。很多默认索引失效，正是从这里开始。
+\end{logicbox}
+
+\subsection{为什么 selectivity 远远不够}
+selectivity 只告诉你“剩下多少点”，却几乎没告诉你“剩下来的点如何组织”。两个同样是 1\% selectivity 的 filter，可能对应完全不同的几何：一个均匀散布、覆盖很好；一个高度碎片化、靠少数桥点连通；还有一个虽然点数少，却恰好都落在局部高维的难区域里。
+
+\begin{definition}[条件局部复杂度]
+给定 filter $f$ 与 query $q$，可把
+\[
+\mathcal C_f(q,r)=\log N\!\bigl(B(q,r)\cap \mathcal X_f,\varepsilon\bigr)
+\]
+当作一个条件局部复杂度 proxy，其中 $\mathcal X_f$ 表示满足 filter 的可行集合。它不直接等于延迟或 recall，但能提醒我们：filter 后的局部几何可能与全局截然不同。
+\end{definition}
+
+\subsection{全局 embedding 与条件子集错配该怎样理解}
+全局表示常是在全体样本上学出来的，因此它优化的是全局语义、全局判别或全局对比结构。可一旦运行时加上 filter，系统要面对的是\emph{条件后的}子集。若全局表示里起主导作用的方向并不是这个条件子集里最关键的判别方向，就会出现 global-to-conditional mismatch。
+
+\begin{proposition}[全局几何良好不蕴含条件几何良好]
+即便某 embedding 在全局 top-$k$ 检索上表现稳定，也不能推出它在 filter-conditioned subset 上仍然稳定。因为过滤会同时改写局部密度、可导航路径和可用判别方向。
+\end{proposition}
+
+\subsection{图索引中的桥点断裂}
+对 graph-based ANN 来说，filter 最具体的破坏方式往往是桥点断裂。许多全局上非常自然的导航路径，在条件图里根本不存在。此时系统如果仍沿用全局图的默认搜索 policy，就会在“寻找可行路径”上浪费大量预算。
+
+\begin{example}[为什么 filtered HNSW 会突然 tail latency 放大]
+若全局图里连接两个相关簇的关键节点刚好不满足 filter，那么 query 明明在可行集合里仍有好答案，系统却必须绕更长路径或做更多重启才能找到。这时失败不只是参数没调好，而是图导航空间本身被 filter 改写了。
+\end{example}
+
+\subsection{一个更理论化的 filtered ANN 检查表}
+面对 filtered ANN，detailed 版建议固定问五件事：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 可行集合在 query 附近是否仍有良好覆盖？
+  \item 条件局部维度与全局是否明显不同？
+  \item 索引依赖的桥点、主方向或 coarse cells 是否还存在？
+  \item budget 主要消耗在“找到可行点”还是“在可行点中排序”？
+  \item 是否存在 global-to-conditional mismatch，使得默认 planner 再调也救不回来？
+\end{enumerate}
+
+\begin{takeawaybox}
+filtered retrieval 最值得 detailed 版补的不是更多策略名，而是条件子集几何这层机制。一旦这层说清，很多系统现象会从“参数玄学”变成“结构诊断”。
+\end{takeawaybox}
+
+\section{Statistical--Computational Gap 在 Retrieval / ANN 中怎么理解}
+
+\begin{logicbox}
+在 retrieval / ANN 里，“答案存在”与“在线预算下能把答案稳定找出来”是两件不同的事。gap 语言的任务，就是把这两件事分开。
+\end{logicbox}
+
+\subsection{为什么 oracle gap 与 observability gap 要分开}
+很多 query-aware ANN 论文会先构造一个 oracle：若你事先知道最优入口、最优 `efSearch` 或最优默认策略，结果会比固定 policy 好很多。这说明任务里确实存在可利用结构。但这还不够，因为在线系统还得面对第二个问题：\emph{这些结构是否能被便宜地观测到？}
+
+\begin{definition}[oracle gap 与 observability gap]
+给定 query $q$，若最优自适应策略与最优固定策略之间的收益差记为
+\[
+G_{\mathrm{oracle}}(q),
+\]
+而在线系统从便宜特征与早期搜索信号里能恢复多少这一差异，记为
+\[
+G_{\mathrm{obs}}(q),
+\]
+则前者刻画“任务里有没有结构”，后者刻画“系统能不能看见这种结构”。
+\end{definition}
+
+\begin{proposition}[自适应策略只有在 oracle gap 足够大时才值得]
+若某 workload 上 oracle gap 本就很小，则即便设计再复杂的 adaptive planner，也难有显著收益；若 oracle gap 很大但 observability gap 仍大，则重点应转向 feature 设计、在线信号和 early-search diagnostics，而不只是继续堆策略复杂度。
+\end{proposition}
+
+\subsection{Exact、Approximate 与 Budgeted Search 的边界}
+在 ANN 里，exact search 说明信息层面的答案是存在的；approximate search 承认你在大规模系统里不能无限花预算；budgeted search 则进一步要求：\emph{在这点预算下，能否把 recall、latency 和 memory 做到合理平衡？}
+
+这也是为什么 gap 语言在 retrieval 里并不抽象。你经常看到的现象是：对于 easy query，预算稍微给一点就够；而对某些 hard regime，预算一旦低过某个临界值，成功率会突然掉得很厉害。这和你前面问到的 sharp transition 其实是同一类直觉。
+
+\subsection{为什么 learned planner 不能被神话}
+一个常见误解是：既然有 hard query，那就学一个 planner 一劳永逸。companion 需要把这个误解拆开。planner 本身也是在线算法，它只能依赖有限的 query 特征、有限的早期观测、有限的推理成本。若决定 hardness 的结构深藏在搜索后半段或条件子集几何里，planner 不可能零成本地预知它。
+
+\begin{warningbox}
+learned planner 的真正价值，不是替代所有搜索逻辑，而是在\textbf{可观测结构足够强}的 regime 里，把预算更聪明地花掉。若把它神化成“自动知道答案的系统”，就会错过最关键的研究问题：哪些结构实际上在线不可见？
+\end{warningbox}
+
+\begin{takeawaybox}
+retrieval 里的 statistical--computational gap，最值得补的不是一句“信息上可行不等于计算上可行”，而是三层分解：\textbf{结构是否存在、结构是否可观测、观测是否值得花这个成本。}
+\end{takeawaybox}
+
+\section{从高维理论到 Profiling 假设：如何把复杂度语言翻译成系统实验}
+
+\begin{logicbox}
+理论语言若不能翻译成 profiling 假设，就很容易停在漂亮概念层。profiling bridge 的职责，是把复杂度对象翻成可记录的 query bucket、cheap proxy、online signals 与 router feature。
+\end{logicbox}
+
+\subsection{一个标准翻译模板}
+面对一个高维复杂度对象，companion 建议按四步翻译：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先说它在理论里控制什么；
+  \item 再说系统里有什么便宜 proxy；
+  \item 接着说 proxy 能在哪个 stage 被观测到；
+  \item 最后说明该 proxy 应该触发什么动作。
+\end{enumerate}
+
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{p{3.2cm}p{4.0cm}p{3.2cm}p{3.0cm}}
+\toprule
+\textbf{理论对象} & \textbf{便宜 proxy} & \textbf{观测阶段} & \textbf{可能动作} \\
+\midrule
+LID / 局部膨胀 & 近邻半径增长、候选数增长率 & 早期粗搜 / warmup & 调 `efSearch`、扩大 candidate budget \\
+\midrule
+Margin / 排序脆弱度 & top-$k$ 分数差、rerank 前后翻转率 & 初步候选后 & 增加 rerank 或晚些早停 \\
+\midrule
+各向异性 / 谱尾厚度 & PCA 谱、公共方向占比、hubness 统计 & 离线 profiling + 在线 query bucket & 切换低维粗搜或去公共分量实验 \\
+\midrule
+条件子集复杂度 & filter 后可行候选密度、桥点缺失率 & filter-aware stage & 多入口、fallback path、filter-aware index \\
+\bottomrule
+\end{longtable}
+
+\subsection{为什么要按 query bucket 做 profiling}
+如果只报全局平均 recall 和 latency，许多 regime 差异会被抹平。更稳的实验设计，是先按 complexity proxy 把 query 分桶，再看不同 bucket 上：
+\begin{itemize}[leftmargin=2em]
+  \item recall-latency 曲线是否形状不同；
+  \item adaptive policy 的 gain 是否集中在少数 bucket；
+  \item planner overhead 是否在 easy bucket 上反而浪费预算。
+\end{itemize}
+这一步非常关键，因为它直接决定你是在做“全局平均优化”，还是在真正研究 hard regime。
+
+\begin{example}[把 HNSW hardness 变成实验设计]
+若你关心 HNSW 的 hard query，可先按 cheap proxies 分成若干 bucket：低 / 中 / 高 LID，低 / 中 / 高 margin，是否存在 filter，是否出现早期 frontier 停滞。然后分别报告：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 固定 `efSearch` 的 recall-latency；
+  \item adaptive `efSearch` 的 gain；
+  \item 多入口或 restart 对 tail bucket 的收益；
+  \item planner overhead 是否在 easy bucket 上得不偿失。
+\end{enumerate}
+这样一来，理论语言、profiling 语言和系统动作就被真正焊到了一起。
+\end{example}
+
+\begin{takeawaybox}
+对 retrieval / ANN 来说，理论桥最值钱的落点不是“再发明一个复杂度词”，而是把复杂度词翻成 query bucket、profiling plan 和 policy trigger。
+\end{takeawaybox}
+\clearpage

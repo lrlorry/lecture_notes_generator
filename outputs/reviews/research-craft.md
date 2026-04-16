@@ -15,16 +15,28 @@ Advisory only: no
 ## Merged Findings
 ### [medium] House-style sample pool is still too noisy
 - Reviewer: style_guardian
-- File: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex
-- Line Hint: 130-137
+- File: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Line Hint: 17-19
 - Why it matters: Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.
 - Recommended fix: Curate a smaller but cleaner set of gold-standard passages before wider style transfer.
 
+### [medium] Too few passages currently model top-tier explanatory rhythm
+- Reviewer: pedagogy_reviewer
+- File: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Line Hint: 17-19
+- Why it matters: The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.
+- Recommended fix: Promote a few gold-standard explanatory sections and use them as local models during revision.
+
+### [medium] Transferable style signal is thinner than the manuscript surface suggests
+- Reviewer: chief_editor
+- File: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Line Hint: 17-19
+- Why it matters: The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.
+- Recommended fix: Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.
+
 ## Reviewer Summaries
 ### chief_editor
-chief_editor found no strong blocking issue in Research Craft during this heuristic pass.
-
-- No high-confidence role-specific finding was triggered by the current heuristic pass.
+chief_editor flags Research Craft with a top finding at severity medium.
 
 ### theorem_referee
 theorem_referee found no strong blocking issue in Research Craft during this heuristic pass.
@@ -32,9 +44,7 @@ theorem_referee found no strong blocking issue in Research Craft during this heu
 - No high-confidence role-specific finding was triggered by the current heuristic pass.
 
 ### pedagogy_reviewer
-pedagogy_reviewer found no strong blocking issue in Research Craft during this heuristic pass.
-
-- No high-confidence role-specific finding was triggered by the current heuristic pass.
+pedagogy_reviewer flags Research Craft with a top finding at severity medium.
 
 ### notation_guardian
 notation_guardian found no strong blocking issue in Research Craft during this heuristic pass.

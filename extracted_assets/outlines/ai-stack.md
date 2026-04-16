@@ -20,11 +20,11 @@ Review board: phase1_inventory_core
 - source_projects/self_authored/ai-stack/llm_rag_systems.tex
 
 ## Reusable Sections
-- source_projects/self_authored/ai-stack/llm_rag_systems/finalpush/28_project_blueprints.tex - High structural density with 40 sections, 0 theorem-like blocks, and 327 lines.
-- source_projects/self_authored/ai-stack/llm_rag_systems/finalpush/30_annotated_negative_results.tex - High structural density with 40 sections, 0 theorem-like blocks, and 327 lines.
-- source_projects/self_authored/ai-stack/modern_retrieval/finalpush/28_project_blueprints.tex - High structural density with 40 sections, 0 theorem-like blocks, and 327 lines.
-- source_projects/self_authored/ai-stack/modern_retrieval/finalpush/30_annotated_negative_results.tex - High structural density with 40 sections, 0 theorem-like blocks, and 327 lines.
-- source_projects/self_authored/ai-stack/representation_geometry/finalpush/28_project_blueprints.tex - High structural density with 40 sections, 0 theorem-like blocks, and 327 lines.
+- source_projects/self_authored/ai-stack/sequential_decision/finalpush/30_annotated_negative_results.tex - High structural density with 40 sections, 0 theorem-like blocks, and 327 lines.
+- source_projects/self_authored/ai-stack/llm_rag_systems/supplements/20_case_seminars_and_postmortems.tex - High structural density with 30 sections, 0 theorem-like blocks, and 607 lines.
+- source_projects/self_authored/ai-stack/llm_rag_systems/supplements/24_field_manual.tex - High structural density with 30 sections, 0 theorem-like blocks, and 607 lines.
+- source_projects/self_authored/ai-stack/modern_retrieval/supplements/20_case_seminars_and_postmortems.tex - High structural density with 30 sections, 0 theorem-like blocks, and 607 lines.
+- source_projects/self_authored/ai-stack/modern_retrieval/supplements/24_field_manual.tex - High structural density with 30 sections, 0 theorem-like blocks, and 607 lines.
 
 ## Detected Heading Skeleton
 - [chapter] Tool Use、Agents 与检索型决策回路

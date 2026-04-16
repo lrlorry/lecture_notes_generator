@@ -91,7 +91,7 @@
 - Pedagogy Reviewer - Motivation, intuition, explanation flow, local teachability, cognitive load.
 
 ### Strengths
-- Substantial manuscript surface already exists (31 tex files).
+- Substantial manuscript surface already exists (34 tex files).
 - The project already contains strong theorem/definition scaffolding.
 - A project-local notation map already exists, which lowers cross-chapter symbol drift risk.
 - Metadata already marks the project as a plausible house-style candidate.
@@ -142,9 +142,9 @@
 ### Style Samples: 6
 - source_projects/self_authored/retrieval-systems/tex/00_preface.tex:77-79 - Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.
 - source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex:13-15 - Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.
-- source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex:182-182 - Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.
-- source_projects/self_authored/retrieval-systems/tex/01_cpu.tex:250-250 - Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.
-- source_projects/self_authored/retrieval-systems/tex/05_storage.tex:386-386 - Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.
+- source_projects/self_authored/retrieval-systems/tex/10b_llm_serving.tex:62-66 - Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.
+- source_projects/self_authored/retrieval-systems/tex/10c_rag_pipeline.tex:31-37 - Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.
+- source_projects/self_authored/retrieval-systems/tex/01_overview.tex:21-23 - Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.
 
 ### Anti Patterns: 2
 - source_projects/self_authored/retrieval-systems/tex/11_hnsw_execution_compact.tex:28-35 - Readable content, but the fragment is not distinctive enough to become a house-style sample.
@@ -163,7 +163,7 @@
 - Example Designer - Worked examples, counterexamples, bridge examples, exercises, concrete intuition.
 
 ### Strengths
-- Substantial manuscript surface already exists (137 tex files).
+- Substantial manuscript surface already exists (136 tex files).
 - The project already contains strong theorem/definition scaffolding.
 - A project-local notation map already exists, which lowers cross-chapter symbol drift risk.
 - Metadata already marks the project as a plausible house-style candidate.
@@ -207,14 +207,14 @@
 - Tag derivation-heavy sections explicitly so they do not get lost in later refactors.
 - Proceed to structured extraction of outlines, notation, and style samples.
 
-### Style Samples: 4
+### Style Samples: 3
 - source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex:104-122 - Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.; Fits the project's transition-oriented editorial role.
 - source_projects/self_authored/research-craft/problem_framing_and_writing/chapters/ch09_titles_abstracts_intros.tex:67-78 - Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.
 - source_projects/self_authored/research-craft/problem_framing_and_writing/chapters/ch10_figures_style_and_positioning.tex:80-88 - Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Fits the project's framing-oriented editorial role.
-- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex:163-170 - Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Fits the project's framing-oriented editorial role.
 
-### Anti Patterns: 4
-- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex:130-137 - Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
-- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex:186-193 - Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
-- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex:113-120 - Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
+### Anti Patterns: 5
+- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex:17-19 - Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
+- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex:57-64 - Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
 - source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch14_casebook_failures.tex:66-73 - Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
+- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex:148-155 - Potentially good prose, but not distinctive enough for strict house-style curation.
+- source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch08_systems_measurement.tex:126-133 - Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.

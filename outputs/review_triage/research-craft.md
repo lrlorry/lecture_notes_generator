@@ -2,24 +2,36 @@
 
 Project type: self_authored
 Advisory only: no
-Rewrite readiness: ready_for_targeted_pilot
+Rewrite readiness: limited_pilot_only
 
 ## Triage Summary
-Research Craft currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 1 style-only items. Treat its primary value as prose_style_source, framing_and_transition_reference while the backlog is burned down.
+Research Craft currently sits at `limited_pilot_only` with 0 must-fix, 1 should-fix, and 2 style-only items. Treat its primary value as prose_style_source, framing_and_transition_reference while the backlog is burned down.
 
 ## Recommended Next Step
-Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.
+Start with the highest-value follow-up issue: Promote a few gold-standard explanatory sections and use them as local models during revision.
 
 ## Must Fix
 - None
 
 ## Should Fix
-- None
+### [medium] Too few passages currently model top-tier explanatory rhythm
+- Reviewer: pedagogy_reviewer
+- File: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Line Hint: 17-19
+- Why now: This should be addressed before broad rollout, but it is not the first hard gate.
+- Recommended fix: Promote a few gold-standard explanatory sections and use them as local models during revision.
 
 ## Style Only
 ### [medium] House-style sample pool is still too noisy
 - Reviewer: style_guardian
-- File: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex
-- Line Hint: 130-137
+- File: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Line Hint: 17-19
 - Why now: This mainly affects style transfer quality and can follow after structural cleanup.
 - Recommended fix: Curate a smaller but cleaner set of gold-standard passages before wider style transfer.
+
+### [medium] Transferable style signal is thinner than the manuscript surface suggests
+- Reviewer: chief_editor
+- File: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Line Hint: 17-19
+- Why now: This mainly affects style transfer quality and can follow after structural cleanup.
+- Recommended fix: Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.

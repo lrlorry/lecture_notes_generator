@@ -76,13 +76,17 @@
   },
   "analysis": {
     "strengths": [
-      "Substantial manuscript surface already exists (31 tex files).",
+      "Substantial manuscript surface already exists (34 tex files).",
       "The project already contains strong theorem/definition scaffolding.",
       "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
       "Metadata already marks the project as a plausible house-style candidate."
     ],
     "weaknesses": [],
     "reusable_sections": [
+      {
+        "file": "source_projects/self_authored/hd-foundations/detailed_tex/04b_bridge_modern_ml_retrieval_ann_detailed.tex",
+        "reason": "High structural density with 6 sections, 14 theorem-like blocks, and 313 lines."
+      },
       {
         "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
         "reason": "High structural density with 6 sections, 0 theorem-like blocks, and 314 lines."
@@ -92,16 +96,12 @@
         "reason": "High structural density with 1 sections, 7 theorem-like blocks, and 151 lines."
       },
       {
-        "file": "source_projects/self_authored/hd-foundations/main_detailed.tex",
-        "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 129 lines."
+        "file": "source_projects/self_authored/hd-foundations/hd_foundations_companion.tex",
+        "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 132 lines."
       },
       {
-        "file": "source_projects/self_authored/hd-foundations/main.tex",
+        "file": "source_projects/self_authored/hd-foundations/hd_foundations.tex",
         "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 125 lines."
-      },
-      {
-        "file": "source_projects/self_authored/hd-foundations/detailed_tex/07_information_limits_detailed.tex",
-        "reason": "High structural density with 1 sections, 3 theorem-like blocks, and 311 lines."
       }
     ],
     "reusable_derivations": [
@@ -128,23 +128,23 @@
     ],
     "reusable_examples": [
       {
-        "file": "source_projects/self_authored/hd-foundations/main.tex",
+        "file": "source_projects/self_authored/hd-foundations/detailed_tex/00_navigation_detailed.tex",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
-        "file": "source_projects/self_authored/hd-foundations/main_detailed.tex",
+        "file": "source_projects/self_authored/hd-foundations/detailed_tex/04b_bridge_modern_ml_retrieval_ann_detailed.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/hd_foundations.tex",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/hd-foundations/hd_foundations_companion.tex",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
-        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
-      },
-      {
-        "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
-        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
-      },
-      {
-        "file": "source_projects/self_authored/hd-foundations/tex/06_statistics.tex",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       }
     ],

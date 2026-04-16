@@ -312,22 +312,43 @@
     "advisory_only": false,
     "triage": {
       "must_fix": [],
-      "should_fix": [],
+      "should_fix": [
+        {
+          "severity": "medium",
+          "title": "Too few passages currently model top-tier explanatory rhythm",
+          "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+          "line_hint": "17-19",
+          "rationale": "The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.",
+          "recommended_fix": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
+          "reviewer_role_id": "pedagogy_reviewer",
+          "why_now": "This should be addressed before broad rollout, but it is not the first hard gate."
+        }
+      ],
       "style_only": [
         {
           "severity": "medium",
           "title": "House-style sample pool is still too noisy",
-          "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
-          "line_hint": "130-137",
+          "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+          "line_hint": "17-19",
           "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
           "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
           "reviewer_role_id": "style_guardian",
           "why_now": "This mainly affects style transfer quality and can follow after structural cleanup."
+        },
+        {
+          "severity": "medium",
+          "title": "Transferable style signal is thinner than the manuscript surface suggests",
+          "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+          "line_hint": "17-19",
+          "rationale": "The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.",
+          "recommended_fix": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
+          "reviewer_role_id": "chief_editor",
+          "why_now": "This mainly affects style transfer quality and can follow after structural cleanup."
         }
       ],
-      "rewrite_readiness": "ready_for_targeted_pilot",
-      "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
-      "triage_summary": "Research Craft currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 1 style-only items. Treat its primary value as prose_style_source, framing_and_transition_reference while the backlog is burned down."
+      "rewrite_readiness": "limited_pilot_only",
+      "recommended_next_step": "Start with the highest-value follow-up issue: Promote a few gold-standard explanatory sections and use them as local models during revision.",
+      "triage_summary": "Research Craft currently sits at `limited_pilot_only` with 0 must-fix, 1 should-fix, and 2 style-only items. Treat its primary value as prose_style_source, framing_and_transition_reference while the backlog is burned down."
     }
   }
 }

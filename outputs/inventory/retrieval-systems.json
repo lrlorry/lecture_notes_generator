@@ -89,11 +89,11 @@
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/19_cross_engine_atlas.tex",
-        "reason": "High structural density with 10 sections, 0 theorem-like blocks, and 120 lines."
+        "reason": "High structural density with 10 sections, 0 theorem-like blocks, and 118 lines."
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex",
-        "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 630 lines."
+        "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 362 lines."
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/10f_workloads_evaluation.tex",

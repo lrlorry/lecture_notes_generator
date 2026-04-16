@@ -4,7 +4,7 @@
 \subsection{图谱 1：单个 ANN 查询的数据路径}
 从 CPU 前端到输出结果，单个查询并不是一条简单函数调用，而是一串数据搬运事件：读 query、读索引元数据、读候选节点、读向量、写中间状态、读下一批地址、更新 top-$k$。把路径画出来最大的好处，是你会立刻知道哪些地方在搬数据，哪些地方在等数据。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[node distance=0.55cm, font=\small]
 \node[draw, rounded corners, fill=blue!8] (q) {query};
@@ -16,12 +16,11 @@
 \end{tikzpicture}
 \caption{一个 ANN 查询更像一条数据路径，而不是单一算子。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 2：CPU、cache、主存的距离感}
 同样一个地址访问，在 L1、L2、L3、主存上的感觉完全不同。把这一层距离感内化后，你会理解为什么“少一个 LLC miss”有时比“少几次乘法”更值钱。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small]
 \node[draw, rounded corners, fill=green!10, minimum width=2cm] (l1) at (0,0) {L1};
@@ -32,12 +31,11 @@
 \end{tikzpicture}
 \caption{内存层次不是抽象分层，而是访问代价的阶梯。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 3：AoS 与 SoA 对 SIMD 的影响}
 AoS 更像“按对象走”，SoA 更像“按字段走”。对距离核这种字段同构操作，SoA 天然更利于 SIMD；对复杂对象逻辑，AoS 可能更自然。图像化后你会更容易把“布局”理解成“地址序列”。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small]
 \node[draw, rounded corners, fill=blue!8, minimum width=4cm, minimum height=2.2cm, align=center] (aos) at (0,0) {AoS\\x,y,z,m\\x,y,z,m\\x,y,z,m};
@@ -45,12 +43,11 @@ AoS 更像“按对象走”，SoA 更像“按字段走”。对距离核这种
 \end{tikzpicture}
 \caption{AoS / SoA 的系统意义在于：它们生成完全不同的地址轨迹。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 4：HNSW 的 pointer chasing}
 图搜索最难处理的系统问题，是下一跳地址依赖上一跳结果。你可以把它想成一串“先知道这个地址，才能知道下一个地址”的链。这类依赖对预取和 memory-level parallelism 都很不友好。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small]
 \node[draw, rounded corners, fill=blue!8] (n1) at (0,0) {node 1};
@@ -63,12 +60,11 @@ AoS 更像“按对象走”，SoA 更像“按字段走”。对距离核这种
 \end{tikzpicture}
 \caption{pointer chasing 的问题不是多一次访问，而是未来地址直到上一跳完成前都不可知。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 5：cache line 命中与浪费}
 如果你只用到 cache line 的一个元素，其余 60 多字节都算被“浪费搬运”。这就是为什么稀疏随机访问的 bytes/op 很差。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small]
 \foreach \i in {0,...,7} {\node[draw, minimum width=1cm, minimum height=0.8cm, fill=blue!6] at (\i*1.0,0) { };}
@@ -78,12 +74,11 @@ AoS 更像“按对象走”，SoA 更像“按字段走”。对距离核这种
 \end{tikzpicture}
 \caption{cache line 粒度决定了“读一个元素”在物理上常是“读一整行”。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 6：False sharing}
 逻辑上独立的线程，如果写到了同一 cache line，也会彼此打架。很多多线程写统计数组、写共享游标时都会中招。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small]
 \foreach \i in {0,...,7} {\node[draw, minimum width=0.95cm, minimum height=0.8cm, fill=yellow!8] at (\i*1.0,0) { };}
@@ -94,12 +89,11 @@ AoS 更像“按对象走”，SoA 更像“按字段走”。对距离核这种
 \end{tikzpicture}
 \caption{false sharing 是“物理共享”而非“逻辑共享”。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 7：NUMA 漂移}
 线程在 socket 0 上跑，却频繁访问 socket 1 的内存，就是典型 NUMA 漂移。它不会改变算法，但会悄悄拉高尾延迟和整体吞吐波动。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small]
 \node[draw, rounded corners, fill=blue!8] (s0) at (0,0) {socket 0};
@@ -112,12 +106,11 @@ AoS 更像“按对象走”，SoA 更像“按字段走”。对距离核这种
 \end{tikzpicture}
 \caption{NUMA 问题的核心是“线程位置”和“页位置”错位。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 8：顺序读与随机读}
 在 SSD 上，顺序读和随机读不是小差异，而是两种工作模式。顺序读更像传送带，随机读更像每次都去不同柜子里找一本书。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small]
 \foreach \i in {0,...,7} {\node[draw, minimum width=0.8cm, minimum height=0.8cm, fill=green!10] at (\i*0.85,0) {\i};}
@@ -130,12 +123,11 @@ AoS 更像“按对象走”，SoA 更像“按字段走”。对距离核这种
 \end{tikzpicture}
 \caption{SSD 时代的 ANN 不能忽视“请求顺序性”本身。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 9：I/O 队列深度}
 NVMe SSD 最怕你一个请求一个请求地喂。高队列深度让设备能把并行度吃起来；低队列深度则常常只有延迟，没有吞吐。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small]
 \node[draw, rounded corners, fill=blue!8] (cpu) at (0,0) {CPU};
@@ -146,12 +138,11 @@ NVMe SSD 最怕你一个请求一个请求地喂。高队列深度让设备能�
 \end{tikzpicture}
 \caption{系统层真正要优化的，是请求批次，而不只是单请求速度。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 10：GPU 里的 warp divergence}
 对 GPU，控制流分叉不是抽象“if 太多”，而是同一个 warp 必须分路执行。这就是为什么不规则图遍历在 GPU 上并不天然舒服。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small]
 \node[draw, rounded corners, fill=blue!8] (warp) at (0,0) {warp};
@@ -162,12 +153,11 @@ NVMe SSD 最怕你一个请求一个请求地喂。高队列深度让设备能�
 \end{tikzpicture}
 \caption{warp divergence 的关键是：逻辑并行分叉在硬件上会退化成分路串行。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 11：coalesced access}
 相邻线程读相邻地址，是 GPU 最喜欢的模式。你可以把它看成“让整队人从同一排柜子里取东西”，而不是每个人跑向不同角落。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[font=\small]
 \foreach \i in {0,...,7} {\node[draw, minimum width=0.8cm, minimum height=0.8cm, fill=blue!8] (t\i) at (\i*0.9,1.2) {T\i};}
@@ -176,12 +166,11 @@ NVMe SSD 最怕你一个请求一个请求地喂。高队列深度让设备能�
 \end{tikzpicture}
 \caption{coalesced access：线程顺序与地址顺序对齐。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 12：Roofline}
 Roofline 最适合用来纠正一个错觉：不是所有优化都该盯着 FLOPs。如果你的 ANN 内核落在左侧，优先级应该是少搬数据、提高局部性，而不是只继续压榨算术单元。
 
-\begin{figure}[H]
+\begin{figure}[tbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=10.5cm,height=6cm,xlabel={AI},ylabel={Performance},xmode=log,ymode=log]
@@ -191,7 +180,6 @@ Roofline 最适合用来纠正一个错觉：不是所有优化都该盯着 FLOP
 \end{tikzpicture}
 \caption{Roofline 的价值在于先判断瓶颈方位，再决定优化方向。}
 \end{figure}
-\clearpage
 
 \subsection{图谱 13：Ridge / Lasso / bytes moved}
 虽然这是统计方法图，但系统上也有对应直觉：Ridge/Lasso 改变的是参数结构，结构再影响访问与计算模式。ANN 里的量化、分块、稀疏路由，也是在做类似“把结构显式化”的事情。

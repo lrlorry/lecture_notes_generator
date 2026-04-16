@@ -1,63 +1,24 @@
 \chapter{数据布局}
 
-
-\begin{intuitbox}
-这一章的任务不是给你背定义，而是给你一套\textbf{系统判断框架}：什么机制在起作用，成本从哪里来，什么时候会成为瓶颈，如何观测，如何优化，哪些表象最容易误导你。
-\end{intuitbox}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.8cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.6cm,minimum height=0.7cm] (a) {数据布局 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.6cm,minimum height=0.7cm,right=0.9cm of a] (b) {成本与拐点};
-\node[draw,rounded corners,fill=green!8,minimum width=2.6cm,minimum height=0.7cm,right=0.9cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{数据布局 一章的统一视角：理解机制、识别成本、建立观测与优化闭环。}
-\end{figure}
 \section{AoS vs SoA}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {AoS vs SoA 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 AoS vs SoA 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 AoS 把一个对象的所有字段放在一起，SoA 则把同类字段拉成列。两者不是谁先进，而是谁更贴近访问相位。
 \end{mechbox}
 
-AoS 把一个对象的所有字段放在一起，SoA 则把同类字段拉成列。两者不是谁先进，而是谁更贴近访问相位。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，AoS vs SoA 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，AoS vs SoA 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 ANN 的距离核、候选管理、图遍历、重排阶段访问模式截然不同；若一直坚持单一布局，通常意味着某些阶段天然吃亏。
 \end{costbox}
 
-ANN 的距离核、候选管理、图遍历、重排阶段访问模式截然不同；若一直坚持单一布局，通常意味着某些阶段天然吃亏。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当你发现 SIMD 难向量化、cache line 利用率低、只需几个字段却总搬整对象时，就说明布局选择已经进入性能主线。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item 距离核更适合 SoA/blocked layout，复杂元数据更适合 AoS
 \item 同一对象既有热字段又有冷字段
 \item 某些 phase 只读码字，另一些 phase 才读原向量
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -67,8 +28,6 @@ ANN 的距离核、候选管理、图遍历、重排阶段访问模式截然不�
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 按 phase 拆布局，而不是追求“一套结构服务所有阶段”
@@ -77,55 +36,29 @@ ANN 的距离核、候选管理、图遍历、重排阶段访问模式截然不�
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 把“结构体数组写起来顺手”当成布局设计原则；机器不在乎代码美感，只在乎访问轨迹。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
 \section{Alignment}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {Alignment 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 Alignment 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 对齐意味着数据起始地址与硬件偏好的边界匹配，例如 32B、64B。对齐好，向量 load/store 和 cache line 访问都更自然。
 \end{mechbox}
 
-对齐意味着数据起始地址与硬件偏好的边界匹配，例如 32B、64B。对齐好，向量 load/store 和 cache line 访问都更自然。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，Alignment 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，Alignment 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 在 ANN 中，向量维度、码字表、LUT、位图都可能被高频访问；一旦对齐差，额外的 split load 和边界跨越会悄悄吞掉吞吐。
 \end{costbox}
 
-在 ANN 中，向量维度、码字表、LUT、位图都可能被高频访问；一旦对齐差，额外的 split load 和边界跨越会悄悄吞掉吞吐。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当同一段代码在换成 aligned allocation、padding 或手写 intrinsics 后稳定变快时，说明之前的性能账里混进了对齐罚款。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item vectorized kernel 在 unaligned 数据上吞吐掉档
 \item cache line 边界跨越增多
 \item 小维度 padding 后反而更快
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -135,8 +68,6 @@ ANN 的距离核、候选管理、图遍历、重排阶段访问模式截然不�
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 对热数组统一做 aligned allocation
@@ -145,55 +76,29 @@ ANN 的距离核、候选管理、图遍历、重排阶段访问模式截然不�
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 认为“现代 CPU 早就不怕 unaligned”就可以忽略；很多场景确实能跑，但不是没有代价。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
 \section{Spatial / temporal locality}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {Spatial / temporal locality 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 Spatial / temporal locality 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 空间局部性说的是“邻近地址很快又会被访问”，时间局部性说的是“同一数据很快还会再用”。这两种局部性是 cache 体系设计的隐含前提。
 \end{mechbox}
 
-空间局部性说的是“邻近地址很快又会被访问”，时间局部性说的是“同一数据很快还会再用”。这两种局部性是 cache 体系设计的隐含前提。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，Spatial / temporal locality 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，Spatial / temporal locality 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 ANN 中，倒排扫描更容易有空间局部性，批处理和 LUT 复用更容易有时间局部性，而图遍历最容易同时破坏两者。
 \end{costbox}
 
-ANN 中，倒排扫描更容易有空间局部性，批处理和 LUT 复用更容易有时间局部性，而图遍历最容易同时破坏两者。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当一个优化动作让数据更连续、更可复用，即便算法步骤没变，系统表现也可能像换了一套算法。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item 顺序 list 扫描明显快于随机节点扩展
 \item 多 query 共享 LUT 或共享 centroid 时局部性增强
 \item hot nodes/centroids 被重复访问形成时间局部性
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -203,8 +108,6 @@ ANN 中，倒排扫描更容易有空间局部性，批处理和 LUT 复用更�
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 按邻近地址排序节点或向量块
@@ -213,10 +116,7 @@ ANN 中，倒排扫描更容易有空间局部性，批处理和 LUT 复用更�
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 把局部性当成“天然存在”；很多索引实现里，局部性需要被主动设计和维护。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。

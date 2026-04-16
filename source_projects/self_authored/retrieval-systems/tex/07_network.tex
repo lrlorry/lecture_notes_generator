@@ -1,63 +1,24 @@
 \chapter{网络层}
 
-
-\begin{intuitbox}
-这一章的任务不是给你背定义，而是给你一套\textbf{系统判断框架}：什么机制在起作用，成本从哪里来，什么时候会成为瓶颈，如何观测，如何优化，哪些表象最容易误导你。
-\end{intuitbox}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.8cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.6cm,minimum height=0.7cm] (a) {网络层 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.6cm,minimum height=0.7cm,right=0.9cm of a] (b) {成本与拐点};
-\node[draw,rounded corners,fill=green!8,minimum width=2.6cm,minimum height=0.7cm,right=0.9cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{网络层 一章的统一视角：理解机制、识别成本、建立观测与优化闭环。}
-\end{figure}
 \section{RDMA}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {RDMA 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 RDMA 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 RDMA 允许一台机器直接读写另一台机器的内存缓冲，绕过传统内核栈和大量 CPU 参与，强调低延迟与低开销数据移动。
 \end{mechbox}
 
-RDMA 允许一台机器直接读写另一台机器的内存缓冲，绕过传统内核栈和大量 CPU 参与，强调低延迟与低开销数据移动。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，RDMA 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，RDMA 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 对分布式 ANN，尤其是跨节点 shard 的候选合并与远程向量读取，RDMA 决定了“远程访问像不像本地访问”的底线。
 \end{costbox}
 
-对分布式 ANN，尤其是跨节点 shard 的候选合并与远程向量读取，RDMA 决定了“远程访问像不像本地访问”的底线。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当网络 CPU 开销、拷贝次数和尾延迟成为主问题时，RDMA 才真正显出价值；否则它只是更复杂的武器。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item socket 路径 CPU 占比高
 \item 远程读取延迟比预期大
 \item 小消息比例高导致传统网络栈开销显著
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -67,8 +28,6 @@ RDMA 允许一台机器直接读写另一台机器的内存缓冲，绕过传统
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 将频繁远程读的元数据/候选缓冲设计成 RDMA 友好的固定区
@@ -77,55 +36,29 @@ RDMA 允许一台机器直接读写另一台机器的内存缓冲，绕过传统
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 把 RDMA 视作“网络层 SIMD”；它强在减少协议与拷贝，不会自动修复糟糕的分片设计。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
 \section{网络延迟 vs 带宽 tradeoff}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {网络延迟 vs 带宽 tradeoff 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 网络延迟 vs 带宽 tradeoff 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 延迟衡量一次往返多久，带宽衡量单位时间能搬多少字节。分布式 ANN 常常同时受两者制约，而且不同阶段主瓶颈不同。
 \end{mechbox}
 
-延迟衡量一次往返多久，带宽衡量单位时间能搬多少字节。分布式 ANN 常常同时受两者制约，而且不同阶段主瓶颈不同。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，网络延迟 vs 带宽 tradeoff 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，网络延迟 vs 带宽 tradeoff 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 候选汇总、小 top-k 合并更像 latency-sensitive；大块分片扫描、批量向量回传更像 bandwidth-sensitive。
 \end{costbox}
 
-候选汇总、小 top-k 合并更像 latency-sensitive；大块分片扫描、批量向量回传更像 bandwidth-sensitive。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 如果你把所有问题都归结为“网快不快”，就会错过真正该调的是消息大小、批处理、重叠还是分层合并。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item 小消息风暴导致 p99 恶化
 \item 大结果集回传把链路打满
 \item 加节点后吞吐提升有限但延迟明显增大
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -135,8 +68,6 @@ RDMA 允许一台机器直接读写另一台机器的内存缓冲，绕过传统
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 把多次小消息合并为少次大消息
@@ -145,55 +76,29 @@ RDMA 允许一台机器直接读写另一台机器的内存缓冲，绕过传统
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 只盯着带宽峰值；很多分布式 ANN 先死在小消息延迟和扇入。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。
 \section{数据分片（sharding）策略}
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.85cm, every node/.style={font=\small}]
-\node[draw,rounded corners,fill=blue!8,minimum width=2.8cm,minimum height=0.7cm] (a) {数据分片 本体};
-\node[draw,rounded corners,fill=orange!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of a] (b) {成本来源};
-\node[draw,rounded corners,fill=green!8,minimum width=2.8cm,minimum height=0.7cm,right=1.0cm of b] (c) {观测与优化};
-\draw[-{Stealth[length=3mm]}] (a)--(b);
-\draw[-{Stealth[length=3mm]}] (b)--(c);
-\end{tikzpicture}
-\caption{围绕 数据分片 的分析框架：先认清本体，再解释成本，最后谈观测与优化。}
-\end{figure}
-
 
 \begin{mechbox}
 分片不只是把数据均匀切开，它决定远程访问频率、负载倾斜、合并成本与热点节点位置。
 \end{mechbox}
 
-分片不只是把数据均匀切开，它决定远程访问频率、负载倾斜、合并成本与热点节点位置。 这句话故意先讲得很朴素，因为系统研究里最容易犯的错误，是一上来就把术语说得很高级，却没有交代“机器真正做了什么”。如果你从运行时角度去看，数据分片（sharding）策略 关心的不是抽象概念，而是某条请求在执行路径上会不会被某种资源卡住：它可能是执行单元、cache line、页表、互连、队列，也可能是调度器和驱动栈。系统优化真正的起点，是把抽象瓶颈压回这些物理对象。
-
-从研究角度看，数据分片（sharding）策略 还代表一种\textbf{可被验证的假设}。你不能只说“我感觉这里慢”，而要说“我怀疑这里的成本主要来自某个机制，因此应该观察到某些计数变化、某些规模拐点、某些 microbenchmark 现象”。这也是为什么本书每个小节都要把本体、成本、症状、观测和优化串起来。它们不是写作套路，而是一条完整的证据链。
-
 \begin{costbox}
 向量空间分片、哈希分片、语义分片、复制热门分片，各自都会改写网络与系统行为。
 \end{costbox}
 
-向量空间分片、哈希分片、语义分片、复制热门分片，各自都会改写网络与系统行为。 很多时候，这些成本并不会直接显示在高层 API 里。应用层看到的只是总延迟或者吞吐下降，而真正的代价可能藏在多级 cache、bad speculation、page walk、device queue、copy engine 或网络扇入里。因此，系统研究的功课不是把“慢”归因给某个概念，而是逐层排查：这个代价是固定成本、按字节收费、按请求次数收费，还是按同步点收费？一旦这一步想清楚，优化方向通常就会变得很明确。
-
-\subsection{什么时候它会成为瓶颈}
+\medskip\noindent\textbf{何时先怀疑它。}\ 
 当集群规模上去后，很多“算法问题”本质上是在支付分片选择的后果。
 
-一旦某个机制成为瓶颈，你就会看到两个现象同时出现。第一，继续给别的资源加码帮助不大：例如算力很强但仍不快，线程很多但仍不扩展，设备很强但仍然 idle。第二，相关 counter 和 trace 会在那个层面上抬头。系统优化最怕的不是复杂，而是把资源加在了错误层面上。
-
-\subsection{典型性能症状}
+\medskip\noindent\textbf{常见信号。}\ 
 \begin{itemize}
 \item 某些 shard 明显更热
 \item 全局 recall 依赖跨 shard fan-out
 \item 复制热门分片能显著改善尾延迟
 \end{itemize}
-
-这些症状在真实实验里往往是一起出现的。比如 IPC 低、LLC miss 高、tail latency 差、线程扩展早早饱和，单独看任何一个都不充分，但合起来就构成了相当强的证据。你以后写实验分析时，最好也遵守这个原则：不要用一个 counter 盖棺定论，而是给出至少一组互相支撑的现象。
 
 \begin{obsbox}
 \begin{itemize}
@@ -203,8 +108,6 @@ RDMA 允许一台机器直接读写另一台机器的内存缓冲，绕过传统
 \end{itemize}
 \end{obsbox}
 
-观测这一步真正要避免的是“工具崇拜”。perf、VTune、Nsight、likwid 都很好，但工具本身不会替你提出问题。正确流程通常是：先根据系统模型提出怀疑，再选最便宜的工具验证，如果证据不够再升级到更重的分析。这样你不会一上来就淹没在海量指标里。
-
 \begin{optbox}
 \begin{itemize}
 \item 根据 query locality 做 locality-aware routing
@@ -213,10 +116,7 @@ RDMA 允许一台机器直接读写另一台机器的内存缓冲，绕过传统
 \end{itemize}
 \end{optbox}
 
-优化动作并不意味着这些建议要全部一起上。恰恰相反，系统优化最讲究变量控制：一次只动一类东西，保留回归基线，必要时写 microbenchmark 验证单个动作是否真的改变了目标机制。否则你只会得到“似乎快了”的故事，而不是可以复现的工程知识。
-
 \begin{pitfallbox}
 把“分片均匀”当成唯一目标；对检索系统来说，locality 与 fan-out 通常比静态均匀更重要。
 \end{pitfallbox}
 
-为了让这一节真正能拿来查，你还应该把这里的判断和自己的代码路径绑定起来：我的数据结构在哪里？我的热循环在哪里？我的关键资源到底是 core、cache、DRAM、SSD、PCIe 还是网络？只要你每次都能把问题落回这些对象，本书的系统框架就算真正进入你的研究方法了。

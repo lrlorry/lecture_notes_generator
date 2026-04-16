@@ -82,20 +82,20 @@
         "reason": "High structural density with 25 sections, 3 theorem-like blocks, and 176 lines."
       },
       {
-        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex",
-        "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 204 lines."
-      },
-      {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch06_uncertainty_bootstrap.tex",
         "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 170 lines."
       },
       {
-        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex",
-        "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 167 lines."
-      },
-      {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch08_systems_measurement.tex",
         "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 149 lines."
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch04_ablation_interventions.tex",
+        "reason": "High structural density with 19 sections, 0 theorem-like blocks, and 173 lines."
+      },
+      {
+        "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex",
+        "reason": "High structural density with 18 sections, 0 theorem-like blocks, and 203 lines."
       }
     ],
     "reusable_derivations": [],

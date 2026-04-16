@@ -5,8 +5,8 @@ project_type: self_authored
 source_type: self_authored_manuscript
 authorship_status: self_authored_original
 canonical_entrypoints:
-  - source_projects/self_authored/hd-foundations/main.tex
-  - source_projects/self_authored/hd-foundations/main_detailed.tex
+  - source_projects/self_authored/hd-foundations/hd_foundations.tex
+  - source_projects/self_authored/hd-foundations/hd_foundations_companion.tex
 origin:
   summary: >
     A self-authored foundational manuscript on high-dimensional geometry,
@@ -58,10 +58,10 @@ usage_boundary:
     - Preserve theorem-proof-example discipline when reusing its structure.
     - Record cross-project notation decisions when downstream projects simplify or rename symbols.
 source_evidence:
-  - file: source_projects/self_authored/hd-foundations/main.tex
+  - file: source_projects/self_authored/hd-foundations/hd_foundations.tex
     lines: "34-63"
     reason: "Shows the theorem environments, box vocabulary, and notation setup used by the compact edition."
-  - file: source_projects/self_authored/hd-foundations/main.tex
+  - file: source_projects/self_authored/hd-foundations/hd_foundations.tex
     lines: "65-85"
     reason: "Shows the canonical compact chapter sequence and its foundational scope."
   - file: reports/house_style.md

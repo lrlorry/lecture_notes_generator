@@ -12,18 +12,22 @@ Review board: phase1_inventory_core
 
 ## Items
 
-### 1. source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch05_sensitivity_robustness.tex:130-137
+### 1. source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex:17-19
 - Reason: Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
-- Excerpt preview: 一个实用框架是把变化轴分成四类： \begin{enumerate} \item \term{problem axes}：数据分布、query 难度、目标质量、过滤强度； \item \term{resource axes}：内存、时间、算力、带宽； \item \term{implementation axes...
+- Excerpt preview: \begin{definition}[Benchmark contract] 若一个 benchmark 明确说明了自己覆盖的 regime、评价的目标、忽略的成本与不适合支撑的外推，我们说这个 benchmark 的 \emph{contract} 是清楚的。benchmark 出问题时，很多时候不是数据本身错...
 
-### 2. source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch03_confounders_controls.tex:186-193
+### 2. source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex:57-64
 - Reason: Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
-- Excerpt preview: \section{控制不是越多越好，而是越对越好} 许多初学者在意识到混杂后，会走向另一个极端：试图控制一切。结果往往是： \begin{enumerate} \item 协议过于僵硬，外部效度被掐死； \item 中介量被错误固定，反而洗掉真实效应； \item 分析复杂度大幅上升，却没有提高关键主张的可信度。...
+- Excerpt preview: \section{Offline win 不能直接翻译成 online value} offline 和 online 之间通常有三类缺口： \begin{enumerate} \item \term{目标缺口}：离线指标与真实业务目标不完全一致； \item \term{交互缺口}：用户反馈会反过来改变未来数据...
 
-### 3. source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex:113-120
-- Reason: Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
-- Excerpt preview: \section{离线--在线断裂通常来自三个缺口} Offline/online gap 往往不是一句“分布变了”就能解释。更具体地，它通常来自三类缺口： \begin{enumerate} \item \term{目标缺口}：离线指标与在线业务目标不一致； \item \term{交互缺口}：用户反馈会改变未...
-
-### 4. source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch14_casebook_failures.tex:66-73
+### 3. source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch14_casebook_failures.tex:66-73
 - Reason: Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
 - Excerpt preview: \section{一份 casebook 阅读方法} 阅读 failure casebook 时，不要只把它当成“别人犯过的错”。更有价值的用法是每读完一个案例就问自己三件事： \begin{enumerate} \item 我的当前项目里有没有同类征兆； \item 若 reviewer 用一句话指出这个问题，...
+
+### 4. source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex:148-155
+- Reason: Potentially good prose, but not distinctive enough for strict house-style curation.
+- Excerpt preview: \section{因果语言的梯度：从相关、到干预、到机制归因} 研究写作里最常见的错误之一，是把不同强度的因果语言混在一起。严格来说，至少应区分三层： \begin{enumerate} \item \term{相关层}：$X$ 与 $Y$ 同时变化； \item \term{干预层}：改变 $X$ 会使 $Y$...
+
+### 5. source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch08_systems_measurement.tex:126-133
+- Reason: Strong prose alone is not enough here; the fragment is too light to stand in for full technical style.
+- Excerpt preview: \section{profile triangulation：不要只用一种量解释系统现象} 系统机制解释最危险的地方，在于作者拿单一指标讲完整故事。例如仅用端到端 latency 解释 cache locality，仅用 CPU util 解释 scalability，仅用 miss ratio 解释 throu...

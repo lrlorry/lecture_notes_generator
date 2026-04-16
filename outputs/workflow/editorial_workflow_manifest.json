@@ -1,7 +1,7 @@
 {
   "workflow": "editorial_workflow",
-  "started_at_utc": "2026-04-14T14:36:29.977522+00:00",
-  "completed_at_utc": "2026-04-14T14:36:33.864207+00:00",
+  "started_at_utc": "2026-04-16T12:54:59.429711+00:00",
+  "completed_at_utc": "2026-04-16T12:55:02.483000+00:00",
   "stages": [
     {
       "stage_id": "inventory",
@@ -10,7 +10,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/inventory_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 1.48,
+      "duration_seconds": 1.213,
       "artifacts": [
         "reports/inventory_pipeline_report.md",
         "outputs/inventory/summary.json",
@@ -30,7 +30,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/template_diff_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.156,
+      "duration_seconds": 0.177,
       "artifacts": [
         "reports/template_diff_report.md",
         "outputs/template_diff/template_diff.json"
@@ -45,7 +45,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/course_sync_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.417,
+      "duration_seconds": 0.375,
       "artifacts": [
         "reports/course_sync_report.md",
         "outputs/course_sync/summary.json"
@@ -60,7 +60,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/phase3_review_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 1.553,
+      "duration_seconds": 1.0,
       "artifacts": [
         "reports/phase3_review_report.md",
         "outputs/reviews/summary.json"
@@ -75,7 +75,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/review_triage_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.16,
+      "duration_seconds": 0.164,
       "artifacts": [
         "reports/review_triage_report.md",
         "outputs/review_triage/summary.json"
@@ -90,7 +90,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/rewrite_backlog_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.12,
+      "duration_seconds": 0.124,
       "artifacts": [
         "reports/rewrite_backlog_report.md",
         "outputs/rewrite_backlog/summary.json"

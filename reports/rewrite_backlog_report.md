@@ -51,11 +51,11 @@ Retrieval Systems is currently in `targeted_pilot_after_blockers` mode. Its prim
 AI Stack is currently in `targeted_pilot_after_blockers` mode. Its primary value remains learning_oriented_knowledge_source, multivolume_structure_source. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates.
 
 ## research-craft
-- Gating status: targeted_pilot_after_blockers
+- Gating status: blockers_first
 - Advisory only: no
-- Immediate backlog: 0
-- Deferred backlog: 1
+- Immediate backlog: 1
+- Deferred backlog: 2
 - Pilot candidates: 2
 - Rewrite mode: Run a prose-framing rewrite pass: stabilize entrypoints and notation, then refine openings, transitions, and claim discipline.
 
-Research Craft is currently in `targeted_pilot_after_blockers` mode. Its primary value remains prose_style_source, framing_and_transition_reference. The backlog now contains 0 immediate tasks, 1 deferred tasks, and 2 pilot candidates.
+Research Craft is currently in `blockers_first` mode. Its primary value remains prose_style_source, framing_and_transition_reference. The backlog now contains 1 immediate tasks, 2 deferred tasks, and 2 pilot candidates.

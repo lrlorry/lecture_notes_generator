@@ -1,0 +1,78 @@
+\section{导航层：如何使用这本长讲义}
+
+\begin{logicbox}
+companion 的职责不是把主线简单拉长，而是把主线里真正值得停下来的概念、公式、定理、证明桥梁与 worked example 逐点接住。它应当像“陪跑层”，而不是另一份彼此竞争的主稿。
+\end{logicbox}
+
+\subsection{为什么 detailed 版必须先给一张覆盖地图}
+如果主稿负责第一次把世界观、对象、工具与边界讲清，那么 detailed 版最容易失败的方式，就是一上来只堆更多文字，却不明确说明它到底在\emph{接主稿的哪一段}。读者于是会陷入一种很常见的尴尬：主稿里已经有了总图，详细版里也有很多推导，但两者之间没有稳定桥梁，导致你不知道何时该切换、为什么要切换、切过去以后应当重点补什么。
+
+因此，detailed 版首先需要承担一个导航层任务：告诉读者主稿每条主线在 companion 里由哪一章接住、接住的重点是概念拆解、证明骨架，还是 worked example。只有这样，详细版才不是“更厚”，而是“更会陪读”。
+
+\begin{definition}[Coverage mirror]
+若一份 companion 材料能够对主稿中的关键主线给出稳定映射：明确指出主稿的哪一块对象、哪一类公式、哪一组定理或哪一种常见误解，会在 detailed 版的哪里被拆开讲透，我们称它满足 \emph{coverage mirror}。
+\end{definition}
+
+\subsection{主线版与 detailed 版的对应表}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{p{3.4cm}p{4.6cm}p{5.4cm}}
+\toprule
+\textbf{主稿主线} & \textbf{detailed 版主要补什么} & \textbf{对应入口} \\
+\midrule
+导航层与世界观 & 读法 contract、主线到 companion 的映射、什么时候应当停下来补细节 & 本章；以及 [00\_preliminaries] \\
+\midrule
+高维几何 & covering / packing / width / cone 的几何解释与证明骨架 & [01\_geometry\_detailed] \\
+\midrule
+高维概率 & tail、集中、对称化、chaining、small-ball 的使用场景与证明骨架 & [02\_probability\_detailed] \\
+\midrule
+随机矩阵 & 谱范数、最小奇异值、样本协方差、spike 分离的细讲 & [03\_random\_matrices\_detailed] \\
+\midrule
+降维与复杂度几何 & JL、subspace embedding、effective dimension、谱衰减的细讲 & [04\_dimension\_reduction\_detailed] \\
+\midrule
+现代 ML / retrieval / ANN bridge & task-relevant complexity、embedding 几何、query hardness、filtered retrieval、gap 与 profiling 的细讲 & [04b\_bridge\_modern\_ml\_retrieval\_ann\_detailed] \\
+\midrule
+高维统计 & basic inequality、cone condition、RSC / RE、oracle inequality、目标分层 & [05\_statistics\_detailed] \\
+\midrule
+高维优化与相变 & convex relaxation、锥几何、certificate、phase transition、prox 算法骨架 & [06\_optimization\_detailed] \\
+\midrule
+信息边界 & minimax、testing、Fano / Le Cam / Assouad 的思路与边界意识 & [07\_information\_limits\_detailed] \\
+\midrule
+现代专题 & double descent、implicit bias、robustness、modern phenomena 的细讲 & [08\_modern\_topics\_detailed] \\
+\midrule
+典型模型 & six prototypes 的统一模板、worked examples、失败机制诊断 & [09\_canonical\_models\_detailed] \\
+\midrule
+工具箱 & “症状 $\to$ 工具”的映射图、调用顺序、常见误配 & [10\_toolkits\_detailed] \\
+\midrule
+阅读路线与复习 & 按背景与目标定制读法、二刷路径、术语复盘 & [11\_reading\_guide\_detailed] \\
+\bottomrule
+\end{longtable}
+
+\subsection{怎样决定什么时候从主稿切到 companion}
+最稳的经验不是“每读完一页主稿就回来看详细版”，而是当你遇到下面三类症状时再切换。
+\begin{enumerate}[leftmargin=2.2em]
+  \item \textbf{对象看懂了，但机制还没咬住。} 这时应去 detailed 版补“为什么这条结论会成立”的骨架。
+  \item \textbf{结论看懂了，但不知道条件为何必要。} 这时应去 detailed 版看反例、边界和失败机制。
+  \item \textbf{术语记住了，但不会迁移到新问题。} 这时应去典型模型章或工具箱章，把语言压回模板。
+\end{enumerate}
+
+\begin{example}[如果你在主稿里第一次读到 RSC / RE]
+主稿的任务是让你先知道：高维里不再奢求全空间强凸，而是只在 relevant directions 上要曲率。若你此时已经抓住“为什么要 restricted”这个主线，就应当切到 [05\_statistics\_detailed]，补 basic inequality、cone condition 与误差收口的逐步桥梁；而不是还没抓住主线时就直接啃一整页证明细节。
+\end{example}
+
+\subsection{Detailed 版真正该承担的四种增厚}
+一份像样的 companion，通常应当在四个维度上增厚主稿。
+
+第一是\textbf{概念拆解}：把主稿里用一句话带过的对象，拆成“它到底在测什么、为什么不是别的量、常见误解是什么”。第二是\textbf{证明桥梁}：把从定义到结论中间最容易跳过去的那两三步显式写出来。第三是\textbf{worked examples}：不是再造一个大案例，而是把关键术语放进最小实例中。第四是\textbf{失败机制}：让你知道什么时候这套语言会坏、坏在何处、该去补哪一种条件。
+
+\begin{proposition}[好的 companion 不该和主稿抢第一次叙事]
+若 detailed 版在没有提供 coverage mirror 的前提下，重新把整条主线从头讲一遍，那么它很容易制造一种“更长所以更权威”的错觉，却未必更有助于学习。
+\end{proposition}
+
+\begin{proof}
+主稿与 companion 面对的认知负担不同。主稿优先压缩对象、工具与边界，让读者形成稳定世界观；companion 则应在此基础上，把已出现的主线节点逐点拆开。若二者都承担第一次叙事，读者会在两份材料间反复比较“哪一份更像主稿”，反而失去 companion 最值钱的功能：承接难点、补足桥梁、提高迁移性。
+\end{proof}
+
+\begin{takeawaybox}
+把 detailed 版用好的一句口诀是：\textbf{先在主稿里拿到地图，再来 companion 把关键台阶垫厚。} 一份好的 companion 不会让你重新迷路，而会让你知道该在哪一阶多停 10 分钟。
+\end{takeawaybox}
+\clearpage
