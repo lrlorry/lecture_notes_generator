@@ -1,4 +1,14 @@
 {
+  "assessment_mode": {
+    "id": "heuristic_preflight",
+    "label": "heuristic triage",
+    "engine": "MockModelClient",
+    "authoritative": false,
+    "limitations": [
+      "This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.",
+      "Buckets and readiness labels should be treated as planning aids, not final publication decisions."
+    ]
+  },
   "project": {
     "project_name": "Statistical Machine Learning",
     "project_type": "course_driven",
@@ -25,6 +35,81 @@
     }
   },
   "advisory_only": true,
+  "reviewer_context": {
+    "role_set_id": "phase3_course_driven_review",
+    "role_set_description": "Review board for course-driven manuscripts with provenance emphasis.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "pedagogy_reviewer",
+      "notation_guardian",
+      "provenance_reviewer",
+      "production_editor",
+      "theorem_referee",
+      "example_designer"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "provenance_reviewer": {
+        "label": "Provenance Reviewer",
+        "focus": "Upstream tracking, source hygiene, SOURCE comments, mixed-provenance detection.",
+        "severity_default": "very_high"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      },
+      "theorem_referee": {
+        "label": "Theorem Referee",
+        "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+        "severity_default": "very_high"
+      },
+      "example_designer": {
+        "label": "Example Designer",
+        "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Course-driven projects should be reviewed mainly for mapping quality, pedagogical reorganization, notation normalization, and update safety. They should not define repo-wide house style by default.\n",
+      "Treat as a course-driven learning manuscript for mathematical machine learning. Keep provenance review active, but also evaluate derivation rigor, teachability, and example quality.\n"
+    ]
+  },
   "triage": {
     "must_fix": [],
     "should_fix": [

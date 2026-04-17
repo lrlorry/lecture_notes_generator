@@ -1,4 +1,12 @@
-# Review Triage: research-craft
+# Heuristic Review Triage: research-craft
+
+Assessment mode: heuristic triage
+Engine: MockModelClient
+Authoritative: no
+
+## Limitations
+- This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.
+- Buckets and readiness labels should be treated as planning aids, not final publication decisions.
 
 Project type: self_authored
 Advisory only: no

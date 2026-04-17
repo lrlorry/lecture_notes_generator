@@ -1,4 +1,12 @@
-# Review Triage Report
+# Heuristic Review Triage Report
+
+Assessment mode: heuristic triage
+Engine: MockModelClient
+Authoritative: no
+
+## Limitations
+- This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.
+- Buckets and readiness labels should be treated as planning aids, not final publication decisions.
 
 ## sml
 - Rewrite readiness: limited_pilot_only

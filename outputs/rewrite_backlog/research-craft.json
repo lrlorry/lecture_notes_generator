@@ -1,4 +1,14 @@
 {
+  "assessment_mode": {
+    "id": "heuristic_preflight",
+    "label": "heuristic rewrite backlog",
+    "engine": "MockModelClient",
+    "authoritative": false,
+    "limitations": [
+      "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+      "A task appearing here does not by itself authorize content production past the repo's phase gates."
+    ]
+  },
   "project": {
     "project_name": "Research Craft",
     "project_type": "self_authored",
@@ -41,6 +51,9 @@
         "target_files": [
           "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex"
         ],
+        "source_file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+        "source_line_hint": "17-19",
+        "source_reviewer_role_id": "pedagogy_reviewer",
         "depends_on": [
           "notation_map"
         ],
@@ -57,6 +70,9 @@
         "target_files": [
           "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex"
         ],
+        "source_file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+        "source_line_hint": "17-19",
+        "source_reviewer_role_id": "style_guardian",
         "depends_on": [
           "notation_map"
         ],
@@ -71,6 +87,9 @@
         "target_files": [
           "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex"
         ],
+        "source_file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex",
+        "source_line_hint": "17-19",
+        "source_reviewer_role_id": "chief_editor",
         "depends_on": [],
         "success_signal": "the issue behind 'Transferable style signal is thinner than the manuscript surface suggests' no longer blocks the next rewrite phase."
       }

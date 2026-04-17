@@ -1,16 +1,37 @@
 {
   "workflow": "editorial_workflow",
-  "started_at_utc": "2026-04-16T12:54:59.429711+00:00",
-  "completed_at_utc": "2026-04-16T12:55:02.483000+00:00",
+  "preflight": {
+    "selected_stages": [
+      "inventory",
+      "template_diff",
+      "course_sync",
+      "phase3_review",
+      "review_triage",
+      "rewrite_backlog"
+    ],
+    "analysis_mode": "heuristic_preflight",
+    "phase0_ready": true,
+    "template_unification_status": "analysis_only",
+    "house_style_confirmation_status": "draft_not_human_confirmed",
+    "rewrite_production_gate_open": false,
+    "blocking_issues": [],
+    "notes": [
+      "Phase 0 readiness is enforced before the editorial workflow runs.",
+      "The current workflow produces analysis and planning artifacts only; rewrite-production remains separately gated.",
+      "Rewrite production gate is closed until template unification is confirmed and house style is human-confirmed."
+    ]
+  },
+  "started_at_utc": "2026-04-16T17:40:58.449583+00:00",
+  "completed_at_utc": "2026-04-16T17:41:12.188340+00:00",
   "stages": [
     {
       "stage_id": "inventory",
       "command": [
-        "/opt/miniconda3/envs/marigold/bin/python",
+        "/usr/local/opt/python@3.13/bin/python3.13",
         "/Users/apple/github/lecture_notes_generator/scripts/inventory_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 1.213,
+      "duration_seconds": 2.546,
       "artifacts": [
         "reports/inventory_pipeline_report.md",
         "outputs/inventory/summary.json",
@@ -26,11 +47,11 @@
     {
       "stage_id": "template_diff",
       "command": [
-        "/opt/miniconda3/envs/marigold/bin/python",
+        "/usr/local/opt/python@3.13/bin/python3.13",
         "/Users/apple/github/lecture_notes_generator/scripts/template_diff_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.177,
+      "duration_seconds": 0.492,
       "artifacts": [
         "reports/template_diff_report.md",
         "outputs/template_diff/template_diff.json"
@@ -41,11 +62,11 @@
     {
       "stage_id": "course_sync",
       "command": [
-        "/opt/miniconda3/envs/marigold/bin/python",
+        "/usr/local/opt/python@3.13/bin/python3.13",
         "/Users/apple/github/lecture_notes_generator/scripts/course_sync_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.375,
+      "duration_seconds": 0.828,
       "artifacts": [
         "reports/course_sync_report.md",
         "outputs/course_sync/summary.json"
@@ -56,11 +77,11 @@
     {
       "stage_id": "phase3_review",
       "command": [
-        "/opt/miniconda3/envs/marigold/bin/python",
+        "/usr/local/opt/python@3.13/bin/python3.13",
         "/Users/apple/github/lecture_notes_generator/scripts/phase3_review_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 1.0,
+      "duration_seconds": 9.341,
       "artifacts": [
         "reports/phase3_review_report.md",
         "outputs/reviews/summary.json"
@@ -71,11 +92,11 @@
     {
       "stage_id": "review_triage",
       "command": [
-        "/opt/miniconda3/envs/marigold/bin/python",
+        "/usr/local/opt/python@3.13/bin/python3.13",
         "/Users/apple/github/lecture_notes_generator/scripts/review_triage_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.164,
+      "duration_seconds": 0.264,
       "artifacts": [
         "reports/review_triage_report.md",
         "outputs/review_triage/summary.json"
@@ -86,11 +107,11 @@
     {
       "stage_id": "rewrite_backlog",
       "command": [
-        "/opt/miniconda3/envs/marigold/bin/python",
+        "/usr/local/opt/python@3.13/bin/python3.13",
         "/Users/apple/github/lecture_notes_generator/scripts/rewrite_backlog_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.124,
+      "duration_seconds": 0.267,
       "artifacts": [
         "reports/rewrite_backlog_report.md",
         "outputs/rewrite_backlog/summary.json"

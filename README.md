@@ -19,6 +19,18 @@
 
 ---
 
+## 当前工作流状态
+
+- Phase 0：已完成，6 个项目已迁入仓库结构
+- Phase 1：已跑通首轮资产盘点，`extracted_assets/` 已生成 outlines / notation / style samples / anti-patterns
+- Phase 2：已完成模板差异分析，统一方案仍待人工确认
+- Phase 3：已跑通 **heuristic preflight** 版审稿、triage 与 rewrite backlog
+- Phase 4：尚未启动；`reports/house_style.md` 仍未人工确认，生产性重写 gate 关闭
+
+当前 `scripts/*pipeline.py` 的分析引擎使用 `MockModelClient`。这些输出适合做预检、排雷和排序，不应直接视为“教授级终审结论”。
+
+---
+
 ## 项目分类
 
 ### A. 课程驱动项目 (`source_projects/course_driven/`)
@@ -82,7 +94,7 @@ lecture-factory/
 ├── configs/
 │   ├── source_registry.yaml    # 6个项目的来源注册表
 │   └── style_rules.yaml        # 风格规范配置
-├── prompts/                    # agent 化任务的 prompt 模板
+├── prompts/                    # 当前实现使用的角色化 .txt prompts
 ├── templates/                  # 统一 LaTeX 模板
 │   ├── main.tex
 │   ├── preamble.tex
@@ -91,8 +103,14 @@ lecture-factory/
 ├── scripts/                    # 自动化脚本
 ├── outputs/                    # agent 生成的输出
 ├── reports/                    # 分析报告
-│   ├── master_inventory.md     # 资产总览
-│   ├── house_style.md          # 风格手册
+│   ├── master_inventory.md
+│   ├── house_style.md
+│   ├── inventory_pipeline_report.md
+│   ├── template_diff_report.md
+│   ├── course_sync_report.md
+│   ├── phase3_review_report.md
+│   ├── review_triage_report.md
+│   ├── rewrite_backlog_report.md
 │   ├── template_unification_plan.md
 │   └── course_project_update_policy.md
 └── AGENTS.md                   # agent 化任务说明
@@ -102,10 +120,11 @@ lecture-factory/
 
 ## 快速入门
 
-1. **了解现有资产**：先读 [`reports/master_inventory.md`](reports/master_inventory.md)
-2. **了解风格规范**：读 [`reports/house_style.md`](reports/house_style.md)
-3. **了解 agent 工作流**：读 [`AGENTS.md`](AGENTS.md)
-4. **查看项目注册表**：看 [`configs/source_registry.yaml`](configs/source_registry.yaml)
+1. **看仓库现状**：先读 [`reports/master_inventory.md`](reports/master_inventory.md)
+2. **看自动化运行状态**：读 [`reports/editorial_workflow_status.md`](reports/editorial_workflow_status.md)
+3. **看风格与 gate**：读 [`reports/house_style.md`](reports/house_style.md) 和 [`configs/style_rules.yaml`](configs/style_rules.yaml)
+4. **看工作规范**：读 [`AGENTS.md`](AGENTS.md)
+5. **看项目注册表**：读 [`configs/source_registry.yaml`](configs/source_registry.yaml)
 
 ---
 

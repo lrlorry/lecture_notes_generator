@@ -1,5 +1,15 @@
 {
   "sml": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
     "advisory_only": true,
     "reviewer_context": {
       "role_set_id": "phase3_course_driven_review",
@@ -219,6 +229,16 @@
     ]
   },
   "dl": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
     "advisory_only": true,
     "reviewer_context": {
       "role_set_id": "phase3_course_driven_review",
@@ -424,6 +444,16 @@
     ]
   },
   "hd-foundations": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
     "advisory_only": false,
     "reviewer_context": {
       "role_set_id": "phase3_self_authored_review",
@@ -575,6 +605,16 @@
     "merged_findings": []
   },
   "retrieval-systems": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
     "advisory_only": false,
     "reviewer_context": {
       "role_set_id": "phase3_self_authored_review",
@@ -726,6 +766,16 @@
     "merged_findings": []
   },
   "ai-stack": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
     "advisory_only": false,
     "reviewer_context": {
       "role_set_id": "phase3_self_authored_review",
@@ -877,6 +927,16 @@
     "merged_findings": []
   },
   "research-craft": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
     "advisory_only": false,
     "reviewer_context": {
       "role_set_id": "phase3_self_authored_review",

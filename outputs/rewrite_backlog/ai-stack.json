@@ -1,4 +1,14 @@
 {
+  "assessment_mode": {
+    "id": "heuristic_preflight",
+    "label": "heuristic rewrite backlog",
+    "engine": "MockModelClient",
+    "authoritative": false,
+    "limitations": [
+      "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+      "A task appearing here does not by itself authorize content production past the repo's phase gates."
+    ]
+  },
   "project": {
     "project_name": "AI Stack",
     "project_type": "self_authored",

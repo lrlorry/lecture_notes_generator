@@ -35,6 +35,13 @@ def read_prompt(name: str) -> str:
     return read_text(repo_path("prompts", f"{name}.txt"))
 
 
+def default_line_hint(summary: dict[str, Any]) -> str:
+    headings = summary.get("headings", [])
+    if headings:
+        return f"{headings[0]['line']}-{headings[-1]['line']}"
+    return f"1-{summary['line_count']}"
+
+
 def build_project_scan(project_id: str, project: dict[str, Any], template_macros: set[str]) -> dict[str, Any]:
     project_root = repo_path(project["root_path"])
     project_meta = load_yaml(repo_path(project["project_meta_file"]))
@@ -43,15 +50,37 @@ def build_project_scan(project_id: str, project: dict[str, Any], template_macros
     tex_files = tex_files_under(project_root)
     file_summaries = [summarize_tex_file(path) for path in tex_files]
     aggregate = aggregate_tex_summaries(file_summaries)
-    headings: list[dict[str, str]] = []
+    headings: list[dict[str, Any]] = []
     local_macros: dict[str, str] = {}
+    local_macro_sources: dict[str, dict[str, Any]] = {}
     theorem_envs: set[str] = set()
+    theorem_environment_sources: dict[str, dict[str, Any]] = {}
     fragments: list[dict[str, Any]] = []
 
     for summary in file_summaries:
-        headings.extend(summary["headings"])
+        headings.extend({**item, "file": summary["path"]} for item in summary["headings"])
         local_macros.update(summary["macro_definitions"])
         theorem_envs.update(item["env"] for item in summary["theorem_environments"])
+        for item in summary.get("macro_definition_sources", []):
+            local_macro_sources.setdefault(
+                item["name"],
+                {
+                    "name": item["name"],
+                    "file": summary["path"],
+                    "line": item["line"],
+                    "definition": item["definition"],
+                },
+            )
+        for item in summary.get("theorem_environment_sources", []):
+            theorem_environment_sources.setdefault(
+                item["env"],
+                {
+                    "env": item["env"],
+                    "file": summary["path"],
+                    "line": item["line"],
+                    "definition": item["definition"],
+                },
+            )
 
     fragment_files = [
         path
@@ -122,8 +151,10 @@ def build_project_scan(project_id: str, project: dict[str, Any], template_macros
         "aggregate_tex_metrics": aggregate,
         "chapter_or_section_titles": headings[:50],
         "local_macros": sorted(local_macros),
+        "local_macro_sources": [local_macro_sources[name] for name in sorted(local_macro_sources)],
         "local_macro_count": len(local_macros),
         "theorem_environments": sorted(theorem_envs),
+        "theorem_environment_sources": [theorem_environment_sources[name] for name in sorted(theorem_environment_sources)],
         "template_macro_collisions": sorted(set(local_macros) & template_macros),
         "sampled_fragments_summary": [
             {
@@ -157,7 +188,7 @@ def rank_section_candidates(file_summaries: list[dict[str, Any]]) -> list[dict[s
             f"High structural density with {item['section_count']} sections, "
             f"{item['theorem_like_count']} theorem-like blocks, and {item['line_count']} lines."
         )
-        candidates.append({"path": item["path"], "reason": reason})
+        candidates.append({"path": item["path"], "line_hint": default_line_hint(item), "reason": reason})
     return candidates
 
 
@@ -170,6 +201,7 @@ def rank_derivation_candidates(file_summaries: list[dict[str, Any]]) -> list[dic
             matches.append(
                 {
                     "path": item["path"],
+                    "line_hint": default_line_hint(item),
                     "reason": "Filename/topic strongly suggests derivation-heavy content.",
                 }
             )
@@ -185,6 +217,7 @@ def rank_example_candidates(file_summaries: list[dict[str, Any]]) -> list[dict[s
             matches.append(
                 {
                     "path": item["path"],
+                    "line_hint": default_line_hint(item),
                     "reason": "Contains explicit example-like environments or case-study-oriented chapter naming.",
                 }
             )
@@ -255,10 +288,13 @@ def render_outline_asset(
         markdown_list(project["canonical_entrypoints"]),
         "",
         "## Reusable Sections",
-        markdown_list(f"{item['file']} - {item['reason']}" for item in inventory_analysis["reusable_sections"]),
+        markdown_list(
+            f"{item['file']}:{item.get('line_hint', 'line_hint_missing')} - {item['reason']}"
+            for item in inventory_analysis["reusable_sections"]
+        ),
         "",
         "## Detected Heading Skeleton",
-        markdown_list(f"[{item['kind']}] {item['title']}" for item in headings),
+        markdown_list(f"[{item['kind']}] {item['title']} ({item['file']}:{item['line']})" for item in headings),
         "",
     ]
     return "\n".join(lines)
@@ -271,8 +307,8 @@ def render_notation_asset(
     inventory_analysis: dict[str, Any],
 ) -> str:
     role = project.get("editorial_role", {})
-    theorem_envs = scan["theorem_environments"][:20]
-    local_macros = scan["local_macros"][:30]
+    theorem_envs = scan["theorem_environment_sources"][:20]
+    local_macros = scan["local_macro_sources"][:30]
     lines = [
         f"# Notation Asset: {project_id}",
         "",
@@ -285,10 +321,16 @@ def render_notation_asset(
         markdown_list(inventory_analysis["notation_issues"]),
         "",
         "## Local Macros",
-        markdown_list(f"`\\{name}`" for name in local_macros),
+        markdown_list(
+            f"`\\{item['name']}` - {item['file']}:{item['line']}"
+            for item in local_macros
+        ),
         "",
         "## Theorem Environments",
-        markdown_list(theorem_envs),
+        markdown_list(
+            f"{item['env']} - {item['file']}:{item['line']}"
+            for item in theorem_envs
+        ),
         "",
     ]
     return "\n".join(lines)

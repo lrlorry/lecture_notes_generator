@@ -85,66 +85,81 @@
     "reusable_sections": [
       {
         "file": "source_projects/self_authored/hd-foundations/detailed_tex/04b_bridge_modern_ml_retrieval_ann_detailed.tex",
+        "line_hint": "1-290",
         "reason": "High structural density with 6 sections, 14 theorem-like blocks, and 313 lines."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
+        "line_hint": "1-309",
         "reason": "High structural density with 6 sections, 0 theorem-like blocks, and 314 lines."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/detailed_tex/00_preliminaries.tex",
+        "line_hint": "2-140",
         "reason": "High structural density with 1 sections, 7 theorem-like blocks, and 151 lines."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/hd_foundations_companion.tex",
+        "line_hint": "93-93",
         "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 132 lines."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/hd_foundations.tex",
+        "line_hint": "87-87",
         "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 125 lines."
       }
     ],
     "reusable_derivations": [
       {
         "file": "source_projects/self_authored/hd-foundations/detailed_tex/02_probability_detailed.tex",
+        "line_hint": "2-117",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/detailed_tex/06_optimization_detailed.tex",
+        "line_hint": "2-195",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/tex/03_probability.tex",
+        "line_hint": "1-318",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/tex/07_optimization.tex",
+        "line_hint": "1-270",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/tex/probability_visual.tex",
+        "line_hint": "1-13",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       }
     ],
     "reusable_examples": [
       {
         "file": "source_projects/self_authored/hd-foundations/detailed_tex/00_navigation_detailed.tex",
+        "line_hint": "1-62",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/detailed_tex/04b_bridge_modern_ml_retrieval_ann_detailed.tex",
+        "line_hint": "1-290",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/hd_foundations.tex",
+        "line_hint": "87-87",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/hd_foundations_companion.tex",
+        "line_hint": "93-93",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
+        "line_hint": "1-112",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       }
     ],

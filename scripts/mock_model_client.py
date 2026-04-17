@@ -91,6 +91,7 @@ class MockModelClient:
             reusable_sections.append(
                 {
                     "file": candidate["path"],
+                    "line_hint": candidate.get("line_hint", "line_hint_missing"),
                     "reason": candidate["reason"],
                 }
             )
@@ -99,6 +100,7 @@ class MockModelClient:
             reusable_derivations.append(
                 {
                     "file": candidate["path"],
+                    "line_hint": candidate.get("line_hint", "line_hint_missing"),
                     "reason": candidate["reason"],
                 }
             )
@@ -107,6 +109,7 @@ class MockModelClient:
             reusable_examples.append(
                 {
                     "file": candidate["path"],
+                    "line_hint": candidate.get("line_hint", "line_hint_missing"),
                     "reason": candidate["reason"],
                 }
             )
@@ -1208,6 +1211,9 @@ def build_backlog_items(
                 "title": finding["title"],
                 "objective": finding["recommended_fix"],
                 "target_files": normalize_target_files(finding["file"]),
+                "source_file": finding["file"],
+                "source_line_hint": finding["line_hint"],
+                "source_reviewer_role_id": finding["reviewer_role_id"],
                 "depends_on": depends_on,
                 "success_signal": success_signal_for_workstream(workstream, finding["title"]),
             }

@@ -23,7 +23,7 @@ upstream_materials:
   ppt:
     path: source_projects/course_driven/dl/raw_sources/ppt
     required: true
-    current_status: imported_as_symlinked_archive
+    current_status: imported_as_repo_archive
   tutor:
     path: source_projects/course_driven/dl/raw_sources/tutor
     required: true
@@ -31,15 +31,15 @@ upstream_materials:
   labs:
     path: source_projects/course_driven/dl/raw_sources/labs
     required: true
-    current_status: imported_as_symlinked_archive
+    current_status: imported_as_repo_archive
   ipynb:
     path: source_projects/course_driven/dl/raw_sources/ipynb
     required: true
-    current_status: imported_as_symlinked_archive
+    current_status: imported_as_repo_archive
   assignments:
     path: source_projects/course_driven/dl/raw_sources/assignments
     required: true
-    current_status: imported_as_symlinked_archive
+    current_status: imported_as_repo_archive
 needs_upstream_tracking: true
 style_representativeness: low
 reusable_as_knowledge_source: primary

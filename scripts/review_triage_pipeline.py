@@ -13,6 +13,17 @@ if str(SCRIPT_DIR) not in sys.path:
 from mock_model_client import MockModelClient
 from pipeline_common import load_yaml, markdown_list, read_text, repo_path, write_json, write_text
 
+ASSESSMENT_MODE = {
+    "id": "heuristic_preflight",
+    "label": "heuristic triage",
+    "engine": "MockModelClient",
+    "authoritative": False,
+    "limitations": [
+        "This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.",
+        "Buckets and readiness labels should be treated as planning aids, not final publication decisions.",
+    ],
+}
+
 
 def read_prompt(name: str) -> str:
     return read_text(repo_path("prompts", f"{name}.txt"))
@@ -24,7 +35,14 @@ def load_json(path: Path) -> Any:
 
 def render_project_report(project_id: str, project: dict[str, Any], triage: dict[str, Any], advisory_only: bool) -> str:
     lines = [
-        f"# Review Triage: {project_id}",
+        f"# Heuristic Review Triage: {project_id}",
+        "",
+        f"Assessment mode: {ASSESSMENT_MODE['label']}",
+        f"Engine: {ASSESSMENT_MODE['engine']}",
+        f"Authoritative: {'yes' if ASSESSMENT_MODE['authoritative'] else 'no'}",
+        "",
+        "## Limitations",
+        markdown_list(ASSESSMENT_MODE["limitations"]),
         "",
         f"Project type: {project['project_type']}",
         f"Advisory only: {'yes' if advisory_only else 'no'}",
@@ -69,7 +87,17 @@ def render_bucket(items: list[dict[str, Any]]) -> str:
 
 
 def render_summary(results: dict[str, Any]) -> str:
-    lines = ["# Review Triage Report", ""]
+    lines = [
+        "# Heuristic Review Triage Report",
+        "",
+        f"Assessment mode: {ASSESSMENT_MODE['label']}",
+        f"Engine: {ASSESSMENT_MODE['engine']}",
+        f"Authoritative: {'yes' if ASSESSMENT_MODE['authoritative'] else 'no'}",
+        "",
+        "## Limitations",
+        markdown_list(ASSESSMENT_MODE["limitations"]),
+        "",
+    ]
     for project_id, result in results.items():
         triage = result["triage"]
         lines.extend(
@@ -117,12 +145,14 @@ def main() -> int:
         }
         triage = client.analyze("review_triage_analyst", prompt, payload)
         result = {
+            "assessment_mode": ASSESSMENT_MODE,
             "project": {
                 "project_name": project["project_name"],
                 "project_type": project["project_type"],
                 "editorial_role": project.get("editorial_role", {}),
             },
             "advisory_only": review["advisory_only"],
+            "reviewer_context": review["reviewer_context"],
             "triage": triage,
         }
         results[project_id] = result

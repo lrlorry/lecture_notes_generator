@@ -85,22 +85,27 @@
     "reusable_sections": [
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex",
+        "line_hint": "1-105",
         "reason": "High structural density with 10 sections, 2 theorem-like blocks, and 113 lines."
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/19_cross_engine_atlas.tex",
+        "line_hint": "1-104",
         "reason": "High structural density with 10 sections, 0 theorem-like blocks, and 118 lines."
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex",
+        "line_hint": "1-323",
         "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 362 lines."
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/10f_workloads_evaluation.tex",
+        "line_hint": "1-102",
         "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 110 lines."
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/10b_llm_serving.tex",
+        "line_hint": "1-89",
         "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 95 lines."
       }
     ],
@@ -108,22 +113,27 @@
     "reusable_examples": [
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/00_preface.tex",
+        "line_hint": "36-154",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/01_overview.tex",
+        "line_hint": "2-37",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex",
+        "line_hint": "1-105",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/12_case_studies.tex",
+        "line_hint": "2-20",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/retrieval-systems/tex/14_cpu_playbook.tex",
+        "line_hint": "2-22",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       }
     ],

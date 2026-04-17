@@ -134,10 +134,11 @@ def count_nonempty_lines(text: str) -> int:
     return sum(1 for line in text.splitlines() if line.strip())
 
 
-def extract_headings(text: str) -> list[dict[str, str]]:
-    headings: list[dict[str, str]] = []
-    for kind, title in TEX_HEADING_RE.findall(text):
-        headings.append({"kind": kind, "title": title.strip()})
+def extract_headings(text: str) -> list[dict[str, Any]]:
+    headings: list[dict[str, Any]] = []
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        for kind, title in TEX_HEADING_RE.findall(line):
+            headings.append({"kind": kind, "title": title.strip(), "line": line_number})
     return headings
 
 
@@ -162,6 +163,34 @@ def extract_macro_definitions(text: str) -> dict[str, str]:
         if operator_match:
             definitions[operator_match.group(1)] = stripped
     return definitions
+
+
+def extract_macro_definition_sources(text: str) -> list[dict[str, Any]]:
+    sources: list[dict[str, Any]] = []
+    for line_number, line in enumerate(strip_tex_comments(text).splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        newcommand_match = TEX_NEWCOMMAND_RE.search(stripped)
+        if newcommand_match:
+            sources.append(
+                {
+                    "name": newcommand_match.group(1),
+                    "definition": stripped,
+                    "line": line_number,
+                }
+            )
+            continue
+        operator_match = TEX_DECLARE_OPERATOR_RE.search(stripped)
+        if operator_match:
+            sources.append(
+                {
+                    "name": operator_match.group(1),
+                    "definition": stripped,
+                    "line": line_number,
+                }
+            )
+    return sources
 
 
 def extract_macro_names(text: str) -> list[str]:
@@ -196,6 +225,31 @@ def extract_theorem_environments(text: str) -> list[dict[str, str]]:
                 "definition": f"newtheorem{{{env_name}}}{{{title}}}".strip(),
             }
         )
+    return environments
+
+
+def extract_theorem_environment_sources(text: str) -> list[dict[str, Any]]:
+    environments: list[dict[str, Any]] = []
+    for line_number, line in enumerate(strip_tex_comments(text).splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        for options, env_name in TEX_DECLARE_THEOREM_RE.findall(stripped):
+            environments.append(
+                {
+                    "env": env_name.strip(),
+                    "definition": f"declaretheorem[{options}]{{{env_name}}}".strip(),
+                    "line": line_number,
+                }
+            )
+        for env_name, title in TEX_NEWTHEOREM_RE.findall(stripped):
+            environments.append(
+                {
+                    "env": env_name.strip(),
+                    "definition": f"newtheorem{{{env_name}}}{{{title}}}".strip(),
+                    "line": line_number,
+                }
+            )
     return environments
 
 
@@ -291,7 +345,9 @@ def summarize_tex_file(path: Path) -> dict[str, Any]:
         "includegraphics_count": len(figures),
         "figure_paths": figures,
         "macro_definitions": extract_macro_definitions(text),
+        "macro_definition_sources": extract_macro_definition_sources(text),
         "theorem_environments": extract_theorem_environments(text),
+        "theorem_environment_sources": extract_theorem_environment_sources(text),
         "documentclass": extract_documentclass(text),
         "packages": extract_packages(text),
         "inputs": extract_input_targets(text),

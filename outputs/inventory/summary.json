@@ -97,44 +97,54 @@
         "reusable_sections": [
           {
             "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+            "line_hint": "1-858",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 863 lines."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+            "line_hint": "1-700",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 704 lines."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex",
+            "line_hint": "5-657",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 663 lines."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+            "line_hint": "5-548",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 553 lines."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
+            "line_hint": "1-543",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 548 lines."
           }
         ],
         "reusable_derivations": [
           {
             "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+            "line_hint": "1-700",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+            "line_hint": "1-858",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+            "line_hint": "5-548",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/11_gaussian_process_regression.tex",
+            "line_hint": "1-253",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/12_laplace_approximation_and_bayesian_logistic_regression.tex",
+            "line_hint": "1-240",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           }
         ],
@@ -252,28 +262,34 @@
         "reusable_sections": [
           {
             "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+            "line_hint": "13-394",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 406 lines."
           },
           {
             "file": "source_projects/course_driven/dl/derived_latex/09_attention_and_transformers.tex",
+            "line_hint": "15-368",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 381 lines."
           },
           {
             "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+            "line_hint": "10-338",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 363 lines."
           },
           {
             "file": "source_projects/course_driven/dl/derived_latex/08_training_debugging_and_diagnostics.tex",
+            "line_hint": "12-346",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 358 lines."
           },
           {
             "file": "source_projects/course_driven/dl/derived_latex/00_worldview.tex",
+            "line_hint": "7-282",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 290 lines."
           }
         ],
         "reusable_derivations": [
           {
             "file": "source_projects/course_driven/dl/derived_latex/03_backprop_and_optimization.tex",
+            "line_hint": "9-254",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           }
         ],
@@ -382,66 +398,81 @@
         "reusable_sections": [
           {
             "file": "source_projects/self_authored/hd-foundations/detailed_tex/04b_bridge_modern_ml_retrieval_ann_detailed.tex",
+            "line_hint": "1-290",
             "reason": "High structural density with 6 sections, 14 theorem-like blocks, and 313 lines."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/tex/05b_bridge_modern_ml_retrieval_ann.tex",
+            "line_hint": "1-309",
             "reason": "High structural density with 6 sections, 0 theorem-like blocks, and 314 lines."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/detailed_tex/00_preliminaries.tex",
+            "line_hint": "2-140",
             "reason": "High structural density with 1 sections, 7 theorem-like blocks, and 151 lines."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/hd_foundations_companion.tex",
+            "line_hint": "93-93",
             "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 132 lines."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/hd_foundations.tex",
+            "line_hint": "87-87",
             "reason": "High structural density with 1 sections, 4 theorem-like blocks, and 125 lines."
           }
         ],
         "reusable_derivations": [
           {
             "file": "source_projects/self_authored/hd-foundations/detailed_tex/02_probability_detailed.tex",
+            "line_hint": "2-117",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/detailed_tex/06_optimization_detailed.tex",
+            "line_hint": "2-195",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/tex/03_probability.tex",
+            "line_hint": "1-318",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/tex/07_optimization.tex",
+            "line_hint": "1-270",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/tex/probability_visual.tex",
+            "line_hint": "1-13",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           }
         ],
         "reusable_examples": [
           {
             "file": "source_projects/self_authored/hd-foundations/detailed_tex/00_navigation_detailed.tex",
+            "line_hint": "1-62",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/detailed_tex/04b_bridge_modern_ml_retrieval_ann_detailed.tex",
+            "line_hint": "1-290",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/hd_foundations.tex",
+            "line_hint": "87-87",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/hd_foundations_companion.tex",
+            "line_hint": "93-93",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/hd-foundations/tex/00_navigation.tex",
+            "line_hint": "1-112",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           }
         ],
@@ -547,22 +578,27 @@
         "reusable_sections": [
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex",
+            "line_hint": "1-105",
             "reason": "High structural density with 10 sections, 2 theorem-like blocks, and 113 lines."
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/19_cross_engine_atlas.tex",
+            "line_hint": "1-104",
             "reason": "High structural density with 10 sections, 0 theorem-like blocks, and 118 lines."
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/10_ann_mapping.tex",
+            "line_hint": "1-323",
             "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 362 lines."
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/10f_workloads_evaluation.tex",
+            "line_hint": "1-102",
             "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 110 lines."
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/10b_llm_serving.tex",
+            "line_hint": "1-89",
             "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 95 lines."
           }
         ],
@@ -570,22 +606,27 @@
         "reusable_examples": [
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/00_preface.tex",
+            "line_hint": "36-154",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/01_overview.tex",
+            "line_hint": "2-37",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/10_retrieval_serving_bridge.tex",
+            "line_hint": "1-105",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/12_case_studies.tex",
+            "line_hint": "2-20",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/retrieval-systems/tex/14_cpu_playbook.tex",
+            "line_hint": "2-22",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           }
         ],
@@ -688,7 +729,7 @@
       },
       "analysis": {
         "strengths": [
-          "Substantial manuscript surface already exists (136 tex files).",
+          "Substantial manuscript surface already exists (76 tex files).",
           "The project already contains strong theorem/definition scaffolding.",
           "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
           "Metadata already marks the project as a plausible house-style candidate."
@@ -696,55 +737,67 @@
         "weaknesses": [],
         "reusable_sections": [
           {
-            "file": "source_projects/self_authored/ai-stack/sequential_decision/finalpush/30_annotated_negative_results.tex",
-            "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
-          },
-          {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/20_case_seminars_and_postmortems.tex",
-            "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
-          },
-          {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/24_field_manual.tex",
-            "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
-          },
-          {
-            "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/20_case_seminars_and_postmortems.tex",
-            "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
+            "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/17_masterclass_topics.tex",
+            "line_hint": "1-389",
+            "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 411 lines."
           },
           {
             "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/24_field_manual.tex",
-            "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
+            "line_hint": "1-389",
+            "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 408 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/modern_retrieval/finalpush/32_reading_group_debates.tex",
+            "line_hint": "1-73",
+            "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 81 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/06_tools_and_agents.tex",
+            "line_hint": "1-123",
+            "reason": "High structural density with 8 sections, 3 theorem-like blocks, and 134 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+            "line_hint": "1-117",
+            "reason": "High structural density with 8 sections, 3 theorem-like blocks, and 128 lines."
           }
         ],
         "reusable_derivations": [
           {
             "file": "source_projects/self_authored/ai-stack/sequential_decision/dynamic_control/03_bellman_control.tex",
+            "line_hint": "1-149",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
             "file": "source_projects/self_authored/ai-stack/sequential_decision/dynamic_control/04_policy_optimization.tex",
+            "line_hint": "1-113",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           }
         ],
         "reusable_examples": [
           {
             "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+            "line_hint": "1-117",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/ai-stack/llm_rag_systems/casebook/09_systems_casebook.tex",
-            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
-          },
-          {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/casebook/10_systems_exercises.tex",
+            "line_hint": "1-35",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/ai-stack/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+            "line_hint": "1-127",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/20_case_seminars_and_postmortems.tex",
+            "file": "source_projects/self_authored/ai-stack/modern_retrieval/casebook/09_retrieval_casebook.tex",
+            "line_hint": "1-35",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/ai-stack/modern_retrieval/casebook/10_retrieval_exercises.tex",
+            "line_hint": "1-1",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           }
         ],
@@ -834,7 +887,7 @@
       },
       "analysis": {
         "strengths": [
-          "Substantial manuscript surface already exists (39 tex files).",
+          "Substantial manuscript surface already exists (38 tex files).",
           "The project already contains strong theorem/definition scaffolding.",
           "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
           "Metadata already marks the project as a plausible house-style candidate."
@@ -843,22 +896,27 @@
         "reusable_sections": [
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+            "line_hint": "2-167",
             "reason": "High structural density with 25 sections, 3 theorem-like blocks, and 176 lines."
           },
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch06_uncertainty_bootstrap.tex",
+            "line_hint": "2-169",
             "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 170 lines."
           },
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch08_systems_measurement.tex",
+            "line_hint": "2-142",
             "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 149 lines."
           },
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch04_ablation_interventions.tex",
+            "line_hint": "2-172",
             "reason": "High structural density with 19 sections, 0 theorem-like blocks, and 173 lines."
           },
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex",
+            "line_hint": "1-202",
             "reason": "High structural density with 18 sections, 0 theorem-like blocks, and 203 lines."
           }
         ],
@@ -866,22 +924,27 @@
         "reusable_examples": [
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/appendices/appa_evidence_workbench.tex",
+            "line_hint": "1-81",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/appendices/appc_worked_examples.tex",
+            "line_hint": "1-68",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch01_evidence_chain.tex",
+            "line_hint": "1-285",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex",
+            "line_hint": "1-202",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
             "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch04_ablation_interventions.tex",
+            "line_hint": "2-172",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           }
         ],

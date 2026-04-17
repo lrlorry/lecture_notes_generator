@@ -1,4 +1,12 @@
-# Rewrite Backlog: sml
+# Heuristic Rewrite Backlog: sml
+
+Assessment mode: heuristic rewrite backlog
+Engine: MockModelClient
+Authoritative: no
+
+## Limitations
+- This backlog is derived from heuristic preflight and should be treated as rewrite planning support.
+- A task appearing here does not by itself authorize content production past the repo's phase gates.
 
 Project type: course_driven
 Advisory only: yes
@@ -20,6 +28,7 @@ Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only
 - Workstream: pedagogy_pass
 - Objective: Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.
 - Target files: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex
+- Source finding: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex:156-167 [pedagogy_reviewer]
 - Depends on: sync_and_provenance
 - Success signal: dense sections now include motivation, recap, and why-this-matters transitions.
 
@@ -27,6 +36,7 @@ Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only
 - Workstream: rigor_scaffold
 - Objective: Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.
 - Target files: source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex
+- Source finding: source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex:derivation sections [theorem_referee]
 - Depends on: sync_and_provenance
 - Success signal: derivation-heavy sections are clearly split into formal results versus expository narrative.
 
@@ -35,6 +45,7 @@ Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only
 - Workstream: example_pass
 - Objective: Identify chapter-by-chapter example obligations and tag the best existing worked examples before adding new ones.
 - Target files: source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex
+- Source finding: source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex:example coverage [example_designer]
 - Depends on: sync_and_provenance
 - Success signal: key concepts have concrete worked examples or example obligations recorded.
 
@@ -42,6 +53,7 @@ Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only
 - Workstream: pedagogy_pass
 - Objective: Promote a few gold-standard explanatory sections and use them as local models during revision.
 - Target files: source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex
+- Source finding: source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex:32-34 [pedagogy_reviewer]
 - Depends on: sync_and_provenance
 - Success signal: dense sections now include motivation, recap, and why-this-matters transitions.
 
@@ -49,6 +61,7 @@ Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only
 - Workstream: editorial_cleanup
 - Objective: Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.
 - Target files: source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex
+- Source finding: source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex:32-34 [chief_editor]
 - Depends on: sync_and_provenance
 - Success signal: the issue behind 'Transferable style signal is thinner than the manuscript surface suggests' no longer blocks the next rewrite phase.
 

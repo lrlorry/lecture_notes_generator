@@ -21,18 +21,18 @@
 
 ## 阶段划分
 
-### Phase 0：导入与结构化（当前阶段）
+### Phase 0：导入与结构化（已完成）
 
 **目标**：将 6 个现有项目整理进本仓库结构，建立基础元数据。
 
 任务清单：
-- [ ] 将 `sml` LaTeX 文件复制/链接到 `source_projects/course_driven/sml/derived_latex/`
-- [ ] 将 `dl` LaTeX 文件复制/链接到 `source_projects/course_driven/dl/derived_latex/`
-- [ ] 将 4 个自主项目文件整理进 `source_projects/self_authored/`
-- [ ] 填写每个项目的 `project_meta.yaml`
-- [ ] 完善 `configs/source_registry.yaml`
+- [x] 将 `sml` LaTeX 文件复制/链接到 `source_projects/course_driven/sml/derived_latex/`
+- [x] 将 `dl` LaTeX 文件复制/链接到 `source_projects/course_driven/dl/derived_latex/`
+- [x] 将 4 个自主项目文件整理进 `source_projects/self_authored/`
+- [x] 填写每个项目的 `project_meta.yaml`
+- [x] 完善 `configs/source_registry.yaml`
 
-### Phase 1：资产盘点
+### Phase 1：资产盘点（已生成首轮资产）
 
 **目标**：对 6 个项目做结构化分析，填充 `extracted_assets/`。
 
@@ -46,7 +46,7 @@ Agent 任务：
 输出：`extracted_assets/` 各子目录下的 `.md` 或 `.yaml` 文件  
 配置：`configs/style_rules.yaml`
 
-### Phase 2：模板统一
+### Phase 2：模板统一（已完成差异分析，待人工确认统一方案）
 
 **目标**：基于盘点结果，制定统一模板，并对自主项目做首轮改造。
 
@@ -57,9 +57,9 @@ Agent 任务：
 
 **注意**：课程驱动项目（sml, dl）在此阶段只做分析，不强制改模板，以避免破坏与上游材料的对应关系。
 
-### Phase 3：内容审稿（agent 化审稿）
+### Phase 3：内容审稿（当前实现为 heuristic preflight）
 
-**目标**：对自主项目做系统性内容审查。
+**目标**：对自主项目做系统性内容审查；当前实现会额外对课程驱动项目做 advisory-only heuristic preflight。
 
 Agent 任务：
 - `logic_reviewer`：检查论证链、定义-定理-证明结构
@@ -69,7 +69,7 @@ Agent 任务：
 输入：`source_projects/self_authored/` 下的 `.tex` 文件  
 输出：`outputs/reviews/` 下的审稿报告
 
-### Phase 4：内容重写与扩写（agent 化生产）
+### Phase 4：内容重写与扩写（gate closed）
 
 **目标**：在审稿基础上，对特定章节做重写或扩写。
 
@@ -93,15 +93,30 @@ Agent 任务：
 
 ### Prompt 管理
 
-所有 agent 使用的 prompt 模板存放在 `prompts/` 目录下，命名规范：
+当前实现中的 agent prompt 模板存放在 `prompts/` 目录下，采用角色化 `.txt` 命名：
 
 ```
 prompts/
-├── phase1_inventory.md
-├── phase2_template_audit.md
-├── phase3_review.md
-└── phase4_rewrite.md
+├── inventory_analyst.txt
+├── template_analyst.txt
+├── course_sync_analyst.txt
+├── phase3_role_reviewer.txt
+├── review_triage_analyst.txt
+├── rewrite_backlog_analyst.txt
+└── pilot_rewrite_selector.txt
 ```
+
+### 当前自动化实现说明
+
+- `scripts/*pipeline.py` 当前使用 `MockModelClient`
+- 这些输出属于 **heuristic preflight / 启发式预检**，不是已达到 Princeton / Stanford / MIT / ETH 级别的权威教授审稿
+- 因此：
+  - `No merged findings` 只能解释为“本轮启发式规则未命中明显问题”
+  - 不能解释为“该项目已达到满分讲义水准”
+- Phase 4 的真实重写/扩写仍需要：
+  - 人工确认 `reports/house_style.md`
+  - Phase 2 模板统一方案确认
+  - 行级 provenance 完整可追踪
 
 ### 输出格式
 
@@ -113,7 +128,13 @@ prompts/
 
 ## 当前状态
 
-- Phase 0：进行中（仓库结构刚建立）
-- Phase 1-4：待启动
+- Phase 0：已完成（6 个项目已进入仓库结构，`project_meta.yaml` 与 `source_registry.yaml` 已存在）
+- Phase 1：已跑通首轮资产盘点，`extracted_assets/` 已有 outlines / notation / style_samples / anti_patterns
+- Phase 2：已完成模板差异分析，统一方案仍待人工确认
+- Phase 3：已跑通启发式预检版审稿、triage 与 rewrite backlog
+- Phase 4：未启动，生产性重写 gate 仍关闭
 
-下一步行动：将现有 6 个项目的文件迁移进本仓库，填写 `project_meta.yaml`。
+下一步行动：
+- 用真实审稿引擎替换或补充 heuristic preflight
+- 完成模板统一确认与 `house_style` 人工确认
+- 在此基础上再开启 Phase 4 的定向重写

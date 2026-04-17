@@ -1,4 +1,14 @@
 {
+  "assessment_mode": {
+    "id": "heuristic_preflight",
+    "label": "heuristic rewrite backlog",
+    "engine": "MockModelClient",
+    "authoritative": false,
+    "limitations": [
+      "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+      "A task appearing here does not by itself authorize content production past the repo's phase gates."
+    ]
+  },
   "project": {
     "project_name": "Deep Learning",
     "project_type": "course_driven",
@@ -38,6 +48,9 @@
         "target_files": [
           "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex"
         ],
+        "source_file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+        "source_line_hint": "17-24",
+        "source_reviewer_role_id": "pedagogy_reviewer",
         "depends_on": [
           "sync_and_provenance"
         ],
@@ -52,6 +65,9 @@
         "target_files": [
           "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex"
         ],
+        "source_file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+        "source_line_hint": "example coverage",
+        "source_reviewer_role_id": "example_designer",
         "depends_on": [
           "sync_and_provenance"
         ],
@@ -66,6 +82,9 @@
         "title": "System-facing examples may drift away from actual executable reality",
         "objective": "Version-track the notebook and framework assumptions behind system-facing examples.",
         "target_files": [],
+        "source_file": "source_projects/course_driven/dl/project_meta.yaml",
+        "source_line_hint": "course sync",
+        "source_reviewer_role_id": "systems_bridge_reviewer",
         "depends_on": [
           "sync_and_provenance"
         ],
@@ -78,6 +97,9 @@
         "title": "Example fidelity cannot yet be trusted against upstream course assets",
         "objective": "Validate examples against imported raw sources once the upstream archive is complete.",
         "target_files": [],
+        "source_file": "source_projects/course_driven/dl/project_meta.yaml",
+        "source_line_hint": "course sync",
+        "source_reviewer_role_id": "example_designer",
         "depends_on": [],
         "success_signal": "raw_sources, sync_log, and source mapping are complete enough for trusted downstream review."
       }

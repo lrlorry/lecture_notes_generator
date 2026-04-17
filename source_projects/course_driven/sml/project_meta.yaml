@@ -14,7 +14,7 @@ origin:
   provenance_risk: high_without_raw_source_tracking
   current_state_note: >
     `derived_latex/` is already populated and the first raw-source archive pass
-    has been seeded into `raw_sources/` via symlinked local mirrors. Slides,
+    has been seeded into `raw_sources/` as a repo-local archive. Slides,
     tutorials, notebooks, and assignments now have repo-visible archives; the
     only documented gap is that no distinct lab handout drop has been identified
     yet outside the tutorial/notebook stream.
@@ -23,11 +23,11 @@ upstream_materials:
   ppt:
     path: source_projects/course_driven/sml/raw_sources/ppt
     required: true
-    current_status: imported_as_symlinked_archive
+    current_status: imported_as_repo_archive
   tutor:
     path: source_projects/course_driven/sml/raw_sources/tutor
     required: true
-    current_status: imported_as_symlinked_archive
+    current_status: imported_as_repo_archive
   labs:
     path: source_projects/course_driven/sml/raw_sources/labs
     required: true
@@ -35,11 +35,11 @@ upstream_materials:
   ipynb:
     path: source_projects/course_driven/sml/raw_sources/ipynb
     required: true
-    current_status: imported_as_symlinked_archive
+    current_status: imported_as_repo_archive
   assignments:
     path: source_projects/course_driven/sml/raw_sources/assignments
     required: true
-    current_status: imported_as_symlinked_archive
+    current_status: imported_as_repo_archive
 needs_upstream_tracking: true
 style_representativeness: low
 reusable_as_knowledge_source: primary

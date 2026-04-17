@@ -1,4 +1,12 @@
-# Review Triage: sml
+# Heuristic Review Triage: sml
+
+Assessment mode: heuristic triage
+Engine: MockModelClient
+Authoritative: no
+
+## Limitations
+- This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.
+- Buckets and readiness labels should be treated as planning aids, not final publication decisions.
 
 Project type: course_driven
 Advisory only: yes

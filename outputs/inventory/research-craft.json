@@ -70,7 +70,7 @@
   },
   "analysis": {
     "strengths": [
-      "Substantial manuscript surface already exists (39 tex files).",
+      "Substantial manuscript surface already exists (38 tex files).",
       "The project already contains strong theorem/definition scaffolding.",
       "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
       "Metadata already marks the project as a plausible house-style candidate."
@@ -79,22 +79,27 @@
     "reusable_sections": [
       {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch09_ml_evaluation.tex",
+        "line_hint": "2-167",
         "reason": "High structural density with 25 sections, 3 theorem-like blocks, and 176 lines."
       },
       {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch06_uncertainty_bootstrap.tex",
+        "line_hint": "2-169",
         "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 170 lines."
       },
       {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch08_systems_measurement.tex",
+        "line_hint": "2-142",
         "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 149 lines."
       },
       {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch04_ablation_interventions.tex",
+        "line_hint": "2-172",
         "reason": "High structural density with 19 sections, 0 theorem-like blocks, and 173 lines."
       },
       {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex",
+        "line_hint": "1-202",
         "reason": "High structural density with 18 sections, 0 theorem-like blocks, and 203 lines."
       }
     ],
@@ -102,22 +107,27 @@
     "reusable_examples": [
       {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/appendices/appa_evidence_workbench.tex",
+        "line_hint": "1-81",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/appendices/appc_worked_examples.tex",
+        "line_hint": "1-68",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch01_evidence_chain.tex",
+        "line_hint": "1-285",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch02_causal_framing.tex",
+        "line_hint": "1-202",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch04_ablation_interventions.tex",
+        "line_hint": "2-172",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       }
     ],

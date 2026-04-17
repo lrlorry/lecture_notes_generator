@@ -1,4 +1,14 @@
 {
+  "assessment_mode": {
+    "id": "heuristic_preflight",
+    "label": "heuristic rewrite backlog",
+    "engine": "MockModelClient",
+    "authoritative": false,
+    "limitations": [
+      "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+      "A task appearing here does not by itself authorize content production past the repo's phase gates."
+    ]
+  },
   "project": {
     "project_name": "Statistical Machine Learning",
     "project_type": "course_driven",
@@ -38,6 +48,9 @@
         "target_files": [
           "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex"
         ],
+        "source_file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+        "source_line_hint": "156-167",
+        "source_reviewer_role_id": "pedagogy_reviewer",
         "depends_on": [
           "sync_and_provenance"
         ],
@@ -52,6 +65,9 @@
         "target_files": [
           "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex"
         ],
+        "source_file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+        "source_line_hint": "derivation sections",
+        "source_reviewer_role_id": "theorem_referee",
         "depends_on": [
           "sync_and_provenance"
         ],
@@ -68,6 +84,9 @@
         "target_files": [
           "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex"
         ],
+        "source_file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+        "source_line_hint": "example coverage",
+        "source_reviewer_role_id": "example_designer",
         "depends_on": [
           "sync_and_provenance"
         ],
@@ -82,6 +101,9 @@
         "target_files": [
           "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex"
         ],
+        "source_file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+        "source_line_hint": "32-34",
+        "source_reviewer_role_id": "pedagogy_reviewer",
         "depends_on": [
           "sync_and_provenance"
         ],
@@ -96,6 +118,9 @@
         "target_files": [
           "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex"
         ],
+        "source_file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
+        "source_line_hint": "32-34",
+        "source_reviewer_role_id": "chief_editor",
         "depends_on": [
           "sync_and_provenance"
         ],

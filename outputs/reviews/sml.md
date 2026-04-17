@@ -1,4 +1,12 @@
-# Review Report: sml
+# Phase 3 Heuristic Preflight: sml
+
+Assessment mode: heuristic preflight
+Engine: MockModelClient
+Authoritative: no
+
+## Limitations
+- This pass is heuristic and should not be treated as authoritative professor-level review.
+- Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready.
 
 Advisory only: yes
 

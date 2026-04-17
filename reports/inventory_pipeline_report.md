@@ -163,7 +163,7 @@
 - Example Designer - Worked examples, counterexamples, bridge examples, exercises, concrete intuition.
 
 ### Strengths
-- Substantial manuscript surface already exists (136 tex files).
+- Substantial manuscript surface already exists (76 tex files).
 - The project already contains strong theorem/definition scaffolding.
 - A project-local notation map already exists, which lowers cross-chapter symbol drift risk.
 - Metadata already marks the project as a plausible house-style candidate.
@@ -195,7 +195,7 @@
 - Pedagogy Reviewer - Motivation, intuition, explanation flow, local teachability, cognitive load.
 
 ### Strengths
-- Substantial manuscript surface already exists (39 tex files).
+- Substantial manuscript surface already exists (38 tex files).
 - The project already contains strong theorem/definition scaffolding.
 - A project-local notation map already exists, which lowers cross-chapter symbol drift risk.
 - Metadata already marks the project as a plausible house-style candidate.

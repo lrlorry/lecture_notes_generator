@@ -1,4 +1,12 @@
-# Rewrite Backlog: retrieval-systems
+# Heuristic Rewrite Backlog: retrieval-systems
+
+Assessment mode: heuristic rewrite backlog
+Engine: MockModelClient
+Authoritative: no
+
+## Limitations
+- This backlog is derived from heuristic preflight and should be treated as rewrite planning support.
+- A task appearing here does not by itself authorize content production past the repo's phase gates.
 
 Project type: self_authored
 Advisory only: no

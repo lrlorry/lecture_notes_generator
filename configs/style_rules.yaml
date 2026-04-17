@@ -5,6 +5,12 @@
 
 version: "0.1"
 
+workflow:
+  analysis_mode: heuristic_preflight
+  phase0_required_before_analysis: true
+  template_unification_status: analysis_only
+  house_style_confirmation_status: draft_not_human_confirmed
+
 # ============================================================
 # 数学符号规范
 # ============================================================

@@ -1,4 +1,12 @@
-# Review Report: ai-stack
+# Phase 3 Heuristic Preflight: ai-stack
+
+Assessment mode: heuristic preflight
+Engine: MockModelClient
+Authoritative: no
+
+## Limitations
+- This pass is heuristic and should not be treated as authoritative professor-level review.
+- Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready.
 
 Advisory only: no
 
@@ -13,7 +21,7 @@ Advisory only: no
 - Production Editor - Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.
 
 ## Merged Findings
-- No merged findings.
+- No merged findings from this heuristic pass.
 
 ## Reviewer Summaries
 ### chief_editor

@@ -11,7 +11,18 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from mock_model_client import MockModelClient
-from pipeline_common import read_text, repo_path, write_json, write_text, load_yaml
+from pipeline_common import load_yaml, markdown_list, read_text, repo_path, write_json, write_text
+
+ASSESSMENT_MODE = {
+    "id": "heuristic_preflight",
+    "label": "heuristic rewrite backlog",
+    "engine": "MockModelClient",
+    "authoritative": False,
+    "limitations": [
+        "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+        "A task appearing here does not by itself authorize content production past the repo's phase gates.",
+    ],
+}
 
 
 def read_prompt(name: str) -> str:
@@ -28,6 +39,7 @@ def render_task(task: dict[str, Any]) -> list[str]:
         f"- Workstream: {task['workstream']}",
         f"- Objective: {task['objective']}",
         f"- Target files: {', '.join(task['target_files']) if task['target_files'] else 'None'}",
+        f"- Source finding: {task['source_file']}:{task['source_line_hint']} [{task['source_reviewer_role_id']}]",
         f"- Depends on: {', '.join(task['depends_on']) if task['depends_on'] else 'None'}",
         f"- Success signal: {task['success_signal']}",
         "",
@@ -47,7 +59,14 @@ def render_candidate(candidate: dict[str, Any]) -> list[str]:
 
 def render_project_report(project_id: str, project: dict[str, Any], backlog: dict[str, Any], advisory_only: bool) -> str:
     lines = [
-        f"# Rewrite Backlog: {project_id}",
+        f"# Heuristic Rewrite Backlog: {project_id}",
+        "",
+        f"Assessment mode: {ASSESSMENT_MODE['label']}",
+        f"Engine: {ASSESSMENT_MODE['engine']}",
+        f"Authoritative: {'yes' if ASSESSMENT_MODE['authoritative'] else 'no'}",
+        "",
+        "## Limitations",
+        markdown_list(ASSESSMENT_MODE["limitations"]),
         "",
         f"Project type: {project['project_type']}",
         f"Advisory only: {'yes' if advisory_only else 'no'}",
@@ -88,7 +107,17 @@ def render_project_report(project_id: str, project: dict[str, Any], backlog: dic
 
 
 def render_summary(results: dict[str, Any]) -> str:
-    lines = ["# Rewrite Backlog Report", ""]
+    lines = [
+        "# Heuristic Rewrite Backlog Report",
+        "",
+        f"Assessment mode: {ASSESSMENT_MODE['label']}",
+        f"Engine: {ASSESSMENT_MODE['engine']}",
+        f"Authoritative: {'yes' if ASSESSMENT_MODE['authoritative'] else 'no'}",
+        "",
+        "## Limitations",
+        markdown_list(ASSESSMENT_MODE["limitations"]),
+        "",
+    ]
     for project_id, result in results.items():
         backlog = result["backlog"]
         lines.extend(
@@ -139,6 +168,7 @@ def main() -> int:
             },
         )
         result = {
+            "assessment_mode": ASSESSMENT_MODE,
             "project": {
                 "project_name": project["project_name"],
                 "project_type": project["project_type"],

@@ -94,28 +94,34 @@
     "reusable_sections": [
       {
         "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
+        "line_hint": "13-394",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 406 lines."
       },
       {
         "file": "source_projects/course_driven/dl/derived_latex/09_attention_and_transformers.tex",
+        "line_hint": "15-368",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 381 lines."
       },
       {
         "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+        "line_hint": "10-338",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 363 lines."
       },
       {
         "file": "source_projects/course_driven/dl/derived_latex/08_training_debugging_and_diagnostics.tex",
+        "line_hint": "12-346",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 358 lines."
       },
       {
         "file": "source_projects/course_driven/dl/derived_latex/00_worldview.tex",
+        "line_hint": "7-282",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 290 lines."
       }
     ],
     "reusable_derivations": [
       {
         "file": "source_projects/course_driven/dl/derived_latex/03_backprop_and_optimization.tex",
+        "line_hint": "9-254",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       }
     ],

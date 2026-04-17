@@ -82,7 +82,7 @@
   },
   "analysis": {
     "strengths": [
-      "Substantial manuscript surface already exists (136 tex files).",
+      "Substantial manuscript surface already exists (76 tex files).",
       "The project already contains strong theorem/definition scaffolding.",
       "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
       "Metadata already marks the project as a plausible house-style candidate."
@@ -90,55 +90,67 @@
     "weaknesses": [],
     "reusable_sections": [
       {
-        "file": "source_projects/self_authored/ai-stack/sequential_decision/finalpush/30_annotated_negative_results.tex",
-        "reason": "High structural density with 40 sections, 0 theorem-like blocks, and 327 lines."
-      },
-      {
-        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/20_case_seminars_and_postmortems.tex",
-        "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
-      },
-      {
-        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/24_field_manual.tex",
-        "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
-      },
-      {
-        "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/20_case_seminars_and_postmortems.tex",
-        "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
+        "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/17_masterclass_topics.tex",
+        "line_hint": "1-389",
+        "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 411 lines."
       },
       {
         "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/24_field_manual.tex",
-        "reason": "High structural density with 30 sections, 0 theorem-like blocks, and 607 lines."
+        "line_hint": "1-389",
+        "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 408 lines."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/modern_retrieval/finalpush/32_reading_group_debates.tex",
+        "line_hint": "1-73",
+        "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 81 lines."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/06_tools_and_agents.tex",
+        "line_hint": "1-123",
+        "reason": "High structural density with 8 sections, 3 theorem-like blocks, and 134 lines."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+        "line_hint": "1-117",
+        "reason": "High structural density with 8 sections, 3 theorem-like blocks, and 128 lines."
       }
     ],
     "reusable_derivations": [
       {
         "file": "source_projects/self_authored/ai-stack/sequential_decision/dynamic_control/03_bellman_control.tex",
+        "line_hint": "1-149",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       },
       {
         "file": "source_projects/self_authored/ai-stack/sequential_decision/dynamic_control/04_policy_optimization.tex",
+        "line_hint": "1-113",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       }
     ],
     "reusable_examples": [
       {
         "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+        "line_hint": "1-117",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/ai-stack/llm_rag_systems/casebook/09_systems_casebook.tex",
-        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
-      },
-      {
-        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/casebook/10_systems_exercises.tex",
+        "line_hint": "1-35",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
         "file": "source_projects/self_authored/ai-stack/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+        "line_hint": "1-127",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       },
       {
-        "file": "source_projects/self_authored/ai-stack/llm_rag_systems/supplements/20_case_seminars_and_postmortems.tex",
+        "file": "source_projects/self_authored/ai-stack/modern_retrieval/casebook/09_retrieval_casebook.tex",
+        "line_hint": "1-35",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/ai-stack/modern_retrieval/casebook/10_retrieval_exercises.tex",
+        "line_hint": "1-1",
         "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
       }
     ],

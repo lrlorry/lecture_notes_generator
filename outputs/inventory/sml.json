@@ -95,44 +95,54 @@
     "reusable_sections": [
       {
         "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+        "line_hint": "1-858",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 863 lines."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+        "line_hint": "1-700",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 704 lines."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex",
+        "line_hint": "5-657",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 663 lines."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+        "line_hint": "5-548",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 553 lines."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
+        "line_hint": "1-543",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 548 lines."
       }
     ],
     "reusable_derivations": [
       {
         "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
+        "line_hint": "1-700",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
+        "line_hint": "1-858",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
+        "line_hint": "5-548",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/11_gaussian_process_regression.tex",
+        "line_hint": "1-253",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/12_laplace_approximation_and_bayesian_logistic_regression.tex",
+        "line_hint": "1-240",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       }
     ],

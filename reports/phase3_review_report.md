@@ -1,4 +1,12 @@
-# Phase 3 Review Report
+# Phase 3 Heuristic Preflight Report
+
+Assessment mode: heuristic preflight
+Engine: MockModelClient
+Authoritative: no
+
+## Limitations
+- This pass is heuristic and should not be treated as authoritative professor-level review.
+- Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready.
 
 ## sml
 Advisory only: yes
@@ -29,19 +37,19 @@ Review board: phase3_course_driven_review
 Advisory only: no
 Review board: phase3_self_authored_review
 
-- No merged findings.
+- No merged findings from this heuristic pass.
 
 ## retrieval-systems
 Advisory only: no
 Review board: phase3_self_authored_review
 
-- No merged findings.
+- No merged findings from this heuristic pass.
 
 ## ai-stack
 Advisory only: no
 Review board: phase3_self_authored_review
 
-- No merged findings.
+- No merged findings from this heuristic pass.
 
 ## research-craft
 Advisory only: no

@@ -24,6 +24,17 @@ from pipeline_common import (
     write_text,
 )
 
+ASSESSMENT_MODE = {
+    "id": "heuristic_preflight",
+    "label": "heuristic preflight",
+    "engine": "MockModelClient",
+    "authoritative": False,
+    "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready.",
+    ],
+}
+
 
 def read_prompt(name: str) -> str:
     return read_text(repo_path("prompts", f"{name}.txt"))
@@ -96,8 +107,16 @@ def advisory_only(project: dict[str, Any]) -> bool:
 
 def render_project_report(project_id: str, result: dict[str, Any]) -> str:
     reviewer_context = result["reviewer_context"]
+    assessment_mode = result["assessment_mode"]
     lines = [
-        f"# Review Report: {project_id}",
+        f"# Phase 3 Heuristic Preflight: {project_id}",
+        "",
+        f"Assessment mode: {assessment_mode['label']}",
+        f"Engine: {assessment_mode['engine']}",
+        f"Authoritative: {'yes' if assessment_mode['authoritative'] else 'no'}",
+        "",
+        "## Limitations",
+        markdown_list(assessment_mode["limitations"]),
         "",
         f"Advisory only: {'yes' if result['advisory_only'] else 'no'}",
         "",
@@ -121,7 +140,7 @@ def render_project_report(project_id: str, result: dict[str, Any]) -> str:
                 ]
             )
     else:
-        lines.append("- No merged findings.")
+        lines.append("- No merged findings from this heuristic pass.")
         lines.append("")
 
     lines.append("## Reviewer Summaries")
@@ -136,7 +155,17 @@ def render_project_report(project_id: str, result: dict[str, Any]) -> str:
 
 
 def render_summary(results: dict[str, Any], severity_order: list[str]) -> str:
-    lines = ["# Phase 3 Review Report", ""]
+    lines = [
+        "# Phase 3 Heuristic Preflight Report",
+        "",
+        f"Assessment mode: {ASSESSMENT_MODE['label']}",
+        f"Engine: {ASSESSMENT_MODE['engine']}",
+        f"Authoritative: {'yes' if ASSESSMENT_MODE['authoritative'] else 'no'}",
+        "",
+        "## Limitations",
+        markdown_list(ASSESSMENT_MODE["limitations"]),
+        "",
+    ]
     for project_id, result in results.items():
         lines.extend(
             [
@@ -160,7 +189,7 @@ def render_summary(results: dict[str, Any], severity_order: list[str]) -> str:
                 )
                 lines.append("")
         else:
-            lines.append("- No merged findings.")
+            lines.append("- No merged findings from this heuristic pass.")
             lines.append("")
     return "\n".join(lines)
 
@@ -212,6 +241,7 @@ def main() -> int:
 
         merged_findings = merge_findings(role_reviews, severity_order)
         result = {
+            "assessment_mode": ASSESSMENT_MODE,
             "advisory_only": advisory_only(project),
             "reviewer_context": reviewer_context,
             "role_reviews": role_reviews,

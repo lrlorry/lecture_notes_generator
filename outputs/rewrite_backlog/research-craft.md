@@ -1,4 +1,12 @@
-# Rewrite Backlog: research-craft
+# Heuristic Rewrite Backlog: research-craft
+
+Assessment mode: heuristic rewrite backlog
+Engine: MockModelClient
+Authoritative: no
+
+## Limitations
+- This backlog is derived from heuristic preflight and should be treated as rewrite planning support.
+- A task appearing here does not by itself authorize content production past the repo's phase gates.
 
 Project type: self_authored
 Advisory only: no
@@ -21,6 +29,7 @@ Run a prose-framing rewrite pass: stabilize entrypoints and notation, then refin
 - Workstream: pedagogy_pass
 - Objective: Promote a few gold-standard explanatory sections and use them as local models during revision.
 - Target files: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Source finding: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex:17-19 [pedagogy_reviewer]
 - Depends on: notation_map
 - Success signal: dense sections now include motivation, recap, and why-this-matters transitions.
 
@@ -29,6 +38,7 @@ Run a prose-framing rewrite pass: stabilize entrypoints and notation, then refin
 - Workstream: style_curation
 - Objective: Curate a smaller but cleaner set of gold-standard passages before wider style transfer.
 - Target files: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Source finding: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex:17-19 [style_guardian]
 - Depends on: notation_map
 - Success signal: a small, clean set of reusable style samples exists without obvious anti-pattern bleed.
 
@@ -36,6 +46,7 @@ Run a prose-framing rewrite pass: stabilize entrypoints and notation, then refin
 - Workstream: editorial_cleanup
 - Objective: Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.
 - Target files: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex
+- Source finding: source_projects/self_authored/research-craft/evidence_and_evaluation/chapters/ch07_benchmark_pathology.tex:17-19 [chief_editor]
 - Depends on: None
 - Success signal: the issue behind 'Transferable style signal is thinner than the manuscript surface suggests' no longer blocks the next rewrite phase.
 
