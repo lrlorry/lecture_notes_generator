@@ -1,0 +1,36 @@
+\chapter{Recall、Latency、调参与 Runbook}
+\chapterabstract{ANN 工程最常见的失败不是索引本身太差，而是评测、调参和上线流程过于草率。本章把 ANN 调优写成一个有顺序的 runbook。}
+\chapterroadmap{先讲最小评测面板，再讲分家族调参方法，随后讨论 tail query 与 worst-group 分析，最后给出上线前后的观测与回滚清单。}
+\retrievalchapterfocus
+
+\section{最小评测面板}
+一套最小可用的 ANN 评测面板至少包括：exact recall@k、ANN recall@k、平均 latency、p95/p99 latency、memory footprint、index build time、update cost，以及按 workload slice 划分的质量指标。只报平均 recall 和平均 QPS 的做法几乎一定会遮蔽问题，尤其是 filtered query、tail query 和高难 query 家族。
+
+另一个基本要求是固定资源边界。比如在 CPU 上报告线程数、缓存预热状态、NUMA 策略；在 GPU 上报告 batch size、显存占用、stream 并发。否则不同索引的比较常常只是在比默认实现细节，而不是比算法。
+
+\section{按索引家族调参}
+IVF/PQ 的调参通常按“coarse 粒度 $\rightarrow$ probe 宽度 $\rightarrow$ 压缩精度”的顺序来做。也就是说先扫 $n_{\text{list}}$，再扫 $n_{\text{probe}}$，最后细调子空间数、bits 与 OPQ。图索引则按“图质量 $\rightarrow$ 查询预算”的顺序调：先稳定 $M$ 与 $efConstruction$，再画 $efSearch$ 曲线。
+
+调参时最怕只看单个点。真正有价值的是曲线和拐点。若 recall 在很小预算下就饱和，说明索引结构已经足够；若预算不断上涨仍然不见好，问题多半不在搜索深度，而在结构本身。把这种判断养成习惯，比背更多参数含义更重要。
+
+\section{Worst-group 比平均值更有用}
+很多 ANN 配置在整体平均上差不多，但在 tail query、filtered query 或低 margin query 上差距巨大。对线上系统而言，真正影响用户体验和 reranker 压力的，往往正是这些最坏分组。因此建议固定一套 slicing：
+\begin{itemize}[leftmargin=2em]
+  \item head / torso / tail queries；
+  \item filtered / unfiltered；
+  \item high-margin / low-margin；
+  \item easy / hard by oracle budget；
+  \item fresh docs vs old docs。
+\end{itemize}
+
+只有把这些分桶画出来，你才会知道某个索引配置究竟是在全面变好，还是只在 easy query 上刷分。
+
+\section{上线 runbook}
+索引要上线，至少应满足三件事。第一，有回滚路径：保留上一个可用索引或 safe baseline。第二，有在线观测：查询延迟、候选数、过滤命中、索引 miss、rerank depth 和下游错误都应可观测。第三，有漂移监控：一旦向量分布或过滤分布明显变化，应触发重训、重建或参数回扫。
+
+很多所谓“ANN 线上不稳定”，其实不是算法问题，而是没有把上线管理写成 runbook。索引一旦成为生产基础设施，就不再只是 benchmark 里的数据结构。
+
+\retrievallocalrecap
+\keytakeaways{
+ANN 调参最重要的不是记住一串参数，而是先建立完整评测面板，再按结构化顺序扫曲线，并对最坏分组负责。真正稳定的 ANN 系统，一定同时具备 oracle baseline、worst-group 视角和上线 runbook。}
+\researchprompt{未来一个值得系统化的方向，是把 per-query oracle budget curve、workload slicing 与在线 controller 直接连起来，形成统一的 ANN 调优与 runtime adaptation 框架。}

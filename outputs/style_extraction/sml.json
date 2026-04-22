@@ -84,15 +84,15 @@
     "style_samples": [
       {
         "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
-        "lines": "156-167",
+        "lines": "160-171",
         "reason": "Shows motivation-first or contrastive framing.",
         "excerpt_preview": "\\begin{memorizebox} Bayesian linear regression 的核心结构要会背： \\begin{align*} p(\\mathbf w\\mid \\mathcal D) &= \\mathcal N(\\mathbf w\\mid \\mathbf m_N, \\mathbf S_N),\\\\ ..."
       },
       {
-        "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
-        "lines": "313-320",
+        "file": "source_projects/course_driven/sml/derived_latex/17_expectation_maximization_for_gaussian_mixture_models.tex",
+        "lines": "172-187",
         "reason": "Shows motivation-first or contrastive framing.",
-        "excerpt_preview": "\\begin{mustknowbox} GP regression 最值得带走的不是公式本身，而是两个视角的统一： \\begin{itemize} \\item \\textbf{weight-space view:} 它等价于某类 Bayesian linear regression 的 kernelised 版本..."
+        "excerpt_preview": "如果把 M step 要最大化的目标写成 \\[ Q(\\theta,\\theta^{(t)}) = \\sum_{n=1}^{N}\\sum_{k=1}^{K} r_{nk} \\Bigl[ \\log \\pi_k + \\log \\mathcal{N}(x_n;\\mu_k,\\Sigma_k) \\Bigr], \\] 那么对 ..."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/13_gaussian_process_classification.tex",
@@ -102,6 +102,12 @@
       }
     ],
     "anti_patterns": [
+      {
+        "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+        "lines": "173-178",
+        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+        "excerpt_preview": "\\paragraph{一个两点数据的最小例子} 设 \\(\\phi(x)=[1,x]^\\top\\)，训练集只有两点 \\[ (x_1,t_1)=(0,1), \\qquad (x_2,t_2)=(1,3), \\] 并取先验 \\(p(\\mathbf w)=\\mathcal N(\\mathbf w\\mid \\mathbf ..."
+      },
       {
         "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
         "lines": "32-34",
@@ -115,22 +121,16 @@
         "excerpt_preview": "PPCA 最精彩的结论之一，是它的极大似然解会恢复与 PCA 相同的 principal subspace。若协方差矩阵的特征分解写成 \\[ S = U\\Lambda U^\\top, \\] 取前 $M$ 个特征向量 $U_M$ 与对应特征值 $\\Lambda_M$，则 PPCA 的一组 MLE 解可写成 \\[ W..."
       },
       {
-        "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
-        "lines": "358-364",
+        "file": "source_projects/course_driven/sml/derived_latex/17_expectation_maximization_for_gaussian_mixture_models.tex",
+        "lines": "226-237",
         "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
-        "excerpt_preview": "\\begin{figure}[htbp] \\centering \\includegraphics[width=0.74\\textwidth]{figs/week01/mle_univariate_gaussian.jpg} \\caption{Univariate Gaussian 的 maximum likeli..."
+        "excerpt_preview": "课件专门回扣 K-means，非常值得记住。若假设所有 component 协方差都相同，且 \\[ \\Sigma_1=\\cdots=\\Sigma_K=\\varepsilon I, \\] 当 $\\varepsilon$ 变得很小时，Gaussian 密度会急剧集中在均值附近。于是 responsibility \\[..."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
         "lines": "183-195",
         "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
         "excerpt_preview": "若 \\[ p(\\mathbf{x})=\\mathcal{N}(\\mathbf{x}\\mid \\boldsymbol{\\mu}, \\Lambda^{-1}), \\qquad p(\\mathbf{y}\\mid \\mathbf{x}) = \\mathcal{N}(\\mathbf{y}\\mid A\\mathbf{x}+\\..."
-      },
-      {
-        "file": "source_projects/course_driven/sml/derived_latex/13_gaussian_process_classification.tex",
-        "lines": "307-307",
-        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
-        "excerpt_preview": "GP classification 今天仍然是 small-data classification、active learning、Bayesian decision making 的重要基线；而它背后的 approximate inference 思想，则和现代 probabilistic deep learn..."
       }
     ]
   }

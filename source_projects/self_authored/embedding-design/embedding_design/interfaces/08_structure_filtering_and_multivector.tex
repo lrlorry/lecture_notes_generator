@@ -1,0 +1,47 @@
+\chapter{结构、过滤与 Multivector 表示}
+\chapterabstract{很多真实系统不是单向量、无条件检索。属性过滤、结构约束、多向量表示、late interaction 与多模态组合，会把表示学习的问题从“学一个好向量”改写成“学一个适合条件化搜索与局部证据匹配的表示体系”。本章只讲表示接口该怎样设计，不重复展开 filtered ANN planner 与 reranking 系统学。}
+\chapterroadmap{先看属性与语义纠缠，再讨论 filter-conditioned representation，随后进入 multivector 作为表示接口的意义，最后总结 structure-aware representation 的研究缺口。}
+\learningchapterfocus
+
+\section{嵌入中的属性信息}
+真实系统里的 embedding 很少只表达“纯语义”。它们往往同时携带时间、类别、权限、作者、用户群体、热度、版本等属性信息。问题不在于属性是否存在，而在于它以什么方式存在：是显式可控的、隐式泄漏的，还是和语义方向深度纠缠的。
+
+这里正是表示学习社区和 filtered ANN 社区最缺桥的地方。前者知道属性与语义纠缠会伤害泛化和几何稳定性，后者知道 filter 一加就可能 recall 掉崖，但两边常常没有把这两件事系统接起来。若属性方向和语义方向在空间里高度缠绕，filter 就不是“筛一下”这么简单，而是在改写可搜索几何。
+
+\section{受过滤条件约束的表示}
+filtered retrieval 的表示侧难点在于：filter 不是部署时才额外加的一行条件，而是会改写模型该保留哪些邻域结构。即使 unfiltered retrieval 很容易，filter 也可能暴露出模型从未学会的属性边界、时间边界或权限边界。于是同一个 query 在全库里看似稳定，在受限子集里却突然失去可分性。
+
+这正是表示学习和 filtered ANN 社区之间最缺的桥。表示学习这边应当先回答：属性信息是否被显式建模、是否和语义方向过度纠缠、训练时是否构造过属性冲突负例。至于这种条件化几何最终怎样表现成 recall cliff、planner regret 或 dynamic ef 需求，则留给表示几何卷。
+
+\section{Multivector 与 Late Interaction}
+单向量方法的最大限制，是必须把所有局部证据折叠成一个全局表示。multivector 和 late interaction 则承认：有些任务需要保留多个局部片段、多个 token、多个语义 facet，才能在检索时做更细的匹配。
+
+这会重写整个 trade-off：
+\begin{itemize}[leftmargin=2em]
+  \item 表达能力更强；
+  \item 单候选打分成本更高；
+  \item 索引与存储更重；
+  \item rerank 负担可能下降，因为一阶段候选已经更精细。
+\end{itemize}
+因此 multivector 不该被理解成“再贵一点的 encoder”，而是表示接口本身的改变。
+
+\section{结构化检索 workload}
+一旦进入 filtering、faceted search、schema-aware retrieval、graph-conditioned retrieval、多跳证据检索，表示学习面对的就不再是单一相似度问题，而是结构化搜索问题。不同 workload 对表示的要求完全不同：有的强调属性可控性，有的强调局部证据对齐，有的强调路径可扩展性。
+
+所以“一套单向量 embedding 统治所有场景”通常并不现实。课程里应当明确承认：有些场景需要 disentangled representation，有些需要 conditional representation，有些需要 multivector，有些则必须依赖后续 reader。
+
+\section{表示侧设计问题}
+这部分最值得长成研究议程。这里故意只保留\textbf{表示侧}问题，而把 planner taxonomy、ANN regret 与 rerank cost 放到别卷。至少有四条问题线应被单独命名：
+\begin{itemize}[leftmargin=2em]
+  \item per-attribute difficulty：哪些 filter 最容易造成 recall cliff；
+  \item attribute-semantic entanglement：属性方向与语义方向怎样缠绕；
+  \item `unfiltered easy / filtered hard` query family：这类 query 能否被稳定识别；
+  \item structure-aware negative sampling：训练时如何显式构造属性冲突负例。
+\end{itemize}
+
+这四条线一旦接通，表示学习就不再只是给下游 planner 提供一个“默认 embedding”，而是在训练阶段就开始为条件化搜索设计接口。
+
+\learninglocalrecap
+\keytakeaways{
+表示学习一旦进入 filtered retrieval 和 multivector 场景，问题就不再只是“学一个更好的单向量”，而是要为条件化搜索与证据组合设计表示接口。很多 filtered ANN 的困难并不是 planner 末端才出现，而是属性与语义从训练时就没有被表示好；而具体的 planner 后果与 rerank 分工，则应到表示几何卷继续读。}
+\researchprompt{如果某个 filter 经常造成 recall cliff，先不要只怪 planner；先问训练时是否从未让表示学会区分这个条件子集。}

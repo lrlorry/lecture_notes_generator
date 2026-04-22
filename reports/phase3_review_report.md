@@ -18,8 +18,8 @@ Review board: phase3_course_driven_review
 - Example inventory is too thin for a flagship learning manuscript (source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex) [example_designer]
 
 ### medium
-- Too few passages currently model top-tier explanatory rhythm (source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex) [pedagogy_reviewer]
-- Transferable style signal is thinner than the manuscript surface suggests (source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex) [chief_editor]
+- Too few passages currently model top-tier explanatory rhythm (source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex) [pedagogy_reviewer]
+- Transferable style signal is thinner than the manuscript surface suggests (source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex) [chief_editor]
 
 ## dl
 Advisory only: yes
@@ -45,7 +45,59 @@ Review board: phase3_self_authored_review
 
 - No merged findings from this heuristic pass.
 
-## ai-stack
+## embedding-design
+Advisory only: no
+Review board: phase3_self_authored_review
+
+### high
+- Formal scaffolding is light relative to the derivation burden (source_projects/self_authored/embedding-design/embedding_design.tex) [theorem_referee]
+
+## embedding-geometry
+Advisory only: no
+Review board: phase3_self_authored_review
+
+- No merged findings from this heuristic pass.
+
+## ann-index-design
+Advisory only: no
+Review board: phase3_self_authored_review
+
+### high
+- Formal scaffolding is light relative to the derivation burden (source_projects/self_authored/ann-index-design/ann_index_design.tex) [theorem_referee]
+
+## gpu-vector-search
+Advisory only: no
+Review board: phase3_self_authored_review
+
+### high
+- Formal scaffolding is light relative to the derivation burden (source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex) [theorem_referee]
+
+### medium
+- House-style sample pool is still too noisy (source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex) [style_guardian]
+
+## vector-database-internals
+Advisory only: no
+Review board: phase3_self_authored_review
+
+### high
+- Formal scaffolding is light relative to the derivation burden (source_projects/self_authored/vector-database-internals/vector_database_internals.tex) [theorem_referee]
+
+## modern-retrieval
+Advisory only: no
+Review board: phase3_self_authored_review
+
+- No merged findings from this heuristic pass.
+
+## sequential-decision
+Advisory only: no
+Review board: phase3_self_authored_review
+
+### medium
+- House-style sample pool is still too noisy (source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex) [style_guardian]
+- Too few passages currently model top-tier explanatory rhythm (source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex) [pedagogy_reviewer]
+- Transferable style signal is thinner than the manuscript surface suggests (source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex) [chief_editor]
+
+## llm-rag-systems
 Advisory only: no
 Review board: phase3_self_authored_review
 

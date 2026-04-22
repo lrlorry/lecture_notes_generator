@@ -1,0 +1,40 @@
+\chapter{Dense Retrieval 与可搜索性}
+\chapterabstract{本章把表示学习直接接到 dense retrieval 与 ANN。目标不是重复检索卷，而是回答一个更上游的问题：什么样的 embedding 更容易被高效索引、搜索和重排，什么样的 embedding 会把系统推向高预算或不稳定状态。}
+\chapterroadmap{先建立 dual encoder 与 dense retrieval 的训练-部署接口，再讨论 exact ceiling 与 ANN gap，随后分析 searchability、metric choice 和 multistage coupling。}
+\learningchapterfocus
+
+\section{把 Dual Encoder 看成表示契约}
+dual encoder 最核心的 contract 是：训练阶段把 query 与 document 映到同一个可比较空间，部署阶段则要求这个空间既能表达语义相关性，又能被大规模 candidate generation 高效消费。也就是说，retrieval model 不是只学“相关不相关”，还必须学“怎样在固定向量里可搜索地表达相关性”。
+
+这使 dual encoder 和 cross-encoder 在本质上不同。cross-encoder 可以把判断留到 pairwise 推理时做；dual encoder 则必须提前把可排序信息压入单向量或少量向量结构。压得不对，后续 ANN、hybrid、rerank 都会为此付出代价。
+
+\section{Exact ceiling、ANN gap 与可搜索性}
+课程里最该反复强调的一句话就是：exact good 不等于 ANN good。若 exact top-$k$ 很强，但 fixed-budget ANN 下明显掉队，这通常意味着 searchability 有问题。所谓 searchability，不是“索引实现得漂不漂亮”，而是 embedding 空间是否容易被近似搜索稳定穿越。
+
+把效果拆成 exact ceiling 与 ANN gap，能防止很多误判：
+\begin{itemize}[leftmargin=2em]
+  \item exact ceiling 低：表示本身没把正确邻居排上来；
+  \item exact ceiling 高、ANN gap 小：表示和索引都比较健康；
+  \item exact ceiling 高、ANN gap 大：表示语义学得不错，但空间不够 ANN-friendly。
+\end{itemize}
+最后一种情况，尤其值得从表示几何回头查：是否各向异性过强、hubness 太高、局部边界太碎、filter-conditioned 子图过于断裂。
+
+\section{度量选择与索引兼容性}
+内积、余弦、L2 与 MIPS reduction 不是小实现细节，而是表示 contract 的延续。若 embedding 已经 L2-normalized，L2 与 cosine 排序等价，索引设计更直接；若用内积，norm 语义会直接影响排序和 hubness。于是 metric choice 本身就是表示学习的组成部分。
+
+索引兼容性也要放到这一层来看。有些空间天然更适合图索引，有些更适合 coarse partition + residual quantization；有些空间在 exact 检索里很好，但一经量化或近似就急剧失真。这些都不该只算系统层问题。
+
+\section{面向候选生成的嵌入几何}
+candidate generation 是表示空间的第一位消费者。它要求 embedding 至少提供两个性质：一是 coarse ranking 足够靠谱，能把真近邻暴露进候选集；二是错误模式足够可控，不至于把所有精度负担都推给 reranker。
+
+如果候选集里总是只有“主题相近但证据不够”的文档，问题往往不在 reranker，而在表示一开始就没把关键细粒度边界写进单向量。这也是为什么 late interaction 和 multivector 方法会重新出现：它们是在承认某些语义细节无法被单向量稳定压缩。
+
+\section{把可搜索性当成上游设计目标}
+ANN-friendly representation 应该被提升为独立训练目标，而不是部署后才发现“这个空间不好搜”。如果一个表示从一开始就不利于 graph navigation、IVF partitioning、量化保真或 filter-conditioned reachability，下游系统就只能靠更大 ef、更深 rerank、更复杂 planner 去补。
+
+真正成熟的研究方向，是把 searchability 写回训练目标和评测协议：不仅看语义相似度，还看 exact/ANN gap、frontier diversity、filter-conditioned regret、rerank dependency。这样 dense retrieval 才不是“先学语义，后补系统”，而是从上游开始为系统消费做设计。
+
+\learninglocalrecap
+\keytakeaways{
+表示学习不该只以 offline semantic metrics 收尾，还必须问这个 embedding 能否被 exact retrieval、ANN retrieval 和 rerank 这条链稳定消费。searchability 是上游设计目标，不是部署后临时补救。}
+\researchprompt{对每个新 encoder，同步报告 exact ceiling、ANN gap、rerank gain 与 candidate diversity，而不是只晒一个 recall 数字。}

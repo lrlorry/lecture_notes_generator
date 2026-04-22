@@ -1,0 +1,33 @@
+\chapter{习题}
+\chapterabstract{本章习题以系统建模、执行计划和可观测性为主，帮助你形成数据库级别的向量系统视角。}
+\chapterroadmap{题目分成数据模型、planner、serving 和 observability 四组。}
+\systemschapterfocus
+
+\section{数据模型}
+\begin{enumerate}[leftmargin=2em]
+  \item 为什么说 hybrid query 才是 vector DB 的默认对象？
+  \item 设计一个包含租户、权限和时间窗的向量数据模型。
+\end{enumerate}
+
+\section{Planner}
+\begin{enumerate}[leftmargin=2em]
+  \item 比较 filter-first 与 vector-first 的适用场景。
+  \item 为什么只用 selectivity 做 planner 特征通常不够？
+\end{enumerate}
+
+\section{Serving}
+\begin{enumerate}[leftmargin=2em]
+  \item 分片策略如何影响 fan-out 与过滤？
+  \item 多租户系统里，什么叫“公平性”？
+\end{enumerate}
+
+\section{Observability}
+\begin{enumerate}[leftmargin=2em]
+  \item 为一个 vector DB 设计最小观测面板。
+  \item 当线上 filtered recall 掉队时，你会按什么顺序排查？
+\end{enumerate}
+
+\systemslocalrecap
+\keytakeaways{
+vector DB 习题最重要的是把问题写成完整执行链，而不是只停在索引选择。你要能解释数据如何存、查询如何走、错误怎样被看到。}
+\researchprompt{挑一道题扩成 planner trace 或 observability design note，很容易长成一份像样的数据库课程 project。}

@@ -84,7 +84,7 @@
     "style_samples": [
       {
         "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-        "lines": "17-24",
+        "lines": "12-19",
         "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
         "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，前八周不是若干平行知识点，而是一条连续演化链：\\textbf{世界观 $\\rightarrow$ 基础母语 $\\rightarrow$ 线性到 MLP $\\rightarrow$ backprop 与优化 $\\rightar..."
       },
@@ -96,13 +96,13 @@
       },
       {
         "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-        "lines": "229-233",
+        "lines": "225-229",
         "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
         "excerpt_preview": "\\begin{essencebox} \\textbf{和现代 Deep Learning / SOTA 的关系}\\par 前八周看起来像“从经典到现代的过渡”，但它们仍然是今天所有 foundation models 的地基。MLP 告诉你模型为何需要非线性表征；backprop 告诉你大模型为何能端到端训练；C..."
       },
       {
         "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
-        "lines": "20-29",
+        "lines": "11-20",
         "reason": "Shows motivation-first or contrastive framing.",
         "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，sequence model 处理的核心对象不是一个固定长度样本，而是一个\\textbf{按时间或顺序展开的 token / frame / step 序列}。\\par 第二，RNN 的本质不是“多了个环”，而是\\textb..."
       },
@@ -114,7 +114,7 @@
       },
       {
         "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
-        "lines": "200-204",
+        "lines": "191-195",
         "reason": "Shows motivation-first or contrastive framing.",
         "excerpt_preview": "\\begin{essencebox} \\textbf{和现代 Deep Learning / SOTA 的关系}\\par 从今天回看，RNN 在很多主流 NLP 任务上已经被 Transformer 压制，但本章并没有过时。原因有三层。第一，\\textbf{问题设定没有变}：language modeling 依..."
       },

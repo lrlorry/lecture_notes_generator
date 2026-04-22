@@ -1,0 +1,67 @@
+\chapter{表示学习的问题定义与设计要求}
+\chapterabstract{本章给出整卷的统一问题定义：表示学习不是“把东西嵌入成向量”这么宽泛的一句话，而是要明确对象、监督来源、训练信号、相似度 contract 与下游任务接口。顶级课程的起点不是损失函数列表，而是先把表示究竟要保留什么、压缩什么、丢弃什么写清楚。}
+\chapterroadmap{先建立表示学习的对象与 contract；再整理监督来源、任务类型与评价目标；最后把这些 desiderata 映回 dense retrieval、ANN、rerank 与 RAG 的不同接口。}
+\learningchapterfocus
+
+\section{什么是表示}
+表示不是对原始输入的逐字拷贝，而是面向任务的压缩。设输入为 $x$、表示为 $z=f_\theta(x)$、下游效用为 $U(z)$。表示学习的根本问题，可以写成：
+\[
+\text{在压缩 } x \text{ 的同时，尽量保留 } U \text{ 真正在乎的结构。}
+\]
+这句话听起来抽象，但它非常实用。它提醒我们：表示从来不是“越保留越多越好”，而是要保留任务需要的那一部分，并尽量丢掉会妨碍泛化、搜索和校准的部分。
+
+因此，表示学习最重要的四个词应该尽早出现：invariance、equivariance、sufficiency 与 compressibility。invariance 问什么变化可以忽略；equivariance 问什么变化应该被稳定追踪；sufficiency 问哪些信号必须留住；compressibility 问这些信号能否被有限维度向量稳定承载。后面所有关于 norm、alignment、LID、ANN gap 的讨论，都是这四个词在不同层面的展开。
+
+\section{任务类型与监督来源}
+需要系统区分四类场景：
+\begin{itemize}[leftmargin=2em]
+  \item 分类与判别表示；
+  \item 相似度、检索与匹配表示；
+  \item 自监督与弱监督表示；
+  \item 多模态、指令条件与交互式表示。
+\end{itemize}
+这里真正关键的不是按行业分类，而是按监督信号从哪里来、正负关系怎样定义、误差通过什么接口暴露。分类任务里，监督通常是离散标签；检索任务里，监督更常表现为“谁应排前、谁应排后”；自监督里，监督常来自同一对象不同视角；多模态里，则来自跨模态对齐关系。
+
+不同监督来源会直接决定表示空间的几何风格。标签监督更容易学出清晰类边界；对比式或自监督训练更容易学到局部不变性；多模态监督则更容易让空间同时承担对齐和保模态性的双重任务。若一开始不把监督来源说清，后面很容易把几何结果误当成“模型天性”。
+
+\section{好嵌入的设计要求}
+建议把 desiderata 固定成五类：
+\begin{itemize}[leftmargin=2em]
+  \item 语义对齐：相似对象应相近；
+  \item 区分性：无关对象应可分；
+  \item 稳定性：小扰动不应破坏邻域；
+  \item 可搜索性：表示应支持 ANN 与多阶段检索；
+  \item 可校准性：分数、范数与后续模块接口应可解释。
+\end{itemize}
+这五类 desiderata 之所以值得固定，不是为了列清单，而是为了防止“只优化一种好”。很多表示 offline 很像成功，因为语义对齐不错；但若可搜索性很差，系统上线后仍会长期吃亏。也有些表示能很好服务 ANN，却因为 norm 不可解释，导致阈值和 rerank 深度极难稳定设定。
+
+真正成熟的讲义不能把这些 desiderata 写成互不相干的 KPI，而要承认它们之间存在张力。更强的压缩可能伤害局部稳定性，更强的 uniformity 可能伤害属性保真，更强的 norm semantics 可能伤害 metric clarity。表示学习的工作，正是在这些张力之间做任务相关取舍。
+
+\section{相似度契约}
+内积、余弦、L2 与 late interaction 不是可随意替换的小实现细节，而是在定义“接近”究竟意味着什么。若用余弦，相似度主要看角度；若用内积，norm 也会参与竞争；若用 L2，距离既受方向也受尺度影响；若用 late interaction，则“接近”不再是单一向量间的比较，而是多个局部片段之间的最大匹配或聚合。
+
+所以 similarity contract 一旦选定，后续很多设计其实都被锁定了：训练目标应如何归一化，negative 应怎样构造，索引应该用哪类度量，校准应该盯 score 还是盯 margin。课程里最容易犯的错误之一，就是把 similarity contract 写得太晚，导致后面所有设计都像在空中搭楼。
+
+\begin{examplebox}
+\textbf{同样是“相关”，不同 similarity contract 表达的不是同一种接近}
+
+对 query “python list append complexity”，若使用单向量 cosine，模型更容易把“python complexity”这一类全局主题压得很近；  
+若使用 inner product，模型还可能把高频、中心化或高置信度文档排得更前；  
+若使用 late interaction，则某个关键 token 片段“append complexity”本身就可能主导最终打分。  
+三者都叫 retrieval，但在表示层优化的其实不是同一个对象。
+\end{examplebox}
+
+\section{本书后续必须回答的失效问题}
+本卷后续所有章节都围绕几个核心问题展开：
+\begin{itemize}[leftmargin=2em]
+  \item 为什么会出现 hubness、各向异性、局部难例、范数偏置、filter 后召回陡降；
+  \item 为什么某些表示 offline 看起来好、online 却不好搜；
+  \item 为什么某些 query 在 unfiltered 下很容易，一加约束就突然变 hard；
+  \item 何时应该把问题归咎于表示，何时归咎于索引、控制器或下游 reader。
+\end{itemize}
+换句话说，这卷的真正目标不是“介绍表示学习”，而是给出一套足以解释 retrieval 和 ANN 成败的上游语言。只有这套语言站稳，后面的几何、系统和控制讨论才不会彼此脱节。
+
+\learninglocalrecap
+\keytakeaways{
+表示学习的真正起点是任务 contract、监督来源与 similarity contract，而不是损失函数名字。只要这三件事没钉死，后续关于 norm、angle、spectrum、LID、ANN gap 的讨论都会变成漂浮的术语。}
+\researchprompt{把你关心的系统先写成 representation contract：模型要保留的结构是什么、允许丢掉的结构是什么、错误最终会在哪个接口上被看见。}

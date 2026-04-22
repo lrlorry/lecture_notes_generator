@@ -1,0 +1,161 @@
+{
+  "assessment_mode": {
+    "id": "heuristic_preflight",
+    "label": "heuristic preflight",
+    "engine": "MockModelClient",
+    "authoritative": false,
+    "limitations": [
+      "This pass is heuristic and should not be treated as authoritative professor-level review.",
+      "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+    ]
+  },
+  "advisory_only": false,
+  "reviewer_context": {
+    "role_set_id": "phase3_self_authored_review",
+    "role_set_description": "Full review board for self-authored manuscripts.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "theorem_referee",
+      "pedagogy_reviewer",
+      "notation_guardian",
+      "example_designer",
+      "systems_bridge_reviewer",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "theorem_referee": {
+        "label": "Theorem Referee",
+        "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+        "severity_default": "very_high"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "example_designer": {
+        "label": "Example Designer",
+        "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+        "severity_default": "medium"
+      },
+      "systems_bridge_reviewer": {
+        "label": "Systems Bridge Reviewer",
+        "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "role_reviews": [
+    {
+      "reviewer_role_id": "chief_editor",
+      "summary": "chief_editor found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "theorem_referee",
+      "summary": "theorem_referee found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "pedagogy_reviewer",
+      "summary": "pedagogy_reviewer found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "notation_guardian",
+      "summary": "notation_guardian found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "example_designer",
+      "summary": "example_designer found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "systems_bridge_reviewer",
+      "summary": "systems_bridge_reviewer found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+      "findings": [],
+      "residual_risks": [
+        "Systems linkage is not the central review axis for this project.",
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "style_guardian",
+      "summary": "style_guardian found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    },
+    {
+      "reviewer_role_id": "production_editor",
+      "summary": "production_editor found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+      "findings": [],
+      "residual_risks": [
+        "No high-confidence role-specific finding was triggered by the current heuristic pass."
+      ]
+    }
+  ],
+  "merged_findings": []
+}

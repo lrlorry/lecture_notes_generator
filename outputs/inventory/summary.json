@@ -84,7 +84,7 @@
       },
       "analysis": {
         "strengths": [
-          "Substantial manuscript surface already exists (19 tex files).",
+          "Substantial manuscript surface already exists (21 tex files).",
           "Figures and visual anchors are already integrated into the manuscript.",
           "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
           "Course-shaped progression makes this project a reliable knowledge and structure source."
@@ -102,8 +102,8 @@
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
-            "line_hint": "1-700",
-            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 704 lines."
+            "line_hint": "3-748",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 752 lines."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex",
@@ -111,20 +111,20 @@
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 663 lines."
           },
           {
+            "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+            "line_hint": "3-543",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 572 lines."
+          },
+          {
             "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
             "line_hint": "5-548",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 553 lines."
-          },
-          {
-            "file": "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
-            "line_hint": "1-543",
-            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 548 lines."
           }
         ],
         "reusable_derivations": [
           {
             "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
-            "line_hint": "1-700",
+            "line_hint": "3-748",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
@@ -262,18 +262,18 @@
         "reusable_sections": [
           {
             "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
-            "line_hint": "13-394",
-            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 406 lines."
+            "line_hint": "4-433",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 445 lines."
+          },
+          {
+            "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
+            "line_hint": "5-360",
+            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 392 lines."
           },
           {
             "file": "source_projects/course_driven/dl/derived_latex/09_attention_and_transformers.tex",
             "line_hint": "15-368",
             "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 381 lines."
-          },
-          {
-            "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-            "line_hint": "10-338",
-            "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 363 lines."
           },
           {
             "file": "source_projects/course_driven/dl/derived_latex/08_training_debugging_and_diagnostics.tex",
@@ -645,7 +645,7 @@
         ]
       }
     },
-    "ai-stack": {
+    "embedding-design": {
       "reviewer_context": {
         "role_set_id": "phase1_inventory_core",
         "role_set_description": "Minimum board for phase-one asset inventory.",
@@ -675,10 +675,7 @@
           "curriculum_architect",
           "notation_guardian",
           "style_guardian",
-          "production_editor",
-          "systems_bridge_reviewer",
-          "pedagogy_reviewer",
-          "example_designer"
+          "production_editor"
         ],
         "active_roles": {
           "chief_editor": {
@@ -705,98 +702,857 @@
             "label": "Production Editor",
             "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
             "severity_default": "medium"
-          },
-          "systems_bridge_reviewer": {
-            "label": "Systems Bridge Reviewer",
-            "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
-            "severity_default": "high"
-          },
-          "pedagogy_reviewer": {
-            "label": "Pedagogy Reviewer",
-            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
-            "severity_default": "high"
-          },
-          "example_designer": {
-            "label": "Example Designer",
-            "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
-            "severity_default": "medium"
           }
         },
         "project_override_notes": [
-          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
-          "Treat primarily as a knowledge-learning manuscript rather than only an engineering reference. Review for teachability, example quality, and concept transfer, while still preserving systems realism.\n"
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
         ]
       },
       "analysis": {
         "strengths": [
-          "Substantial manuscript surface already exists (76 tex files).",
+          "Substantial manuscript surface already exists (17 tex files).",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [
+          "Explicit example-style environments are sparse, which reduces reusable teaching assets."
+        ],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/embedding-design/embedding_design/casebook/11_casebook.tex",
+            "line_hint": "1-40",
+            "reason": "High structural density with 6 sections, 0 theorem-like blocks, and 48 lines."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-design/embedding_design/foundations/02_objectives_and_losses.tex",
+            "line_hint": "1-65",
+            "reason": "High structural density with 5 sections, 0 theorem-like blocks, and 89 lines."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-design/embedding_design/geometry/04_alignment_uniformity_and_norms.tex",
+            "line_hint": "1-47",
+            "reason": "High structural density with 5 sections, 0 theorem-like blocks, and 69 lines."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-design/embedding_design/foundations/01_problem_formulation_and_desiderata.tex",
+            "line_hint": "1-54",
+            "reason": "High structural density with 5 sections, 0 theorem-like blocks, and 67 lines."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-design/embedding_design/foundations/03_sampling_augmentation_and_curriculum.tex",
+            "line_hint": "1-56",
+            "reason": "High structural density with 5 sections, 0 theorem-like blocks, and 66 lines."
+          }
+        ],
+        "reusable_derivations": [],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/embedding-design/embedding_design/casebook/11_casebook.tex",
+            "line_hint": "1-40",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-design/embedding_design/casebook/12_exercises.tex",
+            "line_hint": "1-42",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-design/embedding_design/geometry/06_local_geometry_and_hard_examples.tex",
+            "line_hint": "1-30",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "medium",
+          "reason": "Representation Learning and Embedding Design has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "not_applicable",
+          "reason": "ANN or systems linkage is not a central evaluation axis for this project."
+        },
+        "recommended_actions": [
+          "Mark example-rich chapters manually during phase-one extraction.",
+          "Tag derivation-heavy sections explicitly so they do not get lost in later refactors."
+        ]
+      }
+    },
+    "embedding-geometry": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (15 tex files).",
           "The project already contains strong theorem/definition scaffolding.",
-          "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
           "Metadata already marks the project as a plausible house-style candidate."
         ],
         "weaknesses": [],
         "reusable_sections": [
           {
-            "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/17_masterclass_topics.tex",
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/02_contrastive_objectives.tex",
+            "line_hint": "1-117",
+            "reason": "High structural density with 7 sections, 4 theorem-like blocks, and 128 lines."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/05_filtering_and_metric_mismatch.tex",
+            "line_hint": "1-124",
+            "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 135 lines."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/04_intrinsic_dimension_and_hard_queries.tex",
+            "line_hint": "1-119",
+            "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 130 lines."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/01_representation_priors.tex",
+            "line_hint": "1-117",
+            "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 128 lines."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/03_anisotropy_and_hubness.tex",
+            "line_hint": "1-109",
+            "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 120 lines."
+          }
+        ],
+        "reusable_derivations": [],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/casebook/09_geometry_casebook.tex",
+            "line_hint": "1-47",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/casebook/10_geometry_exercises.tex",
+            "line_hint": "1-1",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/06_failure_atlas.tex",
+            "line_hint": "1-92",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/02_contrastive_objectives.tex",
+            "line_hint": "1-117",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "medium",
+          "reason": "Embedding Geometry and Retrieval Limits has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "not_applicable",
+          "reason": "ANN or systems linkage is not a central evaluation axis for this project."
+        },
+        "recommended_actions": [
+          "Tag derivation-heavy sections explicitly so they do not get lost in later refactors.",
+          "Proceed to structured extraction of outlines, notation, and style samples."
+        ]
+      }
+    },
+    "ann-index-design": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (11 tex files).",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [
+          "Explicit example-style environments are sparse, which reduces reusable teaching assets."
+        ],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/frontier/07_frontier_questions.tex",
+            "line_hint": "1-24",
+            "reason": "High structural density with 7 sections, 0 theorem-like blocks, and 30 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/appendices/10_toolkit_and_design_patterns.tex",
+            "line_hint": "1-38",
+            "reason": "High structural density with 5 sections, 0 theorem-like blocks, and 53 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/casebook/09_exercises.tex",
+            "line_hint": "1-37",
+            "reason": "High structural density with 5 sections, 0 theorem-like blocks, and 53 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/index_families/03_ivf_pq_and_quantization.tex",
+            "line_hint": "1-35",
+            "reason": "High structural density with 5 sections, 0 theorem-like blocks, and 50 lines."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/index_families/04_graph_based_ann.tex",
+            "line_hint": "1-42",
+            "reason": "High structural density with 5 sections, 0 theorem-like blocks, and 48 lines."
+          }
+        ],
+        "reusable_derivations": [],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/casebook/08_casebook.tex",
+            "line_hint": "1-19",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/casebook/09_exercises.tex",
+            "line_hint": "1-37",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/index_families/05_filtered_search_updates_and_special_cases.tex",
+            "line_hint": "1-21",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "medium",
+          "reason": "ANN Algorithms and Index Design has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "high",
+          "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+        },
+        "recommended_actions": [
+          "Mark example-rich chapters manually during phase-one extraction.",
+          "Tag derivation-heavy sections explicitly so they do not get lost in later refactors."
+        ]
+      }
+    },
+    "gpu-vector-search": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (10 tex files).",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [
+          "Explicit example-style environments are sparse, which reduces reusable teaching assets."
+        ],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/05_graph_ann_and_filtered_processing_on_gpu.tex",
+            "line_hint": "1-261",
+            "reason": "High structural density with 12 sections, 0 theorem-like blocks, and 277 lines."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/03_ivf_flat_ivf_pq_on_gpu.tex",
+            "line_hint": "1-53",
+            "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 72 lines."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/frontier/06_frontier_questions.tex",
+            "line_hint": "1-52",
+            "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 65 lines."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex",
+            "line_hint": "1-133",
+            "reason": "High structural density with 8 sections, 0 theorem-like blocks, and 151 lines."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/systems/04_batching_memory_and_profiling.tex",
+            "line_hint": "1-49",
+            "reason": "High structural density with 7 sections, 0 theorem-like blocks, and 71 lines."
+          }
+        ],
+        "reusable_derivations": [],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/casebook/07_casebook.tex",
+            "line_hint": "1-22",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/casebook/08_exercises.tex",
+            "line_hint": "1-37",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "medium",
+          "reason": "GPU Vector Search and CUDA Acceleration has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "high",
+          "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+        },
+        "recommended_actions": [
+          "Mark example-rich chapters manually during phase-one extraction.",
+          "Tag derivation-heavy sections explicitly so they do not get lost in later refactors."
+        ]
+      }
+    },
+    "vector-database-internals": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (10 tex files).",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [
+          "Explicit example-style environments are sparse, which reduces reusable teaching assets."
+        ],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/serving/05_observability_slos_and_evaluation.tex",
+            "line_hint": "1-44",
+            "reason": "High structural density with 7 sections, 0 theorem-like blocks, and 57 lines."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/query_processing/03_hybrid_query_planning_and_filtering.tex",
+            "line_hint": "1-48",
+            "reason": "High structural density with 7 sections, 0 theorem-like blocks, and 54 lines."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/serving/04_serving_multitenancy_and_distribution.tex",
+            "line_hint": "1-28",
+            "reason": "High structural density with 7 sections, 0 theorem-like blocks, and 41 lines."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/frontier/06_frontier_questions.tex",
+            "line_hint": "1-24",
+            "reason": "High structural density with 7 sections, 0 theorem-like blocks, and 30 lines."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/storage/02_storage_layout_and_index_lifecycle.tex",
+            "line_hint": "1-25",
+            "reason": "High structural density with 6 sections, 0 theorem-like blocks, and 39 lines."
+          }
+        ],
+        "reusable_derivations": [],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/casebook/07_casebook.tex",
+            "line_hint": "1-24",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/casebook/08_exercises.tex",
+            "line_hint": "1-24",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "medium",
+          "reason": "Vector Database Internals and Hybrid Query Processing has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "high",
+          "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+        },
+        "recommended_actions": [
+          "Mark example-rich chapters manually during phase-one extraction.",
+          "Tag derivation-heavy sections explicitly so they do not get lost in later refactors."
+        ]
+      }
+    },
+    "modern-retrieval": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (34 tex files).",
+          "The project already contains strong theorem/definition scaffolding.",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/supplements/17_masterclass_topics.tex",
             "line_hint": "1-389",
             "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 411 lines."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/modern_retrieval/supplements/24_field_manual.tex",
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/supplements/24_field_manual.tex",
             "line_hint": "1-389",
             "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 408 lines."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/modern_retrieval/finalpush/32_reading_group_debates.tex",
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/finalpush/32_reading_group_debates.tex",
             "line_hint": "1-73",
             "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 81 lines."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/06_tools_and_agents.tex",
-            "line_hint": "1-123",
-            "reason": "High structural density with 8 sections, 3 theorem-like blocks, and 134 lines."
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/finalpush/28_project_blueprints.tex",
+            "line_hint": "1-93",
+            "reason": "High structural density with 8 sections, 0 theorem-like blocks, and 105 lines."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
-            "line_hint": "1-117",
-            "reason": "High structural density with 8 sections, 3 theorem-like blocks, and 128 lines."
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/finalpush/30_annotated_negative_results.tex",
+            "line_hint": "1-79",
+            "reason": "High structural density with 8 sections, 0 theorem-like blocks, and 89 lines."
+          }
+        ],
+        "reusable_derivations": [],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/casebook/09_retrieval_casebook.tex",
+            "line_hint": "1-35",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/casebook/10_retrieval_exercises.tex",
+            "line_hint": "1-1",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/evaluation_and_rag/07_failure_atlas.tex",
+            "line_hint": "1-115",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/retrieval_primitives/01_lexical_retrieval.tex",
+            "line_hint": "1-92",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/supplements/20_case_seminars_and_postmortems.tex",
+            "line_hint": "1-69",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "medium",
+          "reason": "Modern Retrieval Systems has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "high",
+          "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+        },
+        "recommended_actions": [
+          "Tag derivation-heavy sections explicitly so they do not get lost in later refactors.",
+          "Proceed to structured extraction of outlines, notation, and style samples."
+        ]
+      }
+    },
+    "sequential-decision": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (17 tex files).",
+          "The project already contains strong theorem/definition scaffolding.",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [
+          "Explicit example-style environments are sparse, which reduces reusable teaching assets."
+        ],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+            "line_hint": "1-149",
+            "reason": "High structural density with 7 sections, 6 theorem-like blocks, and 160 lines."
+          },
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/04_policy_optimization.tex",
+            "line_hint": "1-113",
+            "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 124 lines."
+          },
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/frontier/08_decision_frontiers.tex",
+            "line_hint": "1-108",
+            "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 119 lines."
+          },
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/feedback_and_bandits/01_bandit_basics.tex",
+            "line_hint": "1-92",
+            "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 103 lines."
+          },
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/system_decisions/07_ann_control_loops.tex",
+            "line_hint": "1-91",
+            "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 102 lines."
           }
         ],
         "reusable_derivations": [
           {
-            "file": "source_projects/self_authored/ai-stack/sequential_decision/dynamic_control/03_bellman_control.tex",
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
             "line_hint": "1-149",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/sequential_decision/dynamic_control/04_policy_optimization.tex",
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/04_policy_optimization.tex",
             "line_hint": "1-113",
             "reason": "Filename/topic strongly suggests derivation-heavy content."
           }
         ],
         "reusable_examples": [
           {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
-            "line_hint": "1-117",
-            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
-          },
-          {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/casebook/09_systems_casebook.tex",
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/casebook/09_control_casebook.tex",
             "line_hint": "1-35",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
-            "line_hint": "1-127",
-            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
-          },
-          {
-            "file": "source_projects/self_authored/ai-stack/modern_retrieval/casebook/09_retrieval_casebook.tex",
-            "line_hint": "1-35",
-            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
-          },
-          {
-            "file": "source_projects/self_authored/ai-stack/modern_retrieval/casebook/10_retrieval_exercises.tex",
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/casebook/10_control_exercises.tex",
             "line_hint": "1-1",
             "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
           }
@@ -804,13 +1560,143 @@
         "notation_issues": [],
         "template_like_writing": {
           "level": "medium",
-          "reason": "AI Stack has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+          "reason": "Sequential Decision for AI Systems has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
         },
         "ann_or_system_linkage_quality": {
           "level": "high",
           "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
         },
         "recommended_actions": [
+          "Mark example-rich chapters manually during phase-one extraction."
+        ]
+      }
+    },
+    "llm-rag-systems": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "strengths": [
+          "Substantial manuscript surface already exists (10 tex files).",
+          "The project already contains strong theorem/definition scaffolding.",
+          "Metadata already marks the project as a plausible house-style candidate."
+        ],
+        "weaknesses": [],
+        "reusable_sections": [
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/agentic_control/06_tools_and_agents.tex",
+            "line_hint": "1-123",
+            "reason": "High structural density with 8 sections, 3 theorem-like blocks, and 134 lines."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+            "line_hint": "1-117",
+            "reason": "High structural density with 8 sections, 3 theorem-like blocks, and 128 lines."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/inference_stack/03_quantization_and_serving.tex",
+            "line_hint": "1-113",
+            "reason": "High structural density with 7 sections, 6 theorem-like blocks, and 124 lines."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+            "line_hint": "1-127",
+            "reason": "High structural density with 7 sections, 4 theorem-like blocks, and 138 lines."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/inference_stack/01_transformer_inference.tex",
+            "line_hint": "1-138",
+            "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 149 lines."
+          }
+        ],
+        "reusable_derivations": [],
+        "reusable_examples": [
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+            "line_hint": "1-117",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/casebook/09_systems_casebook.tex",
+            "line_hint": "1-35",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+            "line_hint": "1-127",
+            "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+          }
+        ],
+        "notation_issues": [],
+        "template_like_writing": {
+          "level": "medium",
+          "reason": "LLM Systems and RAG Engineering has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+        },
+        "ann_or_system_linkage_quality": {
+          "level": "high",
+          "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+        },
+        "recommended_actions": [
+          "Tag derivation-heavy sections explicitly so they do not get lost in later refactors.",
           "Proceed to structured extraction of outlines, notation, and style samples."
         ]
       }
@@ -1051,15 +1937,15 @@
         "style_samples": [
           {
             "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
-            "lines": "156-167",
+            "lines": "160-171",
             "reason": "Shows motivation-first or contrastive framing.",
             "excerpt_preview": "\\begin{memorizebox} Bayesian linear regression 的核心结构要会背： \\begin{align*} p(\\mathbf w\\mid \\mathcal D) &= \\mathcal N(\\mathbf w\\mid \\mathbf m_N, \\mathbf S_N),\\\\ ..."
           },
           {
-            "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
-            "lines": "313-320",
+            "file": "source_projects/course_driven/sml/derived_latex/17_expectation_maximization_for_gaussian_mixture_models.tex",
+            "lines": "172-187",
             "reason": "Shows motivation-first or contrastive framing.",
-            "excerpt_preview": "\\begin{mustknowbox} GP regression 最值得带走的不是公式本身，而是两个视角的统一： \\begin{itemize} \\item \\textbf{weight-space view:} 它等价于某类 Bayesian linear regression 的 kernelised 版本..."
+            "excerpt_preview": "如果把 M step 要最大化的目标写成 \\[ Q(\\theta,\\theta^{(t)}) = \\sum_{n=1}^{N}\\sum_{k=1}^{K} r_{nk} \\Bigl[ \\log \\pi_k + \\log \\mathcal{N}(x_n;\\mu_k,\\Sigma_k) \\Bigr], \\] 那么对 ..."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/13_gaussian_process_classification.tex",
@@ -1069,6 +1955,12 @@
           }
         ],
         "anti_patterns": [
+          {
+            "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+            "lines": "173-178",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+            "excerpt_preview": "\\paragraph{一个两点数据的最小例子} 设 \\(\\phi(x)=[1,x]^\\top\\)，训练集只有两点 \\[ (x_1,t_1)=(0,1), \\qquad (x_2,t_2)=(1,3), \\] 并取先验 \\(p(\\mathbf w)=\\mathcal N(\\mathbf w\\mid \\mathbf ..."
+          },
           {
             "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
             "lines": "32-34",
@@ -1082,22 +1974,16 @@
             "excerpt_preview": "PPCA 最精彩的结论之一，是它的极大似然解会恢复与 PCA 相同的 principal subspace。若协方差矩阵的特征分解写成 \\[ S = U\\Lambda U^\\top, \\] 取前 $M$ 个特征向量 $U_M$ 与对应特征值 $\\Lambda_M$，则 PPCA 的一组 MLE 解可写成 \\[ W..."
           },
           {
-            "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
-            "lines": "358-364",
+            "file": "source_projects/course_driven/sml/derived_latex/17_expectation_maximization_for_gaussian_mixture_models.tex",
+            "lines": "226-237",
             "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
-            "excerpt_preview": "\\begin{figure}[htbp] \\centering \\includegraphics[width=0.74\\textwidth]{figs/week01/mle_univariate_gaussian.jpg} \\caption{Univariate Gaussian 的 maximum likeli..."
+            "excerpt_preview": "课件专门回扣 K-means，非常值得记住。若假设所有 component 协方差都相同，且 \\[ \\Sigma_1=\\cdots=\\Sigma_K=\\varepsilon I, \\] 当 $\\varepsilon$ 变得很小时，Gaussian 密度会急剧集中在均值附近。于是 responsibility \\[..."
           },
           {
             "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
             "lines": "183-195",
             "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
             "excerpt_preview": "若 \\[ p(\\mathbf{x})=\\mathcal{N}(\\mathbf{x}\\mid \\boldsymbol{\\mu}, \\Lambda^{-1}), \\qquad p(\\mathbf{y}\\mid \\mathbf{x}) = \\mathcal{N}(\\mathbf{y}\\mid A\\mathbf{x}+\\..."
-          },
-          {
-            "file": "source_projects/course_driven/sml/derived_latex/13_gaussian_process_classification.tex",
-            "lines": "307-307",
-            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
-            "excerpt_preview": "GP classification 今天仍然是 small-data classification、active learning、Bayesian decision making 的重要基线；而它背后的 approximate inference 思想，则和现代 probabilistic deep learn..."
           }
         ]
       }
@@ -1188,7 +2074,7 @@
         "style_samples": [
           {
             "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-            "lines": "17-24",
+            "lines": "12-19",
             "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
             "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，前八周不是若干平行知识点，而是一条连续演化链：\\textbf{世界观 $\\rightarrow$ 基础母语 $\\rightarrow$ 线性到 MLP $\\rightarrow$ backprop 与优化 $\\rightar..."
           },
@@ -1200,13 +2086,13 @@
           },
           {
             "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-            "lines": "229-233",
+            "lines": "225-229",
             "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
             "excerpt_preview": "\\begin{essencebox} \\textbf{和现代 Deep Learning / SOTA 的关系}\\par 前八周看起来像“从经典到现代的过渡”，但它们仍然是今天所有 foundation models 的地基。MLP 告诉你模型为何需要非线性表征；backprop 告诉你大模型为何能端到端训练；C..."
           },
           {
             "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
-            "lines": "20-29",
+            "lines": "11-20",
             "reason": "Shows motivation-first or contrastive framing.",
             "excerpt_preview": "\\begin{mustknowbox} \\textbf{本章必须带走什么}\\par 第一，sequence model 处理的核心对象不是一个固定长度样本，而是一个\\textbf{按时间或顺序展开的 token / frame / step 序列}。\\par 第二，RNN 的本质不是“多了个环”，而是\\textb..."
           },
@@ -1218,7 +2104,7 @@
           },
           {
             "file": "source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex",
-            "lines": "200-204",
+            "lines": "191-195",
             "reason": "Shows motivation-first or contrastive framing.",
             "excerpt_preview": "\\begin{essencebox} \\textbf{和现代 Deep Learning / SOTA 的关系}\\par 从今天回看，RNN 在很多主流 NLP 任务上已经被 Transformer 压制，但本章并没有过时。原因有三层。第一，\\textbf{问题设定没有变}：language modeling 依..."
           },
@@ -1500,7 +2386,7 @@
         ]
       }
     },
-    "ai-stack": {
+    "embedding-design": {
       "reviewer_context": {
         "role_set_id": "phase1_inventory_core",
         "role_set_description": "Minimum board for phase-one asset inventory.",
@@ -1530,10 +2416,7 @@
           "curriculum_architect",
           "notation_guardian",
           "style_guardian",
-          "production_editor",
-          "systems_bridge_reviewer",
-          "pedagogy_reviewer",
-          "example_designer"
+          "production_editor"
         ],
         "active_roles": {
           "chief_editor": {
@@ -1560,79 +2443,889 @@
             "label": "Production Editor",
             "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
             "severity_default": "medium"
-          },
-          "systems_bridge_reviewer": {
-            "label": "Systems Bridge Reviewer",
-            "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
-            "severity_default": "high"
-          },
-          "pedagogy_reviewer": {
-            "label": "Pedagogy Reviewer",
-            "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
-            "severity_default": "high"
-          },
-          "example_designer": {
-            "label": "Example Designer",
-            "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
-            "severity_default": "medium"
           }
         },
         "project_override_notes": [
-          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
-          "Treat primarily as a knowledge-learning manuscript rather than only an engineering reference. Review for teachability, example quality, and concept transfer, while still preserving systems realism.\n"
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
         ]
       },
       "analysis": {
         "style_samples": [
           {
-            "file": "source_projects/self_authored/ai-stack/sequential_decision.tex",
-            "lines": "2-12",
-            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
-            "excerpt_preview": "\\frontmatter \\volumefrontmatter {Sequential Decision for AI Systems} {序列决策：Bandits、RL 与系统控制} {Sequential Decision for AI Systems: Bandits, RL, and Control} {..."
+            "file": "source_projects/self_authored/embedding-design/embedding_design/geometry/06_local_geometry_and_hard_examples.tex",
+            "lines": "43-46",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\learninglocalrecap \\keytakeaways{ hard query 不是系统末端突然冒出来的坏例子，而往往是 local geometry 早就暴露出的表示脆弱区。margin、LID、density skew 与 neighborhood stability 是最值得长期跟踪的上游信号；..."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/modern_retrieval.tex",
-            "lines": "2-12",
-            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
-            "excerpt_preview": "\\frontmatter \\volumefrontmatter {Modern Retrieval Systems} {现代检索系统：从经典 IR 到 RAG} {Modern Retrieval Systems: From Classical IR to RAG} {覆盖候选生成、混合检索、重排、评测与证据组装..."
+            "file": "source_projects/self_authored/embedding-design/embedding_design/interfaces/07_dense_retrieval_and_searchability.tex",
+            "lines": "37-40",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\learninglocalrecap \\keytakeaways{ 表示学习不该只以 offline semantic metrics 收尾，还必须问这个 embedding 能否被 exact retrieval、ANN retrieval 和 rerank 这条链稳定消费。searchability 是上游..."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems.tex",
-            "lines": "2-12",
-            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
-            "excerpt_preview": "\\frontmatter \\volumefrontmatter {LLM Systems and RAG Engineering} {LLM 系统与 RAG 工程} {LLM Systems and RAG Engineering} {聚焦推理成本、KV cache、检索接口与 agent control} \\t..."
+            "file": "source_projects/self_authored/embedding-design/embedding_design/geometry/05_spectrum_anisotropy_and_collapse.tex",
+            "lines": "22-29",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "公共方向常见来源包括： \\begin{itemize}[leftmargin=2em] \\item 高频模板或背景语义； \\item 训练中被过度强化的全局主题； \\item 内积训练下的 norm-growth 与方向共振； \\item teacher 蒸馏把某些大粒度边界写得过硬。 \\end{itemize}..."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
-            "lines": "62-64",
-            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.; Matches the project's role as a knowledge-map source.",
-            "excerpt_preview": "\\begin{example}[同一个 top-$k$ 为什么会同时过度和不足] 设客服知识库里存在两类 query。第一类是“退款政策第 7 条是什么”这类 easy factual query，正确证据往往集中在极少数 anchor-heavy 文档里；第二类是“这个故障是否可能由索引刷新、权限过滤和缓存过期..."
+            "file": "source_projects/self_authored/embedding-design/embedding_design/geometry/05_spectrum_anisotropy_and_collapse.tex",
+            "lines": "58-61",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\learninglocalrecap \\keytakeaways{ 谱结构首先是表示学习问题：目标函数、采样分布与正则化会共同决定公共方向有多强、effective rank 有多低、collapse 出现在哪些 slice。collapse 也不只有一种，全局、局部和条件化 collapse 都值得单独测；而..."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/modern_retrieval/retrieval_primitives/01_lexical_retrieval.tex",
-            "lines": "47-49",
-            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
-            "excerpt_preview": "\\begin{example}[Lexical anchor 决定 rerank 的起跑线] 设企业知识库里同时存在 \\texttt{index-backfill-v2} 与 \\texttt{index-backfill-v3} 两套运维文档，而 query 是“v3 backfill 卡在 compaction..."
+            "file": "source_projects/self_authored/embedding-design/embedding_design/frontier/10_frontier_questions.tex",
+            "lines": "38-41",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\learninglocalrecap \\keytakeaways{ 表示学习的前沿不只是再发明一个 loss，而是要重新设计训练、表示、索引、控制和监控之间的接口。真正强的研究程序应同时回答几何问题和系统问题，并能把 embedding 现象转化成可操作的 retrieval/ANN 信号。} \\researc..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/embedding-design/embedding_design/foundations/02_objectives_and_losses.tex",
+            "lines": "6-16",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\section{Pairwise 与 Triplet 形式} 表示学习最基础的目标，是把“应该近”与“应该远”形式化。设样本表示为 $z=f_\\theta(x)$，给定正对 $(x_i,x_j)$ 和负对 $(x_i,x_k)$，pairwise 或 triplet family 的损失可以写成 \\[ \\mat..."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/representation_geometry/primitives/02_contrastive_objectives.tex",
+            "file": "source_projects/self_authored/embedding-design/embedding_design/foundations/02_objectives_and_losses.tex",
+            "lines": "28-35",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\section{Contrastive 目标与 InfoNCE} contrastive loss 的关键提升，不是把 pairwise/triplet 换个写法，而是把一整个 batch 变成竞争结构。对 query $q$、正样本 $p$ 和负样本集合 $\\mathcal N(q)$，InfoNCE 常写为..."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-design/embedding_design/appendices/15_benchmark_and_data_curriculum.tex",
+            "lines": "27-34",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\section{面向课程与实验的 curriculum} 教学上建议按 small clean benchmark、medium realistic workload、large noisy production-shaped workload 三层组织，使读者能从干净几何过渡到真实系统噪声。 \\begin{i..."
+          }
+        ]
+      }
+    },
+    "embedding-geometry": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/02_contrastive_objectives.tex",
             "lines": "62-64",
             "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
             "excerpt_preview": "\\begin{example}[批内更容易，不代表全库更容易] 设训练时每个 batch 都由同一产品域的 query 组成，hard negatives 主要来自措辞相近但答案不同的文档，因此模型很快学会在这一小块分布上把细粒度语义拉开。上线后，query 却要在跨产品、跨版本、跨文档粒度的全库里检索。此时 e..."
           },
           {
-            "file": "source_projects/self_authored/ai-stack/representation_geometry/primitives/01_representation_priors.tex",
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/01_representation_priors.tex",
             "lines": "30-49",
-            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
             "excerpt_preview": "设查询为 $q$，文档为 $x$，编码器为 $f_\\theta(\\cdot)$，相似度为 \\[ s_\\theta(q,x)=\\langle f_\\theta(q),f_\\theta(x)\\rangle \\quad\\text{或}\\quad -\\|f_\\theta(q)-f_\\theta(x)\\|_2^2. \\] ..."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/05_filtering_and_metric_mismatch.tex",
+            "lines": "14-26",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "设过滤条件对应的可行集合为 \\[ \\mathcal D_f(q)=\\{x\\in \\mathcal D:\\, g(x,q)=1\\}, \\] 则 filtered retrieval 的目标变为 \\[ \\argmax_{x\\in \\mathcal D_f(q)} s_\\theta(q,x). \\] 真正的困难在于：即..."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/05_filtering_and_metric_mismatch.tex",
+            "lines": "30-44",
+            "reason": "Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{definition}[Feasible-neighbor retention] 给定 query $q$、过滤条件 $f$、无条件候选深度 $m$ 以及 filtered oracle top-$k$ 集合 $\\mathcal G_k(q,f)$，定义可行近邻保留率为 \\[ \\mathrm{FNR..."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/01_representation_priors.tex",
+            "lines": "16-26",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{examplebox}[一个三文档玩具例子] 设查询 $q$ 有三个候选文档 $d_1,d_2,d_3$。真实效用满足 \\[ u(q,d_1)=3,\\qquad u(q,d_2)=2,\\qquad u(q,d_3)=0, \\] 因此理想排序是 $d_1 \\succ d_2 \\succ d_3$。若表..."
           }
         ],
         "anti_patterns": [
           {
-            "file": "source_projects/self_authored/ai-stack/representation_geometry/primitives/02_contrastive_objectives.tex",
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/02_contrastive_objectives.tex",
             "lines": "14-29",
-            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
             "excerpt_preview": "对一对正样本 $(q,p)$ 与负样本集合 $\\mathcal N(q)$，InfoNCE 常写为 \\[ \\mathcal L_{\\text{NCE}} = - \\log \\frac{\\exp(s(q,p)/\\tau)} {\\exp(s(q,p)/\\tau) + \\sum_{n\\in \\mathcal N(q)}..."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/system_extensions/08_open_questions.tex",
+            "lines": "12-22",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "一个更现实的训练目标可以写成多目标形式： \\[ \\min_\\theta\\; \\mathcal L_{\\text{rank}}(\\theta) + \\lambda_1 \\mathcal L_{\\text{search}}(\\theta) + \\lambda_2 \\mathcal L_{\\text{filter}}(..."
+          },
+          {
+            "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/03_anisotropy_and_hubness.tex",
+            "lines": "30-39",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\begin{definition}[Candidate concentration ratio] 给定查询集合 $\\mathcal Q$ 与候选深度 $k$，定义 top-$k$ 候选集中最常出现的 $\\alpha$ 比例文档所承担的曝光份额为 \\[ \\mathrm{CCR}_{k,\\alpha} = \\fra..."
+          }
+        ]
+      }
+    },
+    "ann-index-design": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/foundations/01_problem_setting_and_workload_contract.tex",
+            "lines": "6-11",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\section{ANN 到底在近似什么} 给定 query 向量 $q$ 与数据库 $\\mathcal D=\\{x_i\\}_{i=1}^N$，exact nearest neighbor search 直接返回 \\[ \\operatorname*{arg\\,topk}_{x\\in \\mathcal D} s(q..."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/foundations/02_exact_baselines_and_candidate_pruning.tex",
+            "lines": "6-7",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\section{Exact 不等于天真} 朴素 exact kNN 的计算量看起来是 $O(Nd)$，但这并不意味着 exact 一定不可用。现代 CPU 上，向量化、cache-friendly blocking、预取与批量化常常能把 exact scan 的吞吐做到相当高；在 GPU 上，大 batch 的..."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/index_families/05_filtered_search_updates_and_special_cases.tex",
+            "lines": "6-7",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\section{为什么过滤会让 ANN 突然变难} 一个 unfiltered query 在标准索引上可能很容易，但只要再加一个 predicate，问题就会变成另一种搜索。原因不只是候选变少，而是搜索结构的有效路径也可能被打断。对 IVF 来说，合法候选可能散落到更多 list 中；对图索引来说，原本通向目..."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/index_families/03_ivf_pq_and_quantization.tex",
+            "lines": "33-33",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "它的失败边界也同样清楚。若数据分布高度非均匀、过滤条件很强、更新频繁或目标 top-$k$ 极小且需要高精度，量化误差和 list 漏访会更容易放大。特别是在 filtered ANN 中，coarse partition 可能把合法候选切碎到很多小 list 里，使得原本在 unfiltered 场景下很好用的..."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/evaluation/06_recall_latency_tuning_and_runbooks.tex",
+            "lines": "33-36",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\retrievallocalrecap \\keytakeaways{ ANN 调参最重要的不是记住一串参数，而是先建立完整评测面板，再按结构化顺序扫曲线，并对最坏分组负责。真正稳定的 ANN 系统，一定同时具备 oracle baseline、worst-group 视角和上线 runbook。} \\resea..."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/foundations/02_exact_baselines_and_candidate_pruning.tex",
+            "lines": "40-43",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\retrievallocalrecap \\keytakeaways{ exact baseline 是 ANN 设计的起点，不是礼貌性附录。你必须先知道 exact ceiling 多高，再谈 ANN gap；也必须分清 deterministic candidate pruning 和真正引入近似的算法边界。..."
+          },
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/frontier/07_frontier_questions.tex",
+            "lines": "27-30",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\retrievallocalrecap \\keytakeaways{ ANN 的真正前沿问题，不只是让索引再快一点，而是把 filtered difficulty、query budget heterogeneity、hardware affinity 与生命周期管理系统化。未来强工作往往发生在索引、表示和数据..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design/index_families/05_filtered_search_updates_and_special_cases.tex",
+            "lines": "11-12",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\section{工程上的几种主解法} 处理过滤时，常见路线有三类。第一类是 \\textbf{filter-first}：先用 posting list、bitmap 或 shard routing 缩小候选，再在子集内做 ANN。第二类是 \\textbf{ANN-first}：先跑普通 ANN，再做 post-..."
+          }
+        ]
+      }
+    },
+    "gpu-vector-search": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex",
+            "lines": "2-41",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\frontmatter \\volumefrontmatter {GPU Vector Search and CUDA Acceleration} {GPU 向量检索与 CUDA 加速} {GPU Vector Search and CUDA Acceleration} {从 CUDA 心智模型到 IVF-PQ、..."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/03_ivf_flat_ivf_pq_on_gpu.tex",
+            "lines": "50-51",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\section{用 Faiss / cuVS 读懂这条路线} 现成系统里，Faiss GPU 和 RAPIDS cuVS 都能帮助你形成这条结构直觉。真正该学的不是“调用哪个接口”，而是看它们内部怎样把问题拆成 coarse assignment、candidate gather、distance comput..."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/05_graph_ann_and_filtered_processing_on_gpu.tex",
+            "lines": "274-277",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\systemslocalrecap \\keytakeaways{ GPU 图索引不是把 CPU 图搜索翻译成 CUDA，而是要把图结构、frontier 表达、visited 去重和搜索节奏一起改写成 GPU 更规则的工作形态。真正成熟的设计通常从图和构图阶段就开始考虑 GPU，而在 filtered work..."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/frontier/06_frontier_questions.tex",
+            "lines": "15-16",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\section{Filter-aware kernels} GPU ANN 的一个明显空白，是大量系统仍把 filter 视为 host 侧条件，而不是 device 侧一等公民。真正困难的地方不只是“再加一个 if”，而是 filter 会改变候选密度、访问局部性和 top-$k$ 压力。未来值得做的，是把 ..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex",
+            "lines": "13-13",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "CPU 的设计目标是\\textbf{单线程延迟最小化}。为了让一条指令流尽可能快地执行完，CPU 工程师在芯片上投入了大量面积用于：乱序执行（out-of-order execution）、分支预测（branch prediction）、超标量流水线和多级 cache。一块现代 CPU 芯片上，真正做浮点运算的 ..."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex",
+            "lines": "15-15",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "GPU 的设计目标则完全相反：\\textbf{吞吐量最大化}。GPU 芯片几乎把全部面积都给了大量简单的 ALU，几乎不做分支预测，不做乱序执行，cache 也远比 CPU 小。GPU 的延迟容忍策略不是硬件猜测，而是”用足够多的 warp 来轮换”——当一个 warp 在等待内存时，SM（Streaming M..."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/05_graph_ann_and_filtered_processing_on_gpu.tex",
+            "lines": "112-113",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\subsection{负载均衡为什么格外难} 图遍历的另一个典型难题是 workload imbalance。同一批 query 中，有的 query 很快就收敛，有的 query 却会沿着很长路径探索。CPU 上这只是线程负载不均，GPU 上则会直接变成 warp divergence 和 block 闲置。..."
+          },
+          {
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/03_ivf_flat_ivf_pq_on_gpu.tex",
+            "lines": "12-12",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "更细一点看，GPU 上的 IVF-Flat 往往不是“一个 kernel 做完所有事”，而是一个很清楚的两阶段流水。第一阶段处理 coarse centroids，目标是尽快筛出要访问的 list；第二阶段处理 list 内向量，目标是把大量规则距离计算与候选选择做满硬件。只要工程团队把这两段分开看，很多调优就会..."
+          }
+        ]
+      }
+    },
+    "vector-database-internals": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals.tex",
+            "lines": "2-41",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\frontmatter \\volumefrontmatter {Vector Database Internals and Hybrid Query Processing} {向量数据库内核与混合查询处理} {Vector Database Internals and Hybrid Query Processi..."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/foundations/01_system_contract_and_data_model.tex",
+            "lines": "6-7",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\section{Vector DB 不只是一个索引} 一个裸 ANN 库主要回答“如何高效近似 top-$k$”。而 vector database 还必须回答：向量与 metadata 如何共同建模、数据如何更新、查询如何计划、租户如何隔离、结果如何观测与回滚。换句话说，vector DB 负责的是一个长期运..."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/query_processing/03_hybrid_query_planning_and_filtering.tex",
+            "lines": "23-31",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "系统先按 vector-first 跑了一轮 ANN，发现前 200 个候选里只有 2 个满足权限过滤。 此时如果业务要求至少返回 20 个可用候选，planner 可以选择： \\begin{itemize}[leftmargin=2em] \\item 继续扩大向量搜索预算； \\item 切回 filter-fi..."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/frontier/06_frontier_questions.tex",
+            "lines": "27-30",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\systemslocalrecap \\keytakeaways{ 向量数据库真正的前沿问题，多半不是再加一个索引，而是把 planner、lifecycle、multitenancy、recovery 和 observability 做成成熟数据库能力。} \\researchprompt{如果你想让自己的工作更..."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/query_processing/03_hybrid_query_planning_and_filtering.tex",
+            "lines": "51-54",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\systemslocalrecap \\keytakeaways{ 混合查询计划的核心不是选一个固定策略，而是理解合法候选集合与向量索引之间的关系。只用 selectivity 做 planner 特征通常太粗；真正成熟的系统必须支持动态切换和 regret-aware 评测。} \\researchprompt{..."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/foundations/01_system_contract_and_data_model.tex",
+            "lines": "31-34",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\systemslocalrecap \\keytakeaways{ vector DB 管理的不是孤立 embedding，而是“向量 + 标量约束 + 生命周期 + 服务契约”。真正的数据库视角从数据模型和查询 contract 开始，而不是从某个 ANN 索引名字开始。} \\researchprompt{如果..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/serving/05_observability_slos_and_evaluation.tex",
+            "lines": "15-22",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\section{最小观测面板} 一个能真正支撑运维的 vector DB 面板，至少应同时展示三类信息： \\begin{itemize}[leftmargin=2em] \\item 服务面：QPS、p95/p99 latency、timeout、fallback rate； \\item 质量面：unfilter..."
+          },
+          {
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/storage/02_storage_layout_and_index_lifecycle.tex",
+            "lines": "6-7",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+            "excerpt_preview": "\\section{存储布局决定后面的很多事} 向量数据库的存储布局至少涉及三类对象：向量本体、metadata 列以及索引结构。它们可以更偏 row-oriented，也可以更偏 columnar，或采用对象块与日志混合组织。布局不仅影响吞吐，也影响更新与过滤性能。比如 metadata 若以列式存放，predi..."
+          }
+        ]
+      }
+    },
+    "modern-retrieval": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval.tex",
+            "lines": "2-12",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\frontmatter \\volumefrontmatter {Modern Retrieval Systems} {现代检索系统：从经典 IR 到 RAG} {Modern Retrieval Systems: From Classical IR to RAG} {覆盖候选生成、混合检索、重排、评测与证据组装..."
+          },
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/retrieval_primitives/01_lexical_retrieval.tex",
+            "lines": "47-49",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{example}[Lexical anchor 决定 rerank 的起跑线] 设企业知识库里同时存在 \\texttt{index-backfill-v2} 与 \\texttt{index-backfill-v3} 两套运维文档，而 query 是“v3 backfill 卡在 compaction..."
+          },
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/evaluation_and_rag/06_rag_evidence_pipeline.tex",
+            "lines": "29-35",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{definition}[Evidence coverage] 给定 query $q$ 和最小支持证据集合 $\\mathcal E^\\star(q)$，若检索与 packing 后进入上下文的证据集合为 $\\widehat{\\mathcal E}(q)$，则我们把 \\[ \\mathrm{Covera..."
+          },
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/frontier/08_frontier_questions.tex",
+            "lines": "32-34",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{definition}[Evidence-centric utility] 如果我们把 retrieval 成功定义为“最终答案所需证据是否以正确粒度和正确组织方式进入上下文，并被模型有效利用”，而不只定义为“排序分数是否更高”，这种目标就可以称为 \\emph{evidence-centric ut..."
+          },
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/evaluation_and_rag/06_rag_evidence_pipeline.tex",
+            "lines": "37-39",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{examplebox}[两种 chunking 策略如何改写同一个问题] 设一个企业知识库问题需要三段证据：产品版本、权限前提和回滚条件。若按固定 512 token 切块，三段证据可能分散在两个大 chunk 里，文档级 recall 看起来很好，但 packing 时只保留了版本和权限，回滚条件..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/evaluation_and_rag/05_multistage_evaluation.tex",
+            "lines": "33-44",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\begin{definition}[Stage-consistent utility] 若一个多阶段 pipeline 依次经过候选生成、重排、打包和回答生成，定义阶段一致效用为 \\[ U_{\\mathrm{stage}}(q) = G_{\\mathrm{answer}}(q) -\\lambda_1 C_{\\m..."
+          },
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/evaluation_and_rag/07_failure_atlas.tex",
+            "lines": "26-28",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\begin{definition}[First failing stage] 把一个坏例子沿 pipeline 从前到后检查时，第一个已经足以解释最终失败的阶段，称为该坏例子的 \\emph{first failing stage}。它可能是一阶段候选缺失、metadata 过滤误伤、rerank 失配，也可能是..."
+          },
+          {
+            "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/retrieval_primitives/02_dense_retrieval.tex",
+            "lines": "12-24",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "对 dual-encoder，常见打分为 \\[ s(q,d)=\\langle f_\\theta(q), g_\\phi(d)\\rangle. \\] 训练目标通常采用对比或 softmax 排序损失： \\[ \\mathcal L = -\\log\\frac{\\exp(s(q,d^+)/\\tau)} {\\sum_{d\\i..."
+          }
+        ]
+      }
+    },
+    "sequential-decision": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision.tex",
+            "lines": "2-12",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\frontmatter \\volumefrontmatter {Sequential Decision for AI Systems} {序列决策：Bandits、RL 与系统控制} {Sequential Decision for AI Systems: Bandits, RL, and Control} {..."
+          },
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/04_policy_optimization.tex",
+            "lines": "47-54",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "设检索系统在每个 query 上都要决定“还要不要再扩展一层搜索”。如果动作不是固定的 \\{再搜 10 步, 再搜 20 步, 停止\\}，而是输出一个连续 patience 系数 $a_t\\in[0,1]$，再映射成“把当前预算放大多少”，policy gradient 就变得自然： \\begin{itemize..."
+          },
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/frontier/08_decision_frontiers.tex",
+            "lines": "58-60",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{examplebox}[三种 retrieval workload 的决策价值并不一样] 对一个 FAQ 检索系统，所有 query 长度、目标文档数和流量模式都相对稳定，$\\mathrm{OHR}$ 往往很小，固定阈值策略就够用；对企业 RAG，query 长短、权限过滤和证据链长度高度异质，$\\..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+            "lines": "43-53",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\begin{theorem}[Bellman 最优算子是压缩映射] 定义 Bellman 最优算子 \\[ (T V)(s)=\\max_a \\E\\big[r(s,a)+\\gamma V(s')\\mid s,a\\big]. \\] 若 $\\gamma \\in [0,1)$，则对任意两个有界值函数 $V,W$，都有 \\..."
+          },
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/frontier/08_decision_frontiers.tex",
+            "lines": "32-41",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\begin{definition}[Oracle heterogeneity ratio] 设 $\\pi^\\star(q)$ 是按 query 选择的 oracle 策略，$\\pi_{\\mathrm{fix}}^\\star$ 是全局最优固定策略，定义 oracle 异质性比为 \\[ \\mathrm{OHR} =..."
+          },
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+            "lines": "20-27",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\begin{definition}[Policy, value, and action-value] 策略 $\\pi(a \\mid s)$ 指定在状态 $s$ 下选择动作 $a$ 的规则。对应的状态值函数与动作值函数分别为 \\[ V^\\pi(s)=\\E_\\pi\\Big[\\sum_{t=0}^{\\infty}\\g..."
+          },
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/04_policy_optimization.tex",
+            "lines": "12-25",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "目标为最大化 \\[ J(\\theta)=\\E_{\\tau\\sim \\pi_\\theta}\\Big[\\sum_{t} \\gamma^t r_t\\Big]. \\] 策略梯度基本形式为 \\[ \\nabla_\\theta J(\\theta) = \\E\\Big[\\sum_t \\nabla_\\theta \\log \\pi_\\..."
+          },
+          {
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/system_decisions/06_offline_control_under_drift.tex",
+            "lines": "32-34",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\begin{examplebox}[一个 retrieval planner 的漂移故事] 某检索系统在节假日前用过去三个月日志训练 planner，学到“高价值 query 倾向走 dense + rerank”。节后知识库结构改变，新文档大量采用模板化标题，dense recall 反而下降，而 lexic..."
+          }
+        ]
+      }
+    },
+    "llm-rag-systems": {
+      "reviewer_context": {
+        "role_set_id": "phase1_inventory_core",
+        "role_set_description": "Minimum board for phase-one asset inventory.",
+        "review_standard": {
+          "target_bar": "top_tier_university_course_notes",
+          "benchmark_institutions": [
+            "Princeton",
+            "Stanford",
+            "MIT",
+            "ETH"
+          ],
+          "tone": "demanding_but_constructive",
+          "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+          "score_dimensions": [
+            "rigor",
+            "pedagogy",
+            "curriculum_coherence",
+            "notation_consistency",
+            "example_quality",
+            "systems_linkage",
+            "provenance_hygiene",
+            "production_quality"
+          ]
+        },
+        "active_role_ids": [
+          "chief_editor",
+          "curriculum_architect",
+          "notation_guardian",
+          "style_guardian",
+          "production_editor"
+        ],
+        "active_roles": {
+          "chief_editor": {
+            "label": "Chief Editor",
+            "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+            "severity_default": "very_high"
+          },
+          "curriculum_architect": {
+            "label": "Curriculum Architect",
+            "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+            "severity_default": "high"
+          },
+          "notation_guardian": {
+            "label": "Notation Guardian",
+            "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+            "severity_default": "high"
+          },
+          "style_guardian": {
+            "label": "Style Guardian",
+            "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+            "severity_default": "medium"
+          },
+          "production_editor": {
+            "label": "Production Editor",
+            "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+            "severity_default": "medium"
+          }
+        },
+        "project_override_notes": [
+          "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+        ]
+      },
+      "analysis": {
+        "style_samples": [
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems.tex",
+            "lines": "2-12",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\frontmatter \\volumefrontmatter {LLM Systems and RAG Engineering} {LLM 系统与 RAG 工程} {LLM Systems and RAG Engineering} {聚焦推理成本、KV cache、检索接口与 agent control} \\t..."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+            "lines": "62-64",
+            "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{example}[同一个 top-$k$ 为什么会同时过度和不足] 设客服知识库里存在两类 query。第一类是“退款政策第 7 条是什么”这类 easy factual query，正确证据往往集中在极少数 anchor-heavy 文档里；第二类是“这个故障是否可能由索引刷新、权限过滤和缓存过期..."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/inference_stack/03_quantization_and_serving.tex",
+            "lines": "42-48",
+            "reason": "Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{definition}[Length heterogeneity penalty] 设同一批次中请求长度分布为 $\\{L_i\\}_{i=1}^n$，理想分桶调度下的总处理时间为 $T_{\\mathrm{bucket}}$，混合调度的总处理时间为 $T_{\\mathrm{mixed}}$，定义长度异质..."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/05_chunking_context_and_quality.tex",
+            "lines": "28-35",
+            "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{examplebox}[固定 token 预算下的两个 packing 策略] 设系统最多只能给 generator 1200 token 证据预算。现在有两种 packing 方式： \\begin{itemize}[leftmargin=2em] \\item \\textbf{策略 A}：塞进 6 ..."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/inference_stack/01_transformer_inference.tex",
+            "lines": "64-66",
+            "reason": "Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+            "excerpt_preview": "\\begin{definition}[TTFT-dominated regime] 若用户体验和系统 SLA 主要由 time-to-first-token 决定，而后续输出长度相对较短，我们称该工作负载处于 \\emph{TTFT-dominated regime}。在这类场景里，prefill 与 packin..."
+          }
+        ],
+        "anti_patterns": [
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/05_chunking_context_and_quality.tex",
+            "lines": "67-74",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\begin{insightbox}[chunking 决定“检索对象”，packing 决定“推理对象”] 这两个步骤常被并在一起讨论，但它们分别控制不同层面： \\begin{itemize}[leftmargin=2em] \\item \\textbf{chunking} 决定索引里到底存的是什么单位，因此直接..."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/inference_stack/02_attention_and_kv_cache.tex",
+            "lines": "64-71",
+            "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+            "excerpt_preview": "\\begin{mathbox}[别把“放得下”和“读得动”混成一回事] KV cache 管理里至少有两种完全不同的失败： \\begin{itemize}[leftmargin=2em] \\item \\textbf{容量失败}：显存根本装不下所需 cache，请求被拒、被截断，或被迫频繁换页。 \\item \\te..."
+          },
+          {
+            "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+            "lines": "71-78",
+            "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+            "excerpt_preview": "\\begin{insightbox}[把控制平面写成 bandit/MDP 会更清楚] 若你已经接受“不同 query 该走不同路径”，那控制平面就不该再被写成一堆 if-else。更自然的视角是： \\begin{itemize}[leftmargin=2em] \\item \\textbf{bandit 版本}：..."
           }
         ]
       }

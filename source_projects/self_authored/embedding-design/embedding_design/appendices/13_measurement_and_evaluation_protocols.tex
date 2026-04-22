@@ -1,0 +1,41 @@
+\chapter{测量与评测协议}
+\chapterabstract{附录 A 给出本卷推荐的 measurement contract，避免表示学习实验只报单点 recall 或可视化。}
+\chapterroadmap{覆盖训练期指标、离线 embedding 指标、exact/ANN 区分、filtered slices、rerank gain 与 end-to-end utility。}
+\learningchapterfocus
+
+\section{核心测量层}
+建议固定四层：training dynamics、embedding geometry、retrieval quality、system utility。缺任何一层，表示问题都容易被误判。
+\begin{itemize}[leftmargin=2em]
+  \item training dynamics：loss、temperature sensitivity、negative quality；
+  \item embedding geometry：alignment、uniformity、norm、spectrum、LID、hubness；
+  \item retrieval quality：exact ceiling、ANN gap、filtered recall、candidate diversity；
+  \item system utility：rerank gain、latency、budget、answer utility 或 groundedness。
+\end{itemize}
+课程和论文都应尽量覆盖这四层，否则“表示学得好”会变成没有对象的结论。
+
+\section{推荐的 slice 策略}
+必须分 head/tail、easy/hard、filtered/unfiltered、IID/OOD、多正例/少正例 workload，否则均值会把最关键的 failure boundary 淹掉。  
+尤其推荐单独维护两类 slice：
+\begin{itemize}[leftmargin=2em]
+  \item `exact weak / exact strong / ANN weak` 这类 attribution slices；
+  \item `unfiltered easy / filtered hard` 这类条件化难度 slices。
+\end{itemize}
+
+\section{报告契约}
+最少应同时报告：exact ceiling、ANN gap、hubness or exposure concentration、spectral concentration、margin/LID slice、rerank gain、latency or budget。  
+更理想的表格结构是：
+\begin{center}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X}
+层次 & 至少一个核心指标 \\
+训练层 & loss、temperature sweep、false negative 审核 \\
+几何层 & alignment / uniformity / spectrum / norm \\
+检索层 & exact ceiling、ANN gap、filtered recall \\
+系统层 & rerank gain、budget、answer utility \\
+\end{tabularx}
+\end{center}
+这样写的好处是：任何改动都能被放到同一条证据链里，不会只剩单个 recall 数字。
+
+\learninglocalrecap
+\keytakeaways{
+表示学习的评测不应停在 embedding visualization；真正有价值的 protocol 必须把几何、检索和系统后果连起来。没有 slice、没有 exact/ANN 区分、没有系统层量，几乎一定会误判问题所在。}

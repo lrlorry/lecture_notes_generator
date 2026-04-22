@@ -16,7 +16,7 @@
 
 ## inventory
 - Return code: 0
-- Duration seconds: 2.546
+- Duration seconds: 3.54
 - Artifacts:
   - reports/inventory_pipeline_report.md
   - outputs/inventory/summary.json
@@ -28,35 +28,35 @@
 
 ## template_diff
 - Return code: 0
-- Duration seconds: 0.492
+- Duration seconds: 0.39
 - Artifacts:
   - reports/template_diff_report.md
   - outputs/template_diff/template_diff.json
 
 ## course_sync
 - Return code: 0
-- Duration seconds: 0.828
+- Duration seconds: 0.776
 - Artifacts:
   - reports/course_sync_report.md
   - outputs/course_sync/summary.json
 
 ## phase3_review
 - Return code: 0
-- Duration seconds: 9.341
+- Duration seconds: 14.805
 - Artifacts:
   - reports/phase3_review_report.md
   - outputs/reviews/summary.json
 
 ## review_triage
 - Return code: 0
-- Duration seconds: 0.264
+- Duration seconds: 0.212
 - Artifacts:
   - reports/review_triage_report.md
   - outputs/review_triage/summary.json
 
 ## rewrite_backlog
 - Return code: 0
-- Duration seconds: 0.267
+- Duration seconds: 0.213
 - Artifacts:
   - reports/rewrite_backlog_report.md
   - outputs/rewrite_backlog/summary.json

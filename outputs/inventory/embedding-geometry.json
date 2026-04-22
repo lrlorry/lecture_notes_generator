@@ -1,0 +1,135 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "analysis": {
+    "strengths": [
+      "Substantial manuscript surface already exists (15 tex files).",
+      "The project already contains strong theorem/definition scaffolding.",
+      "Metadata already marks the project as a plausible house-style candidate."
+    ],
+    "weaknesses": [],
+    "reusable_sections": [
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/02_contrastive_objectives.tex",
+        "line_hint": "1-117",
+        "reason": "High structural density with 7 sections, 4 theorem-like blocks, and 128 lines."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/05_filtering_and_metric_mismatch.tex",
+        "line_hint": "1-124",
+        "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 135 lines."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/04_intrinsic_dimension_and_hard_queries.tex",
+        "line_hint": "1-119",
+        "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 130 lines."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/01_representation_priors.tex",
+        "line_hint": "1-117",
+        "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 128 lines."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/03_anisotropy_and_hubness.tex",
+        "line_hint": "1-109",
+        "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 120 lines."
+      }
+    ],
+    "reusable_derivations": [],
+    "reusable_examples": [
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/casebook/09_geometry_casebook.tex",
+        "line_hint": "1-47",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/casebook/10_geometry_exercises.tex",
+        "line_hint": "1-1",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/06_failure_atlas.tex",
+        "line_hint": "1-92",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/02_contrastive_objectives.tex",
+        "line_hint": "1-117",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      }
+    ],
+    "notation_issues": [],
+    "template_like_writing": {
+      "level": "medium",
+      "reason": "Embedding Geometry and Retrieval Limits has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+    },
+    "ann_or_system_linkage_quality": {
+      "level": "not_applicable",
+      "reason": "ANN or systems linkage is not a central evaluation axis for this project."
+    },
+    "recommended_actions": [
+      "Tag derivation-heavy sections explicitly so they do not get lost in later refactors.",
+      "Proceed to structured extraction of outlines, notation, and style samples."
+    ]
+  }
+}

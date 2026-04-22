@@ -1,0 +1,118 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "analysis": {
+    "style_samples": [
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex",
+        "lines": "2-41",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\frontmatter \\volumefrontmatter {GPU Vector Search and CUDA Acceleration} {GPU 向量检索与 CUDA 加速} {GPU Vector Search and CUDA Acceleration} {从 CUDA 心智模型到 IVF-PQ、..."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/03_ivf_flat_ivf_pq_on_gpu.tex",
+        "lines": "50-51",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\section{用 Faiss / cuVS 读懂这条路线} 现成系统里，Faiss GPU 和 RAPIDS cuVS 都能帮助你形成这条结构直觉。真正该学的不是“调用哪个接口”，而是看它们内部怎样把问题拆成 coarse assignment、candidate gather、distance comput..."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/05_graph_ann_and_filtered_processing_on_gpu.tex",
+        "lines": "274-277",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\systemslocalrecap \\keytakeaways{ GPU 图索引不是把 CPU 图搜索翻译成 CUDA，而是要把图结构、frontier 表达、visited 去重和搜索节奏一起改写成 GPU 更规则的工作形态。真正成熟的设计通常从图和构图阶段就开始考虑 GPU，而在 filtered work..."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/frontier/06_frontier_questions.tex",
+        "lines": "15-16",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\section{Filter-aware kernels} GPU ANN 的一个明显空白，是大量系统仍把 filter 视为 host 侧条件，而不是 device 侧一等公民。真正困难的地方不只是“再加一个 if”，而是 filter 会改变候选密度、访问局部性和 top-$k$ 压力。未来值得做的，是把 ..."
+      }
+    ],
+    "anti_patterns": [
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex",
+        "lines": "13-13",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "CPU 的设计目标是\\textbf{单线程延迟最小化}。为了让一条指令流尽可能快地执行完，CPU 工程师在芯片上投入了大量面积用于：乱序执行（out-of-order execution）、分支预测（branch prediction）、超标量流水线和多级 cache。一块现代 CPU 芯片上，真正做浮点运算的 ..."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex",
+        "lines": "15-15",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "GPU 的设计目标则完全相反：\\textbf{吞吐量最大化}。GPU 芯片几乎把全部面积都给了大量简单的 ALU，几乎不做分支预测，不做乱序执行，cache 也远比 CPU 小。GPU 的延迟容忍策略不是硬件猜测，而是”用足够多的 warp 来轮换”——当一个 warp 在等待内存时，SM（Streaming M..."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/05_graph_ann_and_filtered_processing_on_gpu.tex",
+        "lines": "112-113",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\subsection{负载均衡为什么格外难} 图遍历的另一个典型难题是 workload imbalance。同一批 query 中，有的 query 很快就收敛，有的 query 却会沿着很长路径探索。CPU 上这只是线程负载不均，GPU 上则会直接变成 warp divergence 和 block 闲置。..."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/03_ivf_flat_ivf_pq_on_gpu.tex",
+        "lines": "12-12",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "更细一点看，GPU 上的 IVF-Flat 往往不是“一个 kernel 做完所有事”，而是一个很清楚的两阶段流水。第一阶段处理 coarse centroids，目标是尽快筛出要访问的 list；第二阶段处理 list 内向量，目标是把大量规则距离计算与候选选择做满硬件。只要工程团队把这两段分开看，很多调优就会..."
+      }
+    ]
+  }
+}

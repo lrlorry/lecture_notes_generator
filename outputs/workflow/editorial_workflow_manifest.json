@@ -21,8 +21,8 @@
       "Rewrite production gate is closed until template unification is confirmed and house style is human-confirmed."
     ]
   },
-  "started_at_utc": "2026-04-16T17:40:58.449583+00:00",
-  "completed_at_utc": "2026-04-16T17:41:12.188340+00:00",
+  "started_at_utc": "2026-04-22T14:24:08.020273+00:00",
+  "completed_at_utc": "2026-04-22T14:24:27.957370+00:00",
   "stages": [
     {
       "stage_id": "inventory",
@@ -31,7 +31,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/inventory_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 2.546,
+      "duration_seconds": 3.54,
       "artifacts": [
         "reports/inventory_pipeline_report.md",
         "outputs/inventory/summary.json",
@@ -51,7 +51,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/template_diff_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.492,
+      "duration_seconds": 0.39,
       "artifacts": [
         "reports/template_diff_report.md",
         "outputs/template_diff/template_diff.json"
@@ -66,7 +66,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/course_sync_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.828,
+      "duration_seconds": 0.776,
       "artifacts": [
         "reports/course_sync_report.md",
         "outputs/course_sync/summary.json"
@@ -81,7 +81,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/phase3_review_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 9.341,
+      "duration_seconds": 14.805,
       "artifacts": [
         "reports/phase3_review_report.md",
         "outputs/reviews/summary.json"
@@ -96,7 +96,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/review_triage_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.264,
+      "duration_seconds": 0.212,
       "artifacts": [
         "reports/review_triage_report.md",
         "outputs/review_triage/summary.json"
@@ -111,7 +111,7 @@
         "/Users/apple/github/lecture_notes_generator/scripts/rewrite_backlog_pipeline.py"
       ],
       "returncode": 0,
-      "duration_seconds": 0.267,
+      "duration_seconds": 0.213,
       "artifacts": [
         "reports/rewrite_backlog_report.md",
         "outputs/rewrite_backlog/summary.json"

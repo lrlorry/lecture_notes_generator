@@ -25,7 +25,7 @@ Keep this course project advisory-only and start with the highest-value follow-u
 ### [high] Teachability lags behind content density
 - Reviewer: pedagogy_reviewer
 - File: source_projects/course_driven/dl/derived_latex/00a_compact_review.tex
-- Line Hint: 17-24
+- Line Hint: 12-19
 - Why now: This should be addressed before broad rollout, but it is not the first hard gate.
 - Recommended fix: Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.
 

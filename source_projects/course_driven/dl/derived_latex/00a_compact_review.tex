@@ -1,17 +1,12 @@
-% Slides used:
-% - figs/week01/slide_20.jpg
-% - figs/week02/slide_15.jpg
-% - figs/week03/slide_15.jpg
-% - figs/week04/slide_13.jpg
-% - figs/week05/slide_24.jpg
-% - figs/week06/slide_10.jpg
-% - figs/week06/slide_17.jpg
+% SOURCE: 00_worldview.tex; 02_linear_to_mlps.tex; 03_backprop_and_optimization.tex; 04_cnns_and_classification.tex; 05_object_detection.tex; 06_segmentation_and_deconvolution.tex; 07_sequence_models_and_language.tex; 08_training_debugging_and_diagnostics.tex; 09_attention_and_transformers.tex
+% SOURCE: figs/week01/slide_20.jpg; figs/week03/slide_15.jpg; figs/week04/slide_13.jpg; figs/week05/slide_24.jpg; figs/week06/slide_10.jpg; figs/week06/slide_17.jpg; figs/week07/slide_43.jpg; figs/week08/slide_19.jpg
+% NOTE: This compact review reorders Weeks 1--8 into one continuous narrative and uses the figure set as anchors for each transition.
 
 \section{前八周精炼总览：Deep Learning 的主线压缩版}
 
 \begin{essencebox}
 \textbf{这一块在整门课中的位置}\par
-这不是一章新的知识，而是对前六周内容做一次\textbf{高密度主线压缩}。它的作用不是替代后面的详细章节，而是把 Week 1--8 的知识重新压成一张可以反复回看的认知地图：你要知道每一章为什么出现、修复了谁的问题、又留下了什么新问题，以及这些问题如何一路把课程推进到更复杂的现代深度学习系统。
+这不是一章新的知识，而是对前八周内容做一次\textbf{高密度主线压缩}。它的作用不是替代后面的详细章节，而是把 Week 1--8 的知识重新压成一张可以反复回看的认知地图：你要知道每一章为什么出现、修复了谁的问题、又留下了什么新问题，以及这些问题如何一路把课程推进到更复杂的现代深度学习系统。
 \end{essencebox}
 
 \begin{mustknowbox}
@@ -25,14 +20,15 @@
 
 \begin{essencebox}
 \textbf{这章想解决什么核心矛盾}\par
-前六周真正贯穿始终的核心矛盾是：\textbf{模型越想理解复杂世界，就越需要更强的非线性表达、更丰富的中间表示和更结构化的输出；但模型一旦更强，就会更难训练、更耗参数、更吃算力，也更容易失稳。}\par
-所以前六周可以被看成四次升级：
+前八周真正贯穿始终的核心矛盾是：\textbf{模型越想理解复杂世界，就越需要更强的非线性表达、更丰富的中间表示、更结构化的输出和更长程的上下文访问；但模型一旦更强，就会更难训练、更耗参数、更吃算力，也更需要更成熟的诊断方法与系统设计。}\par
+所以前八周可以被看成六次升级：
 \begin{itemize}
     \item 从 \textbf{线性决策} 升级到 \textbf{多层表示}；
     \item 从 \textbf{会表达} 升级到 \textbf{会训练}；
     \item 从 \textbf{单标签输出} 升级到 \textbf{空间化、结构化、稠密化输出}；
     \item 从 \textbf{静态感知} 升级到 \textbf{时序上下文建模与自回归生成}；
-    \item 从 \textbf{会训练模型} 升级到 \textbf{会诊断系统、会重写上下文机制}。
+    \item 从 \textbf{会训练模型} 升级到 \textbf{会诊断系统}；
+    \item 从 \textbf{递推压缩上下文} 升级到 \textbf{按内容访问整段上下文}。
 \end{itemize}
 \end{essencebox}
 
@@ -237,9 +233,10 @@ z_{\max}=\max_j z_j.
 前八周的主线可以压成一句话：\textbf{深度学习先从“会表达非线性关系”开始，再解决“如何把深层网络真正训练起来”，然后学会利用数据结构与输出结构去理解图像、处理序列，并进一步通过诊断方法保证系统可靠，再用 attention / transformer 重写上下文建模。}
 \end{essencebox}
 
-\subsection{一张总图：前六周到底在讲什么}
+% SOURCE: 00_worldview.tex; 02_linear_to_mlps.tex; 03_backprop_and_optimization.tex; 04_cnns_and_classification.tex; 05_object_detection.tex; 06_segmentation_and_deconvolution.tex; 07_sequence_models_and_language.tex
+\subsection{一张总图：前八周到底在讲什么}
 
-如果把前六周看成一条连续的工程演化链，那么它其实只有四次大转折。
+如果把前八周看成一条连续的工程演化链，那么前六周先给出四次建模升级，Week 7--8 再补上诊断与 attention 这两次系统级升级。
 
 第一，\textbf{从会判别到会表示。} 线性模型本质上只会在原始空间里画边界；一旦数据的判别规律不是线性的，模型就必须先学一层中间表示，再在表示空间中做决策。这就是从 logistic regression 到 MLP 的本质飞跃。
 
@@ -249,10 +246,14 @@ z_{\max}=\max_j z_j.
 
 第四，\textbf{从静态感知到时序上下文与生成。} 真实世界不仅有空间，还有顺序和时间。于是课程继续走向 sequence models：模型不仅要理解当前输入，还要把历史压成上下文，并一步一步地继续生成未来输出。
 
+把这条演化链画成图时，Figure~\ref{fig:dl-00a-roadmap} 最适合作为你的第一张认知地图：先看到路线，再去记每一章的细节。
+
+% SOURCE: figs/week01/slide_20.jpg
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.88\textwidth]{figs/week01/slide_20.jpg}
-    \caption{前六周最重要的不是记住每个模型名字，而是看懂课程主线如何层层推进。}
+    \caption{前八周最重要的不是记住每个模型名字，而是看懂课程主线如何层层推进。}
+    \label{fig:dl-00a-roadmap}
 \end{figure}
 
 \subsection{Week 1--3：表示学习与可训练性的奠基}
@@ -263,28 +264,40 @@ Week 2 的关键是让你看到：\textbf{非线性不是点缀，而是深度�
 
 Week 3 则是深度学习真正的发动机舱。这里最重要的观念不是某个优化器的公式，而是：\textbf{网络之所以能端到端训练，是因为复杂系统的梯度可以通过 computation graph 分解成局部导数的乘积，并由 reverse-mode 高效回传。}
 
+Figure~\ref{fig:dl-00a-backprop} 对应的不是“再看一眼梯度公式”，而是把“深层系统终于可训练”这个历史转折钉在一页图里。
+
+% SOURCE: figs/week03/slide_15.jpg
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.82\textwidth]{figs/week03/slide_15.jpg}
     \caption{Week 3 的本质不是背梯度，而是理解为什么深层可微系统的训练终于变得工程可行。}
+    \label{fig:dl-00a-backprop}
 \end{figure}
 
 \subsection{Week 4--5：从图像分类到完整视觉理解}
 
 一旦输入从普通向量变成图像，MLP 的问题就暴露了：参数太多，不利用空间结构，对局部模式不敏感。CNN 的革命在于它并没有让模型更“万能”，反而让模型更“有偏见”——假设局部邻域重要、相同模式会在不同位置重复出现。正是这种归纳偏置，换来了参数效率、样本效率和视觉任务上的巨大成功。
 
+Figure~\ref{fig:dl-00a-cnn} 适合和这一段一起看，因为它把“局部连接 + 共享权重 + 感受野”这些抽象词重新落回图像结构本身。
+
+% SOURCE: figs/week04/slide_13.jpg
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.82\textwidth]{figs/week04/slide_13.jpg}
     \caption{CNN 的关键不是把滤波器名字记住，而是理解局部连接、共享权重与感受野为何适合图像。}
+    \label{fig:dl-00a-cnn}
 \end{figure}
 
 但 classification 终究只回答一个粗粒度问题。现实场景里，我们往往需要知道对象的位置、数量、边界和像素范围。于是 Week 5 把问题升级成 detection 和 segmentation。这里的关键认知转折是：\textbf{输出结构决定模型设计。} 你要求的答案越接近真实世界的空间结构，模型就越不能只做一个末端 softmax，而必须携带定位、匹配、上采样、特征融合等机制。
 
+Figure~\ref{fig:dl-00a-structured-output} 把这种“输出结构升级”具象化了：分类只是入口，真正困难的是恢复空间组织。
+
+% SOURCE: figs/week05/slide_24.jpg
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.78\textwidth]{figs/week05/slide_24.jpg}
     \caption{从 detection 到 segmentation，模型不再只做“分类”，而是在恢复和组织空间信息。}
+    \label{fig:dl-00a-structured-output}
 \end{figure}
 
 \subsection{Week 6：从静态网络走向上下文、记忆与生成}
@@ -293,23 +306,31 @@ Week 3 则是深度学习真正的发动机舱。这里最重要的观念不是�
 
 RNN 让模型第一次把历史显式带入当前计算；BPTT 则说明序列模型仍然可以放回可微优化的大框架中；LSTM 进一步告诉你，如果想跨更长时间保留有用信息，就必须结构化地设计记忆通路，而不是指望普通递推自然学会一切。
 
+Figure~\ref{fig:dl-00a-seq2seq} 把 Week 6 的统一视角讲得最清楚：一旦 encoder-decoder 成形，生成任务就不再是零散技巧，而是同一套路的不同实例。
+
+% SOURCE: figs/week06/slide_10.jpg
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.80\textwidth]{figs/week06/slide_10.jpg}
     \caption{Week 6 的关键转折，是把 many-to-one 与 one-to-many 接起来，形成 encoder-decoder 与 sequence generation 的统一视角。}
+    \label{fig:dl-00a-seq2seq}
 \end{figure}
 
 一旦 language model 以 next-token prediction 的形式站稳，生成问题就变得统一起来：翻译、captioning、对话、甚至很多多模态任务，都可以看成“在上下文条件下逐步生成后续 token”的变体。
 
+Figure~\ref{fig:dl-00a-captioning} 说明了这一点：图像一旦提供上下文，语言解码器就能把视觉任务也改写成序列生成。
+
+% SOURCE: figs/week06/slide_17.jpg
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.80\textwidth]{figs/week06/slide_17.jpg}
     \caption{当图像特征接入语言解码器后，sequence model 开始成为连接视觉与语言的桥梁。}
+    \label{fig:dl-00a-captioning}
 \end{figure}
 
 \subsection{从今天回看：这些内容为什么仍然是底层地基}
 
-你今天看到的 ViT、SAM、CLIP、LLM、multimodal agents，看起来和前六周的内容相距很远，但它们没有脱离这套底层逻辑。
+你今天看到的 ViT、SAM、CLIP、LLM、multimodal agents，看起来和前八周前半段的内容相距很远，但它们没有脱离这套底层逻辑。
 
 \begin{itemize}
     \item 没有 MLP 与非线性表示学习，你很难理解 Transformer block 为什么仍然要有 MLP sublayer。
@@ -319,7 +340,7 @@ RNN 让模型第一次把历史显式带入当前计算；BPTT 则说明序列�
     \item 没有 RNN、language modeling 与 beam search，你很难真正理解为什么“上下文建模 + 自回归生成”会成为今天生成式 AI 的统一接口。
 \end{itemize}
 
-所以，前六周不是“旧知识”；它们是今天一切大模型技术的下层操作系统。真正成熟的学习方式，不是把新模型和旧模型割裂，而是始终追问：\textbf{新方法到底继承了什么，又替换了什么。}
+所以，前八周前半段这些基础章节不是“旧知识”；它们是今天一切大模型技术的下层操作系统。真正成熟的学习方式，不是把新模型和旧模型割裂，而是始终追问：\textbf{新方法到底继承了什么，又替换了什么。}
 
 \subsection{最后的压缩记忆法}
 
@@ -335,24 +356,33 @@ RNN 让模型第一次把历史显式带入当前计算；BPTT 则说明序列�
     \item 现代 foundation models 没有离开这条主线，只是把它放大到了更大数据、更大模型和更重系统工程的尺度上。
 \end{enumerate}
 
+% SOURCE: 08_training_debugging_and_diagnostics.tex; 09_attention_and_transformers.tex
 \subsection{Week 7--8：从“会建模”走向“会诊断、会重写上下文机制”}
 
 到 Week 6 为止，课程已经把你带到了序列建模和自回归生成。但真正到了项目或研究里，你会很快发现：模型效果差，未必是因为网络太弱，也未必是因为论文里那个新模块“不够新”。很多时候，真正的问题出在更底层：数值实现不稳定、数据划分不合理、类别分布失衡、训练与测试泄漏、loss 代理目标和真实指标错位，或者你根本没有做足够好的诊断实验。
 
 Week 7 的核心价值，就是把“训练深度学习”从一个只会调学习率和换优化器的动作，升级成一个\textbf{系统级诊断过程}。你开始学会问：这是 bias 还是 variance？是 objective 错了还是 optimization 没收敛？是搜索错了还是打分函数错了？是数据坏了还是代码坏了？这一周其实是在给你一套研究生和工程师真正会长期使用的方法论。
 
+Figure~\ref{fig:dl-00a-diagnostics} 是这部分最该反复看的图，因为它迫使你先判断问题类别，再决定干预动作，而不是盲调超参数。
+
+% SOURCE: figs/week07/slide_43.jpg
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.78\textwidth]{figs/week07/slide_43.jpg}
     \caption{Week 7 的代表性认知：先诊断高偏差 / 高方差，再决定该加模型容量、加数据、改正则，还是继续训练。}
+    \label{fig:dl-00a-diagnostics}
 \end{figure}
 
 而 Week 8 则完成了另一条更大的跃迁：\textbf{不再把全部上下文压进单一 hidden state，而是让每个位置按内容去访问整段上下文。} 这就是 attention 的革命。它不仅缓解了 RNN 的长程依赖瓶颈和并行效率问题，还直接统一了 NLP、视觉和多模态建模的主干。于是，从 language transformer 到 ViT、DINO、DETR，再到现代 LLM 的 KV cache 和 FlashAttention，课程正式进入今天 foundation models 的主战场。
 
+Figure~\ref{fig:dl-00a-attention} 可以作为 Week 8 的最小记忆锚点：它提醒你 attention 真正替换掉的是“把所有历史压进单一状态”这件事。
+
+% SOURCE: figs/week08/slide_19.jpg
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.80\textwidth]{figs/week08/slide_19.jpg}
     \caption{Week 8 的代表性公式：attention 把上下文读取从递推压缩改成了可学习的内容寻址。}
+    \label{fig:dl-00a-attention}
 \end{figure}
 
 如果把前八周压成一条更完整的链条，那么它就是：
@@ -360,4 +390,3 @@ Week 7 的核心价值，就是把“训练深度学习”从一个只会调学�
 \text{表示能力} \;\rightarrow\; \text{可训练性} \;\rightarrow\; \text{结构化感知} \;\rightarrow\; \text{序列与生成} \;\rightarrow\; \text{系统诊断} \;\rightarrow\; \text{attention-based foundation models}.
 \]
 这条线一旦看清，后面无论你继续学 generative AI、multimodal models、LLM systems 还是 RLHF，都不会再是碎片化记忆，而是沿着同一条主线继续往前走。
-

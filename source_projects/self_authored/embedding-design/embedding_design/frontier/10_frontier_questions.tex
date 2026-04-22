@@ -1,0 +1,41 @@
+\chapter{前沿问题}
+\chapterabstract{本章收束整卷的研究边界：当表示学习进入 instruction-tuned retrieval、multimodal systems、agent memory、personalization、dynamic control 与 structured search 时，旧的 embedding 语言哪里还够用，哪里必须升级。}
+\chapterroadmap{先整理几条主研究轴，再明确哪些问题适合做理论、系统、benchmark 或 casebook 工作，最后给出可以长成博士 program 的问题链。}
+\learningchapterfocus
+
+\section{Instruction 与 query-conditioned 表示}
+越来越多的检索系统不再只有静态 query encoder，而是带有 instruction、tool context、user intent 甚至 system state。此时 similarity contract 本身在变：不是“query 和 doc 有多像”，而是“在当前指令和工具上下文下，这个 doc 作为证据有多有用”。
+
+这会把表示学习从静态 embedding 推向 conditional embedding。相同文本在不同任务指令下可能需要不同表示几何，这意味着未来的表示系统很可能不是一个固定空间，而是一族随条件变形的空间。
+
+\section{多模态与跨模态嵌入系统}
+image-text、audio-text、video-text、table-text、schema-text 的共同难点，不是“模态更多”这么简单，而是不同模态的几何天然不同。跨模态表示学习需要同时解决对齐与保模态特性：对齐太弱，跨模态检索失败；对齐太强，又可能抹掉各模态自己的局部结构。
+
+ANN 在这里也会变得更难，因为不同模态的局部密度、范数分布和可搜索性差异很大。未来很值得研究的一条线，是 modality-aware indexing 与 modality-conditioned representation diagnostics。
+
+\section{个性化与有状态表示}
+个体化表示会把用户状态、历史反馈、长期记忆与当前 query 一起写入表示。它当然更强，但也让采样、校准、监控都复杂得多：同一 query 对不同用户可能需要不同局部几何，同一用户随着时间又会漂移。
+
+所以 personalized embedding 绝不是“加一个 user vector”这么简单。它实际上是在重写表示 contract：谁算 positive，谁算 false negative，分数是否跨用户可比，drift 应怎样分层监控，这些都要重新定义。
+
+\section{面向 hard query 控制的表示学习}
+这是本卷与 sequential decision 卷最重要的接口之一。真正值得做的，不是再证明 hard query 存在，而是找出哪些几何量能成为 runtime ef、planner choice、oversampling ratio 或 rerank depth 的可控信号。margin、LID、filter-conditioned connectivity、entanglement score 都是候选。
+
+关键标准只有一个：这些量是否能稳定预测 oracle budget curve。若能，它们就不只是描述性诊断，而是控制平面的上游输入；若不能，dynamic ef 很可能只是 heuristic 调参。
+
+\section{Program 级开放问题}
+这一卷最适合长成 program 的 open problems，我会固定成六条主线：
+\begin{itemize}[leftmargin=2em]
+  \item filter-conditioned geometry；
+  \item attribute-semantic entanglement；
+  \item ANN-friendly training objectives；
+  \item multivector efficiency and searchability；
+  \item representation monitoring under drift；
+  \item representation-to-system causal evidence。
+\end{itemize}
+前两条连接表示学习和 filtered ANN，第三条连接表示和索引，第四条连接表示和 late interaction，第五条连接表示和运维，第六条则要求我们别停在相关性叙事，而要提供真正能说服系统社区的证据链。
+
+\learninglocalrecap
+\keytakeaways{
+表示学习的前沿不只是再发明一个 loss，而是要重新设计训练、表示、索引、控制和监控之间的接口。真正强的研究程序应同时回答几何问题和系统问题，并能把 embedding 现象转化成可操作的 retrieval/ANN 信号。}
+\researchprompt{任何你觉得“像系统问题”的 failure，都先问一句：能否追溯到训练目标、采样设计或表示 contract；任何你觉得“像表示问题”的现象，也要问它能否转化成可控制的系统信号。}

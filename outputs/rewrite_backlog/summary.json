@@ -50,7 +50,7 @@
             "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex"
           ],
           "source_file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
-          "source_line_hint": "156-167",
+          "source_line_hint": "160-171",
           "source_reviewer_role_id": "pedagogy_reviewer",
           "depends_on": [
             "sync_and_provenance"
@@ -100,10 +100,10 @@
           "title": "Too few passages currently model top-tier explanatory rhythm",
           "objective": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
           "target_files": [
-            "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex"
+            "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex"
           ],
-          "source_file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
-          "source_line_hint": "32-34",
+          "source_file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "source_line_hint": "173-178",
           "source_reviewer_role_id": "pedagogy_reviewer",
           "depends_on": [
             "sync_and_provenance"
@@ -117,10 +117,10 @@
           "title": "Transferable style signal is thinner than the manuscript surface suggests",
           "objective": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
           "target_files": [
-            "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex"
+            "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex"
           ],
-          "source_file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
-          "source_line_hint": "32-34",
+          "source_file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "source_line_hint": "173-178",
           "source_reviewer_role_id": "chief_editor",
           "depends_on": [
             "sync_and_provenance"
@@ -136,14 +136,8 @@
           "allowed_after": []
         },
         {
-          "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
-          "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 863 lines.",
-          "pilot_mode": "after_blockers",
-          "allowed_after": []
-        },
-        {
-          "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
-          "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 704 lines.",
+          "file": "source_projects/course_driven/sml/derived_latex/17_expectation_maximization_for_gaussian_mixture_models.tex",
+          "reason": "Shows motivation-first or contrastive framing.",
           "pilot_mode": "after_blockers",
           "allowed_after": []
         }
@@ -153,7 +147,7 @@
         "Use deferred tasks to shape the second wave after the first structural pass is stable.",
         "Choose pilot candidates only after their listed prerequisite workstreams are complete."
       ],
-      "backlog_summary": "Statistical Machine Learning is currently in `advisory_pilot_only` mode. Its primary value remains course_knowledge_source, course_structure_reference. The backlog now contains 2 immediate tasks, 3 deferred tasks, and 3 pilot candidates."
+      "backlog_summary": "Statistical Machine Learning is currently in `advisory_pilot_only` mode. Its primary value remains course_knowledge_source, course_structure_reference. The backlog now contains 2 immediate tasks, 3 deferred tasks, and 2 pilot candidates."
     }
   },
   "dl": {
@@ -207,7 +201,7 @@
             "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex"
           ],
           "source_file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-          "source_line_hint": "17-24",
+          "source_line_hint": "12-19",
           "source_reviewer_role_id": "pedagogy_reviewer",
           "depends_on": [
             "sync_and_provenance"
@@ -415,7 +409,7 @@
       "backlog_summary": "Retrieval Systems is currently in `targeted_pilot_after_blockers` mode. Its primary value remains systems_knowledge_source, engineering_casebook_source. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
     }
   },
-  "ai-stack": {
+  "embedding-design": {
     "assessment_mode": {
       "id": "heuristic_preflight",
       "label": "heuristic rewrite backlog",
@@ -427,60 +421,487 @@
       ]
     },
     "project": {
-      "project_name": "AI Stack",
+      "project_name": "Representation Learning and Embedding Design",
       "project_type": "self_authored",
-      "editorial_role": {
-        "primary_function": [
-          "learning_oriented_knowledge_source",
-          "multivolume_structure_source"
-        ],
-        "strongest_for": [
-          "topic_clustered_knowledge_map",
-          "volume_level_learning_arc_design",
-          "topic_coverage_planning",
-          "engineering_facing_learning_sequences"
-        ],
-        "avoid_as_default": [
-          "fully_mature_house_style_authority"
-        ],
-        "extraction_bias": {
-          "prefer": [
-            "chapter_openings",
-            "volume_level_framing",
-            "knowledge_map_sections"
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "blockers_first",
+      "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+      "immediate_backlog": [
+        {
+          "task_id": "must_fix-rigor_scaffold-01",
+          "priority": "P0",
+          "workstream": "rigor_scaffold",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "objective": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "target_files": [
+            "source_projects/self_authored/embedding-design/embedding_design.tex"
           ],
-          "avoid_by_default": [
-            "assuming_current_chapters_are_content_complete"
+          "source_file": "source_projects/self_authored/embedding-design/embedding_design.tex",
+          "source_line_hint": "derivation sections",
+          "source_reviewer_role_id": "theorem_referee",
+          "depends_on": [],
+          "success_signal": "derivation-heavy sections are clearly split into formal results versus expository narrative."
+        }
+      ],
+      "deferred_backlog": [],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/embedding-design/embedding_design/geometry/06_local_geometry_and_hard_examples.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": [
+            "rigor_scaffold"
+          ]
+        },
+        {
+          "file": "source_projects/self_authored/embedding-design/embedding_design/interfaces/07_dense_retrieval_and_searchability.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": [
+            "rigor_scaffold"
           ]
         }
-      }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "Representation Learning and Embedding Design is currently in `blockers_first` mode. Its primary value remains general manuscript source. The backlog now contains 1 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "embedding-geometry": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic rewrite backlog",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+        "A task appearing here does not by itself authorize content production past the repo's phase gates."
+      ]
+    },
+    "project": {
+      "project_name": "Embedding Geometry and Retrieval Limits",
+      "project_type": "self_authored",
+      "editorial_role": {}
     },
     "advisory_only": false,
     "backlog": {
       "gating_status": "targeted_pilot_after_blockers",
-      "recommended_rewrite_mode": "Run a learning-first rewrite pass: notation stabilization, then examples, then motivation and recap layers.",
+      "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
       "immediate_backlog": [],
       "deferred_backlog": [],
       "pilot_candidates": [
         {
-          "file": "source_projects/self_authored/ai-stack/sequential_decision.tex",
-          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+          "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/02_contrastive_objectives.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
           "pilot_mode": "after_blockers",
           "allowed_after": []
         },
         {
-          "file": "source_projects/self_authored/ai-stack/modern_retrieval.tex",
-          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
+          "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/01_representation_priors.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
           "pilot_mode": "after_blockers",
           "allowed_after": []
         }
       ],
       "sequencing_notes": [
         "Burn down P0 items before starting any broad rewrite pass.",
-        "After notation cleanup, prioritize worked examples and motivation layers before prose polish.",
         "Choose pilot candidates only after their listed prerequisite workstreams are complete."
       ],
-      "backlog_summary": "AI Stack is currently in `targeted_pilot_after_blockers` mode. Its primary value remains learning_oriented_knowledge_source, multivolume_structure_source. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+      "backlog_summary": "Embedding Geometry and Retrieval Limits is currently in `targeted_pilot_after_blockers` mode. Its primary value remains general manuscript source. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "ann-index-design": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic rewrite backlog",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+        "A task appearing here does not by itself authorize content production past the repo's phase gates."
+      ]
+    },
+    "project": {
+      "project_name": "ANN Algorithms and Index Design",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "blockers_first",
+      "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+      "immediate_backlog": [
+        {
+          "task_id": "must_fix-rigor_scaffold-01",
+          "priority": "P0",
+          "workstream": "rigor_scaffold",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "objective": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "target_files": [
+            "source_projects/self_authored/ann-index-design/ann_index_design.tex"
+          ],
+          "source_file": "source_projects/self_authored/ann-index-design/ann_index_design.tex",
+          "source_line_hint": "derivation sections",
+          "source_reviewer_role_id": "theorem_referee",
+          "depends_on": [],
+          "success_signal": "derivation-heavy sections are clearly split into formal results versus expository narrative."
+        }
+      ],
+      "deferred_backlog": [],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/ann-index-design/ann_index_design/foundations/01_problem_setting_and_workload_contract.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": [
+            "rigor_scaffold"
+          ]
+        },
+        {
+          "file": "source_projects/self_authored/ann-index-design/ann_index_design/foundations/02_exact_baselines_and_candidate_pruning.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": [
+            "rigor_scaffold"
+          ]
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "ANN Algorithms and Index Design is currently in `blockers_first` mode. Its primary value remains general manuscript source. The backlog now contains 1 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "gpu-vector-search": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic rewrite backlog",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+        "A task appearing here does not by itself authorize content production past the repo's phase gates."
+      ]
+    },
+    "project": {
+      "project_name": "GPU Vector Search and CUDA Acceleration",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "blockers_first",
+      "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+      "immediate_backlog": [
+        {
+          "task_id": "must_fix-rigor_scaffold-01",
+          "priority": "P0",
+          "workstream": "rigor_scaffold",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "objective": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "target_files": [
+            "source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex"
+          ],
+          "source_file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex",
+          "source_line_hint": "derivation sections",
+          "source_reviewer_role_id": "theorem_referee",
+          "depends_on": [],
+          "success_signal": "derivation-heavy sections are clearly split into formal results versus expository narrative."
+        }
+      ],
+      "deferred_backlog": [
+        {
+          "task_id": "style_only-style_curation-01",
+          "priority": "P3",
+          "workstream": "style_curation",
+          "title": "House-style sample pool is still too noisy",
+          "objective": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+          "target_files": [
+            "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex"
+          ],
+          "source_file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex",
+          "source_line_hint": "13-13",
+          "source_reviewer_role_id": "style_guardian",
+          "depends_on": [
+            "notation_map"
+          ],
+          "success_signal": "a small, clean set of reusable style samples exists without obvious anti-pattern bleed."
+        }
+      ],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": [
+            "rigor_scaffold"
+          ]
+        },
+        {
+          "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/03_ivf_flat_ivf_pq_on_gpu.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": [
+            "rigor_scaffold"
+          ]
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Use deferred tasks to shape the second wave after the first structural pass is stable.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "GPU Vector Search and CUDA Acceleration is currently in `blockers_first` mode. Its primary value remains general manuscript source. The backlog now contains 1 immediate tasks, 1 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "vector-database-internals": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic rewrite backlog",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+        "A task appearing here does not by itself authorize content production past the repo's phase gates."
+      ]
+    },
+    "project": {
+      "project_name": "Vector Database Internals and Hybrid Query Processing",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "blockers_first",
+      "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+      "immediate_backlog": [
+        {
+          "task_id": "must_fix-rigor_scaffold-01",
+          "priority": "P0",
+          "workstream": "rigor_scaffold",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "objective": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "target_files": [
+            "source_projects/self_authored/vector-database-internals/vector_database_internals.tex"
+          ],
+          "source_file": "source_projects/self_authored/vector-database-internals/vector_database_internals.tex",
+          "source_line_hint": "derivation sections",
+          "source_reviewer_role_id": "theorem_referee",
+          "depends_on": [],
+          "success_signal": "derivation-heavy sections are clearly split into formal results versus expository narrative."
+        }
+      ],
+      "deferred_backlog": [],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/vector-database-internals/vector_database_internals.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": [
+            "rigor_scaffold"
+          ]
+        },
+        {
+          "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/foundations/01_system_contract_and_data_model.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": [
+            "rigor_scaffold"
+          ]
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "Vector Database Internals and Hybrid Query Processing is currently in `blockers_first` mode. Its primary value remains general manuscript source. The backlog now contains 1 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "modern-retrieval": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic rewrite backlog",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+        "A task appearing here does not by itself authorize content production past the repo's phase gates."
+      ]
+    },
+    "project": {
+      "project_name": "Modern Retrieval Systems",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "targeted_pilot_after_blockers",
+      "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+      "immediate_backlog": [],
+      "deferred_backlog": [],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/modern-retrieval/modern_retrieval.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        },
+        {
+          "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/retrieval_primitives/01_lexical_retrieval.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "Modern Retrieval Systems is currently in `targeted_pilot_after_blockers` mode. Its primary value remains general manuscript source. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "sequential-decision": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic rewrite backlog",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+        "A task appearing here does not by itself authorize content production past the repo's phase gates."
+      ]
+    },
+    "project": {
+      "project_name": "Sequential Decision for AI Systems",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "blockers_first",
+      "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+      "immediate_backlog": [
+        {
+          "task_id": "should_fix-pedagogy_pass-01",
+          "priority": "P2",
+          "workstream": "pedagogy_pass",
+          "title": "Too few passages currently model top-tier explanatory rhythm",
+          "objective": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
+          "target_files": [
+            "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex"
+          ],
+          "source_file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+          "source_line_hint": "43-53",
+          "source_reviewer_role_id": "pedagogy_reviewer",
+          "depends_on": [
+            "notation_map"
+          ],
+          "success_signal": "dense sections now include motivation, recap, and why-this-matters transitions."
+        }
+      ],
+      "deferred_backlog": [
+        {
+          "task_id": "style_only-style_curation-01",
+          "priority": "P3",
+          "workstream": "style_curation",
+          "title": "House-style sample pool is still too noisy",
+          "objective": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+          "target_files": [
+            "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex"
+          ],
+          "source_file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+          "source_line_hint": "43-53",
+          "source_reviewer_role_id": "style_guardian",
+          "depends_on": [
+            "notation_map"
+          ],
+          "success_signal": "a small, clean set of reusable style samples exists without obvious anti-pattern bleed."
+        },
+        {
+          "task_id": "style_only-editorial_cleanup-02",
+          "priority": "P3",
+          "workstream": "editorial_cleanup",
+          "title": "Transferable style signal is thinner than the manuscript surface suggests",
+          "objective": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
+          "target_files": [
+            "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex"
+          ],
+          "source_file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+          "source_line_hint": "43-53",
+          "source_reviewer_role_id": "chief_editor",
+          "depends_on": [],
+          "success_signal": "the issue behind 'Transferable style signal is thinner than the manuscript surface suggests' no longer blocks the next rewrite phase."
+        }
+      ],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/sequential-decision/sequential_decision.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        },
+        {
+          "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/04_policy_optimization.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Use deferred tasks to shape the second wave after the first structural pass is stable.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "Sequential Decision for AI Systems is currently in `blockers_first` mode. Its primary value remains general manuscript source. The backlog now contains 1 immediate tasks, 2 deferred tasks, and 2 pilot candidates."
+    }
+  },
+  "llm-rag-systems": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic rewrite backlog",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+        "A task appearing here does not by itself authorize content production past the repo's phase gates."
+      ]
+    },
+    "project": {
+      "project_name": "LLM Systems and RAG Engineering",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "backlog": {
+      "gating_status": "targeted_pilot_after_blockers",
+      "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+      "immediate_backlog": [],
+      "deferred_backlog": [],
+      "pilot_candidates": [
+        {
+          "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        },
+        {
+          "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+          "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+          "pilot_mode": "after_blockers",
+          "allowed_after": []
+        }
+      ],
+      "sequencing_notes": [
+        "Burn down P0 items before starting any broad rewrite pass.",
+        "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+      ],
+      "backlog_summary": "LLM Systems and RAG Engineering is currently in `targeted_pilot_after_blockers` mode. Its primary value remains general manuscript source. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
     }
   },
   "research-craft": {

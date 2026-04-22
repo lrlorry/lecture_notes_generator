@@ -15,9 +15,9 @@ Review board: phase1_course_driven_inventory
 - source_projects/course_driven/dl/derived_latex/main.tex
 
 ## Reusable Sections
-- source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex:13-394 - High structural density with 1 sections, 0 theorem-like blocks, and 406 lines.
+- source_projects/course_driven/dl/derived_latex/07_sequence_models_and_language.tex:4-433 - High structural density with 1 sections, 0 theorem-like blocks, and 445 lines.
+- source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:5-360 - High structural density with 1 sections, 0 theorem-like blocks, and 392 lines.
 - source_projects/course_driven/dl/derived_latex/09_attention_and_transformers.tex:15-368 - High structural density with 1 sections, 0 theorem-like blocks, and 381 lines.
-- source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:10-338 - High structural density with 1 sections, 0 theorem-like blocks, and 363 lines.
 - source_projects/course_driven/dl/derived_latex/08_training_debugging_and_diagnostics.tex:12-346 - High structural density with 1 sections, 0 theorem-like blocks, and 358 lines.
 - source_projects/course_driven/dl/derived_latex/00_worldview.tex:7-282 - High structural density with 1 sections, 0 theorem-like blocks, and 290 lines.
 
@@ -30,14 +30,14 @@ Review board: phase1_course_driven_inventory
 - [subsection] 后续课程主线为什么这样排 (source_projects/course_driven/dl/derived_latex/00_worldview.tex:243)
 - [subsection] 从今天的大模型回看这一章 (source_projects/course_driven/dl/derived_latex/00_worldview.tex:267)
 - [subsection] 本章真正应该留下的认知地图 (source_projects/course_driven/dl/derived_latex/00_worldview.tex:282)
-- [section] 前八周精炼总览：Deep Learning 的主线压缩版 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:10)
-- [subsection] 一张总图：前六周到底在讲什么 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:240)
-- [subsection] Week 1--3：表示学习与可训练性的奠基 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:258)
-- [subsection] Week 4--5：从图像分类到完整视觉理解 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:272)
-- [subsection] Week 6：从静态网络走向上下文、记忆与生成 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:290)
-- [subsection] 从今天回看：这些内容为什么仍然是底层地基 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:310)
-- [subsection] 最后的压缩记忆法 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:324)
-- [subsection] Week 7--8：从“会建模”走向“会诊断、会重写上下文机制” (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:338)
+- [section] 前八周精炼总览：Deep Learning 的主线压缩版 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:5)
+- [subsection] 一张总图：前八周到底在讲什么 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:237)
+- [subsection] Week 1--3：表示学习与可训练性的奠基 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:259)
+- [subsection] Week 4--5：从图像分类到完整视觉理解 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:277)
+- [subsection] Week 6：从静态网络走向上下文、记忆与生成 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:303)
+- [subsection] 从今天回看：这些内容为什么仍然是底层地基 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:331)
+- [subsection] 最后的压缩记忆法 (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:345)
+- [subsection] Week 7--8：从“会建模”走向“会诊断、会重写上下文机制” (source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:360)
 - [section] Deep Learning Foundations (source_projects/course_driven/dl/derived_latex/01_foundations.tex:9)
 - [subsection] 为什么课程在这里插入“Machine Learning from 10,000 ft” (source_projects/course_driven/dl/derived_latex/01_foundations.tex:143)
 - [subsection] 模型、损失、优化：机器学习的三层骨架 (source_projects/course_driven/dl/derived_latex/01_foundations.tex:162)

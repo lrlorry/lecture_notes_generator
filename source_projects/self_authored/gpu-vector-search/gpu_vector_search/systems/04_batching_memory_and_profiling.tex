@@ -1,0 +1,71 @@
+\chapter{Batching、内存系统与 Profiling}
+\chapterabstract{许多 GPU 向量检索失败，不是 ANN 理论不对，而是 batch 设计、内存搬运和 profiling 习惯太差。本章把 GPU ANN 的系统调优写成可重复流程。}
+\chapterroadmap{先讲 batching 与吞吐/延迟权衡，再讲 host-device 传输和 stream overlap，随后介绍 Nsight 的最小使用法，最后给出性能归因的 runbook。}
+\systemschapterfocus
+
+\section{Batching 决定你在优化什么}
+GPU 的高吞吐通常依赖 batch，但 batch 不是越大越好。batch 太小，kernel launch 和内存搬运占比高；batch 太大，单 query 延迟和显存压力会恶化。真正成熟的系统会先明确目标：你是在优化离线吞吐，还是在线延迟，还是两者之间的某个 operating point？
+
+\section{三种 batch regime 要分开看}
+把所有 workload 都放进同一个 batch 直觉里理解，几乎一定会出错。更实用的划分是：
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{large batch}：典型离线或高并发窗口，GPU 最容易被打满；
+  \item \textbf{medium batch}：在线服务里较常见，吞吐和延迟都要兼顾；
+  \item \textbf{tiny batch / single query}：最难，kernel launch、copy 和排队开销都会被放大。
+\end{enumerate}
+
+这三种 regime 的最优策略往往不一样。large batch 下你更愿意追吞吐和复用；tiny batch 下你更在意启动成本、host-device 往返和 fallback。
+
+\section{Host-Device 传输经常是隐形瓶颈}
+很多团队只盯 kernel 时间，却忽略了 query 和结果在 CPU/GPU 之间搬运的代价。若每个 query 都小批量、频繁地跨 PCIe 往返，GPU 核心算得再快也难有端到端收益。常见改法包括：批量搬运、pinned memory、stream overlap、将更多后续处理留在 GPU 上完成。
+
+\section{什么时候 overlap 真有用}
+stream overlap 不是总能带来巨大收益。一个更稳的判断方式是：如果 copy 和 compute 的时间量级相近，而且当前 timeline 里两者基本串行，那么 overlap 很可能值得做；如果其中一项本来就很小，或者两者都被别的同步点卡住，那么加 stream 往往只会把系统变复杂。
+
+所以做 pipeline 改造前，最有价值的不是先写代码，而是先看一张时间线，确认谁真在挡谁。
+
+\section{Nsight 看什么}
+最小 profiling 面板建议包括：
+\begin{itemize}[leftmargin=2em]
+  \item kernel timeline：哪几个 kernel 占主时间；
+  \item memory throughput：是否接近带宽上限；
+  \item occupancy：是否被 shared memory 或 register 压住；
+  \item stall reasons：memory dependency、execution dependency 还是 sync；
+  \item host-device copy 时间与 overlap 情况。
+\end{itemize}
+
+profiling 的目的不是截图，而是形成归因。比如：如果带宽已经接近上限，再继续微调算术指令意义不大；如果 copy 时间与 compute 基本串行，优先做 stream overlap 可能比继续优化 kernel 更值钱。
+
+\section{把 profiling 结果翻译成动作}
+Nsight 真正值钱的地方，不是让你看到很多指标，而是让你把指标翻译成下一步动作。一个很实用的经验表是：
+\begin{itemize}[leftmargin=2em]
+  \item 带宽接近上限：先看数据布局、tile 和访问顺序；
+  \item register pressure 高：先减小并行粒度或拆 kernel；
+  \item sync stall 高：先看 block 级协作是不是过重；
+  \item copy 与 compute 串行：先试 pinned memory 和 stream overlap；
+  \item occupancy 不低但吞吐仍差：通常说明主瓶颈根本不在 occupancy。
+\end{itemize}
+
+\section{一个简化 runbook}
+GPU ANN 的调优建议顺序如下：
+\begin{enumerate}[leftmargin=2em]
+  \item 先用 brute-force exact 建立 GPU baseline；
+  \item 再加索引结构，测端到端而不只是 kernel；
+  \item profile 一次，确定主瓶颈是 compute、memory 还是 copy；
+  \item 对 batch size、stream 数、tile 参数做小范围 sweep；
+  \item 最后才做更深的 kernel 微优化。
+\end{enumerate}
+
+\begin{examplebox}
+\textbf{一个常见误判}
+
+团队看到 timeline 里某个 scoring kernel 最长，于是把几乎所有精力都投到这个 kernel 上。  
+结果 kernel 确实快了，但端到端只改善一点点。  
+回头一看才发现，真正被放大的其实是 small-batch 场景里的 host-device copy 和结果 merge。  
+这说明：只盯“最长 kernel”不够，你必须回到完整服务链的 operating point。
+\end{examplebox}
+
+\systemslocalrecap
+\keytakeaways{
+GPU 向量检索的系统收益往往由 batching、copy overlap 和内存行为决定。只优化 kernel 而不看端到端 timeline，经常会把团队带到错误方向。}
+\researchprompt{一个很实际但仍值得研究的问题，是如何为不同 workload 自动选择 batch 与 stream 策略，而不是依赖手调。}

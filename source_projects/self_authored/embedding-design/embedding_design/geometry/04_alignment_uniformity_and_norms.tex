@@ -1,0 +1,69 @@
+\chapter{Alignment、Uniformity 与 Norms}
+\chapterabstract{本章整理最核心的一组 embedding 统计量：alignment、uniformity、norm 与 score scale。它们既是训练过程中的隐性目标，也是后续检索和 ANN 行为的直接解释变量。}
+\chapterroadmap{先定义 alignment 与 uniformity，再分析 norm、temperature 与 score scaling，最后讨论这组量如何共同决定排名稳定性与表示质量。}
+\learningchapterfocus
+
+\section{把 Alignment 看成正样本对保真度}
+alignment 最直接的问题是：应该近的对象到底有没有被拉近。若正样本分布记为 $p_{\text{pos}}$，一种常见定义是
+\[
+\mathcal L_{\text{align}}
+= \E_{(x,x^+) \sim p_{\text{pos}}}\|z(x)-z(x^+)\|_2^2.
+\]
+它衡量的是正对的平均距离。这个定义在文本检索、图文对齐、推荐匹配里都成立，只是正对的来源不同。
+
+alignment 好通常意味着模型确实学到了“同义或相关对象应该靠近”的局部几何，但这并不自动等于 retrieval 就好。原因很简单：检索不仅要求正例近，还要求负例不过度混杂，局部边界足够稳定，候选集足够可搜索。一个模型完全可能把正例都拉近了，却同时把一大群不相关对象也挤到了附近。
+
+教学上最好反复提醒：alignment 是必要条件，不是充分条件。它更像局部保真度指标，而不是完整系统指标。
+
+\section{把 Uniformity 看成全局排布压力}
+uniformity 问的是另一个方向：整个空间是不是被过度挤在少数区域。常见形式是
+\[
+\mathcal L_{\text{uniform}}
+= \log \E_{z,z' \sim p_{\text{data}}} \exp\big(-t\|z-z'\|_2^2\big),
+\]
+其中 $t$ 控制核尺度。若很多点都挤在同一片区域，这个值会变差；若点分布更均匀，uniformity 会改善。
+
+它在表示学习中的真正作用，不是“让可视化更好看”，而是防止 collapse、减轻公共方向支配、限制 hubness 的形成。contrastive learning 之所以有效，很大程度上就是因为它同时引入了 alignment 压力和一种隐含的 global packing pressure。
+
+但 uniformity 也不是越强越好。过强的 all-pairs repulsion 会把本来应该相邻的语义簇也推散，导致局部近邻撕裂、ANN 路径更长、reranker 需要更深候选池。这正是为什么 uniformity 要和 local ranking stability 一起看，而不能单独崇拜。
+
+\section{Norms、分数尺度与校准}
+norm 是最容易被误处理、但又最常带语义的一项统计量。若做了 L2 normalization，模型主要用角度表达相似度；若使用内积，norm 可能同时携带频率、置信度、中心性或训练偏置。很多论文默认把 norm 当副产品，但在生产系统里，norm 往往会直接改变排序和候选曝光。
+
+因此课程里应明确区分几种情形：
+\begin{itemize}[leftmargin=2em]
+  \item 归一化 embedding：优点是 metric 清晰、L2 与 cosine 排序等价；代价是可能抹掉置信度信息；
+  \item 非归一化内积：优点是能让 norm 携带额外信号；代价是更容易出现 norm bias 与 hubness；
+  \item query norm 与 document norm 不对称：常见于 query 置信度和 doc popularity 混在一起的系统。
+\end{itemize}
+
+score scale 也不只是训练超参。它决定了不同 query 的分数可比性、阈值是否稳定、rerank 深度是否能被统一配置，以及 ANN metric 应该选 L2、cosine 还是 inner product。很多“系统层的校准问题”其实都从这里开始。
+
+\section{温度与竞争几何}
+温度不是一个只会“调 sharpness”的超参数，它直接决定谁在竞争、谁拿走梯度。低温度让 hard negatives 支配更新，于是模型更快打磨局部边界，但也更容易放大噪声负例；高温度则让更多普通负例持续施加均匀排斥，更容易改善 global packing，却可能牺牲细粒度区分。
+
+从几何上看，温度相当于在改写分数分布的动态范围。它不仅影响训练期 softmax 梯度，也影响推理时 embedding 的分数尾部。于是温度的变化最终会传到 candidate diversity、ANN ef 需求、reranker 深度甚至最终 answer utility。
+
+\section{什么时候局部 Alignment 会伤害全局可搜索性}
+顶级课程必须明确一个事实：local alignment、global uniformity、norm semantics 与 ANN searchability 并不天然一致。你完全可能拿到一个 alignment 很漂亮的模型，但它把很多语义团块压得太紧，导致 graph navigation 容易掉进 hub 区；也可能拿到一个 uniformity 很好的模型，但它把本应相邻的 filtered neighbors 撕得过散，导致 fixed-budget ANN recall 反而下降。
+
+因此最可靠的读法是把这四个量放到同一张诊断图里：
+\begin{itemize}[leftmargin=2em]
+  \item alignment 看正对保真度；
+  \item uniformity 看 global packing；
+  \item norm distribution 看额外语义与偏置；
+  \item ANN gap 看这些几何最终是否容易被索引消费。
+\end{itemize}
+
+\begin{examplebox}
+\textbf{为什么“更整齐的 embedding”不一定更好搜}
+
+设模型 A 的正对距离极小，embedding 都聚在几个主方向附近；模型 B 的正对稍松，但整体分布更均匀。  
+离线看，A 的 alignment 往往更好；但若 HNSW 在 A 上频繁走进同一批 hub 节点，固定 ef 下 recall 可能反而更差。  
+这个例子最想强调的不是 uniformity 永远更重要，而是 alignment 指标不能独占评价权。
+\end{examplebox}
+
+\learninglocalrecap
+\keytakeaways{
+alignment 管局部保真，uniformity 管全局铺开，norm 管额外语义与偏置，temperature 管竞争结构。它们应被一起看，因为任何一个量单独变好，都可能在另一个维度上埋下系统风险。}
+\researchprompt{任何新表示方法都应至少回答四个问题：positive pair 更对齐了吗、空间更均匀了吗、范数在表达什么、ANN metric 是否因此更稳定。}

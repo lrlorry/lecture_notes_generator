@@ -4,10 +4,10 @@ Project type: self_authored
 Pilot status: ready_after_blockers
 
 ## Selector Summary
-AI Stack is best treated as a learning_oriented_knowledge_source, multivolume_structure_source. The selected pilot is source_projects/self_authored/ai-stack/representation_geometry.tex, with status `ready_after_blockers`. Current style sample count is 1, so this pilot should be interpreted as a targeted rewrite experiment rather than a final house-style proof.
+AI Stack is best treated as a learning_oriented_knowledge_source, multivolume_structure_source. The selected pilot is source_projects/self_authored/ai-stack/embedding_geometry.tex, with status `ready_after_blockers`. Current style sample count is 1, so this pilot should be interpreted as a targeted rewrite experiment rather than a final house-style proof.
 
 ## Selected Pilot
-### source_projects/self_authored/ai-stack/representation_geometry.tex
+### source_projects/self_authored/ai-stack/embedding_geometry.tex
 - Pilot mode: after_blockers
 - Why this one: Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.
 - Rewrite goal: Use this chapter to test content thickening: examples, local recaps, and clearer motivation flow.
@@ -28,17 +28,17 @@ AI Stack is best treated as a learning_oriented_knowledge_source, multivolume_st
 ## First Rewrite Tasks
 ### Rewrite the chapter opening around a clearer problem statement
 - Objective: Make the first screen tell the reader what problem the chapter solves and why it matters now.
-- Scope: source_projects/self_authored/ai-stack/representation_geometry.tex
+- Scope: source_projects/self_authored/ai-stack/embedding_geometry.tex
 - Success signal: The opening exposes motivation, scope, and downstream payoff in a few paragraphs.
 
 ### Insert at least one worked example or explicit example obligation
 - Objective: Turn abstract discussion into a concrete learning anchor.
-- Scope: source_projects/self_authored/ai-stack/representation_geometry.tex
+- Scope: source_projects/self_authored/ai-stack/embedding_geometry.tex
 - Success signal: A reader can point to a concrete example path rather than only conceptual exposition.
 
 ### Add local recap and transition sentences between dense sections
 - Objective: Reduce inferential jumps and make section boundaries easier to follow.
-- Scope: source_projects/self_authored/ai-stack/representation_geometry.tex
+- Scope: source_projects/self_authored/ai-stack/embedding_geometry.tex
 - Success signal: Each dense section has a visible entry and exit ramp.
 
 ## Backup Pilots

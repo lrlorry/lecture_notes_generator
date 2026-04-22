@@ -1,0 +1,33 @@
+\chapter{Runbook 与 Benchmark 协议}
+\chapterabstract{附录把这卷最常用的数据库工程习惯压成速查表，方便在系统设计和实验时快速对齐。}
+\chapterroadmap{先给 benchmark 协议，再给上线 runbook，最后给常见反模式。}
+\systemschapterfocus
+
+\section{Benchmark 协议}
+\begin{itemize}[leftmargin=2em]
+  \item 同时报告 exact、ANN 和 hybrid planner 的分层指标；
+  \item 报告写入、删除、重建与恢复成本；
+  \item 对多租户与 filtered workload 做分桶评测；
+  \item 区分单机收益与分布式端到端收益。
+\end{itemize}
+
+\section{上线 runbook}
+\begin{enumerate}[leftmargin=2em]
+  \item 明确回滚路径与旧索引保留策略；
+  \item 监控 freshness、filter miss、fallback、tail latency；
+  \item 对热点租户和热点 shard 建立告警；
+  \item 让 planner trace 和 candidate trace 可检索。
+\end{enumerate}
+
+\section{常见反模式}
+\begin{itemize}[leftmargin=2em]
+  \item 把 vector DB 当 ANN 库加一层 API；
+  \item 只测首日性能，不测生命周期；
+  \item 不区分 planner 错误与索引错误；
+  \item 没有 query-level trace 就讨论线上质量下降。
+\end{itemize}
+
+\systemslocalrecap
+\keytakeaways{
+数据库视角的价值，在于把向量系统变成可运营、可观测、可恢复的长期服务。只有 benchmark 协议和 runbook 成熟，vector DB 才真正像数据库。}
+\researchprompt{真正能把 vector DB 从“好用工具”推进到“成熟系统”的，常常不是更复杂的索引，而是更严格的协议和可观测性。}

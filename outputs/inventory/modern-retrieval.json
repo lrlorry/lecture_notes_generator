@@ -1,0 +1,140 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "analysis": {
+    "strengths": [
+      "Substantial manuscript surface already exists (34 tex files).",
+      "The project already contains strong theorem/definition scaffolding.",
+      "Metadata already marks the project as a plausible house-style candidate."
+    ],
+    "weaknesses": [],
+    "reusable_sections": [
+      {
+        "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/supplements/17_masterclass_topics.tex",
+        "line_hint": "1-389",
+        "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 411 lines."
+      },
+      {
+        "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/supplements/24_field_manual.tex",
+        "line_hint": "1-389",
+        "reason": "High structural density with 20 sections, 0 theorem-like blocks, and 408 lines."
+      },
+      {
+        "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/finalpush/32_reading_group_debates.tex",
+        "line_hint": "1-73",
+        "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 81 lines."
+      },
+      {
+        "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/finalpush/28_project_blueprints.tex",
+        "line_hint": "1-93",
+        "reason": "High structural density with 8 sections, 0 theorem-like blocks, and 105 lines."
+      },
+      {
+        "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/finalpush/30_annotated_negative_results.tex",
+        "line_hint": "1-79",
+        "reason": "High structural density with 8 sections, 0 theorem-like blocks, and 89 lines."
+      }
+    ],
+    "reusable_derivations": [],
+    "reusable_examples": [
+      {
+        "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/casebook/09_retrieval_casebook.tex",
+        "line_hint": "1-35",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/casebook/10_retrieval_exercises.tex",
+        "line_hint": "1-1",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/evaluation_and_rag/07_failure_atlas.tex",
+        "line_hint": "1-115",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/retrieval_primitives/01_lexical_retrieval.tex",
+        "line_hint": "1-92",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/modern-retrieval/modern_retrieval/supplements/20_case_seminars_and_postmortems.tex",
+        "line_hint": "1-69",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      }
+    ],
+    "notation_issues": [],
+    "template_like_writing": {
+      "level": "medium",
+      "reason": "Modern Retrieval Systems has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+    },
+    "ann_or_system_linkage_quality": {
+      "level": "high",
+      "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+    },
+    "recommended_actions": [
+      "Tag derivation-heavy sections explicitly so they do not get lost in later refactors.",
+      "Proceed to structured extraction of outlines, notation, and style samples."
+    ]
+  }
+}

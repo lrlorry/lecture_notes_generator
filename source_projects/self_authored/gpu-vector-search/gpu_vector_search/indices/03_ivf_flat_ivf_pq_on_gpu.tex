@@ -1,0 +1,72 @@
+\chapter{GPU 上的 IVF-Flat 与 IVF-PQ}
+\chapterabstract{GPU 最擅长的 ANN 结构通常不是图，而是 coarse-to-fine 扫描。IVF-Flat 与 IVF-PQ 正是这条路线最成熟的代表。}
+\chapterroadmap{先讲 GPU 上为什么偏爱 coarse-to-fine，再讲 IVF-Flat 的执行图谱，随后讲 IVF-PQ 的查表与重排，最后总结哪些 workload 最适合这条路线。}
+\systemschapterfocus
+
+\section{为什么 IVF 更像 GPU 的朋友}
+GPU 喜欢规则的大批量计算，而 IVF 正好把搜索拆成两段：先对少量 coarse centroids 打分，再对被选中的 list 批量扫描。这个过程有明显的 tile 结构，易于向矩阵乘与批量查表靠拢。相比之下，图 ANN 的随机邻边访问更难被 GPU 硬件自然利用。
+
+\section{IVF-Flat：先筛 list，再精确重排}
+在 IVF-Flat 中，查询先与所有 coarse centroid 计算相似度，选出少量 list；然后只对这些 list 中的全精度向量做精确距离。GPU 上，这通常对应两类 kernel：一个小而快的 centroid scoring kernel，和一个面向大批量候选的精确重排 kernel。后者可以很好利用 shared memory 和 batched top-$k$。
+
+更细一点看，GPU 上的 IVF-Flat 往往不是“一个 kernel 做完所有事”，而是一个很清楚的两阶段流水。第一阶段处理 coarse centroids，目标是尽快筛出要访问的 list；第二阶段处理 list 内向量，目标是把大量规则距离计算与候选选择做满硬件。只要工程团队把这两段分开看，很多调优就会变简单：前段更像小矩阵 scoring，后段更像批量 scan + selection。
+
+\section{IVF-PQ：候选评分改写成查表}
+IVF-PQ 在 GPU 上的关键优势，是 list 内的大量候选评分能被改写为查表累加。对一个 batch of queries，可以先并行构建 lookup tables，再对 list 中的压缩编码做流水式打分。只要编码布局和访问顺序足够规整，GPU 能非常高效地吞吐这类操作。
+
+这里最值得形成的直觉是：GPU 上的 IVF-PQ 不是单靠压缩赢，而是靠“预计算 + 重用”赢。lookup table 一旦构好，大量候选评分就变成短小、规则、重复的读表操作。这个模式非常符合 GPU 的吞吐哲学，也解释了为什么 PQ 在 CPU 上只是“省算力”，而在 GPU 上常常直接变成“可流水的大批量运算”。
+
+\section{粗阶段与细阶段的 kernel 分工}
+一个成熟的 GPU IVF 系统，通常会把 kernel 职责切得很清楚：
+\begin{itemize}[leftmargin=2em]
+  \item coarse centroid scoring：强调吞吐和低启动成本；
+  \item list gather / candidate packing：强调访问顺序与内存布局；
+  \item list-local scoring：强调查表或点积内核效率；
+  \item final top-$k$ merge：强调 block 或 warp 级候选合并。
+\end{itemize}
+
+这套分工的工程意义非常大。只要哪个阶段慢，你就知道该去看 centroid 数量、list 大小分布、codebook 布局还是 merge 策略，而不是把“GPU IVF 不快”当成一个整体黑箱。
+
+\section{List 长尾为什么会伤 GPU}
+IVF 的一个现实问题是 list 大小通常不完全均衡。若少数 list 特别大，而查询又频繁 probe 到它们，那么 GPU 上的后半段 scan 就会变得很不稳定：有的 query 很快收敛，有的 query 却被大 list 长时间拖住。
+
+这类现象之所以重要，是因为它看起来像 kernel 波动，本质上却可能是 coarse partition 的统计性质不好。对系统来说，很值得额外记录两个量：被访问 list 的大小分布，以及同一 batch 内 query 的 candidate volume 差异。只要这两个量很长尾，后面的 merge 和 top-$k$ 压力就很难稳定。
+
+\section{GPU 上的重排与混合精度}
+很多系统会在粗筛阶段用压缩或低精度评分，再对少量候选做全精度 rerank。GPU 上这种 coarse-to-fine 很自然，因为前半段追求吞吐，后半段追求准确性。混合精度也值得认真看：FP16/BF16 往往能进一步提高吞吐，但需要检查对最终 recall 的影响是否可接受。
+
+在课程项目里，这里最值得单独做一个实验：同一套 IVF-Flat 或 IVF-PQ 配置，分别用 FP32 和 FP16 跑，再同时报告 recall、throughput 和显存占用。这样你会很直观地看到，数值格式和索引近似并不是两条独立误差线，而是在同一条 coarse-to-fine 流里叠加。
+
+\section{什么时候 IVF-PQ 在 GPU 上最好看}
+有三类 workload 特别容易让 GPU IVF-PQ 发挥漂亮：
+\begin{enumerate}[leftmargin=2em]
+  \item batch 足够大，lookup table 的构建成本能被摊薄；
+  \item list 内候选足够多，查表吞吐真的成为主角；
+  \item 过滤不太强，避免大量候选在后半段白白被丢弃。
+\end{enumerate}
+
+反过来说，如果 batch 极小、过滤极强、或者 list gather 非常碎片化，IVF-PQ 的规则吞吐优势就会被明显削弱。
+
+\section{用 Faiss / cuVS 读懂这条路线}
+现成系统里，Faiss GPU 和 RAPIDS cuVS 都能帮助你形成这条结构直觉。真正该学的不是“调用哪个接口”，而是看它们内部怎样把问题拆成 coarse assignment、candidate gather、distance compute 和 top-$k$ merge。只要你把这些步骤看清，之后无论自己写 kernel 还是调库参数，都会更有抓手。
+
+\section{适用边界}
+GPU IVF 路线最适合：大 batch、读多写少、过滤较弱、吞吐优先的 workload。若是单 query、强过滤、频繁更新、或非常依赖不规则控制流的场景，GPU IVF 的优势会变弱。这里最需要克制的是：不要因为“GPU 很强”就默认任何 ANN 都应被搬上 GPU。
+
+\begin{conceptbox}[参数 sweep checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 先固定 batch size，看 coarse 阶段是否已足够饱和；
+  \item 再扫 $n_{\text{probe}}$，观察 recall 与 list-local kernel 时间的变化；
+  \item 若用 PQ，再看 codebook 布局和 LUT 构建时间占比；
+  \item 最后才比较混合精度与最终 rerank 深度。
+\end{itemize}
+\end{conceptbox}
+
+\begin{insightbox}[把 IVF 总时间拆成四段]
+最容易形成系统直觉的方法，是把 GPU IVF 的总时间拆成四段预算：coarse scoring、list gather、list-local scoring、final merge。只要这四段账能算清，你就更容易判断下一步该调参数、改布局，还是换结构。
+\end{insightbox}
+
+\systemslocalrecap
+\keytakeaways{
+GPU 上最成熟的 ANN 路线通常是 coarse-to-fine：IVF-Flat 用规则重排吃吞吐，IVF-PQ 用查表进一步省评分成本。它们成功的关键在于把候选生成和候选重排都写成 GPU 喜欢的规则计算。}
+\researchprompt{真正值得继续推进的问题，是如何让 stronger filtering 与 dynamic candidate routing 也保持 GPU-friendly，而不把整个查询流程重新拖回不规则控制。}

@@ -1,0 +1,25 @@
+schema_version: "0.2"
+project_id: gpu-vector-search
+project_name: "GPU Vector Search and CUDA Acceleration"
+project_type: self_authored
+source_type: self_authored_manuscript
+authorship_status: self_authored_original
+canonical_entrypoints:
+  - source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex
+origin:
+  summary: >
+    Self-authored notes on CUDA mental models, GPU ANN kernels, batching,
+    memory systems, and profiling.
+  provenance_risk: low
+upstream_materials:
+  tracking_state: no_external_upstream
+  items: []
+needs_upstream_tracking: false
+style_representativeness: medium
+reusable_as_knowledge_source: primary
+reusable_as_structure_source: primary
+reusable_as_house_style_source: candidate
+update_frequency_guess: rolling_development
+notes: >
+  Standalone volume split out from the former multi-volume AI-stack family.
+

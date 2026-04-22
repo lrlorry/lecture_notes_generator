@@ -1,0 +1,118 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "analysis": {
+    "style_samples": [
+      {
+        "file": "source_projects/self_authored/ann-index-design/ann_index_design/foundations/01_problem_setting_and_workload_contract.tex",
+        "lines": "6-11",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\section{ANN 到底在近似什么} 给定 query 向量 $q$ 与数据库 $\\mathcal D=\\{x_i\\}_{i=1}^N$，exact nearest neighbor search 直接返回 \\[ \\operatorname*{arg\\,topk}_{x\\in \\mathcal D} s(q..."
+      },
+      {
+        "file": "source_projects/self_authored/ann-index-design/ann_index_design/foundations/02_exact_baselines_and_candidate_pruning.tex",
+        "lines": "6-7",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\section{Exact 不等于天真} 朴素 exact kNN 的计算量看起来是 $O(Nd)$，但这并不意味着 exact 一定不可用。现代 CPU 上，向量化、cache-friendly blocking、预取与批量化常常能把 exact scan 的吞吐做到相当高；在 GPU 上，大 batch 的..."
+      },
+      {
+        "file": "source_projects/self_authored/ann-index-design/ann_index_design/index_families/05_filtered_search_updates_and_special_cases.tex",
+        "lines": "6-7",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\section{为什么过滤会让 ANN 突然变难} 一个 unfiltered query 在标准索引上可能很容易，但只要再加一个 predicate，问题就会变成另一种搜索。原因不只是候选变少，而是搜索结构的有效路径也可能被打断。对 IVF 来说，合法候选可能散落到更多 list 中；对图索引来说，原本通向目..."
+      },
+      {
+        "file": "source_projects/self_authored/ann-index-design/ann_index_design/index_families/03_ivf_pq_and_quantization.tex",
+        "lines": "33-33",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "它的失败边界也同样清楚。若数据分布高度非均匀、过滤条件很强、更新频繁或目标 top-$k$ 极小且需要高精度，量化误差和 list 漏访会更容易放大。特别是在 filtered ANN 中，coarse partition 可能把合法候选切碎到很多小 list 里，使得原本在 unfiltered 场景下很好用的..."
+      },
+      {
+        "file": "source_projects/self_authored/ann-index-design/ann_index_design/evaluation/06_recall_latency_tuning_and_runbooks.tex",
+        "lines": "33-36",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\retrievallocalrecap \\keytakeaways{ ANN 调参最重要的不是记住一串参数，而是先建立完整评测面板，再按结构化顺序扫曲线，并对最坏分组负责。真正稳定的 ANN 系统，一定同时具备 oracle baseline、worst-group 视角和上线 runbook。} \\resea..."
+      },
+      {
+        "file": "source_projects/self_authored/ann-index-design/ann_index_design/foundations/02_exact_baselines_and_candidate_pruning.tex",
+        "lines": "40-43",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\retrievallocalrecap \\keytakeaways{ exact baseline 是 ANN 设计的起点，不是礼貌性附录。你必须先知道 exact ceiling 多高，再谈 ANN gap；也必须分清 deterministic candidate pruning 和真正引入近似的算法边界。..."
+      },
+      {
+        "file": "source_projects/self_authored/ann-index-design/ann_index_design/frontier/07_frontier_questions.tex",
+        "lines": "27-30",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\retrievallocalrecap \\keytakeaways{ ANN 的真正前沿问题，不只是让索引再快一点，而是把 filtered difficulty、query budget heterogeneity、hardware affinity 与生命周期管理系统化。未来强工作往往发生在索引、表示和数据..."
+      }
+    ],
+    "anti_patterns": [
+      {
+        "file": "source_projects/self_authored/ann-index-design/ann_index_design/index_families/05_filtered_search_updates_and_special_cases.tex",
+        "lines": "11-12",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\section{工程上的几种主解法} 处理过滤时，常见路线有三类。第一类是 \\textbf{filter-first}：先用 posting list、bitmap 或 shard routing 缩小候选，再在子集内做 ANN。第二类是 \\textbf{ANN-first}：先跑普通 ANN，再做 post-..."
+      }
+    ]
+  }
+}

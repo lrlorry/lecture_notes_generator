@@ -1,0 +1,118 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "analysis": {
+    "style_samples": [
+      {
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision.tex",
+        "lines": "2-12",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\frontmatter \\volumefrontmatter {Sequential Decision for AI Systems} {序列决策：Bandits、RL 与系统控制} {Sequential Decision for AI Systems: Bandits, RL, and Control} {..."
+      },
+      {
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/04_policy_optimization.tex",
+        "lines": "47-54",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "设检索系统在每个 query 上都要决定“还要不要再扩展一层搜索”。如果动作不是固定的 \\{再搜 10 步, 再搜 20 步, 停止\\}，而是输出一个连续 patience 系数 $a_t\\in[0,1]$，再映射成“把当前预算放大多少”，policy gradient 就变得自然： \\begin{itemize..."
+      },
+      {
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/frontier/08_decision_frontiers.tex",
+        "lines": "58-60",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{examplebox}[三种 retrieval workload 的决策价值并不一样] 对一个 FAQ 检索系统，所有 query 长度、目标文档数和流量模式都相对稳定，$\\mathrm{OHR}$ 往往很小，固定阈值策略就够用；对企业 RAG，query 长短、权限过滤和证据链长度高度异质，$\\..."
+      }
+    ],
+    "anti_patterns": [
+      {
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+        "lines": "43-53",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\begin{theorem}[Bellman 最优算子是压缩映射] 定义 Bellman 最优算子 \\[ (T V)(s)=\\max_a \\E\\big[r(s,a)+\\gamma V(s')\\mid s,a\\big]. \\] 若 $\\gamma \\in [0,1)$，则对任意两个有界值函数 $V,W$，都有 \\..."
+      },
+      {
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/frontier/08_decision_frontiers.tex",
+        "lines": "32-41",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\begin{definition}[Oracle heterogeneity ratio] 设 $\\pi^\\star(q)$ 是按 query 选择的 oracle 策略，$\\pi_{\\mathrm{fix}}^\\star$ 是全局最优固定策略，定义 oracle 异质性比为 \\[ \\mathrm{OHR} =..."
+      },
+      {
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+        "lines": "20-27",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\begin{definition}[Policy, value, and action-value] 策略 $\\pi(a \\mid s)$ 指定在状态 $s$ 下选择动作 $a$ 的规则。对应的状态值函数与动作值函数分别为 \\[ V^\\pi(s)=\\E_\\pi\\Big[\\sum_{t=0}^{\\infty}\\g..."
+      },
+      {
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/04_policy_optimization.tex",
+        "lines": "12-25",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "目标为最大化 \\[ J(\\theta)=\\E_{\\tau\\sim \\pi_\\theta}\\Big[\\sum_{t} \\gamma^t r_t\\Big]. \\] 策略梯度基本形式为 \\[ \\nabla_\\theta J(\\theta) = \\E\\Big[\\sum_t \\nabla_\\theta \\log \\pi_\\..."
+      },
+      {
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/system_decisions/06_offline_control_under_drift.tex",
+        "lines": "32-34",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\begin{examplebox}[一个 retrieval planner 的漂移故事] 某检索系统在节假日前用过去三个月日志训练 planner，学到“高价值 query 倾向走 dense + rerank”。节后知识库结构改变，新文档大量采用模板化标题，dense recall 反而下降，而 lexic..."
+      }
+    ]
+  }
+}

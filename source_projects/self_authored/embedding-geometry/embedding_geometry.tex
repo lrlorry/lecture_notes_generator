@@ -1,0 +1,50 @@
+\documentclass[11pt,openany,oneside,fontset=fandol]{ctexbook}
+\usepackage{../shared-latex/notes-common}
+\setvolumemetadata
+  {Embedding Geometry and Retrieval Limits}
+  {Embedding geometry, searchability, and retrieval failure modes}
+\begin{document}
+\frontmatter
+\volumefrontmatter
+  {Embedding Geometry and Retrieval Limits}
+  {嵌入几何与检索上限}
+  {Embedding Geometry and Retrieval Limits}
+  {聚焦局部几何、失效边界与可检索性}
+\tableofcontents
+\chapter*{导读}
+本卷只讨论\textbf{已经形成的 embedding 几何}怎样在检索里表现为 searchability、hard query、filtered recall cliff 与 reranking 负担。训练目标、采样机制与表示是怎样学出来的，交给《Representation Learning and Embedding Design》；本卷从几何结果出发，专注于失效边界、诊断量与系统后果。
+\chapter*{如何使用本卷}
+\begin{conceptbox}[先学什么]
+如果你是第一次系统读表示几何与检索失败，优先抓三件事：第一，表示误差比索引误差更根本；第二，局部邻域稳定性比“可视化好看”更重要；第三，范数、角度、密度与各向异性是后续各章反复回来的四个主角。若你想先补训练侧来源，再回读《Representation Learning and Embedding Design》。
+\end{conceptbox}
+\begin{insightbox}[建议读法]
+第一轮先读第 1、3、4 章，建立“几何失效模式”的语言；第二轮读第 5、6、7 章，把 filtered search、经验失效与 rerank 负担接上；第三轮再回到第 2 章和第 8 章，整理哪些现象只是经验描述，哪些已经变成可研究的问题。
+\end{insightbox}
+\begin{editorialbox}[本卷编辑标准]
+这卷按同一套 editorial board 收束：\textbf{chief editor} 盯全卷主线，\textbf{pedagogy reviewer} 盯动机与学习顺序，\textbf{example designer} 盯可操作例子，\textbf{systems bridge reviewer} 盯表示几何如何真的传到 ANN、rerank 与 RAG，而不是停在漂亮术语。
+\end{editorialbox}
+\mainmatter
+\part{Representation Priors}
+\include{embedding_geometry/primitives/01_representation_priors}
+\include{embedding_geometry/primitives/02_contrastive_objectives}
+\part{Geometry Failure Modes}
+\include{embedding_geometry/failure_geometry/03_anisotropy_and_hubness}
+\include{embedding_geometry/failure_geometry/04_intrinsic_dimension_and_hard_queries}
+\include{embedding_geometry/failure_geometry/05_filtering_and_metric_mismatch}
+\include{embedding_geometry/failure_geometry/06_failure_atlas}
+\part{System Consequences}
+\include{embedding_geometry/system_extensions/07_multivector_and_reranking}
+\include{embedding_geometry/system_extensions/08_open_questions}
+\part{Casebook and Exercises}
+\include{embedding_geometry/casebook/09_geometry_casebook}
+\include{embedding_geometry/casebook/10_geometry_exercises}
+\part{Appendices, Laboratories, and Examination Material}
+\appendix
+\include{embedding_geometry/appendices/11_measurement_and_diagnostics}
+\include{embedding_geometry/appendices/12_mathematical_toolkit_and_proof_sketches}
+\include{embedding_geometry/appendices/13_benchmark_construction_and_data_curriculum}
+\include{embedding_geometry/appendices/14_design_patterns_antipatterns_and_runbooks}
+\backmatter
+\chapter*{版本与扩写说明}
+本卷现在按“表示先验---几何失效---系统后果”组织，但职责已经和《Representation Learning and Embedding Design》切开：那一卷讲训练如何塑造表示，这一卷讲表示几何如何在检索中失败。继续扩写时，优先补强局部几何、hard query 与系统后果之间的桥接，而不再重复训练侧综述。
+\end{document}

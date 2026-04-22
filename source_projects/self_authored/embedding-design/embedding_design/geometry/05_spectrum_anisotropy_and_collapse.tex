@@ -1,0 +1,61 @@
+\chapter{谱结构、Anisotropy 与 Collapse}
+\chapterabstract{如果上一章讨论的是“点与点”之间的关系，这一章讨论的是整个 embedding 云的方向结构。谱分布、主方向集中、有效秩、collapse 与 whitening 都应被视为表示学习的核心诊断对象，而不是后处理技巧；本章只讲这些结构怎样被训练写进去，以及训练后如何监控与修正。}
+\chapterroadmap{先从协方差谱与有效维度出发，再讲各向异性和 collapse，接着整理 whitening、 centering 与 post-hoc repair，最后明确本章和表示几何卷的边界：这里讲形成机制，不重复展开 hubness 与 ANN failure atlas。}
+\learningchapterfocus
+
+\section{嵌入空间的谱视角}
+设 embedding 分布的协方差为 $\Sigma$，特征值为 $\lambda_1\ge \lambda_2 \ge \cdots \ge \lambda_d$。谱视角的核心问题不是“向量有多少维”，而是“有多少维真的在工作”。如果少数 $\lambda_i$ 吞掉了大部分方差，那么名义维度再高，也只是把信息堆在少数公共方向上。
+
+两个最实用的量是 stable rank 与 participation ratio：
+\[
+\mathrm{srank}(\Sigma)=\frac{\|\Sigma\|_F^2}{\|\Sigma\|_{\mathrm{op}}^2},
+\qquad
+\mathrm{PR}(\Sigma)=\frac{(\sum_i \lambda_i)^2}{\sum_i \lambda_i^2}.
+\]
+它们都在回答同一件事：有效维度究竟有多高。对表示学习来说，这比单纯说“我们用了 768 维向量”更有解释力。
+
+谱诊断之所以重要，是因为很多表征问题一开始就不是局部邻域问题，而是方向结构问题。若公共方向过强，后续 ranking 与 searchability 会一起受影响；但在这一卷里，我们先追问这些公共方向是怎样由训练目标、采样与正则化写进去的。
+
+\section{Anisotropy 与公共方向}
+各向异性的最直观含义是：不同方向不平等。某些主方向吸走了过多能量，很多样本沿这些方向展开，结果是不同 query 的评分越来越由同一小组方向决定。于是不同 query 的 top-$k$ 高度重叠，候选曝光开始集中到少数中心文档或文档族群上。
+
+公共方向常见来源包括：
+\begin{itemize}[leftmargin=2em]
+  \item 高频模板或背景语义；
+  \item 训练中被过度强化的全局主题；
+  \item 内积训练下的 norm-growth 与方向共振；
+  \item teacher 蒸馏把某些大粒度边界写得过硬。
+\end{itemize}
+这也是为什么各向异性和 hubness 常常一起出现，但又不完全等价：前者是方向结构，后者是近邻曝光结果。本章只处理前者以及它的训练来源；hubness 的统计定义、候选曝光集中和 ANN 路径后果留给表示几何卷。
+
+\section{Collapse：全局、局部与条件化}
+课程里最容易犯的错误，是把 collapse 讲成“所有点都一样”这一种极端情况。真正常见的是 partial collapse：全局看似还分散，但某些子任务、属性子集或局部 neighborhood 已经塌掉。还有 conditional collapse：只有在特定 filter、特定 query family、特定模态切片里才暴露。
+
+这类 collapse 特别危险，因为总体 recall 和可视化往往还不错。只有当你分 slice 看 filtered retrieval、long-tail query 或 token-level interaction 时，才会发现模型把大量细粒度差别平均掉了。对多任务表示尤甚：一个任务可能要求类内压缩，另一个任务却要求保留属性边界，两者不协调时就会出现条件化塌缩。
+
+\section{Whitening、Centering 与后处理修复}
+whitening 的基本形式是
+\[
+z'=\Sigma^{-1/2}(z-\mu).
+\]
+它做两件事：去中心化，再按协方差逆平方根缩放，从而减弱主方向支配。centering 更温和，只减去均值；spectral regularization 则在训练时直接惩罚谱过尖。三者都在缓解各向异性，但语义代价不同。
+
+必须明确一点：这些方法都不是免费午餐。若 norm、本身的方向强度或主成分携带真实语义，过强的 whitening 可能会把有用信号也抹平。更成熟的做法通常是：先诊断哪种谱病最严重，再选最小修正。
+
+\begin{examplebox}
+\textbf{什么时候 whitening 会帮你，什么时候会伤你}
+
+若 embedding 主要坏在公共方向过强、hubness 过高，而 norm 没有明确语义，whitening 往往能改善候选多样性和 ANN 搜索稳定性。  
+若系统依赖内积里的 norm 作为置信度或流行度信号，强 whitening 反而会伤害排序校准。  
+所以 whitening 更像几何修正工具，不是默认预处理。
+\end{examplebox}
+
+\section{边界：训练侧诊断与失效几何的分工}
+到这一章为止，我们只回答三件事：哪些训练目标和采样机制会制造公共方向；哪些谱统计适合作为离线监控；什么时候 post-hoc repair 合理。更下游的内容，例如 hubness 的 $N_k$ 分布、候选曝光集中、HNSW 路径扭曲、filtered ANN recall cliff，不在这里重复展开，而交给《Embedding Geometry and Retrieval Limits》。
+
+因此这章最合适的用法不是“把各向异性当成 ANN 现象来背”，而是把它当成训练期和 checkpoint 选择期的预警信号：如果谱已经很尖、effective rank 已经很低、conditional collapse 已经出现在关键 slice 上，那么后面的检索系统大概率是在吃一个更难搜的表示，而不是单纯参数没调好。
+
+\learninglocalrecap
+\keytakeaways{
+谱结构首先是表示学习问题：目标函数、采样分布与正则化会共同决定公共方向有多强、effective rank 有多低、collapse 出现在哪些 slice。collapse 也不只有一种，全局、局部和条件化 collapse 都值得单独测；而这些信号一旦失控，后面的检索系统往往只是在承受上游几何后果。}
+\researchprompt{对任何 embedding 空间，都先把谱和关键 slice 的 collapse 画出来，再问：训练阶段到底把哪些方向写得过强了。}

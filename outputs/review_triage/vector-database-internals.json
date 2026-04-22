@@ -1,0 +1,117 @@
+{
+  "assessment_mode": {
+    "id": "heuristic_preflight",
+    "label": "heuristic triage",
+    "engine": "MockModelClient",
+    "authoritative": false,
+    "limitations": [
+      "This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.",
+      "Buckets and readiness labels should be treated as planning aids, not final publication decisions."
+    ]
+  },
+  "project": {
+    "project_name": "Vector Database Internals and Hybrid Query Processing",
+    "project_type": "self_authored",
+    "editorial_role": {}
+  },
+  "advisory_only": false,
+  "reviewer_context": {
+    "role_set_id": "phase3_self_authored_review",
+    "role_set_description": "Full review board for self-authored manuscripts.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "theorem_referee",
+      "pedagogy_reviewer",
+      "notation_guardian",
+      "example_designer",
+      "systems_bridge_reviewer",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "theorem_referee": {
+        "label": "Theorem Referee",
+        "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+        "severity_default": "very_high"
+      },
+      "pedagogy_reviewer": {
+        "label": "Pedagogy Reviewer",
+        "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "example_designer": {
+        "label": "Example Designer",
+        "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+        "severity_default": "medium"
+      },
+      "systems_bridge_reviewer": {
+        "label": "Systems Bridge Reviewer",
+        "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "triage": {
+    "must_fix": [
+      {
+        "severity": "high",
+        "title": "Formal scaffolding is light relative to the derivation burden",
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals.tex",
+        "line_hint": "derivation sections",
+        "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+        "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+        "reviewer_role_id": "theorem_referee",
+        "why_now": "This is a structural blocker for reliable rewrite or downstream reuse."
+      }
+    ],
+    "should_fix": [],
+    "style_only": [],
+    "rewrite_readiness": "not_ready",
+    "recommended_next_step": "Address the top structural blocker first: Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+    "triage_summary": "Vector Database Internals and Hybrid Query Processing currently sits at `not_ready` with 1 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as general manuscript source while the backlog is burned down."
+  }
+}

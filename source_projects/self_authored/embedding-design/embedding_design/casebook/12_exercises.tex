@@ -1,0 +1,53 @@
+\chapter{习题}
+\chapterabstract{练习部分服务于博士级课程，不追求刷题量，而追求把训练目标、几何诊断与系统后果真正串起来。}
+\chapterroadmap{按概念、推导、实验设计、系统分析与研究提案五类组织习题。}
+\learningchapterfocus
+
+\section{概念题}
+\begin{exercisebox}[Concept drills]
+\begin{itemize}[leftmargin=2em]
+  \item 解释 alignment 好但 filtered retrieval 仍坏的三种可能原因。
+  \item 说明 why exact strong but ANN weak 并不自动等于索引实现差。
+  \item 比较 norm semantics 在 cosine 与 inner-product retrieval 下的不同角色。
+\end{itemize}
+\end{exercisebox}
+
+\section{数学与诊断练习}
+\begin{exercisebox}[Proof and derivation]
+\begin{itemize}[leftmargin=2em]
+  \item 推导 L2-normalized vectors 下欧氏距离与余弦相似度的排序等价。
+  \item 给出一个各向异性增强后 hubness 上升的最小构造例子。
+  \item 说明温度降低为什么会放大 hard negative 的梯度份额。
+\end{itemize}
+\end{exercisebox}
+
+\section{实验设计练习}
+\begin{exercisebox}[Lab design]
+\begin{itemize}[leftmargin=2em]
+  \item 设计一个实验区分 exact ceiling 问题与 ANN gap 问题。
+  \item 设计一个检测 unfiltered easy / filtered hard query family 的 protocol。
+  \item 设计一个 representation monitoring dashboard 并说明每个指标负责捕捉什么风险。
+\end{itemize}
+\end{exercisebox}
+
+\section{系统分析练习}
+\begin{exercisebox}[Systems diagnosis]
+\begin{itemize}[leftmargin=2em]
+  \item 给定一个 retriever 出现“exact 强、ANN 弱”的现象，写出最小 triage 顺序，并说明每一步想排除什么假设。
+  \item 给定一个 `unfiltered easy, filtered hard` 的 query family，说明你会优先测哪些几何量，哪些系统量，以及为什么。
+  \item 比较 single-vector 和 multivector 在 memory、latency、candidate quality 上的代价账本，说明什么情况下后者值得。
+\end{itemize}
+\end{exercisebox}
+
+\section{研究提案题}
+\begin{exercisebox}[Proposal studio]
+\begin{itemize}[leftmargin=2em]
+  \item 提出一个 per-attribute difficulty score，预测哪个 filter 最容易造成 recall cliff，并给出最小实验计划。
+  \item 设计一个 ANN-friendly representation learning 目标，说明它想改善哪一类 searchability failure。
+  \item 设计一个将 margin、LID 或 hubness 转化为 runtime ef 信号的研究问题，并说明何种结果才算真正成立。
+\end{itemize}
+\end{exercisebox}
+
+\learninglocalrecap
+\keytakeaways{
+好练习应该迫使读者同时动用 loss、geometry、diagnostics 和 systems 语言；只会背概念而不能设计 protocol，不算真正学会表示学习。最好的练习最后都会逼着读者把一个 embedding 现象写成可验证的系统问题。}

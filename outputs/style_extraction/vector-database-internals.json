@@ -1,0 +1,118 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "analysis": {
+    "style_samples": [
+      {
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals.tex",
+        "lines": "2-41",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\frontmatter \\volumefrontmatter {Vector Database Internals and Hybrid Query Processing} {向量数据库内核与混合查询处理} {Vector Database Internals and Hybrid Query Processi..."
+      },
+      {
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/foundations/01_system_contract_and_data_model.tex",
+        "lines": "6-7",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\section{Vector DB 不只是一个索引} 一个裸 ANN 库主要回答“如何高效近似 top-$k$”。而 vector database 还必须回答：向量与 metadata 如何共同建模、数据如何更新、查询如何计划、租户如何隔离、结果如何观测与回滚。换句话说，vector DB 负责的是一个长期运..."
+      },
+      {
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/query_processing/03_hybrid_query_planning_and_filtering.tex",
+        "lines": "23-31",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "系统先按 vector-first 跑了一轮 ANN，发现前 200 个候选里只有 2 个满足权限过滤。 此时如果业务要求至少返回 20 个可用候选，planner 可以选择： \\begin{itemize}[leftmargin=2em] \\item 继续扩大向量搜索预算； \\item 切回 filter-fi..."
+      },
+      {
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/frontier/06_frontier_questions.tex",
+        "lines": "27-30",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\systemslocalrecap \\keytakeaways{ 向量数据库真正的前沿问题，多半不是再加一个索引，而是把 planner、lifecycle、multitenancy、recovery 和 observability 做成成熟数据库能力。} \\researchprompt{如果你想让自己的工作更..."
+      },
+      {
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/query_processing/03_hybrid_query_planning_and_filtering.tex",
+        "lines": "51-54",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\systemslocalrecap \\keytakeaways{ 混合查询计划的核心不是选一个固定策略，而是理解合法候选集合与向量索引之间的关系。只用 selectivity 做 planner 特征通常太粗；真正成熟的系统必须支持动态切换和 regret-aware 评测。} \\researchprompt{..."
+      },
+      {
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/foundations/01_system_contract_and_data_model.tex",
+        "lines": "31-34",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\systemslocalrecap \\keytakeaways{ vector DB 管理的不是孤立 embedding，而是“向量 + 标量约束 + 生命周期 + 服务契约”。真正的数据库视角从数据模型和查询 contract 开始，而不是从某个 ANN 索引名字开始。} \\researchprompt{如果..."
+      }
+    ],
+    "anti_patterns": [
+      {
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/serving/05_observability_slos_and_evaluation.tex",
+        "lines": "15-22",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\section{最小观测面板} 一个能真正支撑运维的 vector DB 面板，至少应同时展示三类信息： \\begin{itemize}[leftmargin=2em] \\item 服务面：QPS、p95/p99 latency、timeout、fallback rate； \\item 质量面：unfilter..."
+      },
+      {
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/storage/02_storage_layout_and_index_lifecycle.tex",
+        "lines": "6-7",
+        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+        "excerpt_preview": "\\section{存储布局决定后面的很多事} 向量数据库的存储布局至少涉及三类对象：向量本体、metadata 列以及索引结构。它们可以更偏 row-oriented，也可以更偏 columnar，或采用对象块与日志混合组织。布局不仅影响吞吐，也影响更新与过滤性能。比如 metadata 若以列式存放，predi..."
+      }
+    ]
+  }
+}

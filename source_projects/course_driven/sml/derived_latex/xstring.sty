@@ -1,0 +1,11 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{xstring}[2026/04/17 Minimal local shim for substring tests]
+
+\RequirePackage{expl3}
+
+\ExplSyntaxOn
+\NewDocumentCommand{\IfSubStr}{mmmm}
+ {
+  \tl_if_in:nnTF {#1} {#2} {#3} {#4}
+ }
+\ExplSyntaxOff

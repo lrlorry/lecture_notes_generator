@@ -1,0 +1,25 @@
+schema_version: "0.2"
+project_id: embedding-geometry
+project_name: "Embedding Geometry and Retrieval Limits"
+project_type: self_authored
+source_type: self_authored_manuscript
+authorship_status: self_authored_original
+canonical_entrypoints:
+  - source_projects/self_authored/embedding-geometry/embedding_geometry.tex
+origin:
+  summary: >
+    Self-authored notes on embedding geometry, hard queries, retrieval failure
+    modes, and searchability.
+  provenance_risk: low
+upstream_materials:
+  tracking_state: no_external_upstream
+  items: []
+needs_upstream_tracking: false
+style_representativeness: medium
+reusable_as_knowledge_source: primary
+reusable_as_structure_source: primary
+reusable_as_house_style_source: candidate
+update_frequency_guess: rolling_development
+notes: >
+  Standalone volume split out from the former multi-volume AI-stack family.
+

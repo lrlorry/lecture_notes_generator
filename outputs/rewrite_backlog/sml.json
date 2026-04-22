@@ -49,7 +49,7 @@
           "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex"
         ],
         "source_file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
-        "source_line_hint": "156-167",
+        "source_line_hint": "160-171",
         "source_reviewer_role_id": "pedagogy_reviewer",
         "depends_on": [
           "sync_and_provenance"
@@ -99,10 +99,10 @@
         "title": "Too few passages currently model top-tier explanatory rhythm",
         "objective": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
         "target_files": [
-          "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex"
+          "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex"
         ],
-        "source_file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
-        "source_line_hint": "32-34",
+        "source_file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+        "source_line_hint": "173-178",
         "source_reviewer_role_id": "pedagogy_reviewer",
         "depends_on": [
           "sync_and_provenance"
@@ -116,10 +116,10 @@
         "title": "Transferable style signal is thinner than the manuscript surface suggests",
         "objective": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
         "target_files": [
-          "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex"
+          "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex"
         ],
-        "source_file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
-        "source_line_hint": "32-34",
+        "source_file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+        "source_line_hint": "173-178",
         "source_reviewer_role_id": "chief_editor",
         "depends_on": [
           "sync_and_provenance"
@@ -135,14 +135,8 @@
         "allowed_after": []
       },
       {
-        "file": "source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex",
-        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 863 lines.",
-        "pilot_mode": "after_blockers",
-        "allowed_after": []
-      },
-      {
-        "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
-        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 704 lines.",
+        "file": "source_projects/course_driven/sml/derived_latex/17_expectation_maximization_for_gaussian_mixture_models.tex",
+        "reason": "Shows motivation-first or contrastive framing.",
         "pilot_mode": "after_blockers",
         "allowed_after": []
       }
@@ -152,6 +146,6 @@
       "Use deferred tasks to shape the second wave after the first structural pass is stable.",
       "Choose pilot candidates only after their listed prerequisite workstreams are complete."
     ],
-    "backlog_summary": "Statistical Machine Learning is currently in `advisory_pilot_only` mode. Its primary value remains course_knowledge_source, course_structure_reference. The backlog now contains 2 immediate tasks, 3 deferred tasks, and 3 pilot candidates."
+    "backlog_summary": "Statistical Machine Learning is currently in `advisory_pilot_only` mode. Its primary value remains course_knowledge_source, course_structure_reference. The backlog now contains 2 immediate tasks, 3 deferred tasks, and 2 pilot candidates."
   }
 }

@@ -1,0 +1,48 @@
+\documentclass[11pt,openany,oneside,fontset=fandol]{ctexbook}
+\usepackage{../shared-latex/notes-common}
+\setvolumemetadata
+  {ANN Algorithms and Index Design}
+  {Approximate nearest neighbor algorithms, quantization, graph indexes, filtered search, and tuning}
+\begin{document}
+\frontmatter
+\volumefrontmatter
+  {ANN Algorithms and Index Design}
+  {ANN 算法与索引设计}
+  {ANN Algorithms and Index Design}
+  {从精确基线、量化、图索引到 filtered search 与调参手册}
+\tableofcontents
+\chapter*{导读}
+本卷补的是最应该单独成册的一层：ANN 本体。前面的表示与检索卷解释了 embedding 为什么会好搜或难搜，后面的系统卷解释了数据库与 serving 怎样接住这些索引；而这卷只做一件事，把 ANN 自己的设计空间讲清楚。核心问题不是“背多少索引名字”，而是知道每一种 ANN 结构究竟靠什么减少比较次数，牺牲了什么，又在哪种 workload 下会失灵。
+\chapter*{如何使用本卷}
+如果把这卷当成一门真正的高级课程来学，最重要的 contract 是：任何 ANN 设计都必须回答五件事。第一，真实查询是按什么 metric 排序；第二，索引靠什么组织候选空间；第三，查询时怎样在 recall、latency、memory 之间收费；第四，过滤、更新和多租户会不会改变索引优势；第五，评测时如何把 exact ceiling、ANN gap 和系统实现误差分开。只要这五个问题能稳定回答，你读 IVF、PQ、HNSW、DiskANN、filtered ANN 或 MIPS 变体时，就不会把它们看成互不相干的技巧清单。
+\begin{conceptbox}[先学什么]
+第一轮优先抓三件事：第一，建立 exact baseline，别跳过 brute-force；第二，把量化路线和图路线的核心差异看清；第三，始终把过滤、更新和尾延迟当作一等公民，而不是发布前再补的工程细节。
+\end{conceptbox}
+\begin{insightbox}[建议读法]
+第一轮先读第 1、3、4、6 章，把 workload contract、IVF/PQ、HNSW 和调参 runbook 接起来；第二轮读第 2、5 章，把 exact ceiling、filtered search、update 与特殊 metric 放回同一张图；第三轮读第 7、8、9、10 章，把开放问题、案例、习题和速查表变成自己的工程手册。
+\end{insightbox}
+\begin{editorialbox}[本卷编辑标准]
+这卷按 \textbf{chief editor + pedagogy reviewer + algorithm designer + systems bridge reviewer} 收束：每章都必须回答算法对象、代价来源、失败边界和工程 runbook，避免把 ANN 写成既没有问题定义、也没有 workload 语境的索引百科。
+\end{editorialbox}
+\mainmatter
+\part{问题设定与基线}
+\include{ann_index_design/foundations/01_problem_setting_and_workload_contract}
+\include{ann_index_design/foundations/02_exact_baselines_and_candidate_pruning}
+\part{索引家族}
+\include{ann_index_design/index_families/03_ivf_pq_and_quantization}
+\include{ann_index_design/index_families/04_graph_based_ann}
+\include{ann_index_design/index_families/05_filtered_search_updates_and_special_cases}
+\part{评测与调参}
+\include{ann_index_design/evaluation/06_recall_latency_tuning_and_runbooks}
+\part{前沿问题}
+\include{ann_index_design/frontier/07_frontier_questions}
+\part{案例与习题}
+\include{ann_index_design/casebook/08_casebook}
+\include{ann_index_design/casebook/09_exercises}
+\part{附录}
+\appendix
+\include{ann_index_design/appendices/10_toolkit_and_design_patterns}
+\backmatter
+\chapter*{版本与扩写说明}
+本卷当前已经形成一条完整主线：从 exact baseline、workload contract 与 metric 设定出发，经过量化与图索引两大主家族，再走到 filtered search、更新、调参与开放问题。后续扩写的重点不再是“补齐索引名字”，而是继续增加 worked examples、参数实验模板和跨硬件比较。
+\end{document}

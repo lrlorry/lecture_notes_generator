@@ -1,0 +1,151 @@
+\chapter{向量检索的 CUDA 心智模型}
+\chapterabstract{本章不从语法细节入手，而是先建立 GPU 向量检索的基本心智模型：CPU 和 GPU 的执行哲学为什么不同，线程怎么映射到数据，warp 怎样协作，内存访问为什么比公式本身更决定速度。}
+\chapterroadmap{先讲 CPU 与 GPU 的执行差异，再讲 thread/block/warp 的执行直觉，随后介绍 global、shared、register 三层内存，并把这些概念映回向量检索的距离计算与候选维护，最后总结 GPU 友好与 GPU 不友好的 ANN 操作。}
+\systemschapterfocus
+
+\section{CPU 与 GPU 的执行哲学为什么不同}
+如果你已经会写 ANN 代码，但刚开始接触 CUDA，最容易犯的错误就是把 GPU 当成”核心更多的 CPU”。实际上两者更像是两种完全不同的计算哲学，而这个差别不是量的差别，而是设计目标的差别。
+
+\subsection{两种硬件哲学的根源}
+
+CPU 和 GPU 在设计时瞄准的是完全不同的核心问题。
+
+CPU 的设计目标是\textbf{单线程延迟最小化}。为了让一条指令流尽可能快地执行完，CPU 工程师在芯片上投入了大量面积用于：乱序执行（out-of-order execution）、分支预测（branch prediction）、超标量流水线和多级 cache。一块现代 CPU 芯片上，真正做浮点运算的 ALU 面积其实不多，大部分晶体管都在为”让单条指令序列跑得更快”这个目标服务。这意味着 CPU 对不规则控制流、pointer chasing 和短序列任务都有很好的容忍性——哪怕分支走向很难预测，哪怕每次内存访问的地址都不连续，CPU 也会尽力用乱序执行和预取来掩盖延迟。
+
+GPU 的设计目标则完全相反：\textbf{吞吐量最大化}。GPU 芯片几乎把全部面积都给了大量简单的 ALU，几乎不做分支预测，不做乱序执行，cache 也远比 CPU 小。GPU 的延迟容忍策略不是硬件猜测，而是”用足够多的 warp 来轮换”——当一个 warp 在等待内存时，SM（Streaming Multiprocessor）直接切换到另一个就绪的 warp 执行，用并发掩盖延迟。这意味着 GPU 需要大量同构的、可以并行的工作单元才能把这套机制的效益发挥出来。
+
+\begin{conceptbox}[延迟掩盖的两种策略]
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{CPU 的策略}：乱序执行 + 分支预测 + 多级 cache，让单条指令序列尽量不停下来等；
+  \item \textbf{GPU 的策略}：维持大量 warp，一个 warp 等内存时立刻切到下一个，用并发遮盖延迟；
+  \item \textbf{后果}：GPU 需要足够多的 active warp 才能把延迟真正藏住，工作量太少时吞吐会掉。
+\end{itemize}
+\end{conceptbox}
+
+\subsection{硬件规格差异与实际含义}
+
+把这套设计目标的差异转成具体数字，差距就更直观了。一块典型高端 CPU（如 Intel Xeon 或 AMD EPYC）通常有 32--128 个物理核心，每个核心可以跑 2--4 个超线程，支持 AVX-512 等 SIMD 扩展，但同时执行的独立线程数通常在几百以内。一块现代 GPU（如 NVIDIA H100）则有上万个 CUDA core，理论上可以同时调度数万个线程，全精度浮点峰值算力在 50--80 TFLOPS 量级，内存带宽超过 3 TB/s。
+
+但这些数字背后有一个重要的使用前提：GPU 的这些算力只有在工作被组织成\emph{足够规则、足够批量、足够同构}的形态时才能被实际利用。如果任务本身不规则——比如每个线程做不同的分支、访问不连续的内存、需要频繁同步——GPU 的大量计算单元就会空转或串行，实际吞吐可能远低于峰值。
+
+对向量检索来说，这意味着：
+\begin{itemize}[leftmargin=2em]
+  \item 一次 batch 里有 10000 个 query、每个 query 需要和 1M 条向量打分，这种任务 GPU 天然喜欢；
+  \item 一个 query、实时检索、强过滤条件下的 HNSW 遍历，这种任务 CPU 通常更合适；
+  \item 两者之间存在大量灰色地带，需要根据实际 batch size、index 结构和过滤比例具体判断。
+\end{itemize}
+
+\subsection{SIMD 与 SIMT：两种并行模型的实质差异}
+
+CPU 和 GPU 的并行模型也有本质不同，这一点在 ANN 实现里经常被混淆。
+
+CPU 上的向量化依赖 SIMD（Single Instruction Multiple Data）：一条 AVX-512 指令可以同时对 16 个 float32 做运算，但这 16 个数据必须来自同一个线程，由程序员显式地打包进 SIMD 寄存器。SIMD 是一种\emph{数据级}并行：同一线程、同一指令、多份数据。
+
+GPU 的执行模型是 SIMT（Single Instruction Multiple Threads）：warp 里 32 个线程在同一时钟周期执行同一条指令，每个线程有自己的寄存器和程序计数器。SIMT 是一种\emph{线程级}并行，每个线程逻辑上独立，但硬件上捆绑在一起执行。这带来了两个关键后果：
+
+第一，如果 warp 内的线程走了不同的分支（warp divergence），GPU 必须把两条分支都执行一遍，只是不同时钟周期内激活不同的线程子集。结果是：一个 warp 内有一半线程走 if、一半走 else，两条路都必须执行，实际吞吐减半。
+
+第二，如果 warp 内的线程访问的内存地址是连续的（coalesced access），硬件可以把 32 次访问合并成少量内存事务，显著提升带宽利用率；如果地址分散，每个线程都触发独立事务，带宽浪费严重。
+
+\begin{insightbox}[warp divergence 在 ANN 里最常在哪里发生]
+向量检索里 warp divergence 最常见的来源有两处：一是 top-$k$ selection 阶段的比较与更新，不同线程持有的候选集状态不同，导致分支走向各异；二是 filtered ANN 阶段，不同向量是否满足过滤条件不一致，导致同一 warp 内部分线程需要跳过某些计算。这也是为什么 filtered processing 在 GPU 上比普通扫描难得多。
+\end{insightbox}
+
+\subsection{内存带宽是 GPU 的真正瓶颈}
+
+初学者常以为 GPU 慢是因为计算不够，实际上大多数 GPU ANN kernel 的瓶颈在内存带宽，而不是 FLOPS。原因很直接：向量检索的计算强度（compute intensity，即每字节数据对应的浮点操作数）通常不高。以 128 维 float32 向量的 L2 距离计算为例，加载一个向量需要 $128 \times 4 = 512$ 字节，但只需要 256 次乘加运算（约 256 FLOPs）。计算强度约为 $0.5\ \text{FLOP/byte}$，远低于 GPU 的 roofline 拐点（H100 约为 $67\ \text{FLOP/byte}$）。
+
+这意味着：距离计算 kernel 几乎必然是\emph{内存带宽受限}，而不是计算受限。提高 FLOPS 利用率在这里毫无意义；真正有价值的优化是减少不必要的内存访问、用量化（如 PQ、SQ）降低每次扫描的数据量、或者用 tiling 把反复访问的数据缓存在 shared memory 里。
+
+\begin{conceptbox}[Roofline 分析的向量检索版本]
+\begin{itemize}[leftmargin=2em]
+  \item 暴力 L2 距离计算：compute intensity $\approx 0.5$，必然带宽受限；
+  \item 加了 PQ 查表后：每个 subvector 只需要一次 lookup，compute intensity 可以提高 $8$--$16\times$，更容易触及计算瓶颈；
+  \item \textbf{结论}：ANN kernel 的优化路线首先是减少搬运的数据，其次才是提高计算密度。
+\end{itemize}
+\end{conceptbox}
+
+\subsection{把差异翻译成 ANN 选择}
+
+综合以上四点，当你面对一个具体的 ANN 设计决策时，可以用下面这套问题快速判断 CPU 和 GPU 各自的适配性：
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{工作规则性}：主要时间花在规则扫描（flat scan、PQ lookup）上，还是不规则导航（graph hop、dynamic queue）上？规则扫描更适合 GPU；不规则导航更适合 CPU。
+  \item \textbf{Batch 大小}：单请求延迟优先，还是批量吞吐优先？小 batch、低延迟选 CPU；大 batch、高吞吐选 GPU。
+  \item \textbf{过滤比例}：如果 $>50\%$ 的向量需要按元数据过滤掉，GPU 上的 warp divergence 会很严重，CPU 可能反而更快。
+  \item \textbf{数据搬运量}：能否用 PQ 或 SQ 把每次扫描的数据量压下来？GPU 带宽受限时，量化往往是第一个应该尝试的优化。
+\end{enumerate}
+
+\begin{conceptbox}[把 CPU/GPU 差异先翻译成 ANN 语言]
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{CPU 更擅长}：graph traversal、强过滤、动态队列、小 batch、低延迟控制流；
+  \item \textbf{GPU 更擅长}：flat scan、IVF-Flat、IVF-PQ、大 batch、规则重排；
+  \item \textbf{异构系统最合理}：CPU 先做 routing / filtering，GPU 再做规则的大批量 candidate scoring。
+\end{itemize}
+\end{conceptbox}
+
+这也是为什么学习 GPU ANN 时，先把 CPU 和 GPU 的差别讲清楚特别重要。你后面看到 warp、shared memory、tiling、PQ 查表、graph ANN 困难点时，才会知道这些不是零碎技巧，而是在响应同一个问题：\emph{怎样把检索过程改写成 GPU 喜欢的工作形态。}
+
+\section{线程映射比公式更重要}
+对 GPU 而言，最先要决定的不是“要算什么”，而是“谁来算”。同样是一个 $q$ 与大量向量的距离计算，你可以让一个 thread 负责一个候选，也可以让一个 warp 协作处理一个候选，还可以让一个 block 处理一个 query 的若干 tile。不同映射会直接改变访存模式、寄存器压力和同步开销。
+
+这也是为什么很多 CPU 上看起来自然的循环，在 GPU 上会跑得很差。CPU 习惯的“单个对象做复杂控制”常常会导致 GPU warp 内部分支分化；而 GPU 更喜欢把大量规则、同构的计算铺给许多线程。对向量检索来说，这通常意味着：规则的 distance accumulation 和 top-$k$ selection 更容易跑好；复杂的 pointer chasing 和动态分支更容易吃亏。
+
+\section{Warp 是最自然的协作边界}
+很多人知道 warp 是 32 个线程，却不知道这件事在向量检索里最实际的意义是什么。最实用的理解是：warp 往往就是最小的高效协作单位。只要一个高维距离要被很多线程一起完成，或者一个小型候选集要被快速规约，你几乎都会先问一句：能不能先在 warp 内做完？
+
+这样做通常有三层好处：
+\begin{itemize}[leftmargin=2em]
+  \item warp 内规约和协作的同步成本更低；
+  \item 一个 query 或一个 candidate 的局部状态更容易保持在寄存器附近；
+  \item 映射一旦稳定，访存模式也更容易整齐。
+\end{itemize}
+
+所以当你看 GPU 向量检索 kernel 时，真正该找的不是“有没有很多线程”，而是“这些线程是否被组织成了自然的 warp 级工作单元”。
+
+\section{内存层次决定大半性能}
+CUDA 程序最关键的三层内存是 global、shared 和 register。global memory 容量大但延迟高；shared memory 快得多，但容量有限且只在 block 内共享；register 最快但数量紧。向量检索中最常见的性能决定因素，就是能否把访问组织得足够连续，以便 global memory 读写 coalesced，并把反复使用的小型中间量放进 shared memory 或 register。
+
+以 brute-force 距离计算为例，若查询向量会被很多候选重复使用，把 query tile 缓存在 shared memory 通常是自然选择。相反，若每个线程都从 global memory 零散地取 query 与 database 向量片段，带宽会被很快吃满。GPU 上的“快”很多时候不是因为算得少，而是因为把数据搬得更像硬件喜欢的样子。
+
+\section{Occupancy 不该被神化}
+初学 CUDA 时很容易把 occupancy 当成一个越高越好的分数，但向量检索里这往往会误导人。若为了追高 occupancy 而把 tile 缩得太小、让 query 被反复加载、或者让 shared memory 复用几乎消失，最后反而可能更慢。
+
+更稳的理解是：occupancy 只是说明硬件能同时挂多少工作，而不是这些工作是不是有效。真正要一起看的，还是 memory throughput、stall reasons 和寄存器压力。只要你记住 occupancy 不是唯一答案，很多看似矛盾的 profiling 结果就会变得好解释。
+
+\section{向量检索里的典型并行模式}
+向量检索最常见的 GPU 并行模式有三类。第一类是 \textbf{query-parallel}：不同 query 由不同 block 或 stream 处理，适合 batch workload。第二类是 \textbf{candidate-parallel}：同一 query 的大量候选由许多 thread 并行评分。第三类是 \textbf{dimension-parallel}：多个线程协同完成一个高维距离，再做 reduction。
+
+工程中真正有效的实现往往混合这些模式。例如一个 block 处理一个 query 与一块 candidate tile；warp 内线程协同做 dot product；block 末尾再做 partial top-$k$。设计时要始终追问：当前 workload 是 query 很多还是候选很多？是维度高还是 top-$k$ 大？只要问题稍有变化，最优映射就可能改变。
+
+\begin{conceptbox}[设计 GPU 检索 kernel 前先问 4 句]
+\begin{itemize}[leftmargin=2em]
+  \item 并行性主要来自 query、candidate，还是维度？
+  \item 哪一份数据会被反复重用，值得进 shared memory？
+  \item 哪一步最像规则 scan，哪一步最像不规则控制流？
+  \item 这个映射更容易把瓶颈推向带宽、寄存器，还是同步？
+\end{itemize}
+\end{conceptbox}
+
+\section{什么样的 ANN 更适合 GPU}
+规则访问、批量查表、矩阵乘风格的距离计算天然适合 GPU，所以 flat scan、IVF-Flat、IVF-PQ 常常表现不错。相反，强依赖不规则图遍历、动态队列和大量分支判断的索引，通常更难在 GPU 上发挥。这不是说图 ANN 永远不能上 GPU，而是说你必须更认真地处理工作分配、邻边访问和候选队列维护。
+
+\section{为什么课程项目总是从 baseline 开始}
+老师让你做 CUDA 加速 ANN 时，最好的起手式几乎永远不是直接碰最复杂的索引，而是先把 baseline 跑通。因为只有 baseline 清楚了，你后面才能回答两个最关键的问题：索引究竟减少了什么代价，以及性能到底被哪个阶段限制。
+
+所以从教学上看，baseline 的价值不在于“证明 brute-force 很强”，而在于给后面的 IVF、PQ、graph ANN 和 filtered processing 都提供一个共同坐标系。
+
+\begin{examplebox}
+\textbf{为什么很多 GPU ANN 先从 brute-force 开始}
+
+因为 brute-force 的线程映射最干净：  
+query 与 database tile 可以规则加载；  
+距离计算可以并行规约；  
+top-$k$ 可以用成熟的 reduction / selection 模板。  
+只有把这条最基础的 GPU 路线跑通，你才知道后面复杂索引到底带来了真收益，还是只是带来了更复杂的代码。
+\end{examplebox}
+
+\systemslocalrecap
+\keytakeaways{
+GPU 向量检索首先是一个线程映射与内存布局问题。只要 warp、shared memory、coalesced access 和 reduction 这几件事没想清，后面的 ANN 加速几乎都会变成盲调。规则计算通常更适合 GPU，不规则导航则需要额外的设计。}
+\researchprompt{把“哪种 ANN 结构天然适合 GPU”写成一套系统的结构-硬件映射图，会比单个 kernel 优化更有长期价值。}

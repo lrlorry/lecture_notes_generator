@@ -10,7 +10,7 @@ Project type: self_authored
 - None
 
 ## Local Macros
-- `\arraystretch` - source_projects/self_authored/ai-stack/llm_rag_systems/agentic_control/06_tools_and_agents.tex:40
+- `\arraystretch` - source_projects/self_authored/ai-stack/embedding_design/appendices/13_measurement_and_evaluation_protocols.tex:28
 
 ## Theorem Environments
 - None

@@ -1,0 +1,55 @@
+\chapter{案例册}
+\chapterabstract{本章通过三个案例训练你判断：什么时候 GPU 值得上，什么时候只是把复杂度换了个地方。}
+\chapterroadmap{案例包括离线 embedding 回填、在线语义搜索和强过滤企业检索。重点是判瓶颈，而不是迷信 GPU。}
+\systemschapterfocus
+
+\section{案例一：离线回填}
+每天夜间要对海量 query-doc 对做评分。这里 GPU 常常最划算，因为 batch 大、结构规则、吞吐优先。一个好的 coarse-to-fine GPU ANN 通常会明显优于 CPU 图索引。
+
+这里最值得注意的是，离线回填往往不是只做检索，还会顺带做大量下游聚合或 rerank 特征生成。若这些后续步骤也能留在 GPU 上，端到端收益会更稳；若每一步都要回传 CPU，再把结果写回，PCIe 往返很容易吃掉一大块好处。
+
+\section{案例二：在线低延迟语义搜索}
+若 query 稀疏到达、batch 很小、p99 极严，GPU 未必总占优。此时 host-device copy、排队延迟和显存驻留策略都可能吞掉收益。真正该比较的是端到端，而不是 kernel 时间。
+
+这类场景里，最常见的误判是：看到单个 GPU kernel 比 CPU 快很多，就误以为整条服务链都会更快。实际上只要 query 到达不够密、batch 拼不起来，或者结果还要在 CPU 侧做权限和业务逻辑处理，端到端收益就会被稀释。
+
+\section{案例三：强过滤企业检索}
+过滤很强时，GPU 上最自然的规则扫描优势会减弱。先在 CPU 做 filter-aware routing，再把规则子问题交给 GPU，往往比硬做“全 GPU filtered ANN”更现实。
+
+\section{案例四：多阶段检索服务}
+系统先做 ANN 候选生成，再做 cross-encoder 或业务打分。这里 GPU 不一定只用于第一阶段，也可能更适合后半段精排。真正成熟的判断方式不是“GPU 应该给谁”，而是问：哪一段计算最规则、最批量、最值得驻留在显存里。
+
+\section{案例五：单卡 GPU 做 billion-scale}
+如果数据规模已经大到放不进单卡显存，很多人会下意识地认为“GPU 这条路走不通了”。但真实系统往往不是简单放弃，而是改成异构分工：热门结构、压缩索引或工作集驻留显存，较大的原始数据或补充结构放在 host memory，再用预取和 overlap 尽量把 PCIe 代价藏到 pipeline 后面。
+
+这个案例最值得学的不是某个具体工程技巧，而是一个判断转变：此时 GPU 的价值不再是“所有数据都在显存里所以很快”，而是“GPU 仍负责最规则、最批量、最值得并行化的那一段”。一旦这样理解，你就会自然接受为什么 out-of-core GPU ANN 的核心问题会从 kernel 转成缓存、路由和 staged pipeline。
+
+\begin{examplebox}
+\textbf{一个 billion-scale 误判}
+
+团队看到 GPU brute-force 和 IVF-PQ 的结果很好，于是直接把更大数据集往单卡上塞。  
+结果不是显存爆掉，就是为了节省显存而把代码压得很碎，最后 host-device copy 与 page miss 把收益几乎吃光。  
+真正该问的不是“单卡 GPU 还能不能做”，而是“哪些结构必须常驻显存，哪些访问可以被延迟，哪些请求应在 CPU 侧先被缩小”。
+\end{examplebox}
+
+\begin{conceptbox}[每个案例都先问三句]
+\begin{itemize}[leftmargin=2em]
+  \item 并行性在哪里：query 数量、候选数量还是维度规模？
+  \item 端到端瓶颈在哪里：kernel、copy、排队还是后处理？
+  \item 若 GPU 只负责一部分，最自然的 CPU-GPU 边界在哪？
+\end{itemize}
+\end{conceptbox}
+
+\begin{insightbox}[把老师给的 GPU ANN 论文这样对照着看]
+\begin{itemize}[leftmargin=2em]
+  \item 规则扫描与 PQ：看 GPU 为什么先在规则计算上赢；
+  \item 早期 graph ANN：看图搜索怎样被阶段化；
+  \item GPU-native graph：看结构怎样为了硬件重写；
+  \item single-GPU billion-scale：看系统边界从 kernel 转向 memory hierarchy。
+\end{itemize}
+\end{insightbox}
+
+\systemslocalrecap
+\keytakeaways{
+GPU 不是万能加速器。只有当 workload 的并行性、规则性和数据搬运成本共同支持它时，GPU 才能真正把 ANN 做快。}
+\researchprompt{把同一索引放进三种完全不同的负载模式里比较，是最快形成 GPU 系统直觉的方法。}

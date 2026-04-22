@@ -25,7 +25,7 @@ Keep this course project advisory-only and start with the highest-value follow-u
 ### [high] Teachability lags behind content density
 - Reviewer: pedagogy_reviewer
 - File: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex
-- Line Hint: 156-167
+- Line Hint: 160-171
 - Why now: This should be addressed before broad rollout, but it is not the first hard gate.
 - Recommended fix: Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.
 
@@ -45,15 +45,15 @@ Keep this course project advisory-only and start with the highest-value follow-u
 
 ### [medium] Too few passages currently model top-tier explanatory rhythm
 - Reviewer: pedagogy_reviewer
-- File: source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex
-- Line Hint: 32-34
+- File: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex
+- Line Hint: 173-178
 - Why now: This should be addressed before broad rollout, but it is not the first hard gate.
 - Recommended fix: Promote a few gold-standard explanatory sections and use them as local models during revision.
 
 ## Style Only
 ### [medium] Transferable style signal is thinner than the manuscript surface suggests
 - Reviewer: chief_editor
-- File: source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex
-- Line Hint: 32-34
+- File: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex
+- Line Hint: 173-178
 - Why now: This mainly affects style transfer quality and can follow after structural cleanup.
 - Recommended fix: Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.

@@ -1,0 +1,48 @@
+\chapter{案例册}
+\chapterabstract{这一章不追求再讲新理论，而是把整卷的语言落到一组高价值案例上：dense retrieval encoder、filtered search slice、multivector retriever、instruction retrieval 和 post-hoc repair。}
+\chapterroadmap{按“训练目标---几何统计---检索后果---干预方案”的格式整理案例，帮助读者练会诊断链，而不是只会记概念名。}
+\learningchapterfocus
+
+\section{案例模板}
+每个案例统一回答四个问题：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 训练信号是什么；
+  \item 几何统计量怎么变；
+  \item ANN / rerank / RAG 端出现什么症状；
+  \item 最可信的干预动作是什么。
+\end{enumerate}
+这四步的目的是训练一种固定诊断链，而不是让读者“看完感觉懂了”。真正成熟的表示学习讨论，应该能从训练 contract 一路走到系统症状，而不是在中间断掉。
+
+\section{案例 1：Exact 强，ANN 弱}
+\textbf{训练信号：} dual encoder 主要靠 in-batch negatives 和 teacher distillation 学排序。  
+\textbf{几何变化：} alignment 上升，但谱集中度也上升，hubness 增强，部分 query 的 LID 偏高。  
+\textbf{系统症状：} exact ceiling 很高，但 fixed-budget ANN recall 掉得明显；rerank depth 需要持续加大。  
+\textbf{最可信干预：} 不要先只调索引。先查各向异性、hubness、frontier diversity，再决定是修表示还是扩预算。
+
+\section{案例 2：低选择性过滤导致 recall cliff}
+\textbf{训练信号：} 模型主要学无条件语义匹配，从未显式见过属性冲突负例。  
+\textbf{几何变化：} unfiltered 下局部 margin 尚可，但 filter 后 conditioned-LID 上升、可行子图断裂。  
+\textbf{系统症状：} `unfiltered easy, filtered hard` 成批出现；planner 不同策略轮流失效。  
+\textbf{最可信干预：} 先确认是 attribute scatter 还是 entanglement，再决定是 filter-aware training、oversampling，还是 planner routing。
+
+\section{案例 3：Multivector 检索器降低 rerank 负担}
+\textbf{训练信号：} 使用 token-level late interaction，让模型保留多个局部片段。  
+\textbf{几何变化：} 单向量压缩误差下降，局部证据匹配更强，但索引和打分成本上升。  
+\textbf{系统症状：} 一阶段候选更精细，reranker gain 降低，但 ANN/存储成本显著增加。  
+\textbf{最可信干预：} 不要只看 recall 提升；同时测 memory、latency 与 rerank dependency，看是否真的值得。
+
+\section{案例 4：Whitening 缓解 hubness 但伤害 norm 语义}
+\textbf{训练信号：} 原模型使用 inner-product retrieval，norm 同时携带置信度。  
+\textbf{几何变化：} whitening 后谱更平、hubness 降低，但 norm 被压平。  
+\textbf{系统症状：} candidate diversity 改善，可是某些 head query 的排序校准变差。  
+\textbf{最可信干预：} 把 whitening 当局部修正，不要默认全量启用；先看 norm 到底是不是在表达真实语义。
+
+\section{案例 5：Hard Negative Mining 提升 head、伤害 tail}
+\textbf{训练信号：} 后期大量引入 teacher-mined hard negatives。  
+\textbf{几何变化：} head query 的局部边界更清晰，但 false negative 也被持续推远，tail slice neighborhood stability 下降。  
+\textbf{系统症状：} 平均 recall 上升，但 tail query、filtered slice 或 OOD query 变差。  
+\textbf{最可信干预：} 把 hard negative mining 从单一策略改成 workload-aware curriculum，并单独监控 tail slices。
+
+\learninglocalrecap
+\keytakeaways{
+casebook 的价值不在于讲更多故事，而在于训练一种固定诊断顺序：先看训练 contract，再看几何统计，再看系统症状，最后才开干预方。只要这四步顺序稳定，表示学习就不会再被讲成“模型学得好不好”的空泛判断。}

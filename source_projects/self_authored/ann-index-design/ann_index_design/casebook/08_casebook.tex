@@ -1,0 +1,34 @@
+\chapter{案例册}
+\chapterabstract{本章把 ANN 放回几个真实 workload 里，训练你做结构化判断，而不是条件反射式地“先上 HNSW”或“先上 IVF-PQ”。}
+\chapterroadmap{我们看三个案例：离线推荐打分、企业知识检索和强过滤合规搜索。重点不是猜答案，而是练习 workload contract 和索引选择过程。}
+\retrievalchapterfocus
+
+\section{案例一：离线推荐大批量打分}
+系统每天要对数十亿个 user-item 对打分，允许大 batch，没有强过滤，但显存和吞吐是核心瓶颈。这里最优方向通常不是复杂图索引，而是 GPU-friendly coarse-to-fine 结构，如 IVF-Flat 或 IVF-PQ。原因是大 batch 下规则计算和查表流水比不规则图遍历更能吃满硬件。
+
+这类案例里，真正该问的不是“图索引 recall 会不会更高一点”，而是单位硬件吞吐、显存占用和离线回填窗口能否达标。只要业务本质是批处理评分，规则性通常比极端局部导航更值钱。
+
+\section{案例二：企业知识库在线检索}
+每个 query 都有明显的权限与租户约束，要求几十毫秒内返回，而且 tail latency 很敏感。这里仅凭 unfiltered leaderboard 选索引通常会踩坑。更合理的流程是先看 filter-aware candidate pruning，然后比较 graph 与 partition 路线在 filtered recall 和 p99 上的表现。
+
+如果系统还带 reranker，这里应额外看“合法候选进入 rerank 的深度是否足够”。很多团队以为是 reranker 太弱，实际上是一阶段 ANN 在权限过滤后根本没把足够多的真候选送上来。
+
+\section{案例三：合规搜索与时间窗}
+查询除了语义匹配，还必须限制时间窗、地区或监管标签。这类 workload 往往提示我们：如果过滤结构稳定，先按业务字段做 partition 或 routing，可能比在全局图上硬做 post-filter 更稳。真正关键的是让“合法候选集合”先被正确写进系统结构。
+
+\section{案例四：高频更新的内容流}
+若文档持续写入、旧文档持续过期，系统就不能只盯静态 recall。这里更关键的问题变成：索引多久重建一次、热层如何组织、删除和 freshness 是否会拖垮服务。一个在只读场景下极强的 ANN 索引，到了这种内容流 workload 里未必仍是最优。
+
+\begin{conceptbox}[做案例判断时的最小模板]
+\begin{itemize}[leftmargin=2em]
+  \item 候选宇宙是否会被权限、时间或租户条件显著改变；
+  \item 查询更像在线交互还是离线批处理；
+  \item 生命周期成本是否会反过来压倒首日索引质量；
+  \item 下游 rerank 或业务规则是否需要更深候选。
+\end{itemize}
+\end{conceptbox}
+
+\retrievallocalrecap
+\keytakeaways{
+案例训练的目的不是背答案，而是学会从 workload contract 推索引设计。只要数据规模、过滤模式、生命周期和硬件条件一变，最优索引就可能跟着变。}
+\researchprompt{把同一个语义任务放到三种不同 contract 下重做索引选择，是最好的 ANN 工程训练。}

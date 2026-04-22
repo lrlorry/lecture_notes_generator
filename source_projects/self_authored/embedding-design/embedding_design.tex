@@ -1,0 +1,54 @@
+\documentclass[11pt,openany,oneside,fontset=fandol]{ctexbook}
+\usepackage{../shared-latex/notes-common}
+\setvolumemetadata
+  {Representation Learning and Embedding Design}
+  {Representation learning objectives, embedding geometry, diagnostics, and retrieval interfaces}
+\begin{document}
+\frontmatter
+\volumefrontmatter
+  {Representation Learning and Embedding Design}
+  {表示学习与嵌入设计}
+  {Representation Learning and Embedding Design}
+  {从训练目标、采样机制到几何诊断与检索接口}
+\tableofcontents
+\chapter*{导读}
+本卷专门补上原先分散存在的一层：embedding 是怎样被训练出来的、为什么会长成某种几何、训练目标与采样机制怎样写进谱、范数与局部邻域。它是表示几何卷的上游卷；本卷负责“几何为什么会长成这样”，而关于 hard query、filtered recall cliff、ANN 路径扭曲与 reranking 负担的完整 failure atlas，交给《Embedding Geometry and Retrieval Limits》。
+\chapter*{如何使用本卷}
+如果把这卷当成一门顶级课程来学，真正要掌握的不是“再多记几种 loss 名字”，而是把每个表示学习方法都压回同一套 contract：监督信号从哪里来，哪些对象被拉近或推远，温度与采样如何控制梯度分配，最终 embedding 的角度、范数、谱与邻域会发生什么变化。只要这一套 contract 清楚，你看 contrastive、metric learning、dual encoder、late interaction、multivector 或 instruction embedding 时，都会知道它们只是对同一个表示问题给出不同约束。
+\begin{conceptbox}[先学什么]
+第一轮优先抓三件事：第一，分清训练目标、采样机制与几何后果不是一回事；第二，把 alignment、uniformity、norm、anisotropy 与 LID 放到同一张诊断图里；第三，始终追问表示改动如何传到 dense retrieval、ANN 与 rerank。
+\end{conceptbox}
+\begin{insightbox}[建议读法]
+第一轮先读第 1、2、4、7 章，把任务定义、目标函数、核心几何和检索接口接起来；第二轮读第 3、5、6 章，理解采样机制、谱结构与 hard example 几何；第三轮读第 8、9、10 章，把 filtering、multivector 与表示侧研究议程串起来。若你更关心 failure 诊断与系统症状，再顺着去读表示几何卷。
+\end{insightbox}
+\begin{editorialbox}[本卷编辑标准]
+这卷按 \textbf{chief editor + pedagogy reviewer + example designer + systems bridge reviewer} 收束：每章都必须回答训练信号、几何统计量与系统后果三件事，避免把表示学习写成纯损失函数目录，也避免把 embedding 几何写成脱离训练来源的现象学。
+\end{editorialbox}
+\mainmatter
+\part{表示学习基础}
+\include{embedding_design/foundations/01_problem_formulation_and_desiderata}
+\include{embedding_design/foundations/02_objectives_and_losses}
+\include{embedding_design/foundations/03_sampling_augmentation_and_curriculum}
+\part{嵌入几何与诊断}
+\include{embedding_design/geometry/04_alignment_uniformity_and_norms}
+\include{embedding_design/geometry/05_spectrum_anisotropy_and_collapse}
+\include{embedding_design/geometry/06_local_geometry_and_hard_examples}
+\part{检索与系统接口}
+\include{embedding_design/interfaces/07_dense_retrieval_and_searchability}
+\include{embedding_design/interfaces/08_structure_filtering_and_multivector}
+\include{embedding_design/interfaces/09_calibration_adaptation_and_monitoring}
+\part{前沿问题}
+\include{embedding_design/frontier/10_frontier_questions}
+\part{案例与习题}
+\include{embedding_design/casebook/11_casebook}
+\include{embedding_design/casebook/12_exercises}
+\part{附录}
+\appendix
+\include{embedding_design/appendices/13_measurement_and_evaluation_protocols}
+\include{embedding_design/appendices/14_mathematical_toolkit}
+\include{embedding_design/appendices/15_benchmark_and_data_curriculum}
+\include{embedding_design/appendices/16_oral_exams_and_research_agenda}
+\backmatter
+\chapter*{版本与扩写说明}
+本卷现在已经具备一条完整的教学主线：从表示 contract、训练目标与采样机制出发，经过几何诊断、dense retrieval 与 filtered retrieval 接口，一路走到监控与研究议程。后续扩写的重点不再是“把骨架补齐”，而是继续增加 worked examples、统一 notation layer，并把系统级 failure 讨论稳定留给 representation\_geometry 卷。
+\end{document}

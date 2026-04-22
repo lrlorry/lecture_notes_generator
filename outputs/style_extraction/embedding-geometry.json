@@ -1,0 +1,118 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "analysis": {
+    "style_samples": [
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/02_contrastive_objectives.tex",
+        "lines": "62-64",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{example}[批内更容易，不代表全库更容易] 设训练时每个 batch 都由同一产品域的 query 组成，hard negatives 主要来自措辞相近但答案不同的文档，因此模型很快学会在这一小块分布上把细粒度语义拉开。上线后，query 却要在跨产品、跨版本、跨文档粒度的全库里检索。此时 e..."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/01_representation_priors.tex",
+        "lines": "30-49",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "设查询为 $q$，文档为 $x$，编码器为 $f_\\theta(\\cdot)$，相似度为 \\[ s_\\theta(q,x)=\\langle f_\\theta(q),f_\\theta(x)\\rangle \\quad\\text{或}\\quad -\\|f_\\theta(q)-f_\\theta(x)\\|_2^2. \\] ..."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/05_filtering_and_metric_mismatch.tex",
+        "lines": "14-26",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "设过滤条件对应的可行集合为 \\[ \\mathcal D_f(q)=\\{x\\in \\mathcal D:\\, g(x,q)=1\\}, \\] 则 filtered retrieval 的目标变为 \\[ \\argmax_{x\\in \\mathcal D_f(q)} s_\\theta(q,x). \\] 真正的困难在于：即..."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/05_filtering_and_metric_mismatch.tex",
+        "lines": "30-44",
+        "reason": "Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{definition}[Feasible-neighbor retention] 给定 query $q$、过滤条件 $f$、无条件候选深度 $m$ 以及 filtered oracle top-$k$ 集合 $\\mathcal G_k(q,f)$，定义可行近邻保留率为 \\[ \\mathrm{FNR..."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/01_representation_priors.tex",
+        "lines": "16-26",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{examplebox}[一个三文档玩具例子] 设查询 $q$ 有三个候选文档 $d_1,d_2,d_3$。真实效用满足 \\[ u(q,d_1)=3,\\qquad u(q,d_2)=2,\\qquad u(q,d_3)=0, \\] 因此理想排序是 $d_1 \\succ d_2 \\succ d_3$。若表..."
+      }
+    ],
+    "anti_patterns": [
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/primitives/02_contrastive_objectives.tex",
+        "lines": "14-29",
+        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+        "excerpt_preview": "对一对正样本 $(q,p)$ 与负样本集合 $\\mathcal N(q)$，InfoNCE 常写为 \\[ \\mathcal L_{\\text{NCE}} = - \\log \\frac{\\exp(s(q,p)/\\tau)} {\\exp(s(q,p)/\\tau) + \\sum_{n\\in \\mathcal N(q)}..."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/system_extensions/08_open_questions.tex",
+        "lines": "12-22",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "一个更现实的训练目标可以写成多目标形式： \\[ \\min_\\theta\\; \\mathcal L_{\\text{rank}}(\\theta) + \\lambda_1 \\mathcal L_{\\text{search}}(\\theta) + \\lambda_2 \\mathcal L_{\\text{filter}}(..."
+      },
+      {
+        "file": "source_projects/self_authored/embedding-geometry/embedding_geometry/failure_geometry/03_anisotropy_and_hubness.tex",
+        "lines": "30-39",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\begin{definition}[Candidate concentration ratio] 给定查询集合 $\\mathcal Q$ 与候选深度 $k$，定义 top-$k$ 候选集中最常出现的 $\\alpha$ 比例文档所承担的曝光份额为 \\[ \\mathrm{CCR}_{k,\\alpha} = \\fra..."
+      }
+    ]
+  }
+}

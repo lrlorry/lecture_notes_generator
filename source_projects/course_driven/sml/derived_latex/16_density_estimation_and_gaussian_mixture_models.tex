@@ -1,0 +1,290 @@
+% SOURCE: raw_sources/ppt/w7/Week07 - 2026 week07 - mixture-models.pdf, slides 5-31
+% NOTE: This chapter rewrites the Week 7 density-estimation and GMM arc into prose-first notes while keeping the lecture's hidden-variable setup explicit.
+\section{Density Estimation, Mixture Models, and Gaussian Mixture Models}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}
+
+前面几周我们主要在做两类事：要么预测 $y$，要么给高维数据找低维表示。Week 7 则把问题又往前推了一步：
+\[
+\text{不只是预测某个标签，}
+\quad
+\text{而是直接估计观测数据本身来自什么分布。}
+\]
+
+这就是 \emph{density estimation}。它把课程主线从 supervised prediction 与 latent representation，进一步推进到 \emph{generative modelling} 与 \emph{hidden-variable modelling}。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}
+
+\begin{itemize}
+    \item Density estimation 的目标是估计 $p(x)$，也就是数据本身的分布，而不是条件分布 $p(y\mid x)$。
+    \item 单个 Gaussian 往往只能表达一个“椭圆状单峰团块”；当数据是多团、多峰或明显异质时，它会过于僵硬。
+    \item Mixture model 用若干简单分布的凸组合来表达更复杂的分布：
+    \[
+    p(x)=\sum_{k=1}^{K}\pi_k p_k(x),
+    \qquad
+    \pi_k\ge 0,\quad \sum_{k=1}^{K}\pi_k=1.
+    \]
+    \item 当各个 base distribution 都取 Gaussian 时，就得到 Gaussian mixture model:
+    \[
+    p_\theta(x)=\sum_{k=1}^{K}\pi_k \mathcal{N}(x;\mu_k,\Sigma_k).
+    \]
+    \item GMM 的困难不在“写不出模型”，而在“最大似然目标是 log-sum 结构，参数不能像单一 Gaussian 那样一次性闭式解出”。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}
+
+如果数据真的来自单一 Gaussian，那么估计一个均值与协方差就够了；但现实里数据常常由多个机制混合而成。于是新的核心矛盾变成：
+\[
+\text{我想用少量简单组件构造一个更灵活的分布，}
+\quad
+\text{但我并不知道每个样本到底属于哪个组件。}
+\]
+
+Mixture model 给出表达能力，hidden assignment 带来学习困难。这正是下一章 EM 要解决的问题。
+\end{essencebox}
+
+\subsection{为什么 Week 7 会转向 density estimation}
+
+Week 7 开头先把目标说得很直接：我们现在想估计
+\[
+p(x),
+\]
+也就是“这些数据究竟像是从什么分布中采出来的”。这和前面监督学习里的
+\[
+p(y\mid x)
+\]
+完全不是同一个问题。
+
+这类建模有几类很自然的用途：
+
+\begin{itemize}
+    \item \textbf{generation:} 如果 $p(x)$ 学得好，就可以采样生成新的数据；
+    \item \textbf{structure discovery:} 可以看数据是否自然形成若干 cluster 或 mode；
+    \item \textbf{evaluation / anomaly detection:} 低概率样本可能意味着异常、离群或者不符合训练分布。
+\end{itemize}
+
+课件里还特意提到 language model 的例子，本质上也是在高维离散对象上建模分布，只不过对象从连续向量 $x$ 变成了 token sequence。
+
+% SOURCE: raw_sources/ppt/w7/Week07 - 2026 week07 - mixture-models.pdf, slide 9
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figs/week07/slide_9.jpg}
+    \caption{Density estimation 的最小动机：如果数据显然由多个团块组成，那么用单一 Gaussian 去拟合整个分布往往会过于粗糙，而 mixture model 能更自然地表达多峰结构。}
+    \label{fig:sml-week7-density-estimation}
+\end{figure}
+
+\subsection{Mixture model 的最小定义}
+
+Mixture model 的核心想法非常朴素：不用一个复杂到难以控制的分布去直接拟合所有数据，而是把整体分布写成若干个简单分布的加权和：
+\[
+p(x)=\sum_{k=1}^{K}\pi_k p_k(x).
+\]
+
+这里：
+
+\begin{itemize}
+    \item $p_k(x)$ 是第 $k$ 个 component，也就是基础分布；
+    \item $\pi_k$ 是 mixture weight，也叫 mixing coefficient；
+    \item $\pi_k$ 满足 $\pi_k\ge 0$ 且 $\sum_k \pi_k=1$，因此整体仍是合法概率分布。
+\end{itemize}
+
+这套结构的统计含义非常自然：先按概率 $\pi_k$ 选一个 component，再从该 component 的分布里生成样本。于是整体分布就不再局限于单峰、单形状，而能表达多模态或异质来源的数据。
+
+\paragraph{一个最该记住的直觉}
+Mixture model 不是“把几个分布并排摆着看”，而是一个真正的生成过程：
+\begin{center}
+先随机选 component，再按 component 生成样本。
+\end{center}
+也正因为 component 是隐含选择，学习时才会出现“每个样本到底由谁解释”这个核心难点。
+
+\subsection{为什么单一 Gaussian 不够，而 mixture 往往够用}
+
+单一 Gaussian 很好，因为它解析、稳定、参数少；但它的形状也很受限。无论维度多高，单一 Gaussian 本质上都在表达一个中心、一个协方差、一个连续椭球状的概率衰减结构。
+
+如果数据来自多个 cluster，单一 Gaussian 往往会出现三个问题：
+
+\begin{itemize}
+    \item 为了覆盖多个团块，它会把协方差拉得很大；
+    \item 这样一来，中间本来不该有很多概率质量的区域，也会被错误抬高；
+    \item 结果就是：既没有准确表达每个 cluster 的局部结构，也没有正确表达整个分布的多峰形状。
+\end{itemize}
+
+Mixture model 的价值就在于：它允许“局部简单，整体复杂”。每个 component 可以仍然是 tractable 的基本分布，但整体表达力大幅增强。
+
+\subsection{Gaussian Mixture Model: 用多个 Gaussian 估计 \texorpdfstring{$p(x)$}{p(x)}}
+
+当各个 base distribution 都选 Gaussian 时，我们得到 Gaussian mixture model:
+\[
+p_\theta(x)=\sum_{k=1}^{K}\pi_k \mathcal{N}(x;\mu_k,\Sigma_k).
+\]
+
+参数集合写成
+\[
+\theta=\{\pi_k,\mu_k,\Sigma_k\}_{k=1}^{K}.
+\]
+
+这三类参数分别负责三件事：
+
+\begin{itemize}
+    \item $\mu_k$ 决定第 $k$ 个 component 的中心位置；
+    \item $\Sigma_k$ 决定该 component 的形状、方向与尺度；
+    \item $\pi_k$ 决定该 component 在总体分布中占多大比重。
+\end{itemize}
+
+所以 GMM 可以理解成“用若干局部 Gaussian patch 来拼接更复杂的全局密度”。
+
+% SOURCE: raw_sources/ppt/w7/Week07 - 2026 week07 - mixture-models.pdf, slide 23
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week07/slide_23.jpg}
+    \caption{Gaussian mixture model 的标准写法：整体密度是若干 Gaussian component 的加权和，参数由 mixing coefficients、means 与 covariances 共同构成。}
+    \label{fig:sml-week7-gmm-definition}
+\end{figure}
+
+\subsection{从 hidden assignment 的角度重写 GMM}
+
+GMM 还有一个更深的写法：引入一个离散潜变量 $z$ 表示“这个样本是由哪个 component 生成的”。若
+\[
+p(z=k)=\pi_k,
+\qquad
+p(x\mid z=k,\theta)=\mathcal{N}(x;\mu_k,\Sigma_k),
+\]
+那么把 $z$ 边缘化掉就得到
+\[
+p(x\mid \theta)=\sum_{k=1}^{K}p(z=k)\,p(x\mid z=k,\theta)
+=
+\sum_{k=1}^{K}\pi_k \mathcal{N}(x;\mu_k,\Sigma_k).
+\]
+
+这条等式非常重要，因为它把 mixture model 解释成了 \textbf{latent variable model}：
+
+\begin{center}
+观测 $x$ 的复杂分布，来自一个看不见的离散 component assignment。
+\end{center}
+
+\begin{derivebox}
+\textbf{必须会推 / 会解释}
+
+如果用 one-hot 变量 $z_{nk}\in\{0,1\}$ 表示第 $n$ 个样本是否来自第 $k$ 个 component，且满足 $\sum_k z_{nk}=1$，则
+\[
+p(z_n)=\prod_{k=1}^{K}\pi_k^{z_{nk}},
+\qquad
+p(x_n\mid z_n,\theta)=\prod_{k=1}^{K}\mathcal{N}(x_n;\mu_k,\Sigma_k)^{z_{nk}}.
+\]
+
+把所有可能 assignment 加总，就能恢复边缘密度：
+\[
+p(x_n\mid\theta)
+=
+\sum_{z_n} p(z_n)\,p(x_n\mid z_n,\theta)
+=
+\sum_{k=1}^{K}\pi_k\mathcal{N}(x_n;\mu_k,\Sigma_k).
+\]
+
+真正要会说清楚的是：\textbf{mixture} 与 \textbf{hidden-variable marginalisation} 是同一件事的两种写法。
+\end{derivebox}
+
+\subsection{为什么 GMM 的最大似然学习会卡住}
+
+如果训练数据是 iid 的 $\{x_n\}_{n=1}^{N}$，则 likelihood 为
+\[
+p(X\mid\theta)
+=
+\prod_{n=1}^{N}p(x_n\mid\theta)
+=
+\prod_{n=1}^{N}\sum_{k=1}^{K}\pi_k\mathcal{N}(x_n;\mu_k,\Sigma_k).
+\]
+
+取对数得到
+\[
+L(\theta)
+=
+\log p(X\mid\theta)
+=
+\sum_{n=1}^{N}\log\sum_{k=1}^{K}\pi_k\mathcal{N}(x_n;\mu_k,\Sigma_k).
+\]
+
+难点就在这里：\textbf{log 在 sum 外面。}
+
+如果我们知道每个样本属于哪个 component，那么目标会按 component 分开，参数就能像普通 Gaussian MLE 那样做统计汇总；但现在 assignment 是隐藏的，所以每个样本同时影响所有 component，且影响方式又被 log-sum 耦合在一起。
+
+\paragraph{为什么这不是一个小麻烦}
+这意味着：
+\begin{itemize}
+    \item 不能像单一 Gaussian 那样直接求一个全局闭式解；
+    \item 对 $\mu_k,\Sigma_k,\pi_k$ 的驻点条件彼此耦合；
+    \item 即使把梯度写出来，依然需要一种结构化迭代方法来处理 hidden assignment。
+\end{itemize}
+
+这也解释了为什么 Week 7 的主线会自然走向 EM：问题不在建模本身，而在 latent variable 让优化变得困难。
+
+\paragraph{一个最短的对照记忆}
+\begin{itemize}
+    \item \textbf{单一 Gaussian MLE:} 样本均值、样本协方差直接闭式；
+    \item \textbf{GMM MLE:} 每个样本到底由哪个 Gaussian 解释未知，因此不能直接闭式。
+\end{itemize}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}
+
+\[
+p(x)=\sum_{k=1}^{K}\pi_k p_k(x),
+\qquad
+\pi_k\ge 0,\quad \sum_{k=1}^{K}\pi_k=1.
+\]
+
+\[
+p_\theta(x)=\sum_{k=1}^{K}\pi_k \mathcal{N}(x;\mu_k,\Sigma_k).
+\]
+
+\[
+p(z=k)=\pi_k,
+\qquad
+p(x\mid z=k,\theta)=\mathcal{N}(x;\mu_k,\Sigma_k).
+\]
+
+\[
+p(X\mid\theta)=\prod_{n=1}^{N}\sum_{k=1}^{K}\pi_k\mathcal{N}(x_n;\mu_k,\Sigma_k).
+\]
+
+\[
+L(\theta)=\sum_{n=1}^{N}\log\sum_{k=1}^{K}\pi_k\mathcal{N}(x_n;\mu_k,\Sigma_k).
+\]
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}
+
+\begin{itemize}
+    \item 解释 density estimation 与 supervised prediction 的区别：前者学习 $p(x)$，后者更多学习 $p(y\mid x)$。
+    \item 解释 mixture model 为什么能表达多峰分布，以及 $\pi_k$ 的概率约束为什么必需。
+    \item 说明 GMM 如何通过离散 hidden variable $z$ 重写成 latent variable model。
+    \item 解释为什么 GMM 的 log-likelihood 比单一 Gaussian 难：关键不是 Gaussian 本身，而是 \(\log\sum_k\) 的耦合结构。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点 / 坑点}
+
+\begin{itemize}
+    \item Mixture component 不是天然等于“真实类别标签”。它首先是一个解释观测分布的统计组件。
+    \item $\pi_k$ 是生成之前的 component prior weight，不是“看到样本之后它属于第 $k$ 类的概率”；后者要到下一章用 responsibility 才能得到。
+    \item GMM 的表达能力来自多个 Gaussian 的组合，不意味着“component 越多越一定更好”；过多 component 会增加局部最优、过拟合与解释混乱的风险。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么问}
+
+\begin{itemize}
+    \item 写出 mixture model 与 GMM 的定义，并说明 mixing coefficients 需要满足什么条件。
+    \item 解释为什么单一 Gaussian 难以拟合明显多峰的数据，而 GMM 可以。
+    \item 用 hidden variable 的语言重写 GMM，并解释“边缘化 latent assignment”这一步在做什么。
+    \item 说明为什么 GMM 的 MLE 不能像单一 Gaussian 那样一次性写成闭式解，以及这为什么会自然引出 EM。
+\end{itemize}
+\end{exambox}

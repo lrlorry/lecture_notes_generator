@@ -28,7 +28,7 @@ Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only
 - Workstream: pedagogy_pass
 - Objective: Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.
 - Target files: source_projects/course_driven/dl/derived_latex/00a_compact_review.tex
-- Source finding: source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:17-24 [pedagogy_reviewer]
+- Source finding: source_projects/course_driven/dl/derived_latex/00a_compact_review.tex:12-19 [pedagogy_reviewer]
 - Depends on: sync_and_provenance
 - Success signal: dense sections now include motivation, recap, and why-this-matters transitions.
 

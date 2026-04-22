@@ -1,0 +1,89 @@
+\chapter{目标函数与损失设计}
+\chapterabstract{本章系统整理表示学习的目标函数族谱，重点不是罗列方法，而是用统一语言解释每类目标到底在优化什么几何。课程层面至少要打通 supervised embedding、metric learning、contrastive learning、softmax-based retrieval training、distillation 与 generative auxiliary objectives。}
+\chapterroadmap{先从 pairwise 和 triplet 目标入手，再到 contrastive / InfoNCE / softmax retrieval losses，随后讨论蒸馏与多任务目标，最后总结这些目标在几何上分别擅长什么、牺牲什么。}
+\learningchapterfocus
+
+\section{Pairwise 与 Triplet 形式}
+表示学习最基础的目标，是把“应该近”与“应该远”形式化。设样本表示为 $z=f_\theta(x)$，给定正对 $(x_i,x_j)$ 和负对 $(x_i,x_k)$，pairwise 或 triplet family 的损失可以写成
+\[
+\mathcal L_{\text{pair}}
+= y_{ij}\, d(z_i,z_j)^2 + (1-y_{ij}) \max(0, m-d(z_i,z_j))^2,
+\]
+\[
+\mathcal L_{\text{triplet}}
+= \max\{0, d(z_a,z_p)-d(z_a,z_n)+m\}.
+\]
+这里 $m$ 是 margin，负责把“负样本应至少远多少”变成可优化约束。最值得强调的是：triplet loss 真正学到的不是绝对距离，而是局部排序边界。它告诉模型，anchor 到 positive 的距离应比到 negative 的距离小一个 margin。
+
+这类目标最大的教学价值，是把表示学习写回最朴素的几何操作：拉近、推远、保间隔。它们并不落后，只是暴露了两个核心问题。第一，margin 如何选；第二，negative 从哪里来。margin 太小，模型只学到粗分离；margin 太大，则梯度几乎永远不为零，训练不稳定。negative 若太容易，模型很快饱和；若太难又掺杂噪声，模型会把潜在正例也推开。
+
+\begin{examplebox}
+\textbf{为什么 triplet 目标最容易看出 hard negative 的价值}
+
+设 query 是“2024 年公司报销上限”，positive 是真正的 2024 财务政策文档，negative A 是“食堂菜单”，negative B 是“2023 年公司报销上限”。  
+对 negative A，triplet loss 几乎立刻变成零，因为它和 query 已经很远；模型学不到新边界。  
+对 negative B，triplet loss 持续非零，因为它主题极近、年份却错。真正有价值的表示更新恰恰来自这种“语义近但答案错”的对手。
+\end{examplebox}
+
+\section{Contrastive 目标与 InfoNCE}
+contrastive loss 的关键提升，不是把 pairwise/triplet 换个写法，而是把一整个 batch 变成竞争结构。对 query $q$、正样本 $p$ 和负样本集合 $\mathcal N(q)$，InfoNCE 常写为
+\[
+\mathcal L_{\text{NCE}}
+= -\log \frac{\exp(s(q,p)/\tau)}
+{\exp(s(q,p)/\tau)+\sum_{n\in \mathcal N(q)} \exp(s(q,n)/\tau)}.
+\]
+这个式子最重要的含义是：正样本不再只是“比单个负样本更近”，而是要在一组竞争对手中赢下来。于是 batch 结构、温度、负样本来源都会显著改变训练几何。
+
+温度 $\tau$ 决定 softmax 的陡峭程度。$\tau$ 较小时，少数最难负样本拿走主要梯度；$\tau$ 较大时，更多普通负样本也会持续提供排斥力。对表示学习来说，这相当于在调 alignment 与 uniformity 的平衡。低温度更像在打磨局部判别边界，高温度更像在塑造全局分布。
+
+dual encoder 与 symmetric contrastive training 的差别也值得明说。非对称双塔通常只要求 query 选中对应 doc；对称训练则让两边都把对方当作检索对象。这会改变 embedding 空间的几何重心：前者更偏 query-to-doc 排序，后者更偏共享空间的一致性。课程里一定要提醒学生，这两种目标在部署场景上不是完全可互换的。
+
+\section{Softmax 检索目标}
+很多检索模型表面上写的是 sampled softmax、N-way classification 或 listwise ranking，本质上仍在学习“query 在候选集中如何排序”。设候选集合为 $\mathcal C(q)$，则一般形式可写成
+\[
+\mathcal L_{\text{softmax}}
+= -\log \frac{\exp(s(q,d^+)/\tau)}
+{\sum_{d\in \mathcal C(q)} \exp(s(q,d)/\tau)}.
+\]
+只要候选集的构造反映了真实部署中的竞争关系，这类目标就和 contrastive 目标是同一条谱系。
+
+真正影响成败的，是 $\mathcal C(q)$ 如何形成。in-batch negatives 的好处是廉价，但它默认 batch 中其他文档都适合作为负例；sampled softmax 允许更大候选池，但质量取决于采样分布；multiple positives 则提醒我们，一个 query 往往不止一个正确答案。若训练仍强行把其他正确文档视为负例，模型会学出人工撕裂的空间。
+
+对大规模 retrieval 来说，softmax-based objectives 的系统含义很强：训练时的候选集越像部署时的候选宇宙，学出来的 embedding 越不容易在上线后出现 candidate universe gap。相反，如果训练候选过于干净，模型上线后往往会在 head query 看起来很好，但在 tail query、filtered query 或版本漂移时暴露脆弱性。
+
+\section{蒸馏、多任务与辅助损失}
+蒸馏不该被写成“把大模型压缩一下”的工程附录。对表示学习来说，teacher 提供的是 richer supervision：它不只告诉 student 哪个答案对，还告诉它候选之间相对谁更像、谁更危险、谁虽然错但很接近。若 teacher 给出分布 $p_T(d\mid q)$，student 给出 $p_S(d\mid q)$，常见蒸馏目标是
+\[
+\mathcal L_{\text{KD}} = \KL(p_T(\cdot\mid q)\,\|\, p_S(\cdot\mid q)).
+\]
+这相当于把 pairwise 或 listwise 排序结构投影回单向量空间。
+
+多任务目标则进一步改变 embedding 的职责边界。一个表示可能既要服务检索，又要服务分类、过滤、推荐甚至生成检索提示。此时多任务不是“顺手多加几个头”，而是在重新分配空间容量：哪些维度更偏语义，哪些更偏属性，哪些承担置信度或难度信号。
+
+辅助目标也应当被严肃对待。语言建模、重构、实体预测、时间戳预测、domain adversarial regularization 等附加目标，常常会改变表示的 norm、谱与局部结构。很多看起来像“训练技巧”的东西，实际上是在悄悄改变 embedding space 的 inductive bias。
+
+\section{把目标函数族看成几何偏置}
+把这些目标统一起来看，最好的方式不是按论文流派分类，而是按几何偏置分类：
+\begin{itemize}[leftmargin=2em]
+  \item pairwise/triplet 更直接地塑造局部 margin；
+  \item contrastive/InfoNCE 更强地引入全局竞争结构；
+  \item softmax retrieval 更接近部署候选排序；
+  \item distillation 更擅长转移 teacher 的细粒度排序与校准；
+  \item 多任务/辅助目标 更容易引入范数语义和结构化方向。
+\end{itemize}
+
+这也是为什么“哪个 loss 最好”往往是错问题。真正该问的是：你的任务到底更缺局部边界、全局均匀性、属性保真、分数校准，还是系统可搜索性。不同 loss family 优化的是不同部分的几何 contract。
+
+\begin{conceptbox}[工程 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 记录 loss family、温度、margin、candidate construction，而不是只写“用了 contrastive training”。
+  \item 在同一模型上分别测 exact ceiling、ANN gap 与 rerank gain，避免把训练收益误判成索引收益。
+  \item 对多正例 query 单独评测，检查训练是否错误地把其他真答案当负例。
+  \item 若引入 distillation，同时看 score calibration 是否提升，而不是只看 recall。
+\end{itemize}
+\end{conceptbox}
+
+\learninglocalrecap
+\keytakeaways{
+损失函数不是孤立配方，而是 embedding 空间的几何偏置来源。你真正要问的不是用了哪种 loss，而是这种 loss 让哪些方向被强化、哪些邻域被拉开、哪些错误会被转移到 ANN 与 rerank。contrastive、softmax、triplet、distillation 的差别，最终都要落回谁在竞争、谁被当负例、谁在传递边界信息。}
+\researchprompt{对每一种 retrieval loss，都问一句：它主要在优化 global ranking、local neighborhood，还是 score calibration；这三者很少能同时被最好地满足。}

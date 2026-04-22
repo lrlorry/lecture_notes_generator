@@ -1,0 +1,118 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "analysis": {
+    "style_samples": [
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems.tex",
+        "lines": "2-12",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\frontmatter \\volumefrontmatter {LLM Systems and RAG Engineering} {LLM 系统与 RAG 工程} {LLM Systems and RAG Engineering} {聚焦推理成本、KV cache、检索接口与 agent control} \\t..."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+        "lines": "62-64",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{example}[同一个 top-$k$ 为什么会同时过度和不足] 设客服知识库里存在两类 query。第一类是“退款政策第 7 条是什么”这类 easy factual query，正确证据往往集中在极少数 anchor-heavy 文档里；第二类是“这个故障是否可能由索引刷新、权限过滤和缓存过期..."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/inference_stack/03_quantization_and_serving.tex",
+        "lines": "42-48",
+        "reason": "Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{definition}[Length heterogeneity penalty] 设同一批次中请求长度分布为 $\\{L_i\\}_{i=1}^n$，理想分桶调度下的总处理时间为 $T_{\\mathrm{bucket}}$，混合调度的总处理时间为 $T_{\\mathrm{mixed}}$，定义长度异质..."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/05_chunking_context_and_quality.tex",
+        "lines": "28-35",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{examplebox}[固定 token 预算下的两个 packing 策略] 设系统最多只能给 generator 1200 token 证据预算。现在有两种 packing 方式： \\begin{itemize}[leftmargin=2em] \\item \\textbf{策略 A}：塞进 6 ..."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/inference_stack/01_transformer_inference.tex",
+        "lines": "64-66",
+        "reason": "Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+        "excerpt_preview": "\\begin{definition}[TTFT-dominated regime] 若用户体验和系统 SLA 主要由 time-to-first-token 决定，而后续输出长度相对较短，我们称该工作负载处于 \\emph{TTFT-dominated regime}。在这类场景里，prefill 与 packin..."
+      }
+    ],
+    "anti_patterns": [
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/05_chunking_context_and_quality.tex",
+        "lines": "67-74",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\begin{insightbox}[chunking 决定“检索对象”，packing 决定“推理对象”] 这两个步骤常被并在一起讨论，但它们分别控制不同层面： \\begin{itemize}[leftmargin=2em] \\item \\textbf{chunking} 决定索引里到底存的是什么单位，因此直接..."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/inference_stack/02_attention_and_kv_cache.tex",
+        "lines": "64-71",
+        "reason": "Readable content, but the fragment is not distinctive enough to become a house-style sample.",
+        "excerpt_preview": "\\begin{mathbox}[别把“放得下”和“读得动”混成一回事] KV cache 管理里至少有两种完全不同的失败： \\begin{itemize}[leftmargin=2em] \\item \\textbf{容量失败}：显存根本装不下所需 cache，请求被拒、被截断，或被迫频繁换页。 \\item \\te..."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+        "lines": "71-78",
+        "reason": "Potentially good prose, but not distinctive enough for strict house-style curation.",
+        "excerpt_preview": "\\begin{insightbox}[把控制平面写成 bandit/MDP 会更清楚] 若你已经接受“不同 query 该走不同路径”，那控制平面就不该再被写成一堆 if-else。更自然的视角是： \\begin{itemize}[leftmargin=2em] \\item \\textbf{bandit 版本}：..."
+      }
+    ]
+  }
+}

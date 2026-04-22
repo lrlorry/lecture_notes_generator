@@ -1,0 +1,36 @@
+\chapter{口试与研究议程}
+\chapterabstract{附录 D 为课程答辩、博士资格考和研究计划书提供统一骨架，使本卷可以直接转化为 seminar、comps 和 dissertation prospectus 的训练材料。}
+\chapterroadmap{先给 oral exam 主问题，再给 reading list 组织法，最后给可扩成研究 program 的题目簇。}
+\learningchapterfocus
+
+\section{口试题目}
+建议固定几类问题：loss family comparison、embedding geometry diagnosis、exact vs ANN gap attribution、filtered hard query explanation、representation monitoring under drift。  
+口试题最值得坚持的一点是：不要只考概念定义，而要要求学生给出 attribution 顺序和最小实验计划。
+
+\section{阅读与 seminar 主题簇}
+阅读建议可按训练目标、几何诊断、dense retrieval、filtered ANN、multivector retrieval、monitoring and control 六条线组织。  
+这六条线的价值在于它们天然能长成 seminar 序列：先讲怎么学，再讲空间长成什么样，再讲系统如何消费，最后讲如何持续运营。
+
+\section{Program 级论文方向}
+适合长成 thesis 的方向包括：
+\begin{itemize}[leftmargin=2em]
+  \item ANN-friendly representation learning；
+  \item filter-conditioned geometry and control；
+  \item multivector efficiency and searchability；
+  \item representation monitoring and post-hoc repair；
+  \item retrieval-oriented personalization and dynamic embeddings。
+\end{itemize}
+
+\section{好的 thesis program 应该形成一条问题链}
+真正强的 thesis 不应是几篇互不相干的方法拼盘，而应形成清晰问题链。以 `filtered ANN` 为例，一个自然的 program 可以是：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 定义并测量 `unfiltered easy / filtered hard` query family；
+  \item 提出 attribute-semantic entanglement 或 per-filter difficulty 指标；
+  \item 把该指标接到 runtime ef 或 planner routing；
+  \item 用 end-to-end retrieval/RAG utility 证明上游表示修正确实有系统价值。
+\end{enumerate}
+这种问题链比单发一个“又快又准的小改进”更像真正的研究计划。
+
+\learninglocalrecap
+\keytakeaways{
+一卷成熟课程讲义不只要能教，也要能把学生推到 seminar、qualifying exam 和 thesis problem formulation。好的 oral exam 会逼学生把表示、几何、检索和系统连成一条解释链；好的 thesis program 则会把这条链做成可持续推进的研究路线。}

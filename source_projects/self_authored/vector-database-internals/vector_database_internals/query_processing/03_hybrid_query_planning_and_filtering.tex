@@ -1,0 +1,54 @@
+\chapter{混合查询计划与 Filtering}
+\chapterabstract{本章把 vector DB 最核心的执行问题讲透：当一个查询同时带向量排序与标量过滤时，系统应怎样决定先做什么、在哪一层做、要不要动态切换计划。}
+\chapterroadmap{先讲 filter-first、vector-first 和 integrated planning 三类路线，再讲 selectivity 与分布因子的作用，随后解释动态计划与 fallback，最后给出 planner 评测框架。}
+\systemschapterfocus
+
+\section{三类基本计划}
+混合查询最常见的三类计划是：先过滤再向量检索（filter-first），先向量检索再过滤（vector-first），以及把过滤信息直接写入索引和执行器（integrated planning）。三类计划的本质差别，不在接口形式，而在它们假设合法候选集合与索引结构之间的关系。
+
+\section{Selectivity 不够}
+很多系统只用 selectivity 判断过滤难度，这远远不够。两个过滤器 selectivity 相同，困难程度可能完全不同，因为合法子集的空间分布、局部密度和与 query 的相对位置不同。数据库 planner 若只看比例而不看分布，就容易在某些 filter 上选择完全错误的执行路径。
+
+\section{Planner 真正该看的信号}
+一个更成熟的 hybrid planner，至少应该同时观察四类信号：predicate selectivity、合法子集分布、ANN 难度 proxy，以及当前系统负载。前两类决定“过滤后候选宇宙长什么样”，后两类决定“在此刻、此硬件、此预算下什么计划最划算”。只看静态 selectivity，本质上是在用单一维度猜整个执行代价。
+
+如果系统已经有 query-level tracing，还可以把历史 fallback 频率、合法候选命中深度和 shard fan-out 代价也纳入 planner 特征。这样 planner 才真正像数据库里的 cost-based planner，而不只是带几条 if-else 的检索包装器。
+
+\section{动态计划与回退}
+成熟系统往往不会固执地坚持单一路径。若 vector-first 后发现合法候选不足，可以扩大搜索预算或回退到 filter-first；若过滤结果极小，可能直接 exact scan 子集更划算。planner 的价值不在于永远一次选对，而在于能根据运行时信号及时切换，并把代价可视化。
+
+\begin{examplebox}
+\textbf{一个 query-aware fallback 的直观版本}
+
+系统先按 vector-first 跑了一轮 ANN，发现前 200 个候选里只有 2 个满足权限过滤。  
+此时如果业务要求至少返回 20 个可用候选，planner 可以选择：
+\begin{itemize}[leftmargin=2em]
+  \item 继续扩大向量搜索预算；
+  \item 切回 filter-first，在合法子集上做更精确扫描；
+  \item 改走另一条 shard routing 路径。
+\end{itemize}
+真正重要的不是哪条路径永远最好，而是系统知道自己何时该改路。
+\end{examplebox}
+
+\section{Planner Trace 应记录什么}
+若想真正把 planner 做成数据库能力，而不是 benchmark heuristic，trace 里至少要能看到：
+\begin{itemize}[leftmargin=2em]
+  \item 输入谓词与 selectivity 估计；
+  \item 最初选择的执行路径；
+  \item 实际访问的候选量、合法命中量与 fallback 次数；
+  \item 每一段的 latency 与资源开销；
+  \item 最终结果质量或代理指标。
+\end{itemize}
+
+没有这类 trace，线上 planner 几乎无法被系统诊断。团队只会知道“某些查询变慢了”或“某些过滤结果变差了”，却不知道问题究竟出在计划选择、索引结构还是数据分布漂移。
+
+\section{Planner 应该怎么评测}
+只看平均 latency 不足以评测混合 planner。至少应报告：计划选择准确率、不同 selectivity/分布桶上的 regret、fallback 频率、worst-group latency，以及 planner 自身开销。否则一个看似“聪明”的 planner 可能只是把代价转移到了尾查询。
+
+\section{为什么 regret 比命中率更重要}
+有些 planner 虽然不总能猜中“最优路径”，但一旦猜错，代价也不算大；有些 planner 看起来命中率不错，可只要错一次就会把 p99 和 recall 一起拖垮。从数据库视角看，后者更危险。因此评测 planner 时，regret 往往比简单 accuracy 更有信息量。
+
+\systemslocalrecap
+\keytakeaways{
+混合查询计划的核心不是选一个固定策略，而是理解合法候选集合与向量索引之间的关系。只用 selectivity 做 planner 特征通常太粗；真正成熟的系统必须支持动态切换和 regret-aware 评测。}
+\researchprompt{把 hybrid planner 做成真正 query-aware 的控制问题，而不是一组离线阈值规则，是数据库与 ANN 交叉地带里很有潜力的一条主线。}

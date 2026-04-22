@@ -1,9 +1,11 @@
+% SOURCE: 00_sml_worldview.tex; 02_probability_gaussian_mle_toolkit.tex; 03_linear_regression_core.tex; 04_bayesian_linear_regression.tex; 05_classification_foundations.tex; 07_kernel_dual_representation.tex; 11_gaussian_process_regression.tex; 14_principal_component_analysis.tex; 16_density_estimation_and_gaussian_mixture_models.tex; 17_expectation_maximization_for_gaussian_mixture_models.tex
+% NOTE: This compact review synthesizes the main Weeks 1--7 threads into one exam-oriented roadmap while keeping the underlying chapter dependencies visible.
 \section{精炼版本：SML 主线压缩稿}
 
 \begin{roadmapbox}
 \textbf{这份精炼稿的定位}
 
-这不是替代前面完整版章节，而是把 Weeks 1--6 压缩成一条可以反复回看的主线：
+这不是替代前面完整版章节，而是把 Weeks 1--7 压缩成一条可以反复回看的主线：
 \[
 \begin{aligned}
 &\text{function class / assumptions}
@@ -33,12 +35,13 @@ SML 的核心不是“模型大全”，而是同一个问题在不同建模层�
   \item 用 \textbf{kernels / SVM} 解决“线性方法如何获得非线性能力”；
   \item 再进一步用 \textbf{Gaussian Process} 直接对函数建模；
   \item 用 \textbf{Laplace approximation} 进入后验不可解析时的近似推断；
-  \item 最后在 \textbf{PCA / PPCA} 中把视角从监督预测转向潜变量表示。
+  \item 再在 \textbf{PCA / PPCA} 中把视角从监督预测转向潜变量表示；
+  \item 最后用 \textbf{mixture models / EM} 把潜变量思路推进到 density estimation 与 hidden-variable learning。
 \end{itemize}
 \end{essencebox}
 
 \begin{mustknowbox}
-从授课老师视角，前六周其实在反复训练你回答五个问题：
+从授课老师视角，前七周其实在反复训练你回答五个问题：
 \begin{enumerate}
   \item 数据背后你做了什么假设？
   \item 这个假设如何写成 loss、likelihood 或 posterior？
@@ -137,6 +140,7 @@ p(t\mid x,\mathbf w,\beta)=\mathcal N\bigl(t\mid y(x,\mathbf w),\beta^{-1}\bigr)
 
 \subsection{四、线性回归、正则化与 Bayesian 回归：从点估计走向不确定性建模}
 
+% SOURCE: 03_linear_regression_core.tex; 04_bayesian_linear_regression.tex
 \begin{essencebox}
 Week 2 真正的升级，不是又学了一个“回归算法”，而是把“求一个最好参数”推进到“维护对参数与预测的不确定性认知”。
 \end{essencebox}
@@ -165,6 +169,16 @@ p(\mathbf w\mid \mathcal D) &= \mathcal N(\mathbf w\mid \mathbf m_N, \mathbf S_N
 p(t_*\mid x_*,\mathcal D)=\mathcal N\bigl(t_*\mid \mathbf m_N^\top \phi(x_*),\; \beta^{-1}+\phi(x_*)^\top \mathbf S_N \phi(x_*)\bigr).
 \]
 \end{memorizebox}
+
+\paragraph{一个两点数据的最小例子}
+设 \(\phi(x)=[1,x]^\top\)，训练集只有两点
+\[
+(x_1,t_1)=(0,1), \qquad (x_2,t_2)=(1,3),
+\]
+并取先验 \(p(\mathbf w)=\mathcal N(\mathbf w\mid \mathbf 0,\mathbf I)\)、噪声精度 \(\beta=25\)。在看数据前，模型相信“权重不要太大”，所以对 \(x_*=0.5\) 的预测会围绕 0 附近且方差较宽。看完这两点后，posterior mean 会把直线拉向 \(t\approx 1+2x\)，于是 predictive mean 在 \(x_*=0.5\) 附近会接近 2；同时，预测方差在 \(x=0,1\) 这两个观测点附近最小，离开数据支持区域后又重新变大。
+
+\paragraph{这个例子真正要你看到什么}
+Bayesian linear regression 不是只把一个点估计公式换成更长的高斯公式，而是在每次预测时同时回答两件事：\textbf{最可能的输出是多少，以及我对这个输出到底有多确定。} 前者由 predictive mean 给出，后者由 predictive variance 给出。
 
 \begin{mustknowbox}
 从顶级工程视角，这一章的价值不在于你以后天天手推共轭高斯，而在于你开始真正区分：
@@ -439,7 +453,93 @@ PCA 与 PPCA 最容易混的点是：
 顺着这条线，再往后走就会自然接到 factor analysis、latent Gaussian models、甚至更复杂的 representation learning。
 \end{pitfallbox}
 
-\subsection{十二、把前六周收束成一张更完整的认知表}
+% SOURCE: 16_density_estimation_and_gaussian_mixture_models.tex; 17_expectation_maximization_for_gaussian_mixture_models.tex
+\subsection{十二、从连续潜变量到离散隐变量：Mixture Models 与 EM}
+
+\begin{essencebox}
+Week 7 的真正升级，是把“潜变量”这件事再往前推进一步：
+\textbf{不只是用低维连续变量解释数据结构，还要允许观测来自若干个看不见的离散生成机制。}
+\end{essencebox}
+
+因此这周真正的认知升级，不是“又多学了一个 clustering 算法”，而是第一次把下面这条链完整地连起来：
+\[
+\text{density estimation}
+\;\Longrightarrow\;
+\text{hidden component assignment}
+\;\Longrightarrow\;
+\text{EM as posterior-weighted MLE}.
+\]
+也就是说，我们现在不只是在问“一个模型怎样拟合整批数据”，而是在问：
+\textbf{如果数据本身就是由多个局部机制混合生成的，而这些机制的 assignment 又看不见，那么学习应当怎样进行？}
+
+PCA / PPCA 让你开始问“高维数据背后有没有更低维的表示”；mixture models 则进一步问：
+\[
+\text{这些数据是否其实来自多个不同的局部生成过程？}
+\]
+于是 density estimation 的目标不再只是找一个单一 Gaussian，而是考虑
+\[
+p(x)=\sum_{k=1}^{K}\pi_k p_k(x),
+\qquad
+\pi_k\ge 0,\quad \sum_{k=1}^{K}\pi_k=1.
+\]
+当各个 component 都取 Gaussian 时，就得到
+\[
+p_\theta(x)=\sum_{k=1}^{K}\pi_k \mathcal N(x;\mu_k,\Sigma_k).
+\]
+
+\begin{mustknowbox}
+这一章最值得带走的是三句话：
+\begin{itemize}
+  \item \textbf{mixture model} 让“整体复杂、局部简单”的分布建模成为可能；
+  \item \textbf{hidden variable} $z$ 把 “样本来自哪个 component” 这件事显式写进模型；
+  \item \textbf{EM} 则是在 assignment 不可见时做 maximum likelihood 的标准迭代框架。
+\end{itemize}
+\end{mustknowbox}
+
+如果直接优化 GMM 的 log-likelihood，
+\[
+L(\theta)=\sum_{n=1}^{N}\log\sum_{k=1}^{K}\pi_k \mathcal N(x_n;\mu_k,\Sigma_k),
+\]
+困难在于 \(\log\sum_k\) 结构把各个 component 耦合在一起，不能像单一 Gaussian 那样直接写出闭式解。EM 的想法就是：
+
+\begin{memorizebox}
+\begin{itemize}
+  \item \textbf{E step:} 先在当前参数下计算 responsibility
+  \[
+  r_{nk}=p(z_n=k\mid x_n,\theta)
+  =
+  \frac{\pi_k \mathcal N(x_n;\mu_k,\Sigma_k)}{\sum_j \pi_j \mathcal N(x_n;\mu_j,\Sigma_j)};
+  \]
+  \item \textbf{M step:} 再把这些 soft assignment 当作权重，重新估计
+  \[
+  \mu_k=\frac{\sum_n r_{nk}x_n}{\sum_n r_{nk}},
+  \qquad
+  \Sigma_k=\frac{\sum_n r_{nk}(x_n-\mu_k)(x_n-\mu_k)^\top}{\sum_n r_{nk}},
+  \qquad
+  \pi_k=\frac{1}{N}\sum_n r_{nk}.
+  \]
+\end{itemize}
+\end{memorizebox}
+
+\begin{pitfallbox}
+最容易混的点有三个：
+\begin{itemize}
+  \item mixture component 不一定等于真实语义类别，它首先是解释分布结构的统计组件；
+  \item responsibility 是 \textbf{posterior soft assignment}，不是先验 mixing weight；
+  \item K-means 不是和 GMM-EM 毫无关系的另一个算法，它可以看成某种小协方差、硬分配极限下的特例。
+\end{itemize}
+\end{pitfallbox}
+
+\paragraph{一个局部回收}
+把 week7 接回前面几周，可以把这段主线压成一句话：
+前面我们已经学会了如何在\textbf{单一全局模型}里做估计、分类、kernel 化与连续潜变量建模；到这里，模型第一次明确承认
+\textbf{数据可能来自多个局部生成机制}，而学习过程则变成
+\textbf{hidden-variable inference 与 parameter re-estimation 的交替}。
+
+这也是为什么 mixture models / EM 最好和 PCA / PPCA 放在一起理解：
+\textbf{PPCA 是连续潜变量的故事，GMM-EM 是离散隐变量的故事；两者都在把“复杂观测”解释成“更简单但不可见的生成结构”。}
+
+\subsection{十三、把前七周收束成一张更完整的认知表}
 
 \begin{center}
 \renewcommand{\arraystretch}{1.35}
@@ -456,11 +556,12 @@ SVM & 如何学到更稳的分类边界 & margin, constraints, dual & 好边界�
 Gaussian Process & 如何直接对函数做 Bayesian learning & kernel prior, joint Gaussian, predictive distribution & kernel 与 Bayesian 在函数空间里合流 \\
 Laplace / Approximate Inference & 后验不可解析时怎么办 & mode, Hessian, Gaussian approximation & 近似推断是 SML 的常态能力 \\
 PCA / PPCA & 高维数据能否由低维结构解释 & covariance eigendecomposition, latent Gaussian model & 从监督预测走向潜变量表示 \\
+Mixture Models / EM & 数据是否来自多个隐含生成机制 & mixing coefficients, hidden assignments, weighted MLE & 用隐变量把复杂分布拆成局部简单组件，并交替做软分配与重估 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\subsection{十三、从现代 AI / 工程系统角度回看前六周}
+\subsection{十四、从现代 AI / 工程系统角度回看前七周}
 
 \begin{mustknowbox}
 如果你站在架构师或顶级 AI 工程师视角，这门课并不过时，反而像一套底层操作系统：
@@ -471,7 +572,8 @@ PCA / PPCA & 高维数据能否由低维结构解释 & covariance eigendecomposi
   \item Bayesian 的不确定性视角在 active learning、OOD detection、risk-sensitive routing、agent decision 中一直重要；
   \item GP 的 function-space view 今天仍然深刻影响贝叶斯优化、样本高效建模、代理模型与不确定性控制；
   \item Laplace、variational inference、sampling 这些近似推断思想，在现代 probabilistic deep learning 与 foundation model posterior approximation 里依旧是底层语言；
-  \item PCA / PPCA 这条潜变量主线，则是 representation learning、autoencoder、factor model、multimodal latent space 的经典起点。
+  \item PCA / PPCA 这条潜变量主线，是 representation learning、autoencoder、factor model、multimodal latent space 的经典起点；
+  \item mixture models / EM 这条隐变量主线，则继续延伸到 clustering、mixture-of-experts、soft routing、latent-state modelling 与更一般的 probabilistic unsupervised learning。
 \end{itemize}
 \end{mustknowbox}
 
@@ -487,5 +589,5 @@ PCA / PPCA & 高维数据能否由低维结构解释 & covariance eigendecomposi
   \item 最后优化的是 predictive accuracy、decision risk，还是 margin robustness / representation quality？
 \end{enumerate}
 
-如果这几问你能对 Weeks 1--6 的核心模型都答出来，这门课前半程就真的进入你的脑子里了。
+如果这几问你能对 Weeks 1--7 的核心模型都答出来，这门课前半程就真的进入你的脑子里了。
 \end{exambox}

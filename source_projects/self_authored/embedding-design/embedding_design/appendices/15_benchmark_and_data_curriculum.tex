@@ -1,0 +1,38 @@
+\chapter{基准与数据课程}
+\chapterabstract{附录 C 讨论什么样的数据和 benchmark 才能真正暴露表示学习问题，而不是只奖励表面 recall。}
+\chapterroadmap{从数据源、slice 设计、难例构造、filter workload、drift 设置与 benchmark 生命周期管理展开。}
+\learningchapterfocus
+
+\section{数据来源与监督范式}
+应区分 fully supervised、weakly supervised、self-supervised、implicit feedback 与 synthetic workload，每一类会带来不同的 positive/negative 噪声结构。  
+最重要的不是名字，而是噪声在哪：
+\begin{itemize}[leftmargin=2em]
+  \item fully supervised：标签贵但边界更清楚；
+  \item weakly supervised / click logs：规模大但误点和曝光偏差明显；
+  \item self-supervised：view construction 决定一切；
+  \item synthetic workload：便于控制变量，但容易与真实部署脱节。
+\end{itemize}
+
+\section{面向 hardness 的基准设计}
+benchmark 不应只有总分。至少要能暴露 hard query、filtered cliffs、OOD drift、multivector trade-off 与 exact/ANN mismatch。  
+最值得固定的设计原则是：
+\begin{itemize}[leftmargin=2em]
+  \item 一定有 oracle exact baseline；
+  \item 一定有 ANN budget sweep；
+  \item 一定有 slice 卡片，而不是只给平均 recall；
+  \item 一定有至少一组 filter-conditioned workload；
+  \item 若研究 multivector，一定有 memory/latency 对照。
+\end{itemize}
+
+\section{面向课程与实验的 curriculum}
+教学上建议按 small clean benchmark、medium realistic workload、large noisy production-shaped workload 三层组织，使读者能从干净几何过渡到真实系统噪声。
+\begin{itemize}[leftmargin=2em]
+  \item small clean：适合学 alignment、uniformity、margin；
+  \item medium realistic：适合学 dense retrieval、ANN gap、hard negatives；
+  \item large noisy：适合学 drift、filtered retrieval、monitoring 与 runbook。
+\end{itemize}
+这样课程不会一上来就把学生扔进生产噪声，也不会停在“玩具任务上看起来都很好”的错觉里。
+
+\learninglocalrecap
+\keytakeaways{
+如果 benchmark 设计得太平，表示学习方法很容易在论文里都显得差不多；真正好的 benchmark 会把几何差异和系统差异都逼出来。benchmark 的任务不是给模型发奖牌，而是暴露 failure boundary。}

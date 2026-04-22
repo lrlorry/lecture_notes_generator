@@ -1,0 +1,35 @@
+\chapter{数学工具箱}
+\chapterabstract{附录 B 汇总本卷最常用的数学工具：相似度关系、谱统计、局部维度、uniformity 近似、随机投影与基础 concentration。}
+\chapterroadmap{按“几何量定义---常用恒等式---解释场景”的方式组织，方便正文引用。}
+\learningchapterfocus
+
+\section{相似度与归一化恒等式}
+包括 inner product、cosine、L2 normalization、MIPS reduction 与温度缩放等常用关系式。最常用的一条是：若 $\|x\|=\|y\|=1$，则
+\[
+\|x-y\|_2^2 = 2-2\cos(x,y),
+\]
+所以 L2 与 cosine 在排序上等价。  
+这条恒等式的重要性不在于好记，而在于它解释了：一旦做了归一化，很多看似不同的 metric 其实在检索上是同一回事。
+
+\section{谱与秩诊断}
+包括 covariance spectrum、stable rank、participation ratio 与 whitening 的基本公式：
+\[
+\mathrm{srank}(\Sigma)=\frac{\|\Sigma\|_F^2}{\|\Sigma\|_{\mathrm{op}}^2},
+\qquad
+\mathrm{PR}(\Sigma)=\frac{(\sum_i \lambda_i)^2}{\sum_i \lambda_i^2},
+\qquad
+z'=\Sigma^{-1/2}(z-\mu).
+\]
+stable rank 更强调最大主方向是否过强，participation ratio 更像有效维度计数器。两者一起看，比单看 PCA 前几个特征值更稳。
+
+\section{局部几何量}
+包括 margin、nearest-neighbor overlap、local intrinsic dimension 与 density-based statistics 的定义。  
+比如 top-$k$ 排序 margin 可写成
+\[
+\gamma_k(q)=s(q,d_{(k)})-s(q,d_{(k+1)}).
+\]
+它不是漂亮装饰，而是最直接的局部稳定性量：margin 小，排序就容易被 ANN、过滤或噪声扰动翻转。
+
+\learninglocalrecap
+\keytakeaways{
+工具箱的目标不是堆公式，而是让正文里的几何语言都有统一记号与最低限度的可推导性。能被稳定复用的公式不需要很多，但每一条都应对应真实诊断动作。}

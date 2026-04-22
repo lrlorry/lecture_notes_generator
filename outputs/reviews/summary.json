@@ -94,8 +94,8 @@
           {
             "severity": "medium",
             "title": "Transferable style signal is thinner than the manuscript surface suggests",
-            "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
-            "line_hint": "32-34",
+            "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+            "line_hint": "173-178",
             "rationale": "The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.",
             "recommended_fix": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns."
           }
@@ -110,15 +110,15 @@
             "severity": "high",
             "title": "Teachability lags behind content density",
             "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
-            "line_hint": "156-167",
+            "line_hint": "160-171",
             "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
             "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections."
           },
           {
             "severity": "medium",
             "title": "Too few passages currently model top-tier explanatory rhythm",
-            "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
-            "line_hint": "32-34",
+            "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+            "line_hint": "173-178",
             "rationale": "The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.",
             "recommended_fix": "Promote a few gold-standard explanatory sections and use them as local models during revision."
           }
@@ -185,7 +185,7 @@
         "severity": "high",
         "title": "Teachability lags behind content density",
         "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
-        "line_hint": "156-167",
+        "line_hint": "160-171",
         "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
         "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
         "reviewer_role_id": "pedagogy_reviewer"
@@ -211,8 +211,8 @@
       {
         "severity": "medium",
         "title": "Too few passages currently model top-tier explanatory rhythm",
-        "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
-        "line_hint": "32-34",
+        "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+        "line_hint": "173-178",
         "rationale": "The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.",
         "recommended_fix": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
         "reviewer_role_id": "pedagogy_reviewer"
@@ -220,8 +220,8 @@
       {
         "severity": "medium",
         "title": "Transferable style signal is thinner than the manuscript surface suggests",
-        "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
-        "line_hint": "32-34",
+        "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+        "line_hint": "173-178",
         "rationale": "The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.",
         "recommended_fix": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
         "reviewer_role_id": "chief_editor"
@@ -332,7 +332,7 @@
             "severity": "high",
             "title": "Teachability lags behind content density",
             "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-            "line_hint": "17-24",
+            "line_hint": "12-19",
             "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
             "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections."
           }
@@ -409,7 +409,7 @@
         "severity": "high",
         "title": "Teachability lags behind content density",
         "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-        "line_hint": "17-24",
+        "line_hint": "12-19",
         "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
         "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
         "reviewer_role_id": "pedagogy_reviewer"
@@ -765,7 +765,7 @@
     ],
     "merged_findings": []
   },
-  "ai-stack": {
+  "embedding-design": {
     "assessment_mode": {
       "id": "heuristic_preflight",
       "label": "heuristic preflight",
@@ -854,14 +854,13 @@
         }
       },
       "project_override_notes": [
-        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
-        "Treat primarily as a knowledge-learning manuscript rather than only an engineering reference. Review for teachability, example quality, and concept transfer, while still preserving systems realism.\n"
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
       ]
     },
     "role_reviews": [
       {
         "reviewer_role_id": "chief_editor",
-        "summary": "chief_editor found no strong blocking issue in AI Stack during this heuristic pass.",
+        "summary": "chief_editor found no strong blocking issue in Representation Learning and Embedding Design during this heuristic pass.",
         "findings": [],
         "residual_risks": [
           "No high-confidence role-specific finding was triggered by the current heuristic pass."
@@ -869,15 +868,22 @@
       },
       {
         "reviewer_role_id": "theorem_referee",
-        "summary": "theorem_referee found no strong blocking issue in AI Stack during this heuristic pass.",
-        "findings": [],
-        "residual_risks": [
-          "No high-confidence role-specific finding was triggered by the current heuristic pass."
-        ]
+        "summary": "theorem_referee flags Representation Learning and Embedding Design with a top finding at severity high.",
+        "findings": [
+          {
+            "severity": "high",
+            "title": "Formal scaffolding is light relative to the derivation burden",
+            "file": "source_projects/self_authored/embedding-design/embedding_design.tex",
+            "line_hint": "derivation sections",
+            "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+            "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository."
+          }
+        ],
+        "residual_risks": []
       },
       {
         "reviewer_role_id": "pedagogy_reviewer",
-        "summary": "pedagogy_reviewer found no strong blocking issue in AI Stack during this heuristic pass.",
+        "summary": "pedagogy_reviewer found no strong blocking issue in Representation Learning and Embedding Design during this heuristic pass.",
         "findings": [],
         "residual_risks": [
           "No high-confidence role-specific finding was triggered by the current heuristic pass."
@@ -885,7 +891,7 @@
       },
       {
         "reviewer_role_id": "notation_guardian",
-        "summary": "notation_guardian found no strong blocking issue in AI Stack during this heuristic pass.",
+        "summary": "notation_guardian found no strong blocking issue in Representation Learning and Embedding Design during this heuristic pass.",
         "findings": [],
         "residual_risks": [
           "No high-confidence role-specific finding was triggered by the current heuristic pass."
@@ -893,7 +899,7 @@
       },
       {
         "reviewer_role_id": "example_designer",
-        "summary": "example_designer found no strong blocking issue in AI Stack during this heuristic pass.",
+        "summary": "example_designer found no strong blocking issue in Representation Learning and Embedding Design during this heuristic pass.",
         "findings": [],
         "residual_risks": [
           "No high-confidence role-specific finding was triggered by the current heuristic pass."
@@ -901,15 +907,16 @@
       },
       {
         "reviewer_role_id": "systems_bridge_reviewer",
-        "summary": "systems_bridge_reviewer found no strong blocking issue in AI Stack during this heuristic pass.",
+        "summary": "systems_bridge_reviewer found no strong blocking issue in Representation Learning and Embedding Design during this heuristic pass.",
         "findings": [],
         "residual_risks": [
+          "Systems linkage is not the central review axis for this project.",
           "No high-confidence role-specific finding was triggered by the current heuristic pass."
         ]
       },
       {
         "reviewer_role_id": "style_guardian",
-        "summary": "style_guardian found no strong blocking issue in AI Stack during this heuristic pass.",
+        "summary": "style_guardian found no strong blocking issue in Representation Learning and Embedding Design during this heuristic pass.",
         "findings": [],
         "residual_risks": [
           "No high-confidence role-specific finding was triggered by the current heuristic pass."
@@ -917,7 +924,1254 @@
       },
       {
         "reviewer_role_id": "production_editor",
-        "summary": "production_editor found no strong blocking issue in AI Stack during this heuristic pass.",
+        "summary": "production_editor found no strong blocking issue in Representation Learning and Embedding Design during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      }
+    ],
+    "merged_findings": [
+      {
+        "severity": "high",
+        "title": "Formal scaffolding is light relative to the derivation burden",
+        "file": "source_projects/self_authored/embedding-design/embedding_design.tex",
+        "line_hint": "derivation sections",
+        "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+        "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+        "reviewer_role_id": "theorem_referee"
+      }
+    ]
+  },
+  "embedding-geometry": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "role_reviews": [
+      {
+        "reviewer_role_id": "chief_editor",
+        "summary": "chief_editor found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "theorem_referee",
+        "summary": "theorem_referee found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "pedagogy_reviewer",
+        "summary": "pedagogy_reviewer found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "notation_guardian",
+        "summary": "notation_guardian found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "example_designer",
+        "summary": "example_designer found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "systems_bridge_reviewer",
+        "summary": "systems_bridge_reviewer found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "Systems linkage is not the central review axis for this project.",
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "style_guardian",
+        "summary": "style_guardian found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "production_editor",
+        "summary": "production_editor found no strong blocking issue in Embedding Geometry and Retrieval Limits during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      }
+    ],
+    "merged_findings": []
+  },
+  "ann-index-design": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "role_reviews": [
+      {
+        "reviewer_role_id": "chief_editor",
+        "summary": "chief_editor found no strong blocking issue in ANN Algorithms and Index Design during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "theorem_referee",
+        "summary": "theorem_referee flags ANN Algorithms and Index Design with a top finding at severity high.",
+        "findings": [
+          {
+            "severity": "high",
+            "title": "Formal scaffolding is light relative to the derivation burden",
+            "file": "source_projects/self_authored/ann-index-design/ann_index_design.tex",
+            "line_hint": "derivation sections",
+            "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+            "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository."
+          }
+        ],
+        "residual_risks": []
+      },
+      {
+        "reviewer_role_id": "pedagogy_reviewer",
+        "summary": "pedagogy_reviewer found no strong blocking issue in ANN Algorithms and Index Design during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "notation_guardian",
+        "summary": "notation_guardian found no strong blocking issue in ANN Algorithms and Index Design during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "example_designer",
+        "summary": "example_designer found no strong blocking issue in ANN Algorithms and Index Design during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "systems_bridge_reviewer",
+        "summary": "systems_bridge_reviewer found no strong blocking issue in ANN Algorithms and Index Design during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "style_guardian",
+        "summary": "style_guardian found no strong blocking issue in ANN Algorithms and Index Design during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "production_editor",
+        "summary": "production_editor found no strong blocking issue in ANN Algorithms and Index Design during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      }
+    ],
+    "merged_findings": [
+      {
+        "severity": "high",
+        "title": "Formal scaffolding is light relative to the derivation burden",
+        "file": "source_projects/self_authored/ann-index-design/ann_index_design.tex",
+        "line_hint": "derivation sections",
+        "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+        "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+        "reviewer_role_id": "theorem_referee"
+      }
+    ]
+  },
+  "gpu-vector-search": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "role_reviews": [
+      {
+        "reviewer_role_id": "chief_editor",
+        "summary": "chief_editor found no strong blocking issue in GPU Vector Search and CUDA Acceleration during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "theorem_referee",
+        "summary": "theorem_referee flags GPU Vector Search and CUDA Acceleration with a top finding at severity high.",
+        "findings": [
+          {
+            "severity": "high",
+            "title": "Formal scaffolding is light relative to the derivation burden",
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex",
+            "line_hint": "derivation sections",
+            "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+            "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository."
+          }
+        ],
+        "residual_risks": []
+      },
+      {
+        "reviewer_role_id": "pedagogy_reviewer",
+        "summary": "pedagogy_reviewer found no strong blocking issue in GPU Vector Search and CUDA Acceleration during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "notation_guardian",
+        "summary": "notation_guardian found no strong blocking issue in GPU Vector Search and CUDA Acceleration during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "example_designer",
+        "summary": "example_designer found no strong blocking issue in GPU Vector Search and CUDA Acceleration during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "systems_bridge_reviewer",
+        "summary": "systems_bridge_reviewer found no strong blocking issue in GPU Vector Search and CUDA Acceleration during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "style_guardian",
+        "summary": "style_guardian flags GPU Vector Search and CUDA Acceleration with a top finding at severity medium.",
+        "findings": [
+          {
+            "severity": "medium",
+            "title": "House-style sample pool is still too noisy",
+            "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex",
+            "line_hint": "13-13",
+            "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
+            "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer."
+          }
+        ],
+        "residual_risks": []
+      },
+      {
+        "reviewer_role_id": "production_editor",
+        "summary": "production_editor found no strong blocking issue in GPU Vector Search and CUDA Acceleration during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      }
+    ],
+    "merged_findings": [
+      {
+        "severity": "high",
+        "title": "Formal scaffolding is light relative to the derivation burden",
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex",
+        "line_hint": "derivation sections",
+        "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+        "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+        "reviewer_role_id": "theorem_referee"
+      },
+      {
+        "severity": "medium",
+        "title": "House-style sample pool is still too noisy",
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex",
+        "line_hint": "13-13",
+        "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
+        "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+        "reviewer_role_id": "style_guardian"
+      }
+    ]
+  },
+  "vector-database-internals": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "role_reviews": [
+      {
+        "reviewer_role_id": "chief_editor",
+        "summary": "chief_editor found no strong blocking issue in Vector Database Internals and Hybrid Query Processing during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "theorem_referee",
+        "summary": "theorem_referee flags Vector Database Internals and Hybrid Query Processing with a top finding at severity high.",
+        "findings": [
+          {
+            "severity": "high",
+            "title": "Formal scaffolding is light relative to the derivation burden",
+            "file": "source_projects/self_authored/vector-database-internals/vector_database_internals.tex",
+            "line_hint": "derivation sections",
+            "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+            "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository."
+          }
+        ],
+        "residual_risks": []
+      },
+      {
+        "reviewer_role_id": "pedagogy_reviewer",
+        "summary": "pedagogy_reviewer found no strong blocking issue in Vector Database Internals and Hybrid Query Processing during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "notation_guardian",
+        "summary": "notation_guardian found no strong blocking issue in Vector Database Internals and Hybrid Query Processing during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "example_designer",
+        "summary": "example_designer found no strong blocking issue in Vector Database Internals and Hybrid Query Processing during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "systems_bridge_reviewer",
+        "summary": "systems_bridge_reviewer found no strong blocking issue in Vector Database Internals and Hybrid Query Processing during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "style_guardian",
+        "summary": "style_guardian found no strong blocking issue in Vector Database Internals and Hybrid Query Processing during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "production_editor",
+        "summary": "production_editor found no strong blocking issue in Vector Database Internals and Hybrid Query Processing during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      }
+    ],
+    "merged_findings": [
+      {
+        "severity": "high",
+        "title": "Formal scaffolding is light relative to the derivation burden",
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals.tex",
+        "line_hint": "derivation sections",
+        "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+        "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+        "reviewer_role_id": "theorem_referee"
+      }
+    ]
+  },
+  "modern-retrieval": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "role_reviews": [
+      {
+        "reviewer_role_id": "chief_editor",
+        "summary": "chief_editor found no strong blocking issue in Modern Retrieval Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "theorem_referee",
+        "summary": "theorem_referee found no strong blocking issue in Modern Retrieval Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "pedagogy_reviewer",
+        "summary": "pedagogy_reviewer found no strong blocking issue in Modern Retrieval Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "notation_guardian",
+        "summary": "notation_guardian found no strong blocking issue in Modern Retrieval Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "example_designer",
+        "summary": "example_designer found no strong blocking issue in Modern Retrieval Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "systems_bridge_reviewer",
+        "summary": "systems_bridge_reviewer found no strong blocking issue in Modern Retrieval Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "style_guardian",
+        "summary": "style_guardian found no strong blocking issue in Modern Retrieval Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "production_editor",
+        "summary": "production_editor found no strong blocking issue in Modern Retrieval Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      }
+    ],
+    "merged_findings": []
+  },
+  "sequential-decision": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "role_reviews": [
+      {
+        "reviewer_role_id": "chief_editor",
+        "summary": "chief_editor flags Sequential Decision for AI Systems with a top finding at severity medium.",
+        "findings": [
+          {
+            "severity": "medium",
+            "title": "Transferable style signal is thinner than the manuscript surface suggests",
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+            "line_hint": "43-53",
+            "rationale": "The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.",
+            "recommended_fix": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns."
+          }
+        ],
+        "residual_risks": []
+      },
+      {
+        "reviewer_role_id": "theorem_referee",
+        "summary": "theorem_referee found no strong blocking issue in Sequential Decision for AI Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "pedagogy_reviewer",
+        "summary": "pedagogy_reviewer flags Sequential Decision for AI Systems with a top finding at severity medium.",
+        "findings": [
+          {
+            "severity": "medium",
+            "title": "Too few passages currently model top-tier explanatory rhythm",
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+            "line_hint": "43-53",
+            "rationale": "The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.",
+            "recommended_fix": "Promote a few gold-standard explanatory sections and use them as local models during revision."
+          }
+        ],
+        "residual_risks": []
+      },
+      {
+        "reviewer_role_id": "notation_guardian",
+        "summary": "notation_guardian found no strong blocking issue in Sequential Decision for AI Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "example_designer",
+        "summary": "example_designer found no strong blocking issue in Sequential Decision for AI Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "systems_bridge_reviewer",
+        "summary": "systems_bridge_reviewer found no strong blocking issue in Sequential Decision for AI Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "style_guardian",
+        "summary": "style_guardian flags Sequential Decision for AI Systems with a top finding at severity medium.",
+        "findings": [
+          {
+            "severity": "medium",
+            "title": "House-style sample pool is still too noisy",
+            "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+            "line_hint": "43-53",
+            "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
+            "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer."
+          }
+        ],
+        "residual_risks": []
+      },
+      {
+        "reviewer_role_id": "production_editor",
+        "summary": "production_editor found no strong blocking issue in Sequential Decision for AI Systems during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      }
+    ],
+    "merged_findings": [
+      {
+        "severity": "medium",
+        "title": "House-style sample pool is still too noisy",
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+        "line_hint": "43-53",
+        "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
+        "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+        "reviewer_role_id": "style_guardian"
+      },
+      {
+        "severity": "medium",
+        "title": "Too few passages currently model top-tier explanatory rhythm",
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+        "line_hint": "43-53",
+        "rationale": "The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.",
+        "recommended_fix": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
+        "reviewer_role_id": "pedagogy_reviewer"
+      },
+      {
+        "severity": "medium",
+        "title": "Transferable style signal is thinner than the manuscript surface suggests",
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+        "line_hint": "43-53",
+        "rationale": "The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.",
+        "recommended_fix": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
+        "reviewer_role_id": "chief_editor"
+      }
+    ]
+  },
+  "llm-rag-systems": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic preflight",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This pass is heuristic and should not be treated as authoritative professor-level review.",
+        "Negative findings are useful triage signals, but the absence of findings is not evidence that a manuscript is publication-ready."
+      ]
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "role_reviews": [
+      {
+        "reviewer_role_id": "chief_editor",
+        "summary": "chief_editor found no strong blocking issue in LLM Systems and RAG Engineering during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "theorem_referee",
+        "summary": "theorem_referee found no strong blocking issue in LLM Systems and RAG Engineering during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "pedagogy_reviewer",
+        "summary": "pedagogy_reviewer found no strong blocking issue in LLM Systems and RAG Engineering during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "notation_guardian",
+        "summary": "notation_guardian found no strong blocking issue in LLM Systems and RAG Engineering during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "example_designer",
+        "summary": "example_designer found no strong blocking issue in LLM Systems and RAG Engineering during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "systems_bridge_reviewer",
+        "summary": "systems_bridge_reviewer found no strong blocking issue in LLM Systems and RAG Engineering during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "style_guardian",
+        "summary": "style_guardian found no strong blocking issue in LLM Systems and RAG Engineering during this heuristic pass.",
+        "findings": [],
+        "residual_risks": [
+          "No high-confidence role-specific finding was triggered by the current heuristic pass."
+        ]
+      },
+      {
+        "reviewer_role_id": "production_editor",
+        "summary": "production_editor found no strong blocking issue in LLM Systems and RAG Engineering during this heuristic pass.",
         "findings": [],
         "residual_risks": [
           "No high-confidence role-specific finding was triggered by the current heuristic pass."

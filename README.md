@@ -81,7 +81,15 @@ lecture-factory/
 │   └── self_authored/          # 自主主体系项目
 │       ├── hd-foundations/
 │       ├── retrieval-systems/
-│       ├── ai-stack/
+│       ├── shared-latex/
+│       ├── embedding-design/
+│       ├── embedding-geometry/
+│       ├── ann-index-design/
+│       ├── gpu-vector-search/
+│       ├── vector-database-internals/
+│       ├── modern-retrieval/
+│       ├── sequential-decision/
+│       ├── llm-rag-systems/
 │       └── research-craft/
 ├── extracted_assets/           # 从各项目提取的可复用资产
 │   ├── outlines/               # 章节大纲

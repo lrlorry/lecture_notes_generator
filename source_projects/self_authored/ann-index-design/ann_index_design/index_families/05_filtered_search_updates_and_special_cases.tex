@@ -1,0 +1,37 @@
+\chapter{Filtered Search、更新与特殊 Metric}
+\chapterabstract{真实 ANN 很少只面对一个干净的全库 top-$k$ 问题。过滤、插删改、inner product、时间窗和多租户约束都会把标准索引假设打碎。}
+\chapterroadmap{先讲 filtered ANN 为什么难，再讲动态更新与删除维护，随后讨论 cosine 与 MIPS 的处理方式，最后总结一个“别把特殊情况当附录”的工程视角。}
+\retrievalchapterfocus
+
+\section{为什么过滤会让 ANN 突然变难}
+一个 unfiltered query 在标准索引上可能很容易，但只要再加一个 predicate，问题就会变成另一种搜索。原因不只是候选变少，而是搜索结构的有效路径也可能被打断。对 IVF 来说，合法候选可能散落到更多 list 中；对图索引来说，原本通向目标的高质量路径可能被非法节点占据；对压缩路线来说，合法子集过小会让 coarse pruning 的统计假设失效。
+
+因此 filtered ANN 的真正难点不是“多了个 post-filter”，而是查询宇宙被条件化后，索引结构与合法子图/子集的几何关系改变了。很多系统在工程上能绕过去，比如先按属性分 shard、再建多个索引、或先用 bitmap 剪枝，但这并不等于问题被理解了。
+
+\section{工程上的几种主解法}
+处理过滤时，常见路线有三类。第一类是 \textbf{filter-first}：先用 posting list、bitmap 或 shard routing 缩小候选，再在子集内做 ANN。第二类是 \textbf{ANN-first}：先跑普通 ANN，再做 post-filter；若命中不足，再加大搜索。第三类是 \textbf{integrated indexing}：把属性信息写进索引本身，例如 label-aware graph、partition by attribute、window-aware index。
+
+三类方法没有哪一种永远最好。filter-first 在 selectivity 很低时可能最稳，但如果过滤条件极多样，维护成本会暴涨。ANN-first 实现简单，却最怕 recall cliff。integrated indexing 潜力最大，但设计空间也最复杂，因为属性分布、向量分布与更新模式会纠缠在一起。
+
+\section{动态更新、删除与 freshness}
+很多课堂上的 ANN 实验默认只读索引，但真实系统往往必须面对 insert、update、delete 和周期刷新。量化路线通常对 bulk rebuild 更友好，因为 coarse quantizer 和 codebook 在分布稳定时可重用；图路线则更依赖在线维护策略和后台重整。删除尤其麻烦，因为逻辑删除会积累无效节点，物理重建又成本不低。
+
+真正需要形成的工程直觉是：索引结构越复杂，生命周期成本越不能当作附录。一个在静态 benchmark 上很强的索引，如果重建代价巨大、删除后质量漂移明显或 tail latency 随 tombstone 积累恶化，那么它在线上未必比更简单的设计更好。
+
+\section{Cosine、MIPS 与变换技巧}
+cosine 相似度在向量归一化后，通常可以转成 $L_2$ 的等价排序；这解释了为什么很多 ANN 系统在内部统一处理 normalized vectors。Maximum Inner Product Search (MIPS) 则更麻烦，因为内积受范数影响，不能直接套用所有 $L_2$ 假设。工程上常见做法是通过 norm augmentation 或 query/document normalization 把 MIPS 映成其他可索引形式，但这会改变空间几何与范数语义。
+
+这里最该强调的是：metric 变换不是白送的。它可能改变 hubness、局部密度和过滤后难度分布。因此在任何 MIPS 或 cosine 系统里，都应单独报告变换前后的 exact ceiling 与 ANN gap，而不是默认“只是做个数学等价变换”。
+
+\begin{examplebox}
+\textbf{一个常见 filtered ANN 误判}
+
+团队看到 post-filter 后命中不足，就立刻把 $efSearch$ 或 $n_{\text{probe}}$ 调大。  
+结果 recall 只涨一点，延迟却翻倍。  
+真正的问题可能不是预算太小，而是索引结构与合法候选子集严重错位；继续放大预算，只是在错误结构上多花钱。
+\end{examplebox}
+
+\retrievallocalrecap
+\keytakeaways{
+过滤、更新和特殊 metric 不是 ANN 的边角料，而是最容易把漂亮 benchmark 打回现实的部分。真正的 filtered ANN 问题是条件化候选宇宙后，索引结构是否仍然适配；真正的生命周期问题是索引能否长期保持质量，而不只是首日构建好看。}
+\researchprompt{如果把“unfiltered easy, filtered hard”系统地定义成一类查询族，那么它最该怎样被检测、路由和动态预算化，仍是一个很值得做的 ANN 研究方向。}

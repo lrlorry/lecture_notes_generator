@@ -1,0 +1,39 @@
+\chapter{存储布局与索引生命周期}
+\chapterabstract{数据库系统的强弱，往往不在首日 build 出来的索引图有多漂亮，而在于数据如何存、如何刷、如何删、如何重建。}
+\chapterroadmap{先讲行式/列式/对象式布局和冷热分层，再讲 bulk build、增量写入、删除与 compaction，随后解释为什么生命周期成本必须与索引质量一起评估，最后给出设计 runbook。}
+\systemschapterfocus
+
+\section{存储布局决定后面的很多事}
+向量数据库的存储布局至少涉及三类对象：向量本体、metadata 列以及索引结构。它们可以更偏 row-oriented，也可以更偏 columnar，或采用对象块与日志混合组织。布局不仅影响吞吐，也影响更新与过滤性能。比如 metadata 若以列式存放，predicate pruning 和 bitmap 操作会更自然；向量若按访问热点做块状布局，cache 与 IO 行为会更好控制。
+
+\section{冷热分层与两段存储}
+现实系统很少把所有向量都一视同仁。新写入数据可能先进入 mutable segment 或 delta log，经过周期性 merge 后再进入更稳定的主索引；老数据可能下沉到压缩更强、访问更慢的层。这里真正要理解的是：生命周期不是附录，而是核心架构。它决定 freshness、写放大、compaction 频率和查询计划的复杂度。
+
+\section{写入路径与一致性语义}
+一个成熟的向量数据库，必须明确写入什么时候可见、何时进入主索引、以及查询时会同时看到哪些层。常见路线是：新数据先写入 WAL 或 mutable segment，保证 durability；随后在后台异步编码、分桶或并图；查询时再把热层和稳态层一起读出来做融合。这里的关键不是某种唯一正确结构，而是让一致性语义清楚可解释。
+
+如果这些语义不清，系统很容易出现“写入成功了但搜不到”“不同副本 freshness 不一致”之类的问题。数据库视角下，向量写入不是简单 append 一个 embedding，而是一个涉及 durability、visibility 和 index maintenance 的完整事务流程。
+
+\section{删除与重建}
+逻辑删除最简单，但 tombstone 会拖慢查询并污染统计；物理删除更干净，但成本高且可能需要后台重构。对 vector DB 来说，删除处理不只是空间回收问题，还会影响过滤、top-$k$ 正确性和多租户隔离。工程上常见的成熟做法，是明确哪类索引支持在线维护，哪类索引必须配合周期性 rebuild。
+
+\section{Compaction 触发与恢复}
+只讲 compaction 存在还不够，更重要的是知道它何时触发、按什么粒度触发、失败后怎样恢复。比如可按 tombstone 比例、segment 数量、热层大小或 recall 退化信号触发 compaction。恢复则要求系统能从日志、快照或上一个稳定索引版本回退，而不是把重建当成一锤子买卖。
+
+这也是为什么 vector DB 的生命周期设计天然带数据库味：它不仅要考虑“最终能不能重建出来”，还要考虑重建窗口内服务是否降级、降级多少、怎样对外说明。
+
+\section{为什么生命周期要和索引质量一起测}
+一个索引在静态 benchmark 上很强，不代表它在服务里就强。如果频繁更新后 recall 漂移、删除积累后 p99 变坏、重建窗口过长导致 freshness 掉队，那么“首日图”再漂亮也无济于事。数据库视角要求我们把 build time、update amplification、compaction cost 和 recovery time 全部放进同一张评测表。
+
+\begin{examplebox}
+\textbf{一个典型 lifecycle 误判}
+
+团队在只读 benchmark 上比较两个索引，A 的 recall-latency 更好。  
+上线三周后，A 因为删除积累和重建窗口过长，freshness 明显落后；B 虽然首日指标稍差，却因为维护简单而整体更稳。  
+这时你会发现：数据库系统比的是长期运行质量，不是首日快照。
+\end{examplebox}
+
+\systemslocalrecap
+\keytakeaways{
+vector DB 的存储布局与生命周期管理直接决定了系统能否长期保持可用和可诊断。真正成熟的设计，必须把写入、删除、重建和冷热分层与 ANN 质量一并考虑。}
+\researchprompt{向量数据库最缺的不是再多一个首日 benchmark，而是更系统的 lifecycle benchmark：写入、删除、重建和漂移应该怎样被共同测量。}

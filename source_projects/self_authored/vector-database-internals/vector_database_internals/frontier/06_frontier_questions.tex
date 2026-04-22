@@ -1,0 +1,30 @@
+\chapter{前沿问题}
+\chapterabstract{本章收束 vector DB 里真正值得持续做的几条主线：混合 planner、lifecycle benchmark、多租户公平性、分布式 regret 和 query-level observability。}
+\chapterroadmap{我们按 planner、storage、serving 与 observability 四个方向组织问题，并区分哪些更偏数据库、哪些更偏 ANN 或系统控制。}
+\systemschapterfocus
+
+\section{Planner 仍然很原始}
+很多系统的 hybrid planner 仍停留在阈值规则和少量 selectivity 特征。未来值得做的是更强的 query-aware 规划：既能看 filter 分布，也能看 ANN 难度和系统负载，再决定执行路径与预算。
+
+\section{生命周期 benchmark 极度不足}
+现有向量数据库评测太偏首日性能，而对持续写入、删除、重建、漂移和恢复的系统评测仍很薄弱。数据库社区很需要这一块更标准化的 workload 和协议。
+
+\section{多租户公平性}
+多租户系统最容易出现的，不是整体吞吐低，而是局部租户被饿死或相互干扰。未来向量数据库需要比“平均 QPS”更强的公平性与隔离指标。
+
+\section{观测与解释}
+query-level trace、planner trace、filter trace 和 candidate trace 如何统一，是向量数据库可运营化的关键。没有可解释 trace，很多线上异常只会停留在“感觉结果变差了”的层面。
+
+\section{恢复语义与索引版本管理}
+向量数据库还缺少像传统数据库那样成熟的恢复语义语言。系统崩溃后，向量索引、metadata、删除日志、bitmap 和 cache 应该恢复到哪个版本，哪些查询允许读到旧状态，哪些必须阻塞等待一致状态，这些问题现在常常只停留在工程经验。未来很值得把 vector index recovery 做成一套更清楚的数据库合同。
+
+\section{标准化 trace 与 debug 接口}
+今天不同系统对 trace 的定义差别很大：有的只记录 latency bucket，有的记录 planner path，但没有候选集信息；有的有候选信息，却看不到 filter 过程。一个成熟方向，是形成类似 explain plan + query trace 的统一接口，让用户既能看逻辑计划，也能看近似检索中的关键近似决策。
+
+\section{从单索引优化转向系统协同}
+未来很多重要进步未必来自新索引，而可能来自更强的索引协同：例如 cache 和 ANN 的联动、rerank budget 与 planner 的联动、写入流量与 compaction 窗口的联动。也就是说，vector DB 的前沿越来越像“系统协调器”，而不是“索引陈列馆”。
+
+\systemslocalrecap
+\keytakeaways{
+向量数据库真正的前沿问题，多半不是再加一个索引，而是把 planner、lifecycle、multitenancy、recovery 和 observability 做成成熟数据库能力。}
+\researchprompt{如果你想让自己的工作更像数据库论文而不是 ANN 工程报告，就优先从 lifecycle benchmark、hybrid planner trace，或 recovery semantics 入手。}

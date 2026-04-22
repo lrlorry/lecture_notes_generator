@@ -1,0 +1,46 @@
+\chapter{局部几何与 Hard Examples}
+\chapterabstract{很多系统失败不是 global embedding quality 不够，而是局部几何太难：margin 小、局部维度高、近邻密度歪斜、条件化子集断裂。本章把 hard example、hard query 与 local geometry 放到同一条叙事里，但重点放在训练侧诊断：这些难点是怎样在表示里长出来的。}
+\chapterroadmap{先定义 margin、neighborhood stability 与 local intrinsic dimension，再讨论 hard negative、tail slice 与 OOD query，最后明确这些量如何作为上游诊断信号，而不在本章重复展开 dynamic ef 与 planner 设计。}
+\learningchapterfocus
+
+\section{Margin 与局部排序稳定性}
+对检索而言，margin 是最直接的局部稳定性语言。设 query $q$ 的第 $k$ 个与第 $(k+1)$ 个候选分数差为
+\[
+\gamma_k(q)=s(q,d_{(k)})-s(q,d_{(k+1)}).
+\]
+若 $\gamma_k(q)$ 很小，说明 top-$k$ 边界非常脆弱，小扰动就可能翻转排序。此时 exact retrieval 也许仍能勉强对，但 ANN、量化或过滤一介入，错误会被立刻放大。
+
+所以我们真正关心的不是“这次 top-1 对不对”，而是“这个 neighborhood 是否稳定”。大 margin query 往往对 ef、seed、采样噪声都不敏感；小 margin query 则天然需要更多预算、更细粒度证据或更稳的 reranker。
+
+\section{局部内在维度}
+LID 不是 ANN 社区专属概念，而是表示空间局部复杂度的核心量。直观上，它描述某个 query 附近“有效上有多少自由方向”。LID 高并不一定代表全局维度高，而是代表局部 neighborhood 更厚、更复杂、更难快速分离。
+
+这使它天然成为 hard query 的桥梁指标。若局部 LID 高，后续系统通常会表现出更强的预算敏感性；但在这一章里，我们更关心的是：什么样的训练数据、负样本和 slice 会把 LID 写高，进而制造出更脆弱的局部 neighborhood。
+
+\section{密度偏斜与邻域不稳定性}
+除了 margin 和 LID，局部密度偏斜也极其关键。若某些区域极密、某些区域极疏，query 的 nearest-neighbor landscape 会非常不均匀：在密区里容易出现 hub 与伪近邻，在疏区里容易出现桥接点和边界点。两者都会让 graph navigation 更敏感。
+
+这解释了为什么“平均局部难度”常常没有意义。某些 query 落在密集 hub 区，另一些 query 落在边界稀疏区，它们在表示上面对的是完全不同的 neighborhood。是否要把这种异质性进一步变成 dynamic ef 与 planner 输入，是表示几何卷和序列决策卷要展开的事；本章先把几何根因讲清楚。
+
+\section{Hard Examples、tail slices 与 OOD queries}
+训练里的 hard example 与推理时的 hard query 不能割裂看。前者是模型在学习阶段最难拉开的对象，后者是系统在上线阶段最难稳定服务的 query family。很多时候两者同源：标签边界模糊、属性冲突、组合泛化、时间漂移、尾部实体稀疏，都会同时出现在训练和推理里。
+
+特别值得单独命名的一类，是 `unfiltered easy, filtered hard`。这类 query 在全库里并不难，但一加过滤条件，局部几何突然变坏：margin 下降、LID 上升、可行子图断裂。它们是表示学习、filtered ANN 与 dynamic ef 三者真正能对接上的关键 slice。
+
+\section{边界：运行时控制之前的局部难度}
+到这里为止，本章要交代的是：hard example 与 hard query 往往共享同一套局部几何根因，尤其是小 margin、高 LID、density skew 与条件化 neighborhood 断裂。它们首先是\textbf{表示诊断}，然后才会在下游系统里表现成预算异质性、filtered recall cliff 与 rerank 负担。
+
+因此这卷不继续展开 dynamic ef、planner routing 和 regret against oracle。那些问题要建立在一个前提上：你已经证明局部几何的确在 query 间高度异质，而且这种异质性不是纯粹索引噪声。换句话说，本章负责把 hard query 的根因压回表示；控制平面怎么利用这些信号，交给表示几何卷和序列决策卷。
+
+\begin{conceptbox}[最小诊断闭环]
+\begin{itemize}[leftmargin=2em]
+  \item 先测 local geometry：margin、LID、density skew；
+  \item 再按 slice 看错误：tail、OOD、filtered、attribute-conflict；
+  \item 最后再决定哪些信号值得送去下游 planner。
+\end{itemize}
+\end{conceptbox}
+
+\learninglocalrecap
+\keytakeaways{
+hard query 不是系统末端突然冒出来的坏例子，而往往是 local geometry 早就暴露出的表示脆弱区。margin、LID、density skew 与 neighborhood stability 是最值得长期跟踪的上游信号；只有先把这些信号和 slice 失效对应起来，后面的 dynamic ef 或 planner 才有扎实根据。}
+\researchprompt{不要只问哪些 query 错了；要问哪些 slice 在训练时就被写成了小 margin、高 LID 或条件化断裂。}

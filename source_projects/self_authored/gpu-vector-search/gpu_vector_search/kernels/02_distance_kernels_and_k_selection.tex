@@ -1,0 +1,65 @@
+\chapter{Distance Kernel 与 Top-$k$ 选择}
+\chapterabstract{GPU 向量检索的基础并不是某个花哨索引，而是两个最底层原语：大量距离计算，以及从大量分数中快速维护 top-$k$。本章先把这两个原语讲透。}
+\chapterroadmap{先讲距离 kernel 的常见映射，再讲 shared-memory tiling 和 reduction，随后解释 top-$k$ / k-selection 的 GPU 思路，最后给出一个最小可工作的 brute-force GPU baseline。}
+\systemschapterfocus
+
+\section{距离计算是最基本的 GPU 原语}
+无论是 flat search、IVF 候选重排还是 rerank，最后都离不开大量距离或相似度计算。对 $L_2$ 而言，本质是平方差求和；对 inner product/cosine 而言，本质是点积。GPU 上最重要的问题不是公式，而是如何把高维向量分块、分配给线程，并让载入尽量连续。
+
+常见做法是让一个 block 处理一个 query 与若干 database 向量 tile。query 的片段先放进 shared memory，候选向量片段由线程并行加载后做局部乘加，再在 warp 或 block 内规约。这里的关键不是技巧多，而是减少无谓访存与同步。
+
+\section{度量不同，kernel 习惯也会不同}
+从数学上看，$L_2$、inner product 和 cosine 只是不同相似度；但从 kernel 视角看，它们决定了哪些量能预存、哪些量必须在线处理。若向量已经归一化，cosine 往往会更像规则点积；若数据库范数能预先存好，某些距离形式的在线计算也能减轻一些。
+
+这件事在系统里并不小，因为它会反过来影响数据布局、前处理和混合精度实验。很多工程选择看起来像“只换了度量”，实际上等于在改 kernel 的工作形态。
+
+\section{为什么 top-$k$ 不是小问题}
+很多人以为距离算完就结束了，实际上 GPU 上的 top-$k$ 往往和距离计算同样关键。若每个线程都把所有候选写回 global memory，再统一排序，代价会非常高。更常见的做法是分层维护：线程内先保留小型候选集，warp 或 block 再做 merge，最后才全局合并。
+
+当 $k$ 很小而候选很多时，selection 比 full sort 更合适。GPU 上真正高效的实现通常利用 register 和 shared memory 维护 partial top-$k$，尽量减少全局写回。很多高性能向量检索系统的关键优化，其实就藏在这一步。
+
+\section{为什么 full sort 常常是错的默认方案}
+很多 CPU 思路会自然地走向“先把所有分数都算出来，再统一排序”，但 GPU 上这通常不划算。你真正关心的只是很小的 $k$，绝大多数候选只需要被尽快淘汰，而不是得到一个完整排名。
+
+所以 GPU 上更自然的路线往往是：
+\begin{enumerate}[leftmargin=2em]
+  \item 线程或 warp 内先保留局部 top-$k$；
+  \item block 内做 partial merge；
+  \item 只有最后一小撮候选再做更贵的全局合并。
+\end{enumerate}
+
+只要理解这一点，你就会知道为什么很多 ANN 结构在 GPU 上都特别强调分层候选维护，而不是全量排序。
+
+\section{Tiling、Reduction 与寄存器压力}
+distance kernel 调优的核心平衡在于：tile 大一点能提高数据复用，但会增加 shared memory 和 register 占用，降低 occupancy；tile 小一点更灵活，但访存开销变大。没有放之四海而皆准的配置，必须结合维度、batch size、候选数和硬件代际来调。
+
+最好的调优习惯是把 kernel 性能拆开看：sm throughput、memory throughput、occupancy、stall reasons。如果 stall 主要来自 memory dependency，你该优先看访存布局；如果来自 register pressure，说明并行粒度可能过大；如果 occupancy 高但算不满，说明 kernel 可能仍是带宽受限。
+
+\section{最值得先做的一个对照实验}
+如果你只做一个 kernel 对照实验，我最建议的是比较两版实现：
+\begin{itemize}[leftmargin=2em]
+  \item 一版把大量中间分数写回 global memory 后再统一处理；
+  \item 一版尽量在寄存器和 shared memory 里完成局部候选维护。
+\end{itemize}
+
+这个实验很有价值，因为它会直接让你看到：GPU 上很多优化的本质不是“更聪明的算术”，而是“更少把中间状态暴露给慢层内存”。
+
+\section{最小可工作的 GPU baseline}
+对学习 CUDA 加速 ANN 的人来说，最好的第一步不是直接碰 HNSW，而是实现一个 brute-force top-$k$ baseline。这个 baseline 至少应包括：
+\begin{itemize}[leftmargin=2em]
+  \item 批量 query 的距离 kernel；
+  \item 基本的 block-level partial top-$k$；
+  \item 与 CPU exact 结果对齐的正确性测试；
+  \item 用 Nsight 看一次瓶颈定位。
+\end{itemize}
+
+只有先把这条基线跑通，你后面做 IVF、PQ、混合过滤或 rerank 时，才知道新增结构究竟是在减少计算、改善内存访问，还是反而引入更多复杂开销。
+
+\begin{insightbox}[baseline 的真正意义]
+baseline 不只是为了校验正确性，更是为了后续所有索引改造提供归因坐标。以后每加一个结构，你都应该能说清它到底减少了候选量、改善了内存行为，还是只是把复杂度移到了别处。
+\end{insightbox}
+
+\systemslocalrecap
+\keytakeaways{
+GPU 向量检索的底层原语只有两个：距离计算和 top-$k$ 选择。真正的高性能实现，关键在于把这两个原语写得足够规则、足够本地化，并能解释它们的瓶颈究竟在带宽、寄存器还是同步。}
+\researchprompt{很多 ANN 论文把 kernel 细节外包给库函数，但真正系统级的进步，常常恰恰来自 distance + selection 这两个基础原语的重新设计。}

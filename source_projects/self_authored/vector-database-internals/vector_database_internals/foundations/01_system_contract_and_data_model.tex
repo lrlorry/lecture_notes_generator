@@ -1,0 +1,34 @@
+\chapter{系统契约与数据模型}
+\chapterabstract{本章先回答一个最根本的问题：vector database 到底在管理什么对象。它不是只存一堆 embedding，而是在管理“向量 + 标量属性 + 生命周期 + 多租户语义”。}
+\chapterroadmap{先界定 vector DB 与单一 ANN 库的区别，再讲数据模型和查询 contract，随后说明为什么 hybrid query 是默认形态而不是特殊扩展，最后总结系统层最重要的设计边界。}
+\systemschapterfocus
+
+\section{Vector DB 不只是一个索引}
+一个裸 ANN 库主要回答“如何高效近似 top-$k$”。而 vector database 还必须回答：向量与 metadata 如何共同建模、数据如何更新、查询如何计划、租户如何隔离、结果如何观测与回滚。换句话说，vector DB 负责的是一个长期运行的检索服务，而不是一次性 benchmark。
+
+这也是为什么讨论 vector DB 时，单看 recall-latency 图远远不够。你还必须关心 schema、过滤、写入路径、冷热分层、故障恢复和服务治理。只要这些问题不被系统化处理，所谓“向量数据库”更像是一个 ANN index 被包了一层 API。
+
+\section{数据模型：向量、属性与命名空间}
+一个现实的数据项通常包含：
+\begin{itemize}[leftmargin=2em]
+  \item 一个或多个 embedding；
+  \item 若干 scalar attributes，如时间、租户、权限、地区、类型；
+  \item 文本或原始对象引用；
+  \item 生命周期状态，如版本、删除标记、更新时间；
+  \item 所属 namespace、collection 或 tenant。
+\end{itemize}
+
+这个建模直接决定查询 contract。系统收到的往往不是“给我 nearest neighbors”，而是“在某租户、某权限窗口、某时间范围内，给我 top-$k$ 相似对象”。因此 hybrid query 不是额外功能，而是默认模式。
+
+\section{查询 contract 比接口长什么样更重要}
+从执行角度，一个查询 contract 至少要写清四件事：vector ranking metric、scalar predicates、结果稳定性要求、以及 freshness/SLA 目标。若系统支持 rerank 或多阶段 retrieval，还应明写候选生成和后续重排之间的接口。
+
+数据库视角最重要的价值，就是把这些 contract 明文化。只有 contract 明了，你才能判断某个索引是否适合、某个 planner 是否合理、某个缓存策略是否安全。
+
+\section{为什么 hybrid query 是默认形态}
+很多系统一开始以为“先把向量搜出来，再顺手过滤一下”就够了，但只要权限、租户或合规约束变强，这种想法很快失效。因为 filtering 会改变合法候选宇宙，进而改变最优索引、最优路径甚至最优硬件放置。vector DB 的核心难点恰恰在于：如何把 scalar predicates 和 vector ranking 放在同一个执行计划里。
+
+\systemslocalrecap
+\keytakeaways{
+vector DB 管理的不是孤立 embedding，而是“向量 + 标量约束 + 生命周期 + 服务契约”。真正的数据库视角从数据模型和查询 contract 开始，而不是从某个 ANN 索引名字开始。}
+\researchprompt{如果把 hybrid query 当默认对象而不是特殊扩展，今天很多 vector DB 的接口和实验协议都需要被重新设计。}

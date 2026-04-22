@@ -30,12 +30,12 @@ Run a learning-first rewrite pass: notation stabilization, then examples, then m
 - None
 
 ## Pilot Candidates
-### source_projects/self_authored/ai-stack/sequential_decision.tex
+### source_projects/self_authored/ai-stack/gpu_vector_search.tex
 - Why this candidate: Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.
 - Pilot mode: after_blockers
 - Allowed after: None
 
-### source_projects/self_authored/ai-stack/modern_retrieval.tex
+### source_projects/self_authored/ai-stack/vector_database_internals.tex
 - Why this candidate: Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.
 - Pilot mode: after_blockers
 - Allowed after: None

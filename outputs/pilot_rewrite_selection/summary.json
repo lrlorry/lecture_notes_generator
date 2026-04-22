@@ -32,7 +32,7 @@
     "selection": {
       "pilot_status": "ready_after_blockers",
       "selected_pilot": {
-        "file": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+        "file": "source_projects/self_authored/ai-stack/embedding_geometry.tex",
         "pilot_mode": "after_blockers",
         "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.; Matches the project's preference for chapter-opening or local framing passages.; Matches the project's role as a volume-framing source.; Matches the project's role as a knowledge-map source.",
         "rewrite_goal": "Use this chapter to test content thickening: examples, local recaps, and clearer motivation flow.",
@@ -82,19 +82,19 @@
         {
           "title": "Rewrite the chapter opening around a clearer problem statement",
           "objective": "Make the first screen tell the reader what problem the chapter solves and why it matters now.",
-          "scope": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+          "scope": "source_projects/self_authored/ai-stack/embedding_geometry.tex",
           "success_signal": "The opening exposes motivation, scope, and downstream payoff in a few paragraphs."
         },
         {
           "title": "Insert at least one worked example or explicit example obligation",
           "objective": "Turn abstract discussion into a concrete learning anchor.",
-          "scope": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+          "scope": "source_projects/self_authored/ai-stack/embedding_geometry.tex",
           "success_signal": "A reader can point to a concrete example path rather than only conceptual exposition."
         },
         {
           "title": "Add local recap and transition sentences between dense sections",
           "objective": "Reduce inferential jumps and make section boundaries easier to follow.",
-          "scope": "source_projects/self_authored/ai-stack/representation_geometry.tex",
+          "scope": "source_projects/self_authored/ai-stack/embedding_geometry.tex",
           "success_signal": "Each dense section has a visible entry and exit ramp."
         }
       ],
@@ -103,7 +103,7 @@
         "Defer `Project still sits on unresolved template drift` until after prerequisite blocker workstreams are complete.",
         "Defer `Too few passages currently model top-tier explanatory rhythm` until after prerequisite blocker workstreams are complete."
       ],
-      "selector_summary": "AI Stack is best treated as a learning_oriented_knowledge_source, multivolume_structure_source. The selected pilot is source_projects/self_authored/ai-stack/representation_geometry.tex, with status `ready_after_blockers`. Current style sample count is 1, so this pilot should be interpreted as a targeted rewrite experiment rather than a final house-style proof."
+      "selector_summary": "AI Stack is best treated as a learning_oriented_knowledge_source, multivolume_structure_source. The selected pilot is source_projects/self_authored/ai-stack/embedding_geometry.tex, with status `ready_after_blockers`. Current style sample count is 1, so this pilot should be interpreted as a targeted rewrite experiment rather than a final house-style proof."
     }
   },
   "research-craft": {

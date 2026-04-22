@@ -1,0 +1,43 @@
+\chapter{Exact Baseline 与候选裁剪}
+\chapterabstract{很多 ANN 讨论直接从索引出发，反而忽视了最重要的一层：exact baseline 到底怎样实现，哪些裁剪仍然保持 exact，哪些地方才真正引入了近似。}
+\chapterroadmap{先讲 exact scan 的工程现实，再讲 coarse pruning 和 branch-and-bound 一类裁剪思想，随后解释 exact ceiling、ANN gap 与 rerank gain 的分层评测，最后给出一个实用 baseline checklist。}
+\retrievalchapterfocus
+
+\section{Exact 不等于天真}
+朴素 exact kNN 的计算量看起来是 $O(Nd)$，但这并不意味着 exact 一定不可用。现代 CPU 上，向量化、cache-friendly blocking、预取与批量化常常能把 exact scan 的吞吐做到相当高；在 GPU 上，大 batch 的矩阵乘风格距离计算更是能把 exact top-$k$ 推到很强的基线。因此，ANN 不是“打败一个稻草人基线”，而是要打败经过认真工程化的 exact。
+
+这件事的重要性有两层。第一，如果 exact 本来就够快，那 ANN 只是增加系统复杂度而未带来实际价值。第二，即使 exact 不能上线，它也是你调参和做故障归因的唯一可靠参照。任何声称“索引很好”的实验，如果没有 exact ceiling，可信度都很低。
+
+\section{不改变排序的裁剪}
+候选裁剪不一定等于近似。很多系统先用 metadata 分区、时间窗、租户隔离、静态 blacklist 或上游逻辑把候选集合缩小，再在剩余集合里做 exact search。只要裁剪规则不依赖向量近似而且不会错删真正合法候选，这仍然属于 exact retrieval。把这种 deterministic pruning 和 ANN 混在一起，会导致误判：你可能把 schema 设计或业务过滤带来的收益错算成了索引算法收益。
+
+branch-and-bound、树索引或部分空间分块也可以处于 exact 与 approximate 之间。关键判断标准只有一个：是否仍然保证不会漏掉真正 top-$k$。如果保证在，就属于 exact family；如果不再保证，但换来大量性能收益，就进入 approximate family。
+
+\section{从 exact ceiling 到 ANN gap}
+一套成熟的评测应该分三步：
+\begin{itemize}[leftmargin=2em]
+  \item 先测 exact retrieval quality，得到表示与任务本身的 ceiling；
+  \item 再测 ANN retrieval quality，得到 ANN gap；
+  \item 若系统还有 reranker、filter repair 或 generator，再测后续 gain。
+\end{itemize}
+
+这三步不能合并。举例来说，若 exact recall@10 已经很低，索引再快也无济于事；若 exact 很高而 ANN 掉得厉害，问题才真正落在索引；若 ANN 候选一般但 reranker 能显著补救，则说明候选质量仍在可救区间。工程上最怕的是把三者揉成一个总分，结果任何模块都无法被正确诊断。
+
+\begin{conceptbox}[Baseline checklist]
+\begin{itemize}[leftmargin=2em]
+  \item exact 基线要写清实现：CPU SIMD、GPU brute-force、batch size、top-$k$ 算法；
+  \item 对 filtered workload，要同时给出 filtered exact，而不是只给 unfiltered exact；
+  \item 对多租户或多 namespace 系统，要在正确候选宇宙上测 exact；
+  \item 所有 ANN 提升都应该相对 exact 报告 recall-latency-memory，而不是只报 QPS。
+\end{itemize}
+\end{conceptbox}
+
+\section{为什么 coarse pruning 常常比 fancy ANN 更值钱}
+在很多真实系统里，最值得先做的不是复杂索引，而是更合理的候选裁剪。原因很简单：很多查询本来就只在一个业务子集、时间窗口、租户空间或语义域内有意义。若这些结构可以先缩小候选宇宙，再做简单而稳健的 exact 或轻量 ANN，系统会比“对全库做复杂全局 ANN”更易调优、更易解释，也更容易满足过滤与权限要求。
+
+这并不意味着 ANN 不重要，而是提醒我们：正确的问题顺序是“先缩小合法候选集合，再在其中做高效排序”，而不是默认所有优化都要发生在索引内部。
+
+\retrievallocalrecap
+\keytakeaways{
+exact baseline 是 ANN 设计的起点，不是礼貌性附录。你必须先知道 exact ceiling 多高，再谈 ANN gap；也必须分清 deterministic candidate pruning 和真正引入近似的算法边界。很多系统收益其实先来自正确裁剪，再来自更好的 ANN。}
+\researchprompt{一个值得系统研究的问题是：对于带过滤与权限的 workload，最优性能收益有多少来自 schema-aware pruning，而不是来自更复杂的 ANN 本体？}

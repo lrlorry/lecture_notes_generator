@@ -1,0 +1,54 @@
+\chapter{CUDA 工具链与实验手册}
+\chapterabstract{附录把这卷最常用的开发与实验习惯压成清单，方便你快速搭一个靠谱的 GPU ANN 学习环境。}
+\chapterroadmap{先给最小工具链，再给实验顺序，最后给常见反模式。}
+\systemschapterfocus
+
+\section{最小工具链}
+\begin{itemize}[leftmargin=2em]
+  \item CUDA 编译与运行环境；
+  \item 一个可验证 CPU exact baseline；
+  \item Nsight Systems 与 Nsight Compute；
+  \item 至少一个参考库：Faiss GPU 或 cuVS。
+\end{itemize}
+
+\section{实验顺序}
+\begin{enumerate}[leftmargin=2em]
+  \item 先做 brute-force top-$k$；
+  \item 再做 IVF-Flat；
+  \item 再做 IVF-PQ；
+  \item 最后才碰 graph-like 或 filtered GPU processing。
+\end{enumerate}
+
+\section{常见反模式}
+\begin{itemize}[leftmargin=2em]
+  \item 不做 CPU 正确性校验就直接 benchmark；
+  \item 只看 kernel 时间，不看端到端 latency；
+  \item 不做 profiling，只靠直觉调 block size；
+  \item 一上来就挑战最不规则的图 ANN。
+\end{itemize}
+
+\section{最小 profiling 记录模板}
+每次实验至少记录下面这些信息，后面你才解释得清结果：
+\begin{itemize}[leftmargin=2em]
+  \item 数据规模、维度、batch size、是否带过滤；
+  \item 索引类型、关键超参数、精度格式；
+  \item host-device transfer 是否计入；
+  \item 端到端 latency、kernel 时间、throughput、recall；
+  \item Nsight 里最关键的两个瓶颈信号，例如 memory throughput 或 warp stall reason。
+\end{itemize}
+
+\section{一个建议的实验报告骨架}
+写 GPU ANN 小项目时，最稳的报告顺序通常是：
+\begin{enumerate}[leftmargin=2em]
+  \item 先给 CPU exact 或 CPU baseline；
+  \item 再给 GPU baseline；
+  \item 再解释索引或 pipeline 改动；
+  \item 最后用 profiling 说明收益来自哪里、没收益又卡在哪里。
+\end{enumerate}
+
+只要这个骨架不丢，你的实验就不容易退化成“堆图表但解释很空”的 benchmark 报告。
+
+\systemslocalrecap
+\keytakeaways{
+GPU ANN 的学习顺序非常重要：先把基础原语做对，再逐步加索引结构。没有 baseline、profiling 和实验纪律，CUDA 项目很容易陷入“代码越来越复杂，结论越来越不清楚”的状态。}
+\researchprompt{把这套实验手册真正跑一遍，本身就是一份很像课程 project 的训练路线。}

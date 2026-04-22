@@ -1,0 +1,59 @@
+\chapter{校准、适配与监控}
+\chapterabstract{训练完一个 embedding 不是终点。真实系统还需要校准、漂移监控、后处理修复、在线适配与 workload-aware diagnostics。本章把这些常被分散在 deployment 章节的内容拉回表示学习视角。}
+\chapterroadmap{先讨论分数与范数校准，再看 domain shift 与 drift，随后整理 post-hoc repair、 lightweight adaptation 与 representation monitoring，最后给出 runbook 视角。}
+\learningchapterfocus
+
+\section{分数校准与置信度信号}
+calibration 在检索里经常被低估。很多系统默认“分数越高越相关”，但若不同 query 的分数尺度不可比，这句话就不成立。一个 query 的 top-1 分数 0.82 也许非常可靠，另一个 query 的 0.82 也许只是因为 norm 偏大或候选集过容易。
+
+因此校准必须被看成表示与系统接口问题：query/document score 是否可比较、范数是否携带置信度、不同域或不同 filter slice 的分数分布是否漂移，这些都会决定候选阈值、动态 rerank depth 与 fallback 规则是否稳健。
+
+更成熟的做法不是只校准最终排序分数，而是同时监控 score gap、norm distribution、query difficulty proxy 与 downstream utility。只有这样，分数才能承担“可行动的系统信号”角色。
+
+\section{分布偏移与表示漂移}
+表示系统里的 drift 至少有四种：
+\begin{itemize}[leftmargin=2em]
+  \item 数据分布变了：新的实体、术语、文档风格出现；
+  \item 任务 contract 变了：用户更关注新类型问题；
+  \item filter workload 变了：以前少见的属性约束开始频繁出现；
+  \item 模型本身变了：重新训练或微调后几何重排。
+\end{itemize}
+把这些都压成“embedding 过期”会让排障变得很盲。真正有用的监控必须能区分：是 query 变了、doc 变了、filter 分布变了，还是 encoder 空间本身漂了。
+
+尤其要提醒的一点是：drift 不一定先体现在平均 recall 上，往往会先出现在 slice 上。比如 tail query、recent-doc query、filtered slice 或 high-LID query 先坏，整体均值暂时还看不出来。
+
+\section{后处理修复与轻量适配}
+当表示系统变坏时，解决方案不一定只有“大重训”。很多场景更适合轻量修复：centering、whitening、temperature adjustment、norm clipping、adapter tuning、LoRA-style retrieval adaptation、embedding cache refresh。这些方法代价低、见效快，但适用边界必须说清。
+
+比如 whitening 更适合处理主方向过强和 hubness 问题；temperature adjustment 更适合 score calibration；adapter 或 LoRA 更适合轻量 domain adaptation；embedding refresh 更适合文档更新快但 encoder 未明显失效的情况。把所有症状都扔给同一种修复手段，往往会在别的 slice 上制造新问题。
+
+\section{嵌入系统的监控面板}
+表示监控最怕“只看一个总分”。更好的 dashboard 至少应固定几类面板：
+\begin{itemize}[leftmargin=2em]
+  \item norm distribution：看范数语义是否漂移；
+  \item spectral concentration：看各向异性和有效秩；
+  \item hubness / exposure concentration：看候选是否越来越集中；
+  \item query difficulty buckets：看 hard query 是否恶化；
+  \item filtered recall slices：看条件化工作负载是否先崩；
+  \item exact ceiling 与 ANN gap：区分表示问题和索引问题；
+  \item rerank dependency：看一阶段候选是否越来越需要下游补救。
+\end{itemize}
+
+一旦这些面板长期存在，表示问题才不会只在事故发生后才被追查。它们也使后续的 control loop 有真实输入，而不是拍脑袋调参数。
+
+\section{运行时契约}
+真正成熟的系统还需要 runbook：什么情况下该重训、该重建索引、该调 planner、该增大 rerank depth，什么情况下则该先怀疑 training data、negative sampling、filter contract 或 drift slicing。
+
+一个非常实用的顺序是：
+\begin{enumerate}[leftmargin=2.2em]
+  \item 先看 exact ceiling 是否掉；
+  \item 再看 ANN gap 是否扩大；
+  \item 再看 filtered slices 和 hard-query buckets；
+  \item 最后再决定是重训、修索引还是调控制器。
+\end{enumerate}
+这样能避免很多无效劳动，比如明明是 filter-conditioned geometry 崩了，却花大量时间只调 HNSW 参数。
+
+\learninglocalrecap
+\keytakeaways{
+表示学习的工作并不会在离线训练曲线结束时完成。校准、漂移与监控决定了 embedding 是否真能在持续变化的 workload 里被长期可靠地使用。真正好的 monitoring 不是事后验尸，而是让表示问题在系统里可持续被观测和处置。}
+\researchprompt{把 representation monitoring 做成 first-class dashboard，而不是出现质量事故后才临时回头看谱、norm 与 hubness。}

@@ -1,0 +1,47 @@
+\chapter{习题}
+\chapterabstract{本章习题以 kernel 设计、profiling 和系统判断为主，目标是让你能从“会调用库”升级到“会解释 GPU ANN 为什么快或为什么没快”。}
+\chapterroadmap{题目分成 CUDA 基础、kernel 设计、profiling 和系统选型四组。}
+\systemschapterfocus
+
+\section{CUDA 基础}
+\begin{enumerate}[leftmargin=2em]
+  \item 解释 thread、warp、block 三者在向量检索 kernel 中最自然的分工。
+  \item 为什么 coalesced access 对 distance kernel 尤其重要？
+\end{enumerate}
+
+\section{Kernel 设计}
+\begin{enumerate}[leftmargin=2em]
+  \item 设计一个 brute-force top-$k$ GPU baseline，并说明你的线程映射。
+  \item 为什么 top-$k$ 常常不能简单写成“算完全部距离再 sort”？
+\end{enumerate}
+
+\section{Profiling}
+\begin{enumerate}[leftmargin=2em]
+  \item 若 Nsight 显示 memory throughput 接近饱和，你下一步优先改什么？
+  \item 若 host-device copy 与 compute 几乎完全串行，你会怎样改 pipeline？
+\end{enumerate}
+
+\section{系统选型}
+\begin{enumerate}[leftmargin=2em]
+  \item 哪类 workload 更适合 GPU IVF-PQ，而不是 CPU HNSW？
+  \item 为什么 graph ANN 与 filtered search 在 GPU 上通常更难？
+\end{enumerate}
+
+\section{论文阅读题}
+\begin{enumerate}[leftmargin=2em]
+  \item 选一篇 GPU brute-force / PQ 论文，总结它的真正贡献是 kernel、更好的数据布局，还是更完整的系统 pipeline。
+  \item 选一篇 GPU graph ANN 论文，说明它解决的是“怎样把图搜索搬上 GPU”，还是“怎样为 GPU 重新设计图搜索”。
+  \item 选一篇 billion-scale 单卡 GPU 论文，画出它的 host memory、GPU memory 与 pipeline overlap 的基本结构图。
+\end{enumerate}
+
+\section{研究设计题}
+\begin{enumerate}[leftmargin=2em]
+  \item 设计一个实验，对比 same-index 在 small-batch 与 large-batch 下的端到端收益差异，并说明你必须报告哪些指标。
+  \item 设计一个 filter-heavy workload，验证 filtered GPU retrieval 中真正拖慢系统的是 kernel 速度，还是 time-to-first-valid-candidate。
+  \item 设计一个 CPU-GPU 异构 ANN 服务草图，解释 coarse candidate generation、filter routing 和 refinement 各自放在哪一侧更合适。
+\end{enumerate}
+
+\systemslocalrecap
+\keytakeaways{
+学 GPU ANN 最重要的是把每一道题都写回线程映射、内存行为和端到端瓶颈，而不是停在“这条 API 怎么调”。}
+\researchprompt{挑一题真的去写小实验和 profiling，你会比再读十篇泛泛 benchmark 更快进步。}

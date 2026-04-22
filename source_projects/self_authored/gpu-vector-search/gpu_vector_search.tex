@@ -1,0 +1,46 @@
+\documentclass[11pt,openany,oneside,fontset=fandol]{ctexbook}
+\usepackage{../shared-latex/notes-common}
+\setvolumemetadata
+  {GPU Vector Search and CUDA Acceleration}
+  {CUDA mental models, GPU ANN kernels, batching, memory systems, and profiling}
+\begin{document}
+\frontmatter
+\volumefrontmatter
+  {GPU Vector Search and CUDA Acceleration}
+  {GPU 向量检索与 CUDA 加速}
+  {GPU Vector Search and CUDA Acceleration}
+  {从 CUDA 心智模型到 IVF-PQ、top-k 与 profiling}
+\tableofcontents
+\chapter*{导读}
+老师让你做 CUDA 加速 ANN 时，最容易误入的坑有两个：一是把 CUDA 当成“把 CPU 代码翻译成 kernel”，二是把 ANN 当成“任意索引都能自然搬上 GPU”。这卷专门补这层：先讲 GPU 的执行与内存心智模型，再讲什么样的向量检索结构天然适合 GPU，什么样的结构会因为不规则访存和分支而吃亏。
+\chapter*{如何使用本卷}
+读这卷时，最重要的 contract 不是背 API，而是始终把每一个 ANN 操作问成三句话：并行粒度是什么，数据怎样布局，瓶颈究竟在算力、带宽还是同步。只要这三句话能被稳定回答，你看 brute-force kNN、IVF-Flat、IVF-PQ、k-selection、stream overlap 和 graph ANN on GPU 时，就会知道哪些是真正的 GPU 设计，哪些只是把 CPU 逻辑硬塞进 kernel。
+\begin{conceptbox}[先学什么]
+第一轮优先抓三件事：第一，先写对 distance + top-$k$ 的 GPU baseline；第二，把 memory coalescing、shared memory 和 warp divergence 的影响看明白；第三，知道为什么规则扫描常比不规则图遍历更适合 GPU。
+\end{conceptbox}
+\begin{insightbox}[建议读法]
+第一轮先读第 1、2、3、4 章，把 CUDA 心智模型、距离 kernel、IVF-PQ 与 profiling 接起来；第二轮读第 5 章，看 graph ANN 和 filtered processing 在 GPU 上为什么更难；第三轮读第 6、7、8、9 章，把开放问题、案例、习题和实验手册变成你自己的开发路线图。
+\end{insightbox}
+\begin{editorialbox}[本卷编辑标准]
+这卷按 \textbf{chief editor + pedagogy reviewer + kernel designer + performance engineer} 收束：每章都必须同时回答算法操作、线程映射、内存代价和 profiling 证据，避免把 GPU ANN 写成“列工具名”或“贴 kernel 片段”的速成笔记。
+\end{editorialbox}
+\mainmatter
+\part{GPU 基础}
+\include{gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search}
+\include{gpu_vector_search/kernels/02_distance_kernels_and_k_selection}
+\part{GPU 上的 ANN 结构}
+\include{gpu_vector_search/indices/03_ivf_flat_ivf_pq_on_gpu}
+\include{gpu_vector_search/systems/04_batching_memory_and_profiling}
+\include{gpu_vector_search/indices/05_graph_ann_and_filtered_processing_on_gpu}
+\part{前沿问题}
+\include{gpu_vector_search/frontier/06_frontier_questions}
+\part{案例与习题}
+\include{gpu_vector_search/casebook/07_casebook}
+\include{gpu_vector_search/casebook/08_exercises}
+\part{附录}
+\appendix
+\include{gpu_vector_search/appendices/09_cuda_toolkit_and_lab_protocol}
+\backmatter
+\chapter*{版本与扩写说明}
+本卷当前已经把 CUDA 加速 ANN 的最关键主线补齐：先有可解释的 GPU baseline，再有适合 GPU 的索引与 profiling 语言。后续扩写的重点会放在更多 worked kernels、Nsight 截图解读和多 GPU / distributed vector search。
+\end{document}

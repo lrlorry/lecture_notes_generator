@@ -19,7 +19,7 @@ Project type: course_driven
 - `\Var` - source_projects/course_driven/sml/derived_latex/sml_style.tex:182
 - `\argmax` - source_projects/course_driven/sml/derived_latex/sml_style.tex:187
 - `\argmin` - source_projects/course_driven/sml/derived_latex/sml_style.tex:188
-- `\arraystretch` - source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex:445
+- `\arraystretch` - source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex:524
 - `\cftsecleader` - source_projects/course_driven/sml/derived_latex/sml_style.tex:57
 - `\dd` - source_projects/course_driven/sml/derived_latex/sml_style.tex:189
 - `\missingfigurebox` - source_projects/course_driven/sml/derived_latex/sml_style.tex:195

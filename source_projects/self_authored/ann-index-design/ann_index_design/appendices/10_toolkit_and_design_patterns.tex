@@ -1,0 +1,53 @@
+\chapter{速查表与设计模式}
+\chapterabstract{附录把本卷最常用的判断框架压成工程速查表，方便在课程项目和系统设计时快速调用。}
+\chapterroadmap{先给索引选择速查表，再给调参顺序，最后给常见反模式。}
+\retrievalchapterfocus
+
+\section{索引选择速查表}
+\begin{itemize}[leftmargin=2em]
+  \item 只读、大规模、batch、显存敏感：优先看 IVF-PQ / GPU coarse-to-fine。
+  \item 中等规模、在线、高精度、内存可接受：优先看 HNSW 一类 graph ANN。
+  \item 强过滤、强权限：先看 filter-aware pruning 或 integrated filtering，再看索引本体。
+  \item 高频更新与删除：优先评估生命周期成本，而不是只看首次 build 后表现。
+\end{itemize}
+
+\section{调参顺序}
+\begin{enumerate}[leftmargin=2em]
+  \item 先建 exact baseline；
+  \item 画 recall-latency 曲线，而不是比较单点；
+  \item 先稳结构参数，再调查询预算；
+  \item 最后看 worst-group，而不是只看平均值。
+\end{enumerate}
+
+\section{常用设计模式}
+\begin{itemize}[leftmargin=2em]
+  \item coarse-to-fine：先用廉价分区缩小候选，再把预算花在小集合上；
+  \item budget escalation：先用小预算探测，再对 hard query 提高 $n_{\text{probe}}$ 或 $efSearch$；
+  \item filter-first guardrail：当 filter 极强且无候选风险高时，优先保证合法性而不是盲目快搜；
+  \item exact shadowing：持续保留一小部分 exact query 作为线上质量哨兵。
+\end{itemize}
+
+\section{失败信号到排查方向}
+\begin{itemize}[leftmargin=2em]
+  \item recall 曲线整体偏低：先查索引结构或压缩误差；
+  \item 高预算下 recall 仍不涨：先怀疑图质量、codebook 或 filter mismatch；
+  \item unfiltered 还好、filtered 暴跌：优先检查 selectivity、合法候选密度和 filtered connectivity；
+  \item 平均值正常、tail 很差：优先做 workload slicing，而不是继续调全局默认参数。
+\end{itemize}
+
+\section{常见反模式}
+\begin{itemize}[leftmargin=2em]
+  \item 没有 exact baseline 就直接比 ANN；
+  \item 只报平均 recall/QPS，不报 filtered 与 tail；
+  \item 看到 recall 掉就只会增大预算；
+  \item 把重建、删除、漂移当成上线之后再补的工程问题。
+\end{itemize}
+
+\begin{conceptbox}[设计速查的使用方式]
+这份附录最适合在两种时刻用：一是项目开工前，强迫自己把 workload contract 写清；二是曲线出来后，强迫自己不要只盯单点分数，而是沿着“结构、预算、过滤、生命周期”逐项排查。
+\end{conceptbox}
+
+\retrievallocalrecap
+\keytakeaways{
+好的 ANN 设计往往不是“找最先进索引”，而是用正确的 workload contract、baseline 和调参顺序，把问题不断缩小。}
+\researchprompt{把这份速查表真正用于一次索引评审，你会很快发现很多争论其实是在问题定义层就没对齐。}

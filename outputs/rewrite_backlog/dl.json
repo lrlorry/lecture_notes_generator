@@ -49,7 +49,7 @@
           "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex"
         ],
         "source_file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-        "source_line_hint": "17-24",
+        "source_line_hint": "12-19",
         "source_reviewer_role_id": "pedagogy_reviewer",
         "depends_on": [
           "sync_and_provenance"

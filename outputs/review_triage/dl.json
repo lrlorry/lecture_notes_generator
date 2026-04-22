@@ -117,7 +117,7 @@
         "severity": "high",
         "title": "Teachability lags behind content density",
         "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-        "line_hint": "17-24",
+        "line_hint": "12-19",
         "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
         "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
         "reviewer_role_id": "pedagogy_reviewer",

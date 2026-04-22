@@ -118,7 +118,7 @@
           "severity": "high",
           "title": "Teachability lags behind content density",
           "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
-          "line_hint": "156-167",
+          "line_hint": "160-171",
           "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
           "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
           "reviewer_role_id": "pedagogy_reviewer",
@@ -147,8 +147,8 @@
         {
           "severity": "medium",
           "title": "Too few passages currently model top-tier explanatory rhythm",
-          "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
-          "line_hint": "32-34",
+          "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "line_hint": "173-178",
           "rationale": "The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.",
           "recommended_fix": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
           "reviewer_role_id": "pedagogy_reviewer",
@@ -159,8 +159,8 @@
         {
           "severity": "medium",
           "title": "Transferable style signal is thinner than the manuscript surface suggests",
-          "file": "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
-          "line_hint": "32-34",
+          "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+          "line_hint": "173-178",
           "rationale": "The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.",
           "recommended_fix": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
           "reviewer_role_id": "chief_editor",
@@ -291,7 +291,7 @@
           "severity": "high",
           "title": "Teachability lags behind content density",
           "file": "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
-          "line_hint": "17-24",
+          "line_hint": "12-19",
           "rationale": "The manuscript contains strong material, but the current explanation rhythm leaves too much inferential work to the student.",
           "recommended_fix": "Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.",
           "reviewer_role_id": "pedagogy_reviewer",
@@ -592,7 +592,7 @@
       "triage_summary": "Retrieval Systems currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as systems_knowledge_source, engineering_casebook_source while the backlog is burned down."
     }
   },
-  "ai-stack": {
+  "embedding-design": {
     "assessment_mode": {
       "id": "heuristic_preflight",
       "label": "heuristic triage",
@@ -604,33 +604,9 @@
       ]
     },
     "project": {
-      "project_name": "AI Stack",
+      "project_name": "Representation Learning and Embedding Design",
       "project_type": "self_authored",
-      "editorial_role": {
-        "primary_function": [
-          "learning_oriented_knowledge_source",
-          "multivolume_structure_source"
-        ],
-        "strongest_for": [
-          "topic_clustered_knowledge_map",
-          "volume_level_learning_arc_design",
-          "topic_coverage_planning",
-          "engineering_facing_learning_sequences"
-        ],
-        "avoid_as_default": [
-          "fully_mature_house_style_authority"
-        ],
-        "extraction_bias": {
-          "prefer": [
-            "chapter_openings",
-            "volume_level_framing",
-            "knowledge_map_sections"
-          ],
-          "avoid_by_default": [
-            "assuming_current_chapters_are_content_complete"
-          ]
-        }
-      }
+      "editorial_role": {}
     },
     "advisory_only": false,
     "reviewer_context": {
@@ -710,8 +686,124 @@
         }
       },
       "project_override_notes": [
-        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n",
-        "Treat primarily as a knowledge-learning manuscript rather than only an engineering reference. Review for teachability, example quality, and concept transfer, while still preserving systems realism.\n"
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "triage": {
+      "must_fix": [
+        {
+          "severity": "high",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "file": "source_projects/self_authored/embedding-design/embedding_design.tex",
+          "line_hint": "derivation sections",
+          "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+          "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "reviewer_role_id": "theorem_referee",
+          "why_now": "This is a structural blocker for reliable rewrite or downstream reuse."
+        }
+      ],
+      "should_fix": [],
+      "style_only": [],
+      "rewrite_readiness": "not_ready",
+      "recommended_next_step": "Address the top structural blocker first: Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+      "triage_summary": "Representation Learning and Embedding Design currently sits at `not_ready` with 1 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as general manuscript source while the backlog is burned down."
+    }
+  },
+  "embedding-geometry": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic triage",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.",
+        "Buckets and readiness labels should be treated as planning aids, not final publication decisions."
+      ]
+    },
+    "project": {
+      "project_name": "Embedding Geometry and Retrieval Limits",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
       ]
     },
     "triage": {
@@ -720,7 +812,719 @@
       "style_only": [],
       "rewrite_readiness": "ready_for_targeted_pilot",
       "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
-      "triage_summary": "AI Stack currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as learning_oriented_knowledge_source, multivolume_structure_source while the backlog is burned down."
+      "triage_summary": "Embedding Geometry and Retrieval Limits currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as general manuscript source while the backlog is burned down."
+    }
+  },
+  "ann-index-design": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic triage",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.",
+        "Buckets and readiness labels should be treated as planning aids, not final publication decisions."
+      ]
+    },
+    "project": {
+      "project_name": "ANN Algorithms and Index Design",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "triage": {
+      "must_fix": [
+        {
+          "severity": "high",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "file": "source_projects/self_authored/ann-index-design/ann_index_design.tex",
+          "line_hint": "derivation sections",
+          "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+          "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "reviewer_role_id": "theorem_referee",
+          "why_now": "This is a structural blocker for reliable rewrite or downstream reuse."
+        }
+      ],
+      "should_fix": [],
+      "style_only": [],
+      "rewrite_readiness": "not_ready",
+      "recommended_next_step": "Address the top structural blocker first: Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+      "triage_summary": "ANN Algorithms and Index Design currently sits at `not_ready` with 1 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as general manuscript source while the backlog is burned down."
+    }
+  },
+  "gpu-vector-search": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic triage",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.",
+        "Buckets and readiness labels should be treated as planning aids, not final publication decisions."
+      ]
+    },
+    "project": {
+      "project_name": "GPU Vector Search and CUDA Acceleration",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "triage": {
+      "must_fix": [
+        {
+          "severity": "high",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex",
+          "line_hint": "derivation sections",
+          "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+          "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "reviewer_role_id": "theorem_referee",
+          "why_now": "This is a structural blocker for reliable rewrite or downstream reuse."
+        }
+      ],
+      "should_fix": [],
+      "style_only": [
+        {
+          "severity": "medium",
+          "title": "House-style sample pool is still too noisy",
+          "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex",
+          "line_hint": "13-13",
+          "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
+          "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+          "reviewer_role_id": "style_guardian",
+          "why_now": "This mainly affects style transfer quality and can follow after structural cleanup."
+        }
+      ],
+      "rewrite_readiness": "not_ready",
+      "recommended_next_step": "Address the top structural blocker first: Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+      "triage_summary": "GPU Vector Search and CUDA Acceleration currently sits at `not_ready` with 1 must-fix, 0 should-fix, and 1 style-only items. Treat its primary value as general manuscript source while the backlog is burned down."
+    }
+  },
+  "vector-database-internals": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic triage",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.",
+        "Buckets and readiness labels should be treated as planning aids, not final publication decisions."
+      ]
+    },
+    "project": {
+      "project_name": "Vector Database Internals and Hybrid Query Processing",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "triage": {
+      "must_fix": [
+        {
+          "severity": "high",
+          "title": "Formal scaffolding is light relative to the derivation burden",
+          "file": "source_projects/self_authored/vector-database-internals/vector_database_internals.tex",
+          "line_hint": "derivation sections",
+          "rationale": "The project asks the reader to trust substantial mathematical movement without enough explicit theorem/proof or lemma-style scaffolding.",
+          "recommended_fix": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+          "reviewer_role_id": "theorem_referee",
+          "why_now": "This is a structural blocker for reliable rewrite or downstream reuse."
+        }
+      ],
+      "should_fix": [],
+      "style_only": [],
+      "rewrite_readiness": "not_ready",
+      "recommended_next_step": "Address the top structural blocker first: Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+      "triage_summary": "Vector Database Internals and Hybrid Query Processing currently sits at `not_ready` with 1 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as general manuscript source while the backlog is burned down."
+    }
+  },
+  "modern-retrieval": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic triage",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.",
+        "Buckets and readiness labels should be treated as planning aids, not final publication decisions."
+      ]
+    },
+    "project": {
+      "project_name": "Modern Retrieval Systems",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "triage": {
+      "must_fix": [],
+      "should_fix": [],
+      "style_only": [],
+      "rewrite_readiness": "ready_for_targeted_pilot",
+      "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
+      "triage_summary": "Modern Retrieval Systems currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as general manuscript source while the backlog is burned down."
+    }
+  },
+  "sequential-decision": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic triage",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.",
+        "Buckets and readiness labels should be treated as planning aids, not final publication decisions."
+      ]
+    },
+    "project": {
+      "project_name": "Sequential Decision for AI Systems",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "triage": {
+      "must_fix": [],
+      "should_fix": [
+        {
+          "severity": "medium",
+          "title": "Too few passages currently model top-tier explanatory rhythm",
+          "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+          "line_hint": "43-53",
+          "rationale": "The current sample pool suggests that consistently teachable exposition is not yet widespread across the manuscript.",
+          "recommended_fix": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
+          "reviewer_role_id": "pedagogy_reviewer",
+          "why_now": "This should be addressed before broad rollout, but it is not the first hard gate."
+        }
+      ],
+      "style_only": [
+        {
+          "severity": "medium",
+          "title": "House-style sample pool is still too noisy",
+          "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+          "line_hint": "43-53",
+          "rationale": "Anti-patterns currently compete too closely with style samples, which makes house-style extraction fragile.",
+          "recommended_fix": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+          "reviewer_role_id": "style_guardian",
+          "why_now": "This mainly affects style transfer quality and can follow after structural cleanup."
+        },
+        {
+          "severity": "medium",
+          "title": "Transferable style signal is thinner than the manuscript surface suggests",
+          "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+          "line_hint": "43-53",
+          "rationale": "The project has substantial content, but comparatively few fragments currently read as reusable top-tier lecture-note prose.",
+          "recommended_fix": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
+          "reviewer_role_id": "chief_editor",
+          "why_now": "This mainly affects style transfer quality and can follow after structural cleanup."
+        }
+      ],
+      "rewrite_readiness": "limited_pilot_only",
+      "recommended_next_step": "Start with the highest-value follow-up issue: Promote a few gold-standard explanatory sections and use them as local models during revision.",
+      "triage_summary": "Sequential Decision for AI Systems currently sits at `limited_pilot_only` with 0 must-fix, 1 should-fix, and 2 style-only items. Treat its primary value as general manuscript source while the backlog is burned down."
+    }
+  },
+  "llm-rag-systems": {
+    "assessment_mode": {
+      "id": "heuristic_preflight",
+      "label": "heuristic triage",
+      "engine": "MockModelClient",
+      "authoritative": false,
+      "limitations": [
+        "This triage is derived from heuristic preflight findings rather than an authoritative full-manuscript editorial review.",
+        "Buckets and readiness labels should be treated as planning aids, not final publication decisions."
+      ]
+    },
+    "project": {
+      "project_name": "LLM Systems and RAG Engineering",
+      "project_type": "self_authored",
+      "editorial_role": {}
+    },
+    "advisory_only": false,
+    "reviewer_context": {
+      "role_set_id": "phase3_self_authored_review",
+      "role_set_description": "Full review board for self-authored manuscripts.",
+      "review_standard": {
+        "target_bar": "top_tier_university_course_notes",
+        "benchmark_institutions": [
+          "Princeton",
+          "Stanford",
+          "MIT",
+          "ETH"
+        ],
+        "tone": "demanding_but_constructive",
+        "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+        "score_dimensions": [
+          "rigor",
+          "pedagogy",
+          "curriculum_coherence",
+          "notation_consistency",
+          "example_quality",
+          "systems_linkage",
+          "provenance_hygiene",
+          "production_quality"
+        ]
+      },
+      "active_role_ids": [
+        "chief_editor",
+        "theorem_referee",
+        "pedagogy_reviewer",
+        "notation_guardian",
+        "example_designer",
+        "systems_bridge_reviewer",
+        "style_guardian",
+        "production_editor"
+      ],
+      "active_roles": {
+        "chief_editor": {
+          "label": "Chief Editor",
+          "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+          "severity_default": "very_high"
+        },
+        "theorem_referee": {
+          "label": "Theorem Referee",
+          "focus": "Definitions, theorems, proofs, derivations, hidden assumptions, mathematical precision.",
+          "severity_default": "very_high"
+        },
+        "pedagogy_reviewer": {
+          "label": "Pedagogy Reviewer",
+          "focus": "Motivation, intuition, explanation flow, local teachability, cognitive load.",
+          "severity_default": "high"
+        },
+        "notation_guardian": {
+          "label": "Notation Guardian",
+          "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+          "severity_default": "high"
+        },
+        "example_designer": {
+          "label": "Example Designer",
+          "focus": "Worked examples, counterexamples, bridge examples, exercises, concrete intuition.",
+          "severity_default": "medium"
+        },
+        "systems_bridge_reviewer": {
+          "label": "Systems Bridge Reviewer",
+          "focus": "ANN, retrieval, systems, serving, RAG, and engineering linkage quality.",
+          "severity_default": "high"
+        },
+        "style_guardian": {
+          "label": "Style Guardian",
+          "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+          "severity_default": "medium"
+        },
+        "production_editor": {
+          "label": "Production Editor",
+          "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+          "severity_default": "medium"
+        }
+      },
+      "project_override_notes": [
+        "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+      ]
+    },
+    "triage": {
+      "must_fix": [],
+      "should_fix": [],
+      "style_only": [],
+      "rewrite_readiness": "ready_for_targeted_pilot",
+      "recommended_next_step": "Choose one narrow pilot chapter and test a targeted rewrite against the curated backlog.",
+      "triage_summary": "LLM Systems and RAG Engineering currently sits at `ready_for_targeted_pilot` with 0 must-fix, 0 should-fix, and 0 style-only items. Treat its primary value as general manuscript source while the backlog is burned down."
     }
   },
   "research-craft": {

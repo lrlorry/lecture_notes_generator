@@ -65,7 +65,9 @@
 
 ## 07_sequence_models_and_language.tex
 - figs/week06/slide_3.jpg
+- figs/week06/slide_4.jpg
 - figs/week06/slide_7.jpg
+- figs/week06/slide_8.jpg
 - figs/week06/slide_9.jpg
 - figs/week06/slide_10.jpg
 - figs/week06/slide_14.jpg

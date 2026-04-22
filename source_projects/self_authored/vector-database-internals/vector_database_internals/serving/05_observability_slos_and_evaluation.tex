@@ -1,0 +1,57 @@
+\chapter{可观测性、SLO 与评测面板}
+\chapterabstract{向量数据库不是只要跑得快就行，它必须可观测、可回滚、可审计。本章把 vector DB 的观测面板和 SLO 语言组织出来。}
+\chapterroadmap{先讲向量数据库应观测哪些层，再讲 SLO 与质量目标如何共同定义，随后解释在线/离线评测如何对应，最后总结故障排查的最小 runbook。}
+\systemschapterfocus
+
+\section{观测层次}
+至少需要观测四层：写入与 compaction、planner 与过滤、索引查询、下游消费。只看 ANN recall 或服务延迟，会把大量问题藏起来。举例说，用户看到结果变差，根因可能是删除积累、过滤分布改变、reranker 候选深度不够，甚至是某租户热点导致局部资源饥饿。
+
+\section{SLO 不是只有 latency}
+vector DB 的 SLO 至少应包括：p95/p99 latency、可接受的质量下界、freshness、可用性以及隔离性。某些业务里，返回“很快但经常缺合法候选”的系统不算合格；另一些业务里，freshness 甚至比极限 recall 更重要。因此数据库侧要学会把质量目标也写进服务语言。
+
+\section{离线与在线评测对应}
+离线 benchmark 很重要，但必须和在线观测对齐。比如离线的 filtered recall bucket 应映射到线上真实 filter 模式；离线的 hard query family 应对应线上超时或 fallback query 群。只有这样，实验结果才会变成真正的运营信号，而不是孤立分数。
+
+\section{最小观测面板}
+一个能真正支撑运维的 vector DB 面板，至少应同时展示三类信息：
+\begin{itemize}[leftmargin=2em]
+  \item 服务面：QPS、p95/p99 latency、timeout、fallback rate；
+  \item 质量面：unfiltered/filtered success rate、空候选率、rerank gain、freshness lag；
+  \item 系统面：planner path 分布、compaction 队列、tenant hotspot、shard imbalance。
+\end{itemize}
+如果只保留服务面，团队通常会把所有问题都误判为“机器不够”；如果只保留质量面，又看不到究竟是 planner、storage 还是 serving 在出问题。
+
+\section{SLO 预算拆分}
+和传统在线系统一样，向量数据库的 SLO 也需要拆预算。举例说，一个 200ms 的端到端预算可能被拆成：
+\begin{enumerate}[leftmargin=2em]
+  \item planner 与 filter preparation：20ms；
+  \item ANN candidate generation：80ms；
+  \item cross-shard merge：30ms；
+  \item rerank / packing / downstream formatting：70ms。
+\end{enumerate}
+这种拆分的好处是，当 tail latency 上升时，团队不会只会笼统地调 ANN 参数，而能更快定位到哪一层偷走了预算。
+
+\section{最小故障排查 runbook}
+当线上质量或延迟异常时，建议顺序检查：
+\begin{enumerate}[leftmargin=2em]
+  \item 是否有数据分布或过滤模式漂移；
+  \item planner 是否换了路径或 fallback 频率上升；
+  \item 某些 shard、tenant 或 time bucket 是否异常；
+  \item 索引本体是否因删除、重建或参数变化退化；
+  \item 下游 rerank/packing 是否也同步变化。
+\end{enumerate}
+
+\section{事故复盘模板}
+一次高质量的事故复盘，至少应回答：
+\begin{itemize}[leftmargin=2em]
+  \item 触发条件是什么，是 workload 漂移、版本更新还是资源争用；
+  \item 最先异常的信号是什么，是 latency、空候选、freshness 还是租户隔离；
+  \item 系统是否有足够 trace 在小时级内定位根因；
+  \item 这次修复是参数补丁、planner 规则修改，还是需要结构性变更。
+\end{itemize}
+这套模板会迫使系统把“问题发生过”变成“问题被理解并不会重复”。
+
+\systemslocalrecap
+\keytakeaways{
+vector DB 必须把质量、延迟、freshness 和隔离性共同纳入 SLO。只有把离线评测和在线观测对齐，数据库系统才能真正做到可解释、可回滚、可运营。}
+\researchprompt{未来一个很强的方向，是把 vector DB 的 observability 做成 query-level tracing，而不是只有聚合监控面板。}

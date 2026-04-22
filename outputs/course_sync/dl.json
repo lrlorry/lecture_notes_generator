@@ -92,8 +92,8 @@
     "mapped_upstream_materials": [
       {
         "material_type": "ppt",
-        "repo_imported_count": 21,
-        "external_available_count": 27,
+        "repo_imported_count": 18,
+        "external_available_count": 24,
         "mapped_chapters": [
           "source_projects/course_driven/dl/derived_latex/00_worldview.tex",
           "source_projects/course_driven/dl/derived_latex/00a_compact_review.tex",
@@ -104,7 +104,7 @@
           "source_projects/course_driven/dl/derived_latex/05_object_detection.tex",
           "source_projects/course_driven/dl/derived_latex/06_segmentation_and_deconvolution.tex"
         ],
-        "mapping_confidence": "low"
+        "mapping_confidence": "medium"
       },
       {
         "material_type": "tutor",

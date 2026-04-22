@@ -1,0 +1,126 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "analysis": {
+    "strengths": [
+      "Substantial manuscript surface already exists (10 tex files).",
+      "Metadata already marks the project as a plausible house-style candidate."
+    ],
+    "weaknesses": [
+      "Explicit example-style environments are sparse, which reduces reusable teaching assets."
+    ],
+    "reusable_sections": [
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/05_graph_ann_and_filtered_processing_on_gpu.tex",
+        "line_hint": "1-261",
+        "reason": "High structural density with 12 sections, 0 theorem-like blocks, and 277 lines."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/indices/03_ivf_flat_ivf_pq_on_gpu.tex",
+        "line_hint": "1-53",
+        "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 72 lines."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/frontier/06_frontier_questions.tex",
+        "line_hint": "1-52",
+        "reason": "High structural density with 9 sections, 0 theorem-like blocks, and 65 lines."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/foundations/01_cuda_mental_model_for_vector_search.tex",
+        "line_hint": "1-133",
+        "reason": "High structural density with 8 sections, 0 theorem-like blocks, and 151 lines."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/systems/04_batching_memory_and_profiling.tex",
+        "line_hint": "1-49",
+        "reason": "High structural density with 7 sections, 0 theorem-like blocks, and 71 lines."
+      }
+    ],
+    "reusable_derivations": [],
+    "reusable_examples": [
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/casebook/07_casebook.tex",
+        "line_hint": "1-22",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/gpu-vector-search/gpu_vector_search/casebook/08_exercises.tex",
+        "line_hint": "1-37",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      }
+    ],
+    "notation_issues": [],
+    "template_like_writing": {
+      "level": "medium",
+      "reason": "GPU Vector Search and CUDA Acceleration has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+    },
+    "ann_or_system_linkage_quality": {
+      "level": "high",
+      "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+    },
+    "recommended_actions": [
+      "Mark example-rich chapters manually during phase-one extraction.",
+      "Tag derivation-heavy sections explicitly so they do not get lost in later refactors."
+    ]
+  }
+}

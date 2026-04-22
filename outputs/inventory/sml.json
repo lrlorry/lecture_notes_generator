@@ -82,7 +82,7 @@
   },
   "analysis": {
     "strengths": [
-      "Substantial manuscript surface already exists (19 tex files).",
+      "Substantial manuscript surface already exists (21 tex files).",
       "Figures and visual anchors are already integrated into the manuscript.",
       "A project-local notation map already exists, which lowers cross-chapter symbol drift risk.",
       "Course-shaped progression makes this project a reliable knowledge and structure source."
@@ -100,8 +100,8 @@
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
-        "line_hint": "1-700",
-        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 704 lines."
+        "line_hint": "3-748",
+        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 752 lines."
       },
       {
         "file": "source_projects/course_driven/sml/derived_latex/06_probabilistic_classification.tex",
@@ -109,20 +109,20 @@
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 663 lines."
       },
       {
+        "file": "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
+        "line_hint": "3-543",
+        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 572 lines."
+      },
+      {
         "file": "source_projects/course_driven/sml/derived_latex/04_bayesian_linear_regression.tex",
         "line_hint": "5-548",
         "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 553 lines."
-      },
-      {
-        "file": "source_projects/course_driven/sml/derived_latex/01_curve_fitting_and_model_selection.tex",
-        "line_hint": "1-543",
-        "reason": "High structural density with 1 sections, 0 theorem-like blocks, and 548 lines."
       }
     ],
     "reusable_derivations": [
       {
         "file": "source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex",
-        "line_hint": "1-700",
+        "line_hint": "3-748",
         "reason": "Filename/topic strongly suggests derivation-heavy content."
       },
       {

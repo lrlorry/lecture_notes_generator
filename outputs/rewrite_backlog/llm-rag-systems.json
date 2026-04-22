@@ -1,0 +1,43 @@
+{
+  "assessment_mode": {
+    "id": "heuristic_preflight",
+    "label": "heuristic rewrite backlog",
+    "engine": "MockModelClient",
+    "authoritative": false,
+    "limitations": [
+      "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+      "A task appearing here does not by itself authorize content production past the repo's phase gates."
+    ]
+  },
+  "project": {
+    "project_name": "LLM Systems and RAG Engineering",
+    "project_type": "self_authored",
+    "editorial_role": {}
+  },
+  "advisory_only": false,
+  "backlog": {
+    "gating_status": "targeted_pilot_after_blockers",
+    "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+    "immediate_backlog": [],
+    "deferred_backlog": [],
+    "pilot_candidates": [
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems.tex",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+        "reason": "Shows motivation-first or contrastive framing.; Demonstrates structured mathematical exposition.; Links abstract content back to system or retrieval context.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      }
+    ],
+    "sequencing_notes": [
+      "Burn down P0 items before starting any broad rewrite pass.",
+      "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+    ],
+    "backlog_summary": "LLM Systems and RAG Engineering is currently in `targeted_pilot_after_blockers` mode. Its primary value remains general manuscript source. The backlog now contains 0 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+  }
+}

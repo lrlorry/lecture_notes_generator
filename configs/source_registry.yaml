@@ -1,5 +1,5 @@
 registry_version: "0.2"
-last_updated: "2026-04-14"
+last_updated: "2026-04-20"
 
 value_vocab:
   project_type:
@@ -27,7 +27,14 @@ project_order:
   - dl
   - hd-foundations
   - retrieval-systems
-  - ai-stack
+  - embedding-design
+  - embedding-geometry
+  - ann-index-design
+  - gpu-vector-search
+  - vector-database-internals
+  - modern-retrieval
+  - sequential-decision
+  - llm-rag-systems
   - research-craft
 
 project_groups:
@@ -37,7 +44,14 @@ project_groups:
   self_authored:
     - hd-foundations
     - retrieval-systems
-    - ai-stack
+    - embedding-design
+    - embedding-geometry
+    - ann-index-design
+    - gpu-vector-search
+    - vector-database-internals
+    - modern-retrieval
+    - sequential-decision
+    - llm-rag-systems
     - research-craft
 
 projects:
@@ -231,58 +245,205 @@ projects:
       Self-authored systems manuscript. Strong for engineering structure and
       diagnostics; use selectively for global house style.
 
-  ai-stack:
-    project_name: "AI Stack"
+  embedding-design:
+    project_name: "Representation Learning and Embedding Design"
     project_type: self_authored
-    source_type: self_authored_multivolume_manuscript
+    source_type: self_authored_manuscript
     authorship_status: self_authored_original
-    root_path: source_projects/self_authored/ai-stack
-    project_meta_file: source_projects/self_authored/ai-stack/project_meta.yaml
+    root_path: source_projects/self_authored/embedding-design
+    project_meta_file: source_projects/self_authored/embedding-design/project_meta.yaml
     canonical_entrypoints:
-      - source_projects/self_authored/ai-stack/representation_geometry.tex
-      - source_projects/self_authored/ai-stack/modern_retrieval.tex
-      - source_projects/self_authored/ai-stack/sequential_decision.tex
-      - source_projects/self_authored/ai-stack/llm_rag_systems.tex
+      - source_projects/self_authored/embedding-design/embedding_design.tex
     artifact_roots:
-      manuscript_root: source_projects/self_authored/ai-stack
-      shared_style: source_projects/self_authored/ai-stack/common
-      build_script: source_projects/self_authored/ai-stack/build_all.sh
+      manuscript_root: source_projects/self_authored/embedding-design
+      shared_style: source_projects/self_authored/shared-latex
     upstream_material_types: []
     needs_upstream_tracking: false
     style_representativeness: medium
     reusable_as_knowledge_source: primary
     reusable_as_structure_source: primary
     reusable_as_house_style_source: candidate
-    update_frequency_guess: rolling_multivolume_development
+    update_frequency_guess: rolling_development
     status: metadata_ready
     current_state:
       manuscript_present: true
-      multi_volume: true
-      shared_style_package: true
-    editorial_role:
-      primary_function:
-        - learning_oriented_knowledge_source
-        - multivolume_structure_source
-      strongest_for:
-        - topic_clustered_knowledge_map
-        - volume_level_learning_arc_design
-        - topic_coverage_planning
-        - engineering_facing_learning_sequences
-      avoid_as_default:
-        - fully_mature_house_style_authority
-      extraction_bias:
-        prefer:
-          - chapter_openings
-          - volume_level_framing
-          - knowledge_map_sections
-        avoid_by_default:
-          - assuming_current_chapters_are_content_complete
     notes: >
-      Self-authored flagship-style multi-volume project. The directory tree now
-      follows topic clusters instead of a single repeated chapter template.
-      It remains a strong knowledge-map source, but several chapters still need
-      more content and worked examples before the project can carry major
-      house-style weight.
+      Standalone self-authored volume on representation learning and embedding design.
+
+  embedding-geometry:
+    project_name: "Embedding Geometry and Retrieval Limits"
+    project_type: self_authored
+    source_type: self_authored_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/embedding-geometry
+    project_meta_file: source_projects/self_authored/embedding-geometry/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/embedding-geometry/embedding_geometry.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/embedding-geometry
+      shared_style: source_projects/self_authored/shared-latex
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: medium
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: rolling_development
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+    notes: >
+      Standalone self-authored volume on embedding geometry, failure modes, and retrieval limits.
+
+  ann-index-design:
+    project_name: "ANN Algorithms and Index Design"
+    project_type: self_authored
+    source_type: self_authored_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/ann-index-design
+    project_meta_file: source_projects/self_authored/ann-index-design/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/ann-index-design/ann_index_design.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/ann-index-design
+      shared_style: source_projects/self_authored/shared-latex
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: medium
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: rolling_development
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+    notes: >
+      Standalone self-authored volume on ANN problem settings, index families, and tuning.
+
+  gpu-vector-search:
+    project_name: "GPU Vector Search and CUDA Acceleration"
+    project_type: self_authored
+    source_type: self_authored_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/gpu-vector-search
+    project_meta_file: source_projects/self_authored/gpu-vector-search/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/gpu-vector-search/gpu_vector_search.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/gpu-vector-search
+      shared_style: source_projects/self_authored/shared-latex
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: medium
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: rolling_development
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+    notes: >
+      Standalone self-authored volume on CUDA, GPU ANN kernels, and vector search systems.
+
+  vector-database-internals:
+    project_name: "Vector Database Internals and Hybrid Query Processing"
+    project_type: self_authored
+    source_type: self_authored_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/vector-database-internals
+    project_meta_file: source_projects/self_authored/vector-database-internals/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/vector-database-internals/vector_database_internals.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/vector-database-internals
+      shared_style: source_projects/self_authored/shared-latex
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: medium
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: rolling_development
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+    notes: >
+      Standalone self-authored volume on vector DB storage, planning, serving, and observability.
+
+  modern-retrieval:
+    project_name: "Modern Retrieval Systems"
+    project_type: self_authored
+    source_type: self_authored_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/modern-retrieval
+    project_meta_file: source_projects/self_authored/modern-retrieval/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/modern-retrieval/modern_retrieval.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/modern-retrieval
+      shared_style: source_projects/self_authored/shared-latex
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: medium
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: rolling_development
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+    notes: >
+      Standalone self-authored volume on retrieval pipelines, hybrid search, evaluation, and RAG.
+
+  sequential-decision:
+    project_name: "Sequential Decision for AI Systems"
+    project_type: self_authored
+    source_type: self_authored_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/sequential-decision
+    project_meta_file: source_projects/self_authored/sequential-decision/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/sequential-decision/sequential_decision.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/sequential-decision
+      shared_style: source_projects/self_authored/shared-latex
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: medium
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: rolling_development
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+    notes: >
+      Standalone self-authored volume on bandits, RL, budgeted control, and system decisions.
+
+  llm-rag-systems:
+    project_name: "LLM Systems and RAG Engineering"
+    project_type: self_authored
+    source_type: self_authored_manuscript
+    authorship_status: self_authored_original
+    root_path: source_projects/self_authored/llm-rag-systems
+    project_meta_file: source_projects/self_authored/llm-rag-systems/project_meta.yaml
+    canonical_entrypoints:
+      - source_projects/self_authored/llm-rag-systems/llm_rag_systems.tex
+    artifact_roots:
+      manuscript_root: source_projects/self_authored/llm-rag-systems
+      shared_style: source_projects/self_authored/shared-latex
+    upstream_material_types: []
+    needs_upstream_tracking: false
+    style_representativeness: medium
+    reusable_as_knowledge_source: primary
+    reusable_as_structure_source: primary
+    reusable_as_house_style_source: candidate
+    update_frequency_guess: rolling_development
+    status: metadata_ready
+    current_state:
+      manuscript_present: true
+    notes: >
+      Standalone self-authored volume on LLM serving, RAG interfaces, and agentic systems.
 
   research-craft:
     project_name: "Research Craft"

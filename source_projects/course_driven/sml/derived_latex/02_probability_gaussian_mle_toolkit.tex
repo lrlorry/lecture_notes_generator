@@ -1,3 +1,5 @@
+% SOURCE: figs/week01/probability_rules.jpg; figs/week01/bayes_theorem_discrete.jpg; figs/week01/bayes_theorem_restated.jpg; figs/week01/summary_statistics_evc.jpg; figs/week01/data_more_than_summary_stats.jpg; figs/week01/gaussian_distribution.jpg; figs/week01/mle_univariate_gaussian.jpg; figs/week01/mle_unbiased.jpg; figs/week01/bias_variance_vs_overfitting_question.jpg; figs/week01/curve_fitting_with_mle.jpg; figs/week01/bernoulli_to_binomial.jpg; figs/week01/gaussian_why_cool.jpg; figs/week01/exponential_family.jpg
+% NOTE: This chapter rewrites the week01 probability/Gaussian/MLE lecture arc into a prose-first toolkit while keeping the original figure anchors explicit.
 \section{Probability, Gaussian, and the MLE Toolkit}
 
 \subsection{这一块在整门课中的位置}
@@ -121,24 +123,29 @@ p(X,Y)=p(Y\mid X)p(X), \qquad
 p(Y\mid X)=\frac{p(X\mid Y)p(Y)}{p(X)}.
 \]
 
-% 建议插图：概率规则
+Figure~\ref{fig:sml-prob-rules} 给的是最小概率语法，Figure~\ref{fig:sml-bayes-discrete} 和 Figure~\ref{fig:sml-bayes-continuous} 则把 Bayes rule 从离散直观一路带到连续情形。
+
+% SOURCE: figs/week01/probability_rules.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.72\textwidth]{figs/week01/probability_rules.jpg}
   \caption{概率规则的最小语法：sum rule 与 product rule。}
+  \label{fig:sml-prob-rules}
 \end{figure}
 
-% 建议插图：Bayes theorem
+% SOURCE: figs/week01/bayes_theorem_discrete.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.78\textwidth]{figs/week01/bayes_theorem_discrete.jpg}
   \caption{Bayes theorem 的离散直观图示。}
+  \label{fig:sml-bayes-discrete}
 \end{figure}
-% p22
+% SOURCE: figs/week01/bayes_theorem_restated.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.68\textwidth]{figs/week01/bayes_theorem_restated.jpg}
   \caption{Bayes theorem 的另一种写法与连续情形过渡。}
+  \label{fig:sml-bayes-continuous}
 \end{figure}
 
 \subsection{第二部分：从离散概率到连续概率密度}
@@ -227,18 +234,22 @@ Expectation 一定是“相对于某个分布”取的。
   \item 为什么只看 summary statistics 不足以刻画数据？
 \end{itemize}
 
-% 建议插图：summary statistics
+Figure~\ref{fig:sml-summary-stats} 负责把 expectation / variance / covariance 三者的角色摆平，而 Figure~\ref{fig:sml-datasaurus} 则专门提醒你“统计摘要一致，不等于数据结构一致”。
+
+% SOURCE: figs/week01/summary_statistics_evc.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.76\textwidth]{figs/week01/summary_statistics_evc.jpg}
   \caption{Expectations, variance, covariance：最核心的 summary statistics。}
+  \label{fig:sml-summary-stats}
 \end{figure}
 
-% 建议插图：datasaurus
+% SOURCE: figs/week01/data_more_than_summary_stats.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.72\textwidth]{figs/week01/data_more_than_summary_stats.jpg}
   \caption{数据远不止均值、方差这些 summary statistics。}
+  \label{fig:sml-datasaurus}
 \end{figure}
 
 \subsection{第四部分：为什么 Gaussian 如此核心}
@@ -288,11 +299,14 @@ Gaussian 是“最平滑、最自然、最容易算”的不确定性模型之�
 \right)
 \]
 
-% 建议插图：The Gaussian Distribution
+Figure~\ref{fig:sml-gaussian-shape} 值得配着这一节一起看，因为它把“均值控制中心、方差控制宽窄”这两个抽象参数直接变成了几何形状。
+
+% SOURCE: figs/week01/gaussian_distribution.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.60\textwidth]{figs/week01/gaussian_distribution.jpg}
   \caption{一维 Gaussian 分布：位置由均值控制，宽度由方差控制。}
+  \label{fig:sml-gaussian-shape}
 \end{figure}
 
 % 建议插图：Gaussians again why cool
@@ -355,12 +369,14 @@ Maximum likelihood 的目标是：
 \arg\max_{\theta}\sum_{n=1}^{N}\ln p(x_n\mid \theta)
 \]
 
-% 建议插图：maximum likelihood for univariate Gaussian
-% p28
+Figure~\ref{fig:sml-mle-univariate} 给的是这件事最直观的版本：参数移动时，哪一组高斯最能让已观测样本看起来“像是从这里生成的”。
+
+% SOURCE: figs/week01/mle_univariate_gaussian.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.74\textwidth]{figs/week01/mle_univariate_gaussian.jpg}
   \caption{Univariate Gaussian 的 maximum likelihood 直觉。}
+  \label{fig:sml-mle-univariate}
 \end{figure}
 
 \subsection{第六部分：Univariate Gaussian 的 MLE}
@@ -378,19 +394,44 @@ p(\mathcal{D}\mid \mu,\sigma^2)
 \prod_{n=1}^{N}\mathcal{N}(x_n\mid \mu,\sigma^2).
 \]
 
-取对数后，对 $\mu$ 求导并令其为 0，可得：
+为了不把“必须会推”变成只会背结论，我们至少把 \(\mu_{ML}\) 的推导链完整写一遍。先把 log-likelihood 写出来：
 \[
+\ell(\mu,\sigma^2)
+=
+\ln p(\mathcal{D}\mid \mu,\sigma^2)
+=
+-\frac{N}{2}\ln(2\pi\sigma^2)
+-\frac{1}{2\sigma^2}\sum_{n=1}^{N}(x_n-\mu)^2.
+\]
+
+接着对 \(\mu\) 求导：
+\[
+\frac{\partial \ell}{\partial \mu}
+=
+\frac{1}{\sigma^2}\sum_{n=1}^{N}(x_n-\mu).
+\]
+
+令导数为 0，就得到
+\[
+\sum_{n=1}^{N}(x_n-\mu)=0
+\;\Longrightarrow\;
+N\mu=\sum_{n=1}^{N}x_n
+\;\Longrightarrow\;
 \mu_{ML}
 =
 \frac{1}{N}\sum_{n=1}^{N}x_n.
 \]
 
-对方差求解可得：
+这一步最值得记住的不是代数，而是：\textbf{高斯均值的最大似然估计，把“最像这些数据的中心”压缩成了样本均值。} Figure~\ref{fig:sml-mle-univariate} 的图像直觉，正好对应这条推导链。
+
+对 \(\sigma^2\) 做同样的动作，可得：
 \[
 \sigma^2_{ML}
 =
 \frac{1}{N}\sum_{n=1}^{N}(x_n-\mu_{ML})^2.
 \]
+
+这里之所以除以 \(N\) 而不是 \(N-1\)，是因为我们当前在求的是\textbf{likelihood maximiser}，不是在追求无偏估计器。
 
 \paragraph{必须会推}
 这一章最少要能独立推出 $\mu_{ML}$。  
@@ -450,20 +491,22 @@ p(\mathcal{D}\mid \mu,\sigma^2)
   \item 这是两套不同语境。
 \end{itemize}
 
-% 建议插图：maximum likelihood = unbiased
-% p29
+Figure~\ref{fig:sml-mle-unbiased} 帮你记住 estimator bias 的统计学定义，而 Figure~\ref{fig:sml-bias-vs-overfitting} 则负责把它和 model bias / variance 明确拆开。
+
+% SOURCE: figs/week01/mle_unbiased.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.72\textwidth]{figs/week01/mle_unbiased.jpg}
   \caption{Estimator bias 的统计学含义：maximum likelihood 与 unbiasedness。}
+  \label{fig:sml-mle-unbiased}
 \end{figure}
 
-% 建议插图：high bias variance question
-% p30
+% SOURCE: figs/week01/bias_variance_vs_overfitting_question.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.70\textwidth]{figs/week01/bias_variance_vs_overfitting_question.jpg}
   \caption{Estimator bias/variance 与 model overfitting 不是同一语境。}
+  \label{fig:sml-bias-vs-overfitting}
 \end{figure}
 
 \subsection{第八部分：Bringing it together --- curve fitting 的概率重写}
@@ -488,7 +531,7 @@ Gaussians - 1D, MLE, bias-variance \(\rightarrow\) and how this helps curve-fitt
 \end{quote}
 
 \paragraph{这一节该写什么}
-这里先不需要把全部线性回归推完，那是 	exttt{03\_linear\_regression\_core.tex} 的工作。  
+这里先不需要把全部线性回归推完，那是 \texttt{03\_linear\_regression\_core.tex} 的工作。  
 这一节只需要建立一句最重要的话：
 
 \begin{quote}
@@ -505,17 +548,19 @@ Gaussians - 1D, MLE, bias-variance \(\rightarrow\) and how this helps curve-fitt
 \end{itemize}
 就会连成一条线。
 
-% 建议插图：bringing it together curve fitting with maximum likelihood
-% p31
+Figure~\ref{fig:sml-curve-fitting-mle} 就是在做这个“连线”动作：把 curve fitting、Gaussian noise 和 maximum likelihood 压成同一张图。
+
+% SOURCE: figs/week01/curve_fitting_with_mle.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.74\textwidth]{figs/week01/curve_fitting_with_mle.jpg}
   \caption{把 curve fitting 重新写成 maximum likelihood 问题。}
+  \label{fig:sml-curve-fitting-mle}
 \end{figure}
 
 \subsection{第九部分：Bernoulli, Binomial, Exponential Family 应该怎么放}
 
-这一块我建议在 	exttt{02} 里只做“轻量收口”，不要展开太深。
+这一块我建议在 \texttt{02} 里只做“轻量收口”，不要展开太深。
 
 \subsubsection*{1. Bernoulli 与 Binomial}
 
@@ -542,27 +587,30 @@ Gaussian、Bernoulli、Binomial 等很多常用分布都可以放进 exponential
 这部分写成“Preview / 先有印象”，不要抢主线。
 真正用到 exponential family 时，再在分类那边回扣。
 
-% 建议插图：from Bernoulli to Binomial
-% p34
+Figure~\ref{fig:sml-bernoulli-binomial}、Figure~\ref{fig:sml-gaussian-why-cool} 和 Figure~\ref{fig:sml-exp-family} 最适合被当作预告片来看：它们不负责展开完整理论，只负责告诉你后面会反复遇到哪几块积木。
+
+% SOURCE: figs/week01/bernoulli_to_binomial.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.72\textwidth]{figs/week01/bernoulli_to_binomial.jpg}
   \caption{从 Bernoulli 到 Binomial：二元试验到独立重复计数。}
+  \label{fig:sml-bernoulli-binomial}
 \end{figure}
 
-% 建议插图：gaussian again why cool
-% p36
+% SOURCE: figs/week01/gaussian_why_cool.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.72\textwidth]{figs/week01/gaussian_why_cool.jpg}
   \caption{为什么 Gaussian 总出现：CLT、最大熵与 tractability。}
+  \label{fig:sml-gaussian-why-cool}
 \end{figure}
 
-% 建议插图：exponential family
+% SOURCE: figs/week01/exponential_family.jpg
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.72\textwidth]{figs/week01/exponential_family.jpg}
   \caption{Exponential family：很多常用分布的统一视角。}
+  \label{fig:sml-exp-family}
 \end{figure}
 
 \subsection{这一章必须记住的公式总表}

@@ -1,0 +1,469 @@
+% SOURCE: raw_sources/ppt/w7/Week07 - 2026 week07 - mixture-models.pdf, slides 34-74
+% NOTE: This chapter rewrites the Week 7 EM arc for GMMs, including responsibilities, weighted re-estimation, the K-means limit, and the lower-bound view.
+\section{Expectation-Maximization for Gaussian Mixture Models}
+
+\begin{essencebox}
+\textbf{这一块在整门课中的位置}
+
+上一章已经把模型写出来了，但真正的难点还没解决：我们不知道每个样本由哪个 component 生成。EM 的地位就在这里：
+\begin{center}
+\itshape
+它不是再发明一个模型，
+\quad
+而是给 hidden-variable maximum likelihood 一个可执行的学习程序。
+\end{center}
+
+因此它在课程中的位置非常关键。Week 6 的 Laplace 让我们第一次认真面对“后验不好算”，Week 7 的 EM 则让我们第一次认真面对“latent assignment 不可见但又必须学习”。
+\end{essencebox}
+
+\begin{mustknowbox}
+\textbf{本章必须带走什么}
+
+\begin{itemize}
+    \item EM 的基本思想是：\textbf{先用当前参数估计 hidden assignments，再在这些软分配下重新估计参数。}
+    \item 在 GMM 中，E step 计算 responsibility：
+    \[
+    r_{nk}=p(z_n=k\mid x_n,\theta).
+    \]
+    \item M step 用当前 responsibilities 做加权最大似然更新：
+    \[
+    N_k=\sum_{n=1}^{N}r_{nk},
+    \qquad
+    \mu_k=\frac{1}{N_k}\sum_{n=1}^{N}r_{nk}x_n,
+    \]
+    \[
+    \Sigma_k=\frac{1}{N_k}\sum_{n=1}^{N}r_{nk}(x_n-\mu_k)(x_n-\mu_k)^\top,
+    \qquad
+    \pi_k=\frac{N_k}{N}.
+    \]
+    \item EM 每一步都不会降低目标的下界，在标准推导下也对应 log-likelihood 的单调改进，但它不保证全局最优。
+    \item K-means 可以看成 GMM-EM 的一个极限情形：当协方差趋于很小且各 component 形状相同时，soft assignment 会退化成 hard assignment。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{essencebox}
+\textbf{这章想解决什么核心矛盾}
+
+如果 latent component assignment 已知，那么 GMM 的参数学习只是几组加权统计量；如果 assignment 未知，log-likelihood 又难以直接优化。于是核心矛盾是：
+\[
+\text{参数更新本来很简单，}
+\quad
+\text{但它恰好依赖于我们看不见的 hidden variables。}
+\]
+
+EM 的答案是：不要求先“猜对” hidden variables，而是迭代地维护它们的 posterior expectations。
+\end{essencebox}
+
+\subsection{如果 component assignment 已知，问题其实很简单}
+
+用 one-hot 变量 $z_{nk}\in\{0,1\}$ 表示第 $n$ 个样本是否来自第 $k$ 个 component，且满足
+\[
+\sum_{k=1}^{K} z_{nk}=1.
+\]
+
+那么完整模型可以写成
+\[
+p(z_n)=\prod_{k=1}^{K}\pi_k^{z_{nk}},
+\qquad
+p(x_n\mid z_n,\theta)=\prod_{k=1}^{K}\mathcal{N}(x_n;\mu_k,\Sigma_k)^{z_{nk}}.
+\]
+
+对应的 complete-data log-likelihood 为
+\[
+\log p(X,Z\mid \theta)
+=
+\sum_{n=1}^{N}\sum_{k=1}^{K}
+z_{nk}
+\Bigl[
+\log \pi_k + \log \mathcal{N}(x_n;\mu_k,\Sigma_k)
+\Bigr].
+\]
+
+一旦 $z_{nk}$ 已知，目标就按 component 分开了。此时：
+
+\begin{itemize}
+    \item $\mu_k$ 就是分给第 $k$ 个 component 的样本均值；
+    \item $\Sigma_k$ 就是该 component 内部的样本协方差；
+    \item $\pi_k$ 就是该 component 占全部样本的比例。
+\end{itemize}
+
+\paragraph{所以困难到底在哪里}
+困难不是更新公式本身，而是 $z_{nk}$ 不可见。EM 本质上就是把“不可见的精确 assignment”替换成“可计算的后验软分配”。
+
+\subsection{E step: 用 posterior 软分配取代未知 assignment}
+
+在当前参数 $\theta$ 下，定义 responsibility
+\[
+r_{nk}
+:=
+p(z_n=k\mid x_n,\theta).
+\]
+
+由 Bayes rule 可得
+\[
+r_{nk}
+=
+\frac{\pi_k \mathcal{N}(x_n;\mu_k,\Sigma_k)}
+{\sum_{j=1}^{K}\pi_j \mathcal{N}(x_n;\mu_j,\Sigma_j)}.
+\]
+
+这就是课件里 repeatedly 强调的那个量：\textbf{它表示第 $k$ 个 component 对样本 $x_n$ 负多大责任。}
+
+% SOURCE: raw_sources/ppt/w7/Week07 - 2026 week07 - mixture-models.pdf, slide 37
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week07/slide_37.jpg}
+    \caption{Responsibility 的定义：它是样本在当前参数下属于某个 component 的 posterior probability，也就是 soft assignment。}
+    \label{fig:sml-week7-responsibility}
+\end{figure}
+
+\paragraph{为什么它叫 soft assignment}
+因为每个样本不再被硬塞给唯一一个 component，而是同时给多个 component 分配概率质量。例如某个点可能对第 1 个 component 的 responsibility 是 0.72，对第 2 个是 0.27，对第 3 个是 0.01。这样更新参数时，每个样本都会按权重贡献给多个 component。
+
+\paragraph{这一步在统计上做了什么}
+它等价于说：虽然真实的 $z_n$ 看不见，但在当前参数下，
+\[
+\mathbb{E}[z_{nk}\mid x_n,\theta]=r_{nk}.
+\]
+所以 E step 不是“拍脑袋填补缺失值”，而是用 hidden variable 的后验期望来替代未知的精确 assignment。
+
+\subsection{M step: 在 soft assignment 下重新估计参数}
+
+定义第 $k$ 个 component 的有效样本数
+\[
+N_k=\sum_{n=1}^{N}r_{nk}.
+\]
+
+那么 M step 的更新就是
+\[
+\mu_k=\frac{1}{N_k}\sum_{n=1}^{N}r_{nk}x_n,
+\]
+\[
+\Sigma_k=\frac{1}{N_k}\sum_{n=1}^{N}r_{nk}(x_n-\mu_k)(x_n-\mu_k)^\top,
+\]
+\[
+\pi_k=\frac{N_k}{N}.
+\]
+
+这三条式子的含义都非常干净：
+
+\begin{itemize}
+    \item 新均值是 responsibility 加权后的样本均值；
+    \item 新协方差是 responsibility 加权后的样本协方差；
+    \item 新混合权重是该 component 的有效占比。
+\end{itemize}
+
+所以 M step 实际上在做的事情可以概括成一句话：
+\begin{center}
+把每个样本按“它对各个 component 的归属概率”分摊开，再重新做一次加权 MLE。
+\end{center}
+
+% SOURCE: raw_sources/ppt/w7/Week07 - 2026 week07 - mixture-models.pdf, slide 58
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week07/slide_58.jpg}
+    \caption{协方差更新的结构最能看出 EM 的本质：新协方差就是在当前 responsibilities 下的加权样本协方差。}
+    \label{fig:sml-week7-covariance-update}
+\end{figure}
+
+\begin{derivebox}
+\textbf{必须会推 / 会解释}
+
+如果把 M step 要最大化的目标写成
+\[
+Q(\theta,\theta^{(t)})
+=
+\sum_{n=1}^{N}\sum_{k=1}^{K}
+r_{nk}
+\Bigl[
+\log \pi_k + \log \mathcal{N}(x_n;\mu_k,\Sigma_k)
+\Bigr],
+\]
+那么对 $\mu_k$ 求导并令其为 0，可以得到
+\[
+\frac{\partial Q}{\partial \mu_k}=0
+\quad\Longrightarrow\quad
+\mu_k=\frac{\sum_n r_{nk}x_n}{\sum_n r_{nk}}.
+\]
+
+同理，对协方差与混合权重求极值，就会得到
+\[
+\Sigma_k=\frac{1}{N_k}\sum_n r_{nk}(x_n-\mu_k)(x_n-\mu_k)^\top,
+\qquad
+\pi_k=\frac{N_k}{N}.
+\]
+
+这组更新式真正要会解释的是：\textbf{EM 的 M step 不是神奇新公式，而是 complete-data MLE 把硬计数换成了软计数。}
+\end{derivebox}
+
+\subsection{把 E step 和 M step 连起来看}
+
+Week 7 的 GMM-EM 可以压缩成下面这个循环：
+
+\begin{enumerate}
+    \item 初始化 $\{\pi_k,\mu_k,\Sigma_k\}_{k=1}^{K}$；
+    \item 用当前参数计算所有 responsibilities $r_{nk}$；
+    \item 用这些 responsibilities 重新估计 $\mu_k,\Sigma_k,\pi_k$；
+    \item 重复直到 log-likelihood 或参数变化足够小。
+\end{enumerate}
+
+% SOURCE: raw_sources/ppt/w7/Week07 - 2026 week07 - mixture-models.pdf, slide 70
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week07/slide_70.jpg}
+    \caption{EM for GMMs 的总流程：E step 计算 responsibilities，M step 基于这些 responsibilities 做加权重估。}
+    \label{fig:sml-week7-em-summary}
+\end{figure}
+
+\paragraph{最应该记住的句子}
+\begin{itemize}
+    \item \textbf{E step:} “在当前参数下，这些样本更像属于谁？”
+    \item \textbf{M step:} “如果按这个软分配来算，各个 component 应该更新成什么样？”
+\end{itemize}
+
+% SOURCE: Derived explanatory example based on the Week 7 EM update equations summarized from slides 58 and 70.
+\begin{exambox}
+\textbf{一个三点最小例子：soft assignment 怎样变成 weighted update}
+
+考虑一维数据
+\[
+x_1=0,\qquad x_2=1,\qquad x_3=4,
+\]
+并假设我们做的是两成分 GMM。若某一轮 E step 给出
+\[
+r_{11}=0.9,\quad r_{21}=0.8,\quad r_{31}=0.1,
+\]
+那么第二个 component 的 responsibility 就是
+\[
+r_{12}=0.1,\quad r_{22}=0.2,\quad r_{32}=0.9.
+\]
+
+这意味着：前两个点大多被分给 component 1，最后一个点大多被分给 component 2，但分配仍然是软的、不是 one-hot 的。
+
+于是有效样本数为
+\[
+N_1=0.9+0.8+0.1=1.8,
+\qquad
+N_2=0.1+0.2+0.9=1.2.
+\]
+M step 更新均值：
+\[
+\mu_1
+=
+\frac{0.9\cdot 0+0.8\cdot 1+0.1\cdot 4}{1.8}
+=
+\frac{1.2}{1.8}
+\approx 0.67,
+\]
+\[
+\mu_2
+=
+\frac{0.1\cdot 0+0.2\cdot 1+0.9\cdot 4}{1.2}
+=
+\frac{3.8}{1.2}
+\approx 3.17.
+\]
+混合权重也随之更新为
+\[
+\pi_1=\frac{1.8}{3}=0.6,
+\qquad
+\pi_2=\frac{1.2}{3}=0.4.
+\]
+
+这个例子最值得看的不是数字本身，而是结构：
+\begin{itemize}
+    \item responsibility 让每个样本可以同时对多个 component 有贡献；
+    \item M step 里的新参数就是这些软贡献下的加权统计量；
+    \item 如果 responsibilities 进一步退化成硬分配，例如
+    \[
+    (r_{11},r_{21},r_{31})=(1,1,0),
+    \qquad
+    (r_{12},r_{22},r_{32})=(0,0,1),
+    \]
+    那么均值更新就会退化成 K-means 风格的簇均值：
+    \[
+    \mu_1=\frac{0+1}{2}=0.5,
+    \qquad
+    \mu_2=4.
+    \]
+\end{itemize}
+
+所以这就是 EM 最小可操作的直觉：
+\textbf{E step 给出软归属，M step 把软归属变成新的加权均值、加权协方差与加权簇大小。}
+\end{exambox}
+
+\subsection{Relation to K-means: 从 soft assignment 到 hard assignment}
+
+课件专门回扣 K-means，非常值得记住。若假设所有 component 协方差都相同，且
+\[
+\Sigma_1=\cdots=\Sigma_K=\varepsilon I,
+\]
+当 $\varepsilon$ 变得很小时，Gaussian 密度会急剧集中在均值附近。于是 responsibility
+\[
+r_{nk}
+=
+\frac{\pi_k \mathcal{N}(x_n;\mu_k,\Sigma_k)}
+{\sum_j \pi_j \mathcal{N}(x_n;\mu_j,\Sigma_j)}
+\]
+会越来越接近 one-hot：离哪个均值最近，就几乎全部分给哪个 component。
+
+这时：
+
+\begin{itemize}
+    \item E step 近似变成最近中心的 hard assignment；
+    \item M step 近似变成各簇样本的均值更新。
+\end{itemize}
+
+这就是 K-means 与 GMM-EM 的关系：
+\[
+\text{K-means}
+\approx
+\text{a hard-assignment limit of GMM-EM}.
+\]
+
+% SOURCE: raw_sources/ppt/w7/Week07 - 2026 week07 - mixture-models.pdf, slide 64
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week07/slide_64.jpg}
+    \caption{K-means 是 GMM-EM 的硬分配极限图像：当协方差极小且形状受限时，soft assignment 会退化成近似 one-hot 的 hard assignment。}
+    \label{fig:sml-week7-kmeans-limit}
+\end{figure}
+
+\paragraph{为什么这条关系很重要}
+它告诉我们，K-means 不是一个和概率模型毫无关系的孤立聚类算法；它可以被放进 mixture model 的更大语境里理解。也就是说：
+
+\begin{center}
+K-means 是“更硬、更简化”的版本，
+GMM-EM 是“更软、更概率化”的版本。
+\end{center}
+
+\subsection{Alternative view: EM 在最大化一个 lower bound}
+
+除了“责任分配 + 重估参数”的算法视角，课件还给了 EM 的优化视角。对任意分布 $q(z)$，有
+\[
+L(\theta)
+=
+\log p(X\mid \theta)
+=
+\log \sum_{z} q(z)\frac{p(X,z\mid\theta)}{q(z)}
+\ge
+\sum_{z} q(z)\log\frac{p(X,z\mid\theta)}{q(z)}
+\,=:\,
+\mathcal{F}(q,\theta),
+\]
+其中不等式来自 Jensen。
+
+所以 EM 并不是“直接瞎改 log-likelihood”，而是在交替优化一个下界：
+
+\begin{itemize}
+    \item \textbf{E step:} 固定 $\theta$，选最好的 $q(z)$，事实上就是 posterior
+    \[
+    q(z)=p(z\mid X,\theta^{(t)});
+    \]
+    \item \textbf{M step:} 固定 $q(z)$，最大化 $\mathcal{F}(q,\theta)$ 得到新的参数 $\theta^{(t+1)}$。
+\end{itemize}
+
+% SOURCE: raw_sources/ppt/w7/Week07 - 2026 week07 - mixture-models.pdf, slide 69
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{figs/week07/slide_69.jpg}
+    \caption{EM 的 lower-bound 视角：不是直接对难处理的 log-likelihood 生拉硬拽，而是借助 Jensen 不等式交替优化一个可处理的下界。}
+    \label{fig:sml-week7-em-lower-bound}
+\end{figure}
+
+\paragraph{这和前面的责任分配视角有什么关系}
+它们其实是同一件事的两种语言：
+
+\begin{itemize}
+    \item 从统计角度看，E step 在算 latent posterior；
+    \item 从优化角度看，E step 在把下界顶到当前参数下最紧；
+    \item 从学习算法角度看，M step 在当前软分配下重新做加权 MLE。
+\end{itemize}
+
+\subsection{EM 的实际行为：为什么它有用，但也不能神化}
+
+EM 的优点很明显：
+
+\begin{itemize}
+    \item 每一步都有明确统计解释；
+    \item 更新结构稳定、可实现；
+    \item 在 GMM 这种 hidden-variable MLE 问题里，比直接对 log-sum 目标硬做梯度更自然。
+\end{itemize}
+
+但它也有明显限制：
+
+\begin{itemize}
+    \item 只保证收敛到某个局部最优或鞍点附近，不保证全局最优；
+    \item 对初始化敏感；
+    \item component 可能退化，例如某个协方差变得非常小、去“吞掉”极少数点；
+    \item 选多少个 component、用什么协方差结构，仍然是额外建模决策。
+\end{itemize}
+
+\begin{memorizebox}
+\textbf{必须记住的公式}
+
+\[
+r_{nk}=p(z_n=k\mid x_n,\theta)
+=
+\frac{\pi_k \mathcal{N}(x_n;\mu_k,\Sigma_k)}
+{\sum_{j=1}^{K}\pi_j \mathcal{N}(x_n;\mu_j,\Sigma_j)}.
+\]
+
+\[
+N_k=\sum_{n=1}^{N}r_{nk}.
+\]
+
+\[
+\mu_k=\frac{1}{N_k}\sum_{n=1}^{N}r_{nk}x_n.
+\]
+
+\[
+\Sigma_k=\frac{1}{N_k}\sum_{n=1}^{N}r_{nk}(x_n-\mu_k)(x_n-\mu_k)^\top.
+\]
+
+\[
+\pi_k=\frac{N_k}{N}.
+\]
+
+\[
+\mathcal{F}(q,\theta)
+=
+\sum_z q(z)\log\frac{p(X,z\mid\theta)}{q(z)}
+\le
+\log p(X\mid\theta).
+\]
+\end{memorizebox}
+
+\begin{mustknowbox}
+\textbf{必须会推 / 会解释}
+
+\begin{itemize}
+    \item 解释 responsibility 为什么是 posterior probability，以及它为何等于 hidden assignment 的后验期望。
+    \item 解释为什么 M step 的均值、协方差、混合权重更新都具有“加权统计量”的形式。
+    \item 说明 K-means 为什么是 GMM-EM 的极限情形，而不是完全无关的另一个算法。
+    \item 说明 EM 的 lower-bound 视角在说什么，以及为什么 E/M 两步可以看成对不同变量的交替优化。
+\end{itemize}
+\end{mustknowbox}
+
+\begin{pitfallbox}
+\textbf{易混点 / 坑点}
+
+\begin{itemize}
+    \item E step 不是“直接决定类别标签”，而是在当前参数下计算 soft posterior assignments。
+    \item EM 的“单调改进”不等于“会找到最好的答案”；它常常依赖初始化质量。
+    \item K-means 只对应某些非常受限的 GMM 情形，不能反过来说“一切 GMM 都只是 K-means 加壳”。
+    \item 下界视角里的 $q(z)$ 不是另一个任意模型参数，而是帮助我们处理 hidden variables 的辅助分布。
+\end{itemize}
+\end{pitfallbox}
+
+\begin{exambox}
+\textbf{教授会怎么问}
+
+\begin{itemize}
+    \item 写出 GMM 的 responsibility 公式，并解释它的统计含义。
+    \item 推导或解释 M step 中 $\mu_k,\Sigma_k,\pi_k$ 的更新为何都是 responsibility 加权形式。
+    \item 说明 EM 每一步分别在做什么，以及它为什么适合 hidden-variable maximum likelihood。
+    \item 解释 K-means 与 GMM-EM 的关系：哪些假设下，soft assignment 会变成 hard assignment。
+    \item 用 Jensen 不等式解释 EM 的 lower-bound 视角，说明 E step 与 M step 各自优化什么。
+\end{itemize}
+\end{exambox}

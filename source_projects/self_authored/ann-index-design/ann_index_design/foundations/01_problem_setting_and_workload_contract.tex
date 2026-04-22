@@ -1,0 +1,50 @@
+\chapter{问题设定与 Workload Contract}
+\chapterabstract{本章先把 ANN 设计的对象钉死：我们不是在优化抽象的近邻搜索，而是在特定 metric、特定候选预算、特定系统约束下做近似排序。要学会把任何 ANN 任务压成同一张 workload contract 表。}
+\chapterroadmap{先区分 exact 与 approximate search，再解释 workload contract 的各个维度，随后给出 ANN 家族的总分类，最后总结为什么“先写清合同，再谈算法”是最重要的工程习惯。}
+\retrievalchapterfocus
+
+\section{ANN 到底在近似什么}
+给定 query 向量 $q$ 与数据库 $\mathcal D=\{x_i\}_{i=1}^N$，exact nearest neighbor search 直接返回
+\[
+\operatorname*{arg\,topk}_{x\in \mathcal D} s(q,x),
+\]
+其中 $s$ 可以是负欧氏距离、余弦相似度或内积。ANN 的目标不是换掉这个排序定义，而是在更小的计算预算里，返回一个大致相同的 top-$k$。这句话听起来简单，却决定了两个最常见误区。
+
+第一，ANN 不是“随便找几个差不多的邻居”。它的参照物永远是 exact oracle。没有 oracle，所谓 recall、速度和困难查询都失去基准。第二，ANN 也不只是一个离线索引问题。因为 query 分布、过滤条件、batch 形态与更新频率都会改变真实的最优设计，所以任何 ANN 都必须同时回答“近似了什么”和“在谁的预算下近似”。
+
+\section{写清 workload contract}
+一个成熟的 ANN workload 至少应包含以下字段：
+\begin{itemize}[leftmargin=2em]
+  \item 数据规模：向量数 $N$、维度 $d$、向量是否归一化、分布是否稳定；
+  \item 排序 metric：$L_2$、cosine、inner product，或经变换后的等价形式；
+  \item 查询形态：单 query 还是 batch，实时还是离线，head 与 tail 比例怎样；
+  \item 过滤条件：是否有 scalar predicates、时间窗、租户隔离、命名空间约束；
+  \item 生命周期：只读索引、周期性 bulk refresh，还是高频 insert/update/delete；
+  \item 目标函数：固定 latency 下最大 recall，还是固定 recall 下最小成本；
+  \item 资源边界：内存上限、GPU 显存、SSD 预算、网络 fan-out、p95/p99 目标。
+\end{itemize}
+
+这张 contract 表的重要性在于，它会直接把一些索引方案排除掉。比如一个只读、无过滤、大批量离线 scoring 的 workload，非常适合大规模 quantization 和 GPU batched scan；但若是高频更新、强过滤、严格 p99 的在线 workload，你就不能只盯着离线 recall 曲线，而必须看更新成本、候选路径稳定性和长尾延迟。
+
+\begin{examplebox}
+\textbf{同样是 semantic search，workload contract 不同，最优索引也会换}
+
+场景 A：每天离线跑 1 亿个 query 给推荐系统打分，没有实时过滤，允许大 batch。  
+场景 B：企业知识库在线搜索，每个 query 都带租户与权限过滤，并要求 30ms 内返回。  
+两者都可以叫“语义检索”，但 A 更偏 GPU-friendly coarse-to-fine 扫描，B 更偏 filter-aware 索引与稳定的尾延迟控制。
+\end{examplebox}
+
+\section{ANN 家族的三种主思路}
+从算法结构看，主流 ANN 大致可以压成三类。第一类是 \textbf{partition-first}：先把空间分桶或聚类，再只搜索少量桶，代表是 IVF 一族。第二类是 \textbf{compression-first}：先把向量压缩成短码，再用近似距离快速比较，代表是 PQ/OPQ/ADC。第三类是 \textbf{navigation-first}：把数据连成图，在查询时沿图导航到高质量邻域，代表是 NSW/HNSW 以及一系列 graph ANN。
+
+很多真实系统会把几类思想混在一起。比如 IVF-PQ 先 coarse partition 再 residual quantization；DiskANN 把导航思想与外存布局结合；一些 filtered ANN 则在 posting list、bitmap 和 graph traversal 之间切换。理解这三类主思路的价值，不是为了做教科书分类，而是为了知道不同结构到底在减少什么：是减少访问桶数、减少单次距离计算代价，还是减少全局搜索路径长度。
+
+\section{为什么 ANN 课一定先讲 exact baseline}
+工程里最危险的一种做法，是一上来就拿 HNSW、PQ 或 GPU IVF 跑 benchmark，却没有 exact reference。没有 exact baseline，你无法回答三件事：模型 embedding 本身的 ceiling 有多高；ANN 到底损失了多少候选质量；reranker 或下游模型究竟在弥补表示问题还是索引问题。
+
+所以 ANN 课的第一原则是：先建立 exact oracle，再谈近似。这里的 exact 不一定等于最慢的朴素扫描；它可以是经过 SIMD、blocking 或 GPU 加速后的精确检索实现。关键不是让 exact 永远可部署，而是让你知道当前近似误差的真实边界。
+
+\retrievallocalrecap
+\keytakeaways{
+ANN 从来不是脱离 workload 的抽象算法题。真正的设计对象是“在某种 metric、某类过滤、某种生命周期和某种资源预算下，怎样近似 exact 排序”。只要 workload contract 没写清，所谓索引优劣几乎都是空话。}
+\researchprompt{对每一个 ANN paper 或系统结果，都补问一句：如果把 workload contract 明写出来，哪些假设其实已经把大半真实应用排除掉了？}

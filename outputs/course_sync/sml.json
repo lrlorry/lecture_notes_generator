@@ -89,8 +89,8 @@
     "mapped_upstream_materials": [
       {
         "material_type": "ppt",
-        "repo_imported_count": 17,
-        "external_available_count": 17,
+        "repo_imported_count": 18,
+        "external_available_count": 18,
         "mapped_chapters": [
           "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
           "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
@@ -106,7 +106,7 @@
       {
         "material_type": "tutor",
         "repo_imported_count": 6,
-        "external_available_count": 19,
+        "external_available_count": 23,
         "mapped_chapters": [
           "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
           "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",
@@ -138,7 +138,7 @@
       {
         "material_type": "ipynb",
         "repo_imported_count": 12,
-        "external_available_count": 19,
+        "external_available_count": 23,
         "mapped_chapters": [
           "source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex",
           "source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex",

@@ -13,7 +13,7 @@ Advisory only: yes
 Gating status: advisory_pilot_only
 
 ## Backlog Summary
-Statistical Machine Learning is currently in `advisory_pilot_only` mode. Its primary value remains course_knowledge_source, course_structure_reference. The backlog now contains 2 immediate tasks, 3 deferred tasks, and 3 pilot candidates.
+Statistical Machine Learning is currently in `advisory_pilot_only` mode. Its primary value remains course_knowledge_source, course_structure_reference. The backlog now contains 2 immediate tasks, 3 deferred tasks, and 2 pilot candidates.
 
 ## Recommended Rewrite Mode
 Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only small advisory pilots tied to imported course assets.
@@ -28,7 +28,7 @@ Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only
 - Workstream: pedagogy_pass
 - Objective: Add more motivation-first transitions, local recaps, and explicit 'why this matters' moments before dense sections.
 - Target files: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex
-- Source finding: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex:156-167 [pedagogy_reviewer]
+- Source finding: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex:160-171 [pedagogy_reviewer]
 - Depends on: sync_and_provenance
 - Success signal: dense sections now include motivation, recap, and why-this-matters transitions.
 
@@ -52,16 +52,16 @@ Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only
 ### [P2] Too few passages currently model top-tier explanatory rhythm
 - Workstream: pedagogy_pass
 - Objective: Promote a few gold-standard explanatory sections and use them as local models during revision.
-- Target files: source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex
-- Source finding: source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex:32-34 [pedagogy_reviewer]
+- Target files: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex
+- Source finding: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex:173-178 [pedagogy_reviewer]
 - Depends on: sync_and_provenance
 - Success signal: dense sections now include motivation, recap, and why-this-matters transitions.
 
 ### [P3] Transferable style signal is thinner than the manuscript surface suggests
 - Workstream: editorial_cleanup
 - Objective: Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.
-- Target files: source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex
-- Source finding: source_projects/course_driven/sml/derived_latex/00_sml_worldview.tex:32-34 [chief_editor]
+- Target files: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex
+- Source finding: source_projects/course_driven/sml/derived_latex/00a_sml_compact_master_review.tex:173-178 [chief_editor]
 - Depends on: sync_and_provenance
 - Success signal: the issue behind 'Transferable style signal is thinner than the manuscript surface suggests' no longer blocks the next rewrite phase.
 
@@ -71,12 +71,7 @@ Keep rewrites narrow and provenance-aware: finish SOURCE mapping, then test only
 - Pilot mode: after_blockers
 - Allowed after: None
 
-### source_projects/course_driven/sml/derived_latex/03_linear_regression_core.tex
-- Why this candidate: High structural density with 1 sections, 0 theorem-like blocks, and 863 lines.
-- Pilot mode: after_blockers
-- Allowed after: None
-
-### source_projects/course_driven/sml/derived_latex/02_probability_gaussian_mle_toolkit.tex
-- Why this candidate: High structural density with 1 sections, 0 theorem-like blocks, and 704 lines.
+### source_projects/course_driven/sml/derived_latex/17_expectation_maximization_for_gaussian_mixture_models.tex
+- Why this candidate: Shows motivation-first or contrastive framing.
 - Pilot mode: after_blockers
 - Allowed after: None

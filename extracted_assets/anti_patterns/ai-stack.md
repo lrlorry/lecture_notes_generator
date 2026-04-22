@@ -12,6 +12,6 @@ Review board: phase1_inventory_core
 
 ## Items
 
-### 1. source_projects/self_authored/ai-stack/representation_geometry/primitives/02_contrastive_objectives.tex:14-29
+### 1. source_projects/self_authored/ai-stack/embedding_geometry/primitives/02_contrastive_objectives.tex:14-29
 - Reason: Potentially good prose, but not distinctive enough for strict house-style curation.
 - Excerpt preview: 对一对正样本 $(q,p)$ 与负样本集合 $\mathcal N(q)$，InfoNCE 常写为 \[ \mathcal L_{\text{NCE}} = - \log \frac{\exp(s(q,p)/\tau)} {\exp(s(q,p)/\tau) + \sum_{n\in \mathcal N(q)}...

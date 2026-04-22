@@ -1,0 +1,65 @@
+\chapter{前沿问题}
+\chapterabstract{本章收束 GPU 向量检索最值得继续做的几个方向：multi-GPU、异构调度、adaptive batching、低精度计算与 filter-aware kernels。}
+\chapterroadmap{我们先从硬件扩展讲起，再到 runtime control，最后总结哪些问题更像系统研究，哪些更像算法研究。}
+\systemschapterfocus
+
+\section{Multi-GPU 与分布式向量检索}
+单卡加速只是开始。真正的大规模系统往往需要跨多 GPU 甚至多节点分片。问题会立刻从 kernel 变成 routing、负载均衡、结果合并与跨设备通信。这里值得做的不是重复单卡 benchmark，而是把 local speedup 是否真的转成 cluster-level gain 讲清楚。
+
+\section{Adaptive batching 与 runtime control}
+不同 query 的 batch 友好性不同，不同业务窗口的负载也不同。未来很值得做的一类系统，是根据排队状况、query 大小、过滤模式和 SLA，自适应决定 batch 和 stream 策略，而不是固定配置。
+
+\section{低精度与近似的叠加}
+当 ANN 本身已经是近似，再叠加 FP16/BF16/INT8 等低精度计算，会带来双重误差来源。未来成熟工作应更系统地分解：哪些误差来自索引，哪些来自数值格式，哪些来自后续重排能否补救。
+
+\section{Filter-aware kernels}
+GPU ANN 的一个明显空白，是大量系统仍把 filter 视为 host 侧条件，而不是 device 侧一等公民。真正困难的地方不只是“再加一个 if”，而是 filter 会改变候选密度、访问局部性和 top-$k$ 压力。未来值得做的，是把 filter selectivity、metadata layout 与 kernel 调度一起设计：哪些 filter 适合先 bitmap prune，哪些适合和 coarse partition 融合，哪些应直接触发 CPU fallback。
+
+\section{数据布局与内存层次协同}
+很多工作把 GPU 优化理解成“把 kernel 写快一点”，但真正长期稳定的收益往往来自更合适的数据布局。向量是否按 row-major、tile、codebook-major 还是 tenant-major 组织，会直接改变 global memory access、shared memory reuse 和 merge 阶段的工作量。未来一个很实在的问题是：怎样把数据布局从离线 build 决策，提升成和 workload 演化共同优化的在线系统问题。
+
+\section{Benchmark 与复现实验仍不成熟}
+GPU 向量检索社区最缺的，不只是更快的结果，还包括更可信的评测协议。很多论文仍只报 warm-cache、固定 batch size 或单机单卡最优点，而很少系统报告：
+\begin{itemize}[leftmargin=2em]
+  \item cold-start 与 steady-state 是否分开；
+  \item host-device transfer 是否计入；
+  \item build time、rebuild time 和 memory overhead 是否完整披露；
+  \item filtered / tail / small-batch query 是否单独报告。
+\end{itemize}
+没有这些协议，多数“GPU 比 CPU 快多少”的结论都很脆弱。
+
+\section{研究梯子：从 kernel 到系统}
+如果你准备做 GPU ANN 研究，一个很有用的自检是把问题放进四级梯子里：
+\begin{enumerate}[leftmargin=2em]
+  \item kernel 级：距离计算、top-$k$、merge 是否更快；
+  \item pipeline 级：coarse-to-fine 的总时间是否真的下降；
+  \item service 级：真实 batch、真实 filter、真实 SLA 下是否仍受益；
+  \item fleet 级：multi-GPU / multi-tenant 情况下收益是否保得住。
+\end{enumerate}
+很多工作停在第一级就结束，但真正有系统分量的论文，至少要把第二级和第三级讲清楚。
+
+\section{一条很好的阅读梯子}
+如果你正在补 GPU 向量检索的文献，一个很自然的阅读梯子是：
+\begin{enumerate}[leftmargin=2em]
+  \item 先读 GPU brute-force、top-$k$ 和 PQ，建立“规则计算为何适合 GPU”的直觉；
+  \item 再读早期 GPU graph ANN，理解不规则遍历怎样被拆成阶段；
+  \item 接着读 GPU-native graph 设计，观察结构和执行器怎样一起为 GPU 重写；
+  \item 最后读 billion-scale 单卡 GPU 或异构系统，理解 host memory、prefetch 和 overlap 为什么重新成为主角。
+\end{enumerate}
+
+这样读的好处是，你不会把这些论文看成互相孤立的 benchmark，而是会看到它们在回答同一条主线上的不同层次问题。
+
+\section{如果老师让你做 CUDA 加速 ANN，最像论文的切口在哪里}
+对课程项目或组会方向来说，下面 3 个切口通常最容易长成像样的研究问题：
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{small-batch vs large-batch}：同一 GPU 索引在不同 batch regime 下为什么表现差这么多；
+  \item \textbf{filtered GPU retrieval}：filter 如何改变候选密度、访存局部性和 top-$k$ 压力；
+  \item \textbf{CPU-GPU 异构边界}：coarse candidate generation、filter routing 和 refinement 到底怎样切分最稳。
+\end{enumerate}
+
+这 3 个切口的共同点是：它们不要求你从零发明一个全新索引，但能逼你把 kernel、pipeline 和 service contract 一起讲清楚。
+
+\systemslocalrecap
+\keytakeaways{
+GPU 向量检索的真正前沿，已经不是单个 kernel 再快一点，而是如何把多 GPU、异构调度、runtime control、filter-aware kernels 与评测协议统一到同一条系统主线里。}
+\researchprompt{如果你要做一篇真正有系统味的 GPU ANN 论文，最值得优先考虑的方向是 adaptive batching、异构 CPU-GPU filtered retrieval，或以复现实验协议为核心的 GPU benchmark 设计。}

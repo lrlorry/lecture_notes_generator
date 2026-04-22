@@ -1,0 +1,95 @@
+{
+  "assessment_mode": {
+    "id": "heuristic_preflight",
+    "label": "heuristic rewrite backlog",
+    "engine": "MockModelClient",
+    "authoritative": false,
+    "limitations": [
+      "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+      "A task appearing here does not by itself authorize content production past the repo's phase gates."
+    ]
+  },
+  "project": {
+    "project_name": "Sequential Decision for AI Systems",
+    "project_type": "self_authored",
+    "editorial_role": {}
+  },
+  "advisory_only": false,
+  "backlog": {
+    "gating_status": "blockers_first",
+    "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+    "immediate_backlog": [
+      {
+        "task_id": "should_fix-pedagogy_pass-01",
+        "priority": "P2",
+        "workstream": "pedagogy_pass",
+        "title": "Too few passages currently model top-tier explanatory rhythm",
+        "objective": "Promote a few gold-standard explanatory sections and use them as local models during revision.",
+        "target_files": [
+          "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex"
+        ],
+        "source_file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+        "source_line_hint": "43-53",
+        "source_reviewer_role_id": "pedagogy_reviewer",
+        "depends_on": [
+          "notation_map"
+        ],
+        "success_signal": "dense sections now include motivation, recap, and why-this-matters transitions."
+      }
+    ],
+    "deferred_backlog": [
+      {
+        "task_id": "style_only-style_curation-01",
+        "priority": "P3",
+        "workstream": "style_curation",
+        "title": "House-style sample pool is still too noisy",
+        "objective": "Curate a smaller but cleaner set of gold-standard passages before wider style transfer.",
+        "target_files": [
+          "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex"
+        ],
+        "source_file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+        "source_line_hint": "43-53",
+        "source_reviewer_role_id": "style_guardian",
+        "depends_on": [
+          "notation_map"
+        ],
+        "success_signal": "a small, clean set of reusable style samples exists without obvious anti-pattern bleed."
+      },
+      {
+        "task_id": "style_only-editorial_cleanup-02",
+        "priority": "P3",
+        "workstream": "editorial_cleanup",
+        "title": "Transferable style signal is thinner than the manuscript surface suggests",
+        "objective": "Curate stronger canonical passages and reduce locally strong but globally non-transferable exposition patterns.",
+        "target_files": [
+          "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex"
+        ],
+        "source_file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/03_bellman_control.tex",
+        "source_line_hint": "43-53",
+        "source_reviewer_role_id": "chief_editor",
+        "depends_on": [],
+        "success_signal": "the issue behind 'Transferable style signal is thinner than the manuscript surface suggests' no longer blocks the next rewrite phase."
+      }
+    ],
+    "pilot_candidates": [
+      {
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision.tex",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      },
+      {
+        "file": "source_projects/self_authored/sequential-decision/sequential_decision/dynamic_control/04_policy_optimization.tex",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": []
+      }
+    ],
+    "sequencing_notes": [
+      "Burn down P0 items before starting any broad rewrite pass.",
+      "Use deferred tasks to shape the second wave after the first structural pass is stable.",
+      "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+    ],
+    "backlog_summary": "Sequential Decision for AI Systems is currently in `blockers_first` mode. Its primary value remains general manuscript source. The backlog now contains 1 immediate tasks, 2 deferred tasks, and 2 pilot candidates."
+  }
+}

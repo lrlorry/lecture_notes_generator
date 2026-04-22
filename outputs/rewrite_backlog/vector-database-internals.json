@@ -1,0 +1,63 @@
+{
+  "assessment_mode": {
+    "id": "heuristic_preflight",
+    "label": "heuristic rewrite backlog",
+    "engine": "MockModelClient",
+    "authoritative": false,
+    "limitations": [
+      "This backlog is derived from heuristic preflight and should be treated as rewrite planning support.",
+      "A task appearing here does not by itself authorize content production past the repo's phase gates."
+    ]
+  },
+  "project": {
+    "project_name": "Vector Database Internals and Hybrid Query Processing",
+    "project_type": "self_authored",
+    "editorial_role": {}
+  },
+  "advisory_only": false,
+  "backlog": {
+    "gating_status": "blockers_first",
+    "recommended_rewrite_mode": "Burn down structural blockers first, then choose one narrow pilot rewrite.",
+    "immediate_backlog": [
+      {
+        "task_id": "must_fix-rigor_scaffold-01",
+        "priority": "P0",
+        "workstream": "rigor_scaffold",
+        "title": "Formal scaffolding is light relative to the derivation burden",
+        "objective": "Decide which derivation-heavy sections should become formal theorem/proof units and which should remain expository.",
+        "target_files": [
+          "source_projects/self_authored/vector-database-internals/vector_database_internals.tex"
+        ],
+        "source_file": "source_projects/self_authored/vector-database-internals/vector_database_internals.tex",
+        "source_line_hint": "derivation sections",
+        "source_reviewer_role_id": "theorem_referee",
+        "depends_on": [],
+        "success_signal": "derivation-heavy sections are clearly split into formal results versus expository narrative."
+      }
+    ],
+    "deferred_backlog": [],
+    "pilot_candidates": [
+      {
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals.tex",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": [
+          "rigor_scaffold"
+        ]
+      },
+      {
+        "file": "source_projects/self_authored/vector-database-internals/vector_database_internals/foundations/01_system_contract_and_data_model.tex",
+        "reason": "Shows motivation-first or contrastive framing.; Links abstract content back to system or retrieval context.",
+        "pilot_mode": "after_blockers",
+        "allowed_after": [
+          "rigor_scaffold"
+        ]
+      }
+    ],
+    "sequencing_notes": [
+      "Burn down P0 items before starting any broad rewrite pass.",
+      "Choose pilot candidates only after their listed prerequisite workstreams are complete."
+    ],
+    "backlog_summary": "Vector Database Internals and Hybrid Query Processing is currently in `blockers_first` mode. Its primary value remains general manuscript source. The backlog now contains 1 immediate tasks, 0 deferred tasks, and 2 pilot candidates."
+  }
+}

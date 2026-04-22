@@ -1,0 +1,66 @@
+\chapter{采样、增强与课程机制}
+\chapterabstract{同一个目标函数，在不同采样策略、数据增强、batch 构成与课程设计下会学出非常不同的 embedding。本章把这些常被写成“训练技巧”的东西提升为表示学习本体的一部分，因为它们直接控制梯度预算到底花在谁身上。}
+\chapterroadmap{先看正负样本和 batch 结构，接着讨论数据增强与视角构造，再分析 hard negative、debiasing 与 curriculum，最后回到 retrieval workload 对采样设计的反向要求。}
+\learningchapterfocus
+
+\section{正负样本构造}
+训练开始之前，最关键的设计往往不是 loss，而是“谁算正样本、谁算负样本”。同一个 query，如果正样本被定义成同一文档的不同增强视角，模型学到的是 instance identity；如果正样本被定义成同义问答、点击对或标注相关文档，模型学到的则是任务相关相似度。两者都叫 contrastive training，但产出的 embedding 几何可能完全不同。
+
+这里至少要区分五类构造：
+\begin{itemize}[leftmargin=2em]
+  \item instance discrimination：同一对象不同视角互为正例；
+  \item supervised positives：人工标注的相关对；
+  \item mined negatives：BM25、teacher 或旧模型挖出的近邻对手；
+  \item false negatives：其实相关却被当成负例的对象；
+  \item compositional / attribute-aware positives：共享部分结构或条件的对象。
+\end{itemize}
+这最后一类尤其重要，因为它正是表示学习接上 filtered retrieval 的起点。若训练从未把“同主题但不同属性”与“同主题同属性”区分开，后续 filtered ANN 很容易暴露出 recall cliff。
+
+\section{把增强看成不变性工程}
+增强不是图像任务专属，也不是“随机改点东西”这么简单。它本质上是在声明：哪些变化不应改变语义，哪些变化必须被保留。对文本来说，删词、重排、回译、段落切分、query reformulation；对推荐来说，采样用户行为片段；对多模态来说，裁剪、描述改写、模态缺失模拟；这些都是在写 invariance contract。
+
+因此增强设计天然带风险。若增强抹掉了任务真正需要的区分信号，模型会学出过强的不变性；若增强太保守，模型又学不到鲁棒性。最典型的例子是时间与版本信息：在一般语义任务里，它也许是噪声；但在企业检索、政策问答、代码检索里，它往往是答案边界的一部分，不能被轻易增强掉。
+
+\begin{examplebox}
+\textbf{增强设计为什么会直接影响 filtered retrieval}
+
+设 query 是“2024 travel reimbursement policy”。如果训练里大量使用标题改写、句式改写等增强，通常是有益的；但若训练把年份随机 mask 掉，模型可能学到“年份不是关键差异”。结果是 unfiltered retrieval 主题还不错，一上时间 filter 就开始错。这不是 planner 出问题，而是增强已经把时间不变性写错了。
+\end{examplebox}
+
+\section{Batch 结构、温度与梯度分配}
+batch 结构控制的是“谁跟谁竞争”。in-batch negatives 之所以便宜有效，是因为其他样本自然成为负例；但它也假设 batch 足够多样且 false negatives 不多。若 batch 里恰好有多个语义近邻，训练就可能对真实相关对象施加错误排斥。
+
+大 batch、memory bank、queue 和 cached negatives 的共同作用，是扩大竞争宇宙。它们通常增强 uniformity 压力，让空间更不容易 collapse，但也更容易把长尾近义关系误判成负例。低温度会进一步放大最难对手的梯度份额，于是 batch composition 和温度会形成强耦合。
+
+这也是为什么同一个 loss 在不同工程实现下差异极大。你不能只写“用了 InfoNCE”，还必须说明 effective negative pool 有多大、多少来自 batch、多少来自 queue、hard negatives 占多少比例。否则 loss 名称几乎不传达真实训练几何。
+
+\section{Hard Negatives 与课程机制}
+hard negative 的价值来自“接近但错误”，不是来自“越难越好”。若 negative 太容易，模型很快学会粗边界；若太难且噪声高，梯度会持续把潜在正例推远。实践里更稳健的做法通常是 curriculum：
+\begin{itemize}[leftmargin=2em]
+  \item 早期用随机或较易 negatives 建粗几何；
+  \item 中期引入 BM25 或旧 retriever 挖到的 semantic negatives；
+  \item 后期再用 teacher-mined 或 ANN-assisted negatives 打磨局部边界。
+\end{itemize}
+
+ANN-assisted mining 值得特别强调，因为它把训练和部署连起来了。若上线系统最终依赖 ANN，那训练时就应该让模型见到那些“在 ANN 候选里真的会互相竞争”的对手，而不是只见到人工构造的干净负例。这样学出来的表示更可能兼容真实 candidate universe。
+
+\begin{conceptbox}[什么时候 hard negative 在伤害你]
+\begin{itemize}[leftmargin=2em]
+  \item false negative 比例高；
+  \item query 本身多答案、多证据；
+  \item filter 条件或属性标签没被显式编码；
+  \item 训练后 exact recall 涨了，但 ANN gap 和 rerank dependency 同时变大。
+\end{itemize}
+\end{conceptbox}
+
+\section{面向检索 workload 的采样设计}
+如果下游是 ANN、multistage retrieval 或 RAG，采样设计必须反映真实 workload。head query、tail query、filtered slices、multi-positive query、drifted query、OOD query 若被混成一个平均训练分布，模型通常会优先服务最常见的那部分，而把真正昂贵的难例继续留给系统末端。
+
+因此更成熟的课程语言应该是：sampling is workload design。你训练时选择让哪些 query family 更频繁出现，选择让哪类 negatives 更常竞争，本质上是在决定未来哪些 query 需要更大的 ef、更多 rerank depth、更多 hybrid fallback。
+
+对 filtered retrieval 尤其如此。若训练里从未见过“同主题但属性冲突”的对手，系统上线后就会出现一类特别关键的 hard query：`unfiltered easy, filtered hard`。这类 query 不是 planner 凭空造出来的，而是采样设计早就埋下的上游后果。
+
+\learninglocalrecap
+\keytakeaways{
+采样与课程设计不是边角调参，而是在决定训练时哪些局部边界被反复强化、哪些难例被忽略、哪些 filter 或属性结构从一开始就没被表示好。增强写的是不变性 contract，negative mining 写的是竞争结构，curriculum 写的是梯度预算时间表。}
+\researchprompt{把 negative sampling 重新写成 workload design：你真正想让模型擅长分开的，是随机负例、近邻负例、属性冲突负例，还是 filter-conditioned 负例？}

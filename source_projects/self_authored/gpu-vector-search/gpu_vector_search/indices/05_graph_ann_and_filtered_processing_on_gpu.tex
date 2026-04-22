@@ -1,0 +1,277 @@
+\chapter{GPU 图索引与 Filtered Processing}
+\chapterabstract{GPU 上当然可以做图式 ANN，但真正困难的不只是把搜索写成 kernel，而是要把图结构、frontier 表达、visited 去重和过滤逻辑一起改写成 GPU 能消化的工作形态。本章把 GPU 图索引当成一个完整系统问题来讲：图为什么难，图本身怎样为 GPU 重写，搜索执行模型怎样变化，过滤为什么会进一步破坏规则性，以及现实中为什么常常需要异构分工。}
+\chapterroadmap{先解释什么叫 GPU 图索引，而不只是把 HNSW 搬到显卡；随后讨论图结构与内存布局怎样为 GPU 重写，再讲 single-query 与 batch-query 的搜索执行模型，分析 frontier、visited 与 dedup 的核心取舍；接着说明为什么构图本身也是 GPU 设计的一部分，再沿着 SONG、CAGRA 到单卡 billion-scale 的路线看技术演化；最后讨论 filtered processing、可观测指标和务实的异构路线。}
+\systemschapterfocus
+
+\section{什么叫 GPU 图索引，而不只是“把 HNSW 搬上 GPU”}
+很多人第一次听到 GPU graph ANN，会自然地想成“把 CPU 上已经成熟的 HNSW 搜索改写成 CUDA kernel”。这通常只说对了一小半。CPU 图索引的自然工作形态是：维护一个动态候选堆，按优先顺序展开邻居，更新 visited set，再继续沿着最有希望的路径走。这套逻辑在 CPU 上很自然，因为 CPU 擅长小规模动态数据结构、强分支和不规则控制流。
+
+GPU 图索引的问题在于：硬件并不喜欢这种逐步、分叉、指针跳转式的导航。它更喜欢成批展开、成批打分、成批筛掉不合格候选。因此真正的 GPU 图索引通常要重写三件事：
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{图结构}：邻接信息怎样布局，才能让大量线程读起来更连续；
+  \item \textbf{执行模型}：frontier 怎样表达，才能让很多 query 一起推进；
+  \item \textbf{近邻语义}：搜索顺序要不要完全忠于 CPU 算法，还是允许用更并行友好的近似顺序。
+\end{enumerate}
+
+所以 GPU 图索引不是“同一张图换个硬件跑”，而是\emph{图结构、搜索顺序和硬件执行模型一起重设计}。
+
+\begin{conceptbox}[把问题想对，比一开始写 kernel 更重要]
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{CPU 图索引的默认单位}常常是“一个 query 的下一步要展开谁”；
+  \item \textbf{GPU 图索引的默认单位}更像是“一批 query 的一批 frontier 节点怎样并行展开”；
+  \item 一旦工作单位变了，邻接布局、去重和候选合并的最佳设计也会一起变。
+\end{itemize}
+\end{conceptbox}
+
+\section{图遍历为什么天然和 GPU 有张力}
+图 ANN 查询常常需要维护一个动态 frontier，不断展开新节点并更新候选集。这对 GPU 不友好的地方有三点：邻边长度不一导致工作不均衡；访问路径随机导致访存不连续；不同 query 的 frontier 深度差异大，容易让 warp 内线程进度分化。
+
+如果把 CPU 风格的图搜索直接搬到 GPU，经常会碰到下面几类典型问题：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{pointer chasing}：线程读完当前节点，还得跳到分散的邻接地址；
+  \item \textbf{warp divergence}：同一 warp 里的 query 有的已经收敛，有的还在继续扩展；
+  \item \textbf{动态状态太多}：候选堆、visited、去重和阈值更新都需要细粒度同步；
+  \item \textbf{小工作单元太碎}：每次只扩展几个邻居，GPU 很难吃满。
+\end{itemize}
+
+这也是为什么 GPU 图索引的核心不是“图搜索很难并行”这么抽象，而是：\emph{它把 GPU 最不喜欢的几件事全都凑齐了。}
+
+\section{图结构本身怎样为 GPU 重写}
+如果图索引要跑得像一个 GPU 程序，图本身就不能只按 CPU 的舒服方式存。最典型的重写方向有三类。
+
+\subsection{邻接信息要更连续}
+CPU 上常见的邻接表达可以容忍很多分散指针，因为 cache 和乱序执行会帮你兜底一部分。但在 GPU 上，邻接列表如果分散得太厉害，就会直接变成不连续 global memory 访问。于是一个常见策略是把邻接列表压成更连续的数组布局，或者尽量把同一批活跃节点的邻接块挨着放。
+
+这背后的目标很朴素：让一个 warp 去扩展一批节点时，邻接信息尽量来自较少的内存事务。否则你即便开了很多线程，也只是让更多线程一起等内存。
+
+\subsection{出度不能完全放任不管}
+CPU 图索引经常能容忍节点出度有相当大差异，因为不同线程可以各做各的。但 GPU 更在意工作是否整齐。若有些节点只要扩展 8 条边，有些节点却要扩展 96 条边，那么同一批线程的工作量就会非常不均衡。
+
+因此 GPU-native 图常常更强调：
+\begin{itemize}[leftmargin=2em]
+  \item 控制或约束平均出度；
+  \item 让邻接扩展的工作量不要差太多；
+  \item 宁可牺牲一点图的“自然性”，也换取更稳定的并行粒度。
+\end{itemize}
+
+这不是说规则出度一定最好，而是说\emph{GPU 上图的好坏，不只看 recall，也要看展开代价是否可预测。}
+
+\subsection{图的局部性比 CPU 版本更值钱}
+GPU 图索引特别吃“局部性”这件事。若图里互为近邻的节点在内存上也更靠近，那么 frontier 扩展时就更有机会形成局部连续访问。相反，如果图的几何邻近关系和内存布局完全脱节，搜索就会退化成大量随机跳转。
+
+所以从工程直觉上讲，GPU 图索引喜欢的不是“任意好图”，而是\textbf{几何导航有效、同时内存访问也还算局部}的图。
+
+\section{搜索执行模型：single-query 与 batch-query 完全不同}
+GPU 图搜索最容易被忽略的一点是：\textbf{单 query 最优}和\textbf{大 batch 最优}常常不是同一种执行模型。
+
+\subsection{single-query 更像延迟问题}
+单 query 时，frontier 很小，能够并行展开的工作本来就有限。你即便把一个 query 的邻居扩展尽量铺给很多线程，依然容易遇到两个问题：
+\begin{itemize}[leftmargin=2em]
+  \item 并行度不够大，GPU 吃不满；
+  \item 搜索顺序受限于当前最有希望的候选，天然偏 sequential。
+\end{itemize}
+
+所以单 query GPU graph ANN 的难点，不是“不会并行”，而是\emph{可并行的那部分不够大}。这也是为什么很多 GPU 图搜索论文都会特别强调 single-query latency，而不是只报 batch throughput。
+
+\subsection{batch-query 更像吞吐问题}
+当 query 变多时，情况就不同了。系统可以把许多 query 的 frontier 合起来，按批次展开、打分、筛选和去重。此时 GPU 的优势开始显现，因为不同 query 之间虽然路径不同，但“做邻边评分”这件事本身仍然可以规则化。
+
+所以 batch-query GPU graph ANN 的核心，不是把每个 query 都做成完美的图导航，而是把\textbf{许多 query 的局部图导航包装成一条更规则的批处理流水线}。
+
+\begin{examplebox}
+\textbf{为什么有些 GPU 图索引在 batch 下很亮眼，单 query 却不惊艳}
+
+因为 batch 能把许多 query 的 frontier 拼起来，一起做邻边扩展和距离计算；  
+单 query 则只能围着一个很小的 frontier 打转。  
+前者更像 GPU 喜欢的批处理，后者更像 GPU 不喜欢的低并行度动态控制流。
+\end{examplebox}
+
+\section{Frontier、visited 与 dedup：真正的工程硬骨头}
+CPU 图搜索里自然的优先队列和 visited set，在 GPU 上都不再自然。你必须把它们改写成更并行友好的批处理结构，但一旦这么做，又容易改变搜索顺序与资源开销。因此 GPU graph ANN 往往要在算法忠实度和硬件效率之间做艰难折中。
+
+\subsection{frontier 到底按什么粒度组织}
+这里真正的难点，不是实现某一个 visited bitmap，而是要决定 frontier 到底是按 query、按 warp，还是按 block 来组织。组织得太细，会导致频繁同步与局部小工作；组织得太粗，又容易让不同 query 的 frontier 相互拖累。
+
+一个实用的理解是：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{query-local frontier} 更忠于原算法，但小而碎；
+  \item \textbf{shared frontier pool} 更利于并行，但调度和回写复杂；
+  \item \textbf{分阶段 frontier} 往往是折中：先收集待扩展节点，再统一展开。
+\end{itemize}
+
+\subsection{visited 与 dedup 为什么比想象中更贵}
+图搜索会不断遇到重复节点。CPU 上用 hash set 或 bitmap 去重很自然；GPU 上则要担心：
+\begin{itemize}[leftmargin=2em]
+  \item 原子操作太多；
+  \item 去重结构太大，压不进更快内存；
+  \item 去重逻辑打断规则流水，导致同步和分支。
+\end{itemize}
+
+因此很多 GPU 图搜索的真实瓶颈，并不在距离计算本身，而在 frontier 管理、去重和候选合并这些“配套状态管理”上。
+
+\subsection{负载均衡为什么格外难}
+图遍历的另一个典型难题是 workload imbalance。同一批 query 中，有的 query 很快就收敛，有的 query 却会沿着很长路径探索。CPU 上这只是线程负载不均，GPU 上则会直接变成 warp divergence 和 block 闲置。因此一个成熟的 GPU graph ANN 设计，通常需要某种 query regrouping、frontier compaction 或分阶段调度机制。
+
+\section{为什么构图本身也是 GPU 设计的一部分}
+讲 GPU 图索引时，只盯着查询往往不够。因为图是不是适合 GPU，很多时候早在构图阶段就决定了。
+
+如果图是按 CPU 逻辑构出来的，再事后硬搬到 GPU，常见问题包括：
+\begin{itemize}[leftmargin=2em]
+  \item 邻接布局不适合连续读取；
+  \item 出度分布太散，扩展代价难预测；
+  \item 图的局部性和显存布局完全脱节；
+  \item 构图目标只考虑 recall，不考虑 GPU 查询代价。
+\end{itemize}
+
+所以更成熟的 GPU-native 路线会把问题改写成：\textbf{什么样的 proximity graph 在查询质量、构图代价和 GPU 执行规则性之间更平衡。}
+
+这也是为什么 CAGRA 一类工作值得认真看。它的启发不只是“又快了一点”，而是：\emph{如果查询硬件变了，图结构与构图目标也应该一起变。}
+
+\section{GPU 最常见的图索引路线到底有哪些}
+如果把 GPU graph ANN 的常见路线说得最实用一些，其实可以分成四类，而且它们不是一个层次上的东西。
+
+\subsection{第一类：把 CPU 图索引搬到 GPU}
+最容易先想到的是 HNSW、NSG 这类已经在 CPU 世界很强的图索引。很多系统的第一反应，是尽量保留这些图结构，再把搜索阶段搬到 GPU。这样做的好处是 recall 直觉和社区经验都比较成熟，缺点则是这些图本来不是按 GPU 的执行模型设计的，所以常常会遇到：
+\begin{itemize}[leftmargin=2em]
+  \item 邻接访问随机；
+  \item frontier 很难批处理；
+  \item 单 query 搜索强依赖顺序；
+  \item visited 与候选维护比距离计算更像瓶颈。
+\end{itemize}
+
+因此，\textbf{HNSW/NSG 更像 GPU 图搜索的出发点，而不一定是最自然的终点。}
+
+\subsection{第二类：面向 GPU 重写搜索执行的路线}
+这一类最典型的是 SONG。要点不是发明了一张全新的图，而是把原本强依赖顺序的 graph search 拆成更适合 GPU 的阶段，把最值钱的邻边距离计算并行化。
+
+所以要特别分清：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{SONG 更像 GPU graph ANN 的执行框架}；
+  \item 它重点回答的是“怎样让图搜索在 GPU 上跑起来”；
+  \item 它不是今天工业界最常提到的那种 GPU-native 图索引名字。
+\end{itemize}
+
+\subsection{第三类：真正的 GPU-native 图索引}
+这一类最值得记住的名字是 CAGRA。它的重要性在于：不再满足于“把已有图放到 GPU 上搜索”，而是让图结构、构图和搜索执行一起贴近 GPU。
+
+如果你只记一个今天最有代表性的 GPU-native graph index，通常就记：
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{CAGRA}：最像“GPU 世界自己的图索引”；
+  \item 它也是今天讲 GPU 图索引时最应该单独展开的一条主线；
+  \item 在工程上，它比“把 HNSW 强搬上 GPU”更能代表 GPU-first 的设计直觉。
+\end{itemize}
+
+\subsection{第四类：大规模单卡或异构图索引系统}
+这一类的代表是 BANG。严格说，它不只是一个新图索引名字，更像一套\textbf{单卡 GPU + host memory} 的图 ANN 系统方案。它关注的是：如果图和数据根本放不进显存，GPU 图索引还怎么继续成立。
+
+所以 BANG 的代表意义是：
+\begin{itemize}[leftmargin=2em]
+  \item 图索引不必全部待在显存里；
+  \item GPU 图 ANN 的主问题会升级成压缩、prefetch、通信重叠和异构管道；
+  \item billion-scale 时，系统组织常常比局部 kernel 更关键。
+\end{itemize}
+
+\begin{conceptbox}[最实用的记法]
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{HNSW / NSG}：经典 CPU 图索引，也常被当作 GPU 迁移起点；
+  \item \textbf{SONG}：不是“图名字最重要”，而是把图搜索拆成 GPU 可执行阶段的代表；
+  \item \textbf{CAGRA}：今天最值得单独记住的 GPU-native 图索引路线；
+  \item \textbf{BANG}：单卡 billion-scale GPU graph ANN 的系统化方案。
+\end{itemize}
+\end{conceptbox}
+
+\noindent
+如果你只是想回答“GPU 最常提到的图索引有哪些”，最稳的课堂答案通常就是：
+\begin{quote}
+CPU 传统图索引里会提 HNSW / NSG；真正 GPU-native 的代表是 CAGRA；SONG 更像 GPU graph search framework；到 billion-scale 时可以看 BANG 这种异构系统路线。
+\end{quote}
+
+\section{从 SONG 到 CAGRA，再到单卡 billion-scale}
+如果你想把 GPU graph ANN 的技术路线看得更具体，一个很好用的阅读顺序是：
+\begin{enumerate}[leftmargin=2em]
+  \item 先看早期工作怎样把图搜索拆成更容易并行的阶段；
+  \item 再看 GPU-native proximity graph 如何从图结构和构图本身开始重设计；
+  \item 最后看单卡 GPU 怎样和 host memory 协作，撑起 billion-scale 的数据规模。
+\end{enumerate}
+
+这条线里最值得抓住的不是论文名字本身，而是三个问题的递进：
+\begin{itemize}[leftmargin=2em]
+  \item 第一代工作在问：\emph{图搜索怎样勉强搬上 GPU？}
+  \item 第二代工作在问：\emph{能不能从一开始就设计更适合 GPU 的图和执行路径？}
+  \item 更进一步的系统工作在问：\emph{如果数据根本放不进单卡显存，GPU 还怎样继续有用？}
+\end{itemize}
+
+如果你把这三个问题读顺了，就不会再把 GPU graph ANN 理解成“把 HNSW 改写成 kernel”这么简单。
+
+\subsection{SONG 的意义：先把搜索拆开}
+像 SONG 这样的早期工作，最重要的启发是：不要死守 CPU 上那种细粒度、一步一更新的搜索方式，而要主动把查询拆成更适合 GPU 的阶段，例如成批扩展、成批打分、成批筛选。它告诉我们，GPU 图搜索的第一步不是优化某个指令，而是\textbf{重写搜索节奏}。
+
+\subsection{CAGRA 的意义：图和构图一起变}
+CAGRA 一类工作更进一步。它不再满足于“在 GPU 上执行已有图”，而是从 proximity graph 的结构、出度、构图和搜索执行模型一起出发，让图本身更像 GPU 程序的输入，而不是 CPU 索引的遗留资产。
+
+\subsection{单卡 billion-scale 的意义：问题升级为系统管道}
+当数据规模大到单卡显存装不下时，GPU 图索引的核心矛盾又变了。此时最关键的已经不只是 kernel，而是：
+\begin{itemize}[leftmargin=2em]
+  \item 哪些数据必须常驻显存；
+  \item 哪些邻接或向量可以放在 host memory；
+  \item 预取、压缩和通信重叠怎样设计；
+  \item 查询何时会从 compute-bound 变成 data-movement-bound。
+\end{itemize}
+
+也就是说，billion-scale GPU graph ANN 的主问题会从“怎么并行搜索”升级成“怎么管理跨层存储和系统管道”。
+
+\section{过滤会让不规则性更严重}
+如果查询还带过滤条件，frontier 中大量节点可能虽然几何上有用，但 predicate 上非法。于是 GPU 上本已稀疏的图访问，还会叠加大量 predicate check 与候选回填逻辑。很多时候，问题不是某个 kernel 太慢，而是整个查询已经不再是一个适合 GPU 的规则流。
+
+更糟糕的是，过滤还会改变“哪个节点值得被展开”这件事本身。某些节点在 unfiltered 搜索里是很好的中转站，但在 filtered 查询里只是非法噪声。于是如果 GPU 执行器还沿用 unfiltered 的 frontier 策略，就会把大量预算花在对最终合法答案没有帮助的路径上。
+
+\begin{examplebox}
+\textbf{一个典型的 GPU filtered graph 失败模式}
+
+系统把图搜索整体搬到 GPU，发现 unfiltered benchmark 很亮眼。  
+但一加权限过滤，frontier 里大量节点虽然向量上很近，却全部不合法。  
+结果 kernel 看起来仍然很忙，真正有效的合法候选却迟迟不出现。  
+这时问题不是“GPU 算得不够快”，而是 frontier policy 已经和查询 contract 脱节。
+\end{examplebox}
+
+\section{Filter-aware GPU 执行到底该看什么}
+如果你真的要把 filtered processing 放到 GPU 上，至少要盯住 4 个比单纯 latency 更有解释力的量：
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{legal hit rate}：frontier 里真正满足 filter 的节点比例；
+  \item \textbf{wasted expansion ratio}：展开的邻居里，有多少最后因为 predicate 被丢掉；
+  \item \textbf{frontier compaction efficiency}：做完 filter check 之后，frontier 还能不能保持足够规则；
+  \item \textbf{time-to-first-valid-candidate}：第一个合法高质量候选到底多久才出现。
+\end{enumerate}
+
+这四个量的意义在于，它们把“GPU 很忙但结果不好”拆开了。很多失败并不是 kernel 本身慢，而是合法候选来得太晚、无效扩展太多，导致 GPU 的并行预算被错误路径吃掉。
+
+\section{现实中为什么常常需要异构分工}
+现实中常见的折中包括：先在 CPU 侧做强过滤与 routing，再把更规则的子问题交给 GPU；或用 GPU 做 coarse candidate generation，再把最终复杂的 graph refinement 留给 CPU。关键不是教条地坚持“全栈 GPU”，而是让每一段工作都落在它更适合的硬件上。
+
+\subsection{一种更现实的异构路线}
+如果你真的要把 graph ANN 和过滤放进同一个系统里，一个很常见也很务实的路线是：
+\begin{enumerate}[leftmargin=2em]
+  \item CPU 先做 filter-aware routing 或小规模合法子集收缩；
+  \item GPU 负责规则、批量的 coarse candidate generation；
+  \item CPU 或更小规模 GPU kernel 再做 graph-style refinement。
+\end{enumerate}
+
+这条路线听起来没有“全 GPU”那么酷，但它往往更接近真实最优。因为它承认一个事实：异构系统的价值不在于让每一步都上最强硬件，而在于让每种工作落到最适合的执行模型上。
+
+\section{做项目时的判断清单}
+如果你接下来真的想实现一个 GPU graph ANN 或 filtered ANN 原型，最值得先回答的是这 6 个判断题：
+\begin{enumerate}[leftmargin=2em]
+  \item 你的 frontier 是否能批处理，而不是只能按 query 单步推进？
+  \item 你的邻接布局是否支持较连续的批量读取，还是会退化成严重 pointer chasing？
+  \item 你的 visited / dedup 结构是否会把大量时间花在原子操作和同步上？
+  \item 过滤是在 coarse 阶段就能削减搜索空间，还是只会在最后一层大量拒绝候选？
+  \item 你要优化的是大 batch 吞吐、小 batch 延迟，还是 filter-heavy 的 tail query？
+  \item 若 GPU 上的不规则性过强，你有没有清晰的 CPU fallback 或异构边界？
+\end{enumerate}
+
+很多原型一开始就输，不是因为 kernel 写得不够低级，而是这 6 个问题里至少有两三个根本没想清楚。
+
+\systemslocalrecap
+\keytakeaways{
+GPU 图索引不是把 CPU 图搜索翻译成 CUDA，而是要把图结构、frontier 表达、visited 去重和搜索节奏一起改写成 GPU 更规则的工作形态。真正成熟的设计通常从图和构图阶段就开始考虑 GPU，而在 filtered workload 下，异构协同往往比强行全 GPU 更现实。}
+\researchprompt{如果未来要让 filtered graph ANN 真正吃到 GPU，需要的不只是更快 kernel，而是重新设计更规则的图结构、frontier 表达与 predicate-aware traversal。}

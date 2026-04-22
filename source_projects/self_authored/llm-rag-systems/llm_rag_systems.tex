@@ -1,0 +1,46 @@
+\documentclass[11pt,openany,oneside,fontset=fandol]{ctexbook}
+\usepackage{../shared-latex/notes-common}
+\setvolumemetadata
+  {LLM Systems and RAG Engineering}
+  {Inference systems, KV cache, serving, RAG architecture, tools, and agents}
+\begin{document}
+\frontmatter
+\volumefrontmatter
+  {LLM Systems and RAG Engineering}
+  {LLM 系统与 RAG 工程}
+  {LLM Systems and RAG Engineering}
+  {聚焦推理成本、KV cache、检索接口与 agent control}
+\tableofcontents
+\chapter*{导读}
+本卷不走“Transformer 入门”路线，而是直接面向系统与检索接口：prefill/decode 的成本从哪里来，KV cache 为什么成为核心资源，RAG 的证据链如何进入上下文，tool use 与 agent 又怎样把检索升级为序列决策。
+\chapter*{如何使用本卷}
+如果把这卷当成一门真正的系统课，而不是热点名词集，那么最重要的读法是把所有章节都映射回三条链：成本链、证据链、控制链。cost chain 解释 prefill、decode、KV cache、batching 和 serving trade-off； evidence chain 解释 RAG 为什么不是“多塞一点上下文”； control chain 则解释 tool use、agent、retry、fallback 为什么本质上是决策问题而不是产品花样。只要这三条链始终在脑中同时存在，你就会知道每一章到底在修哪一类系统约束，也更容易把局部优化写成真正能迁移的工程语言。
+
+\begin{conceptbox}[先学什么]
+第一轮优先抓三件事：第一，把 prefill、decode、KV cache 和调度看成不同资源问题；第二，把 RAG 视为证据链和成本链，而不是单纯多塞上下文；第三，把 tool use 和 agent 放回 retrieval-aware control，而不是把它们读成独立炫技模块。
+\end{conceptbox}
+\begin{insightbox}[建议读法]
+第一轮先读第 1、2、4、5 章，建立 inference cost、cache、RAG architecture 和 packing 的主骨架；第二轮读第 3、6、7 章，理解 serving trade-off、agent control 和 failure modes；第三轮再读第 8 章，把整卷收束成统一的 cost-aware systems 视角。
+\end{insightbox}
+\begin{editorialbox}[本卷编辑标准]
+这卷按 \textbf{chief editor + pedagogy reviewer + systems bridge reviewer + example designer} 收束：核心要求不是罗列名词，而是把成本链、证据链和控制链讲成一套系统语言，并且让例子真正反映 serving、RAG 与 agent 的现实约束。
+\end{editorialbox}
+\mainmatter
+\part{Inference Stack}
+\include{llm_rag_systems/inference_stack/01_transformer_inference}
+\include{llm_rag_systems/inference_stack/02_attention_and_kv_cache}
+\include{llm_rag_systems/inference_stack/03_quantization_and_serving}
+\part{Retrieval Interfaces}
+\include{llm_rag_systems/retrieval_interfaces/04_rag_system_design}
+\include{llm_rag_systems/retrieval_interfaces/05_chunking_context_and_quality}
+\part{Agentic Control}
+\include{llm_rag_systems/agentic_control/06_tools_and_agents}
+\include{llm_rag_systems/agentic_control/07_system_failure_atlas}
+\part{Frontier}
+\include{llm_rag_systems/frontier/08_system_frontiers}
+\part{Casebook and Exercises}
+\include{llm_rag_systems/casebook/09_systems_casebook}
+\backmatter
+\chapter*{版本与扩写说明}
+本卷现在按“推理栈---检索接口---agent 控制---系统前沿”组织；后半材料继续保留在主 PDF 中，但去重会直接发生在这些原文件上，而不是通过整体拆出。继续扩写时，优先把成本链、证据链和控制链之间的依赖讲清楚，并压缩跨卷模板化尾部。
+\end{document}

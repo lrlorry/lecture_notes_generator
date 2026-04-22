@@ -1,0 +1,30 @@
+\chapter{前沿问题}
+\chapterabstract{本章不追热点清单，而是收束真正有长期价值的 ANN 问题：过滤、动态预算、硬件协同、生命周期、可诊断性与学习型索引。}
+\chapterroadmap{先按研究主题分组，再区分哪些问题是“索引更强”能解决的，哪些必须跨到表示、系统或数据库层，最后给出适合论文与课程项目的选题切口。}
+\retrievalchapterfocus
+
+\section{Filtered ANN 仍然是大缺口}
+filtered ANN 之所以值得继续做，不是因为“工业界很需要过滤”这么简单，而是因为它暴露了 ANN 里最深的一类问题：索引结构与条件化候选空间之间的耦合。这里真正缺的是 query-level 解释、filter-level 难度预测，以及 geometry-to-system bridge，而不是再多一个只在某组数据上有效的 heuristic。
+
+\section{Dynamic Budget 与 Hard Query}
+固定搜索预算对所有 query 一视同仁，通常只是平均意义上的妥协。真正值得做的是找出哪些 query family 的 oracle 预算显著更高，并把这种异质性变成 runtime control 信号。这既可以落到 HNSW 的 $efSearch$，也可以落到 IVF 的 $n_{\text{probe}}$，甚至落到选择不同索引或不同 rerank depth。
+
+\section{ANN 与硬件协同}
+不同 ANN 路线对硬件的亲和性差别很大。量化路线通常更适合规则访问和查表流水；图路线更容易被不规则访存和分支拖累。未来值得做的不是泛泛说“某某索引上 GPU 更快”，而是建立索引结构和硬件瓶颈之间的系统对应图。
+
+\section{学习型索引与自适应布局}
+“让模型学索引”听起来诱人，但最值得警惕的，是把 workload-specific heuristic 包装成通用学习方法。真正有价值的学习型索引，应至少回答：学到了什么可泛化结构、如何在数据漂移下维护、是否真的优于更简单的静态布局与调参。
+
+\section{可诊断性比 leaderboard 更重要}
+ANN 的工程成熟度，最终取决于可诊断性。一个 index 如果分数很高，但团队无法知道它为什么在某类 query 上掉队、为什么过滤一加就崩、为什么更新后 drift，那它很难成为可靠基础设施。未来顶级工作很值得朝“可测、可解释、可控制”的方向推进。
+
+\section{Benchmark 也需要升级}
+ANN 社区另一个很大的空白，是 benchmark 仍然太偏“静态全库 top-$k$ + 平均 recall”。未来真正有价值的 benchmark，应该把 filtered workload、动态更新、tail query、worst-group latency 和 lifecycle cost 一起纳入。否则我们会不断比较越来越漂亮的局部曲线，却始终不知道哪些方法真的适合做系统基础设施。
+
+\section{从索引论文走向系统论文}
+如果想把 ANN 工作做得更像系统研究，而不只是索引调参报告，一个关键升级是把 query trace、runtime budget、planner interaction 和 observability 一起写进去。未来很强的工作，往往不是“提出了第 37 个图结构”，而是把索引设计和服务 contract 共同讲透。
+
+\retrievallocalrecap
+\keytakeaways{
+ANN 的真正前沿问题，不只是让索引再快一点，而是把 filtered difficulty、query budget heterogeneity、hardware affinity 与生命周期管理系统化。未来强工作往往发生在索引、表示和数据库边界上，而不是孤立地优化一个小 benchmark。}
+\researchprompt{如果要从这卷里选一条最有潜力的研究主线，我会优先选 filtered ANN 与 dynamic budget 的交叉地带。}

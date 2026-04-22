@@ -1,0 +1,130 @@
+{
+  "reviewer_context": {
+    "role_set_id": "phase1_inventory_core",
+    "role_set_description": "Minimum board for phase-one asset inventory.",
+    "review_standard": {
+      "target_bar": "top_tier_university_course_notes",
+      "benchmark_institutions": [
+        "Princeton",
+        "Stanford",
+        "MIT",
+        "ETH"
+      ],
+      "tone": "demanding_but_constructive",
+      "principle": "Review as an editorial board, not as a single all-purpose professor. Every role should optimize for rigor, teachability, coherence, and long-term maintainability of the notes.\n",
+      "score_dimensions": [
+        "rigor",
+        "pedagogy",
+        "curriculum_coherence",
+        "notation_consistency",
+        "example_quality",
+        "systems_linkage",
+        "provenance_hygiene",
+        "production_quality"
+      ]
+    },
+    "active_role_ids": [
+      "chief_editor",
+      "curriculum_architect",
+      "notation_guardian",
+      "style_guardian",
+      "production_editor"
+    ],
+    "active_roles": {
+      "chief_editor": {
+        "label": "Chief Editor",
+        "focus": "Global coherence, quality bar, chapter pacing, redundancy removal, final accept/reject judgment.",
+        "severity_default": "very_high"
+      },
+      "curriculum_architect": {
+        "label": "Curriculum Architect",
+        "focus": "Syllabus structure, prerequisite ordering, density control, topic sequencing.",
+        "severity_default": "high"
+      },
+      "notation_guardian": {
+        "label": "Notation Guardian",
+        "focus": "Symbols, macros, terminology, theorem naming, cross-project consistency.",
+        "severity_default": "high"
+      },
+      "style_guardian": {
+        "label": "Style Guardian",
+        "focus": "House-style candidacy, reusable exposition patterns, anti-pattern detection.",
+        "severity_default": "medium"
+      },
+      "production_editor": {
+        "label": "Production Editor",
+        "focus": "Template hygiene, entrypoints, preamble discipline, figures, tables, buildability.",
+        "severity_default": "medium"
+      }
+    },
+    "project_override_notes": [
+      "Self-authored projects are the main pool for house-style candidacy and should be reviewed both for content quality and stylistic transfer value.\n"
+    ]
+  },
+  "analysis": {
+    "strengths": [
+      "Substantial manuscript surface already exists (10 tex files).",
+      "The project already contains strong theorem/definition scaffolding.",
+      "Metadata already marks the project as a plausible house-style candidate."
+    ],
+    "weaknesses": [],
+    "reusable_sections": [
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/agentic_control/06_tools_and_agents.tex",
+        "line_hint": "1-123",
+        "reason": "High structural density with 8 sections, 3 theorem-like blocks, and 134 lines."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+        "line_hint": "1-117",
+        "reason": "High structural density with 8 sections, 3 theorem-like blocks, and 128 lines."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/inference_stack/03_quantization_and_serving.tex",
+        "line_hint": "1-113",
+        "reason": "High structural density with 7 sections, 6 theorem-like blocks, and 124 lines."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+        "line_hint": "1-127",
+        "reason": "High structural density with 7 sections, 4 theorem-like blocks, and 138 lines."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/inference_stack/01_transformer_inference.tex",
+        "line_hint": "1-138",
+        "reason": "High structural density with 7 sections, 3 theorem-like blocks, and 149 lines."
+      }
+    ],
+    "reusable_derivations": [],
+    "reusable_examples": [
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/agentic_control/07_system_failure_atlas.tex",
+        "line_hint": "1-117",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/casebook/09_systems_casebook.tex",
+        "line_hint": "1-35",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      },
+      {
+        "file": "source_projects/self_authored/llm-rag-systems/llm_rag_systems/retrieval_interfaces/04_rag_system_design.tex",
+        "line_hint": "1-127",
+        "reason": "Contains explicit example-like environments or case-study-oriented chapter naming."
+      }
+    ],
+    "notation_issues": [],
+    "template_like_writing": {
+      "level": "medium",
+      "reason": "LLM Systems and RAG Engineering has reusable writing patterns, but they still need selective sampling rather than full-template adoption."
+    },
+    "ann_or_system_linkage_quality": {
+      "level": "high",
+      "reason": "File-level structure already exposes explicit ANN/systems/retrieval linkage."
+    },
+    "recommended_actions": [
+      "Tag derivation-heavy sections explicitly so they do not get lost in later refactors.",
+      "Proceed to structured extraction of outlines, notation, and style samples."
+    ]
+  }
+}

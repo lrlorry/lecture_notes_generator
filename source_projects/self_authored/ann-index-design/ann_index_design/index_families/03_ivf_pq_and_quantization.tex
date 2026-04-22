@@ -1,0 +1,50 @@
+\chapter{IVF、PQ 与量化路线}
+\chapterabstract{本章系统讲 ANN 里最经典的一条路线：先 coarse partition，再做向量压缩或残差压缩。它的价值不只在于省内存，而在于把大规模距离比较变成更便宜的候选访问和查表累加。}
+\chapterroadmap{先讲 IVF 的 coarse quantizer，再讲 PQ/OPQ 与 residual coding，随后解释 ADC 查表机制和参数调节，最后总结量化路线最常见的成功条件与失败边界。}
+\retrievalchapterfocus
+
+\section{IVF：先把查询送到少量桶}
+Inverted File (IVF) 的核心思想是先训练一个 coarse quantizer，把整个向量库分到很多 list 中。查询时，不需要访问全部 list，只访问与 query 最近的少量中心。若共有 $n_{\text{list}}$ 个 list，查询只探测 $n_{\text{probe}}$ 个，则候选量从全库 $N$ 降到若干个短 list 的并集。
+
+真正该理解的不是这套记号，而是背后的代价模型：IVF 用一次额外的 coarse assignment，换取更小的 candidate universe。它特别适合大规模、相对稳定的数据集，因为 coarse 分桶越稳定，list 内局部性越强，越能减少无意义比较。
+
+\section{PQ 与残差压缩}
+Product Quantization (PQ) 把一个 $d$ 维向量切成 $m$ 个子向量，每个子空间独立量化成短码。这样每个向量不再需要存完整浮点数，而只需存若干 codebook 索引。查询时，可以先为每个子空间建立一个小型 distance lookup table，再把各子空间的查表结果相加得到近似距离。
+
+这条路线真正厉害的地方在于：距离比较从“每次都做 $d$ 维乘加”变成“查若干个小表再求和”。于是大量候选的评分成本显著下降。Residual PQ 进一步先减去 coarse centroid，再编码残差，使局部压缩误差更小；OPQ 则通过旋转或重排子空间，让切分更符合数据协方差结构。
+
+\begin{examplebox}
+\textbf{为什么 PQ 常被说成“查表型 ANN”}
+
+设一个向量被切成 $m=8$ 个子向量，每个子空间有 256 个 codeword。  
+对一个 query，只需先算出 8 个长度为 256 的距离表。  
+之后每个候选点的近似距离，只是读取 8 个表项再相加。  
+所以 PQ 的高吞吐，不是因为它神奇地算得更准，而是因为它把昂贵的逐维距离计算改写成了便宜的 lookup。
+\end{examplebox}
+
+\section{ADC、SDC 与实现选择}
+Asymmetric Distance Computation (ADC) 用完整 query 对压缩后的数据库向量打分，通常比 symmetric coding 更准确，因为 query 保持了原始精度。很多生产系统里，IVF-PQ + ADC 是一个非常稳健的中间点：memory 比 flat 小很多，吞吐比全精度扫描高很多，而 recall 仍能接受。
+
+真正影响系统表现的，是参数耦合而不是单个技巧。$n_{\text{list}}$ 太小，分桶太粗，candidate reduction 不够；太大则训练和探测都变贵。$n_{\text{probe}}$ 太小会直接掉 recall，太大又把量化优势吃掉。子空间数 $m$ 和 codebook bits 决定压缩精度，也决定查表和存储开销。
+
+\section{量化路线的成功条件}
+量化路线最擅长的场景有三个。第一，数据量很大，必须用短码控制内存。第二，查询呈 batch 化，查表和 list 访问可以被很好地流水化。第三，目标 recall 不是无限逼近 100\%，而是允许在一个可控区间内换取数量级级别的速度和容量收益。
+
+它的失败边界也同样清楚。若数据分布高度非均匀、过滤条件很强、更新频繁或目标 top-$k$ 极小且需要高精度，量化误差和 list 漏访会更容易放大。特别是在 filtered ANN 中，coarse partition 可能把合法候选切碎到很多小 list 里，使得原本在 unfiltered 场景下很好用的 $n_{\text{probe}}$ 在过滤后突然失效。
+
+\section{实用调参顺序}
+量化索引的调参建议按如下顺序进行：
+\begin{enumerate}[leftmargin=2em]
+  \item 先建立 flat exact baseline；
+  \item 选择可接受的 memory budget，据此决定是否必须 PQ；
+  \item 先扫 $n_{\text{list}}$，找到 coarse partition 的合理粒度；
+  \item 再扫 $n_{\text{probe}}$，得到 recall-latency 曲线；
+  \item 最后微调 $m$、bits、OPQ 与 residual 配置。
+\end{enumerate}
+
+很多团队倒过来做，一上来就沉迷于码本细节，结果 coarse partition 早已把主要误差决定完了。
+
+\retrievallocalrecap
+\keytakeaways{
+IVF/PQ 路线的核心不是“压缩一下向量”，而是把搜索拆成两个层次：先用 coarse quantizer 减少要看的 list，再用压缩编码把大量候选评分改写成查表累加。它擅长大规模、稳定、batch-friendly 的工作负载，但在强过滤和高频更新下要格外小心。}
+\researchprompt{过滤条件怎样和 coarse partition 发生冲突，是 filtered ANN 中最值得继续系统化研究的问题之一。}

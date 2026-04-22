@@ -1,0 +1,41 @@
+\chapter{案例册}
+\chapterabstract{本章通过三个服务型案例，训练你从数据库而不是单索引角度思考向量系统。}
+\chapterroadmap{案例包括企业知识库、商品检索平台和多租户 AI 服务。重点是执行计划与生命周期，而不是只选一个索引。}
+\systemschapterfocus
+
+\section{案例一：企业知识库}
+权限和租户是核心约束，更新频率中等。这里的重点不是追极限吞吐，而是保证合法候选、稳定 tail latency 与可观测性。因此 planner、filtering 和 trace 往往比某条 ANN 曲线更重要。
+
+更具体地说，这类系统最常见的失败模式是“平均 recall 很高，但真正带权限条件的线上 query 经常没有合法候选”。因此设计重点通常是：
+\begin{itemize}[leftmargin=2em]
+  \item 把权限过滤放进 planner，而不是检索完再补；
+  \item 对高风险部门或高敏感租户保留更保守的 fallback；
+  \item 在 trace 中记录“无候选”到底来自 filter、索引还是 freshness 问题。
+\end{itemize}
+
+\section{案例二：商品检索平台}
+属性过滤丰富，时间与库存状态持续变化。此时 lifecycle 和 freshness 是一等问题，向量索引必须和写入管道、缓存与 metadata 存储共同设计。
+
+这类平台最容易犯的错，是把“库存、价格、地域、活动状态”当作 ANN 之后的普通业务逻辑。实际上这些条件会持续改变可达候选集，使得 planner、bitmap、缓存失效与重建窗口彼此耦合。真正好的设计，必须把写入路径和查询路径当成同一个系统合同的一部分。
+
+\section{案例三：多租户 AI 检索服务}
+不同租户负载差异大，热点明显。这里最重要的是分片、隔离、预算治理和回滚机制。单机 ANN 优化若无法转化为多租户稳定性，并不能称为成功。
+
+\section{案例四：带合规审计的向量服务}
+某些企业并不只要求“能查到”，还要求“为什么查到、为什么没查到”可审计。这时 vector DB 不能只暴露最终文档 ID，还需要保留 query trace、planner choice、filter outcome、fallback path 与版本信息。这个案例提醒我们：数据库系统的价值不仅是执行快，还包括事后能否解释与复盘。
+
+\begin{conceptbox}[案例阅读清单]
+阅读一个 vector DB 案例时，至少问五件事：
+\begin{enumerate}[leftmargin=2em]
+  \item 数据多久变化一次，哪些字段比向量更快变；
+  \item filter 是偶发约束还是主导约束；
+  \item 没有候选时允许空结果、慢结果，还是必须 fallback；
+  \item 哪个维度最怕出错：延迟、质量、freshness 还是隔离；
+  \item 事故发生后，系统是否有足够 trace 支持复盘。
+\end{enumerate}
+\end{conceptbox}
+
+\systemslocalrecap
+\keytakeaways{
+数据库案例训练的核心，不是选对一个索引，而是让数据模型、计划器、生命周期和 serving 共同闭环。}
+\researchprompt{把同一个 ANN workload 放进三种不同服务 contract 里重做系统设计，是最好的 vector DB 训练。}

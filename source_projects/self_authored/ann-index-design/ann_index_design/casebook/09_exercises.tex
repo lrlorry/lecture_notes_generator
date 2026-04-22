@@ -1,0 +1,53 @@
+\chapter{习题}
+\chapterabstract{本章习题以设计判断和实验设计为主，目的是让你能把 ANN 从“会背术语”推进到“会搭 baseline、会解释曲线、会做选择”。}
+\chapterroadmap{习题分成概念、设计、实验和开放题四组。建议至少亲手写出每题的 workload contract。}
+\retrievalchapterfocus
+
+\section{概念题}
+\begin{enumerate}[leftmargin=2em]
+  \item 为什么没有 exact baseline，就无法严肃讨论 ANN gap？
+  \item 解释 IVF、PQ、HNSW 分别在减少哪一种计算代价。
+  \item 为什么 filtered ANN 不是简单的“先搜再过滤”问题？
+  \item cosine、$L_2$ 与 inner product 在索引设计上最大的差别是什么？
+\end{enumerate}
+
+\section{设计题}
+\begin{enumerate}[leftmargin=2em]
+  \item 为一个 10 亿向量、只读、离线批处理场景设计 ANN 方案，并说明为什么。
+  \item 为一个强权限过滤、在线低延迟场景设计候选生成策略，并说明你会先测哪些基线。
+  \item 若内存预算砍半，你会优先改 coarse partition、图参数还是压缩精度？为什么？
+  \item 如果要求支持持续删除与每小时重建窗口，你会怎样重写原本只读场景下的索引方案？
+\end{enumerate}
+
+\section{实验题}
+\begin{enumerate}[leftmargin=2em]
+  \item 画出某个 IVF-PQ 系统的 recall-$n_{\text{probe}}$ 曲线，并解释拐点位置。
+  \item 画出某个 HNSW 系统的 recall-$efSearch$ 曲线，并判断图质量是否已成为主瓶颈。
+  \item 对同一 workload 同时报 unfiltered 和 filtered recall 曲线，分析两者差异。
+  \item 在同一数据集上对 small-batch 与 large-batch query 分别作图，解释为什么同一索引在两类负载下的最优参数不同。
+\end{enumerate}
+
+\section{开放题}
+\begin{enumerate}[leftmargin=2em]
+  \item 如何定义一类“unfiltered easy, filtered hard”的 query family？
+  \item 如果允许 runtime 自适应预算，你会优先控制 $n_{\text{probe}}$、$efSearch$，还是索引选择？
+  \item 什么时候一篇 ANN 论文应该把重点从“新索引”转成“新评测协议”？
+\end{enumerate}
+
+\section{作答要求}
+这些题不鼓励只写结论句。一个合格答案通常至少包含：
+\begin{itemize}[leftmargin=2em]
+  \item workload contract；
+  \item exact baseline 与对照组；
+  \item 你最担心的失败边界；
+  \item 一张你最想先画的曲线或分桶表。
+\end{itemize}
+
+\begin{conceptbox}[如何把习题做成研究训练]
+如果你把任意一题都扩成四页实验记录，包括 workload、baseline、曲线、解释和失败分析，那它就不再只是习题，而会开始接近一篇合格的 internal note。
+\end{conceptbox}
+
+\retrievallocalrecap
+\keytakeaways{
+ANN 习题最应该练的是：写 workload contract、搭 exact baseline、看曲线、解释失败边界。只会比较两个 recall 数字，不算真正会做 ANN。}
+\researchprompt{把某一题真的扩成实验日志，你就已经在做小型 research note 了。}

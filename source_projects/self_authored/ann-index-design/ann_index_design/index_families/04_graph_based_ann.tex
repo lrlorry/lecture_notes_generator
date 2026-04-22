@@ -1,0 +1,48 @@
+\chapter{图式 ANN：从 NSW 到 HNSW}
+\chapterabstract{图索引路线的核心不是压缩，而是导航。它把数据组织成可搜索的邻接图，让 query 通过局部贪心和有限扩展快速走到高质量邻域。}
+\chapterroadmap{先讲图导航的直觉，再讲 HNSW 的层级结构与关键参数，随后讨论 graph ANN 的优势与脆弱性，最后给出图索引调参与故障诊断的工程建议。}
+\retrievalchapterfocus
+
+\section{导航而不是分桶}
+Graph ANN 的出发点是：如果每个点都与一组“有用邻居”相连，那么查询时不必全库比较，只需从一个入口出发，沿着图不断走向更相似的区域。与 IVF 不同，这里没有显式 coarse partition；与 PQ 不同，这里也不依赖查表压缩。它减少计算的方式，是把全局搜索转成局部导航。
+
+这类方法之所以常常表现很好，是因为真实 embedding 空间里往往存在可导航性：高质量近邻常常能通过一串“越来越近”的中间点到达。只要图构得足够好，查询时就不需要大范围回溯。
+
+\section{HNSW 的层级结构}
+Hierarchical Navigable Small World (HNSW) 在图导航上又加了一层 coarse-to-fine 思想。它把点放在多层图中：高层更稀疏，负责快速缩小搜索范围；低层更密集，负责精细局部搜索。查询时先在高层快速接近目标区域，再下沉到底层做 beam-like 扩展。
+
+HNSW 最关键的参数通常是：
+\begin{itemize}[leftmargin=2em]
+  \item $M$：每个节点保留多少邻边，决定图的连通性与内存成本；
+  \item $efConstruction$：建图时的搜索宽度，决定图质量；
+  \item $efSearch$：查询时的扩展宽度，决定 recall-latency tradeoff。
+\end{itemize}
+
+这三个参数的关系非常系统化：$M$ 和 $efConstruction$ 决定图有没有被构好，$efSearch$ 决定查询时你愿意为 recall 付出多少遍历预算。很多线上调优失败，不是 $efSearch$ 不够，而是图从一开始就没构稳。
+
+\section{图索引为什么常常表现强}
+图索引的优势在于它对局部邻域结构的利用很直接。若 embedding 空间的近邻图本身具有良好的 navigability，HNSW 之类方法往往能在很小的遍历数下获得不错 recall。它也天然支持 query-aware 搜索预算：困难 query 可以给更大的 $efSearch$，容易 query 则保持较小扩展。
+
+另一层优势是工程友好性。相比量化路线，图索引常常不需要复杂训练流程；对中等规模、内存还够、查询模式偏在线交互的场景，HNSW 非常容易成为强 baseline。
+
+\section{图索引的脆弱性}
+图索引也有很清晰的脆弱点。第一，内存占用通常较高，因为除了向量本体还要存大量邻边。第二，更新和删除比 flat 或部分 IVF 结构更麻烦，因为边关系会随插入次序和图维护策略变化。第三，过滤是图索引最容易突然掉队的场景之一：一旦 query 的合法候选只占很小比例，原本高度可导航的图路径可能大部分经过非法节点，搜索宽度会急剧上升。
+
+这也是为什么图索引常被拿来讨论 hard query 与 dynamic ef。一个 query 难，不一定是因为最终正确邻居太远，而可能是因为通向它的图路径被 hub、过滤或局部密度扭曲了。此时调大 $efSearch$ 的收益，实质上是在给导航错误更多纠偏机会。
+
+\begin{conceptbox}[图索引诊断 checklist]
+\begin{itemize}[leftmargin=2em]
+  \item 先看图质量：不同插入顺序、$M$、$efConstruction$ 是否显著改变 recall；
+  \item 再看搜索预算：$efSearch$ 曲线是否平滑，还是很快饱和；
+  \item 对 filtered query 单独画 recall-$efSearch$ 曲线；
+  \item 若 tail latency 高，检查访问节点数分布与重复访问比例，而不是只盯平均 recall。
+\end{itemize}
+\end{conceptbox}
+
+\section{什么时候优先选图而不是量化}
+若 workload 是中高精度在线检索、内存仍可接受、过滤不算太强、更新频率中等，并且你希望快速得到一个强 baseline，那么图索引通常是很好的首选。若 workload 更偏极大规模、显存敏感、批处理友好，量化路线常常更合适。真正成熟的工程判断不是“图比量化更先进”，而是看你的瓶颈到底在 memory、compute、还是 filtered connectivity。
+
+\retrievallocalrecap
+\keytakeaways{
+图式 ANN 的本质是局部导航而不是压缩。HNSW 的强大来自可导航图结构与多层 coarse-to-fine 搜索，但它的失败边界也同样清楚：高内存、更新复杂、强过滤与路径扭曲。读图索引时，始终要把 recall-latency 曲线理解成“导航预算是否够用”。}
+\researchprompt{filtered ANN 中最核心的问题之一，是怎样在不破坏导航性的前提下，把合法候选约束写进图结构或搜索路径。}
